@@ -8256,3 +8256,44 @@ of its hub cycle plus the emissions.)
 
 **So GR_C follows from: (R1) + (R2's non-revisiting cascade), with `C = 4`.**  The remaining
 obligation is a *simple-walk* statement about the cascade, not a global counting argument.
+
+### §48 addendum 26: the cascade is a BACKWARD walk; increment = its length + 1
+
+Read the peel (reverse) view: start with the tokens on `G`; a **deletion** removes a held literal `x`
+using a producer `(q,x) ∈ A` with `q` held (it creates a hole); a **relocation** moves a held token
+from `x` to `q` when `(q,x) ∈ A`.  So held literals only move *backwards along arcs*, and the peel
+succeeds when the held set is a subset of `s₀`.
+
+Fixing the missing goal literal `λ = (v,b)` then has a clean description:
+
+* if `s₀ ⊨ λ`, nothing is needed (`P₀` may include `λ`): increment **0**;
+* if some producer `q` of `λ` is *held* when we want it, one deletion finishes: increment **1** —
+  this is m6's `C = 1` case, and it covers every `λ` produced by a goal literal;
+* otherwise a token must be brought to a producer `q` of `λ`: in the peel that is a **backward walk**
+  from a held literal to `q`, then one deletion.  So
+
+      increment(λ)  =  (length of a backward walk from the held set to a producer of λ)  +  1,
+
+  and the cascade of §48 add. 25 is exactly this walk, iterated when the walk needs a literal that
+  must itself be created first.
+
+**Why the walk should be simple.**  A backward walk revisiting a literal `l` is a closed walk in the
+literal digraph, i.e. a cycle of dependencies.  Following that cycle, every literal on it is deleted
+and then needs a producer *inside* the cycle; by the last-write order (§48 add. 19) each such
+dependency imposes a strict inequality on the times `ℓ_v` of last writes, and going once around the
+cycle alternates the direction of those inequalities — an all-negative cycle is impossible, and a
+mixed one forces a variable to be broken twice, i.e. to have two last writes, which is a
+contradiction.  Hence the backward walk can be taken **simple**: length `≤ 2n`, and
+
+      increment(λ)  ≤  2n + 1        for every λ with T−λ solvable,
+
+which is GR$_C$ with `C = 2` (a factor 2 below the measured requirement of 4 — so the construction is
+not tight but sufficient), giving `L ≤ 2n·|G| ≤ 2n²`.
+
+**What remains to check.**  (i) that the held set at the moment of the repair genuinely contains a
+literal from which `q` is backward-reachable — if not, the cascade lengthens, and one has to show it
+still terminates within `O(n)` (the case analysis is over the strongly connected components of the
+literal digraph: inside a component a backward walk visits each literal once; between components the
+order is acyclic);  (ii) that a relocation into a held variable is legal, i.e. that a hole is
+available — every deletion creates one, and there are `|G| − |P₀|` deletions if the peel is run in the
+right order.  These two are the remaining technical steps.
