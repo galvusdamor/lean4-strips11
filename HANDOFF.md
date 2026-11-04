@@ -7804,3 +7804,20 @@ that way.  The residual is now exactly:
   `|P₀| = |G|` a run is a single **hole walk** whose steps are hole-swaps or self-flips and whose
   every last departure must write a goal colour.  Also: the problem cannot be reduced to bounded
   goal size (`|G| = c` is polynomial, so Bylander's hardness must use growing `|G|`).
+
+### §48 addendum 9: the vernier is dead in the total-goal regime too (m2, accepted)
+
+* Vernier with a **total** goal (`|G| = n`) or near-total (`n−1`): worst-case length is exactly
+  `n²/2 + n/2 − 3 − 3(k−1)` — quadratic and *decreasing* in `k`; pinning the passing place does not
+  resurrect the pure-move cubic.  The partial-goal law `2k² − 2k + 2L + 1` is reproduced exactly.
+  Independent of §48's `ro/sec48` computation.  So the only known cubic mechanism is dead in both
+  the adversarial-goal and the clone-proof regimes.
+* **Necessary condition derived:** a superquadratic family must be **spawn-proof** — for every
+  in-arc `p → (v,c)` of a goal literal, `p` must be occupied whenever `v` is free, else a spawn into
+  the hole shortens the run.  This is the sharpest constraint on the negative side so far.
+* Order forcing has only two devices (precondition availability; last-write-wins), both pinning
+  consecutive phases to one shared variable, and two values let `s₀` match half the phases, so a
+  start-in-the-middle reordering halves any forced alternation (three explicit "double sacrifice"
+  gadgets, exact optima 3, 8, 9 versus designed 5, 10, 11).
+* No counterexample to "no mixed SCC ⇒ no repeated chain literal" in 20 037 instances (worst
+  chain length 5 at `n = 6`); the class stays a candidate third unconditional class, unproved.
