@@ -8193,3 +8193,29 @@ goal literal whose producers all read `¬G(u)`.
   is constant-factor with `C ≥ 3.8`.
 * Cross-checks: engine min-max walk `4n−16−2(−1)ⁿ` (`n = 6..14`), so `(W_C)` needs `C ≥ 4`; `P_n` is
   lap-free on 25 562 sampled instances.
+
+### §48 addendum 24: the deletion incremental bound GR_C — the cleanest reduction (m6, accepted)
+
+* **Lemma 1 (proved).**  Call a token a *parent* if it is the precondition token of a SPLIT.  Since
+  `#splits = |G| − |P₀| ≤ |G| − 1`, some final token is never a parent.  Deleting all steps of a
+  non-parent token `U` together with the SPLIT that bore it leaves a **legal** run of `T − λ` ending
+  exactly at `G∖{λ}` (`λ` = `U`'s final literal): preconditions are self-supplied, so nothing needed
+  `U`, and the configuration only loses assignments, so no step becomes illegal.
+* **Theorem 1.**  Every solvable `T` has `λ ∈ G` with `T − λ` solvable and `L(T−λ) ≤ L(T)`.  Hence a
+  deletion chain `G = G_k > … > G_0 = {}` with every `(s₀, G_i, A)` solvable.
+* **Theorem 2.**  If  **GR_C**:  `L(T) ≤ L(T−λ) + C·n`  for every `λ ∈ G` with `T−λ` solvable, then
+  `L ≤ C·n·|G| ≤ C·n²`.  So the whole question is one **deletion increment** bound.
+* **Lemma 2 (GR with `C = 1`).**  If a *goal* literal produces `λ` then `L(T) ≤ L(T−λ) + 1`
+  (re-derives the (+)-acyclic class).
+* **Exact data.**  `GR_4` holds at every level of complete worst-case chains: `P_n` worst step
+  `2.50…2.25·n` (`n = 6..12`); engine worst `3.12…2.75·n` (`L = 3..7`); 275 random tasks, no
+  violation, no negative gap, every goal deletion solvable.  The engine gap equals `2n+9` = m8's
+  single-defect distance `D₁`.
+* **Residual, precisely.**  Let `H` = actions joining two goal literals.  `H` nonempty ⇒ increment 1.
+  `H` empty ⇒ the producer of `λ` reads a *wrong-value* literal of another variable: free if that
+  variable is rewritten during the run, else a **sacrifice** (break, split, repair) whose only gap is
+  **routing one walk of length ≤ 2n inside an existing shortest run**.
+
+**Convergence of the four reductions.**  Φ-calculus ⇒ single defect (`D₁ = O(n)`); increment
+(`inc ≤ Cn`); per-phase laps (`≤ 2n` each); deletion chain (`GR_C`, `C ≈ 4`).  All four are the same
+local, marginal statement, and all four are supported by the exact data with a factor-2-to-3 slack.
