@@ -7845,3 +7845,28 @@ that way.  The residual is now exactly:
   The machine-checked acyclic/ranked class (`Strips11/Acyclic.lean`) is unaffected.
 * Obstructions: no monotone derivation-level potential; no constant per-pair charge (one fixed `u`
   supports up to `2n−7` writes of `w` in the engines); the use relation is cyclic.
+
+### §48 addendum 11: cloning capacity is |G|; total goals are the extremal regime (m3, accepted)
+
+* **Correction of a claim made in this session.**  In the token game the token count never decreases
+  and the final configuration is exactly `goalCfg`, so
+
+      #splits  =  |G| − |P₀|     EXACTLY,
+
+  and because `P₀` may be an arbitrarily small subset of `s₀`, the cloning capacity is `|G|`, **not**
+  the number of holes.  In particular "`|G| = n` ⇒ no move is possible (all variables occupied)" is
+  **false** — that reasoning applies to the forward state, not to a token-game configuration.  Full
+  goals (`|G| = n`) are the *maximum*-cloning regime and are exactly where the extremal families
+  live: `P_n` and the engine both have `|G| = n`, and `P_n` with a total goal has shortest plans
+  30 / 49 / 72 at `n = 6 / 8 / 10` (two independent BFS implementations agree).  Combined with
+  "fixed `|G| = c` ⇒ `O(n^c)`", a super-polynomial family must have growing `|G|` **and** defeat
+  `Θ(|G|)` clones.
+* **Peel formulation** (m3): plan length = shortest reverse sequence from `G` to a subset of `s₀`,
+  where a step is a DELETION of a needed literal with a present producer (reverse split; needs no
+  space, creates a hole) or a RELOCATION along a reverse edge into a hole; `#deletions = |G| − |P₀|`.
+  This is the cleanest reverse view: "only congestion matters" becomes a statement about holes in
+  the peel.
+* `r = 1` fails already at `n = 2`; `|P₀|` is essential and non-monotone (an `n = 6` task is
+  unsolvable at `|P₀| = 1`, has `L = 7` at `|P₀| = 2` and `L = 6` at `|P₀| = 3`), so no single-root
+  token tree suffices.  Audits (2·10⁵ random tasks each) find no counterexample to the twin-free
+  class or to the machine-checked acyclic class.
