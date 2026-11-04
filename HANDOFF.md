@@ -8084,3 +8084,25 @@ with `|walk_t| ≤ 2n + (detours of token t)`.  The open question is therefore *
 detours, and a detour is forced only by blocking — which is the same statement as `(W≤C)` of
 addendum 16.  What is gained here is that the **establishing** part of the plan is no longer part of
 the problem: it is `O(n)` once the negative-cycle count is bounded, and that count is bounded by `n`.
+
+### §48 addendum 20: the constant is ≥ 4; the surviving target is "laps ≤ C·#splits" (m5, accepted)
+
+* **Exact law (engine family, exhaustive over shortest runs).**  The minimum over all shortest runs of
+  the MAXIMUM token walk is exactly `4n−18` (n even) / `4n−14` (n odd) for every `6 ≤ n ≤ 14`
+  (6, 14, 14, 22, 22, 30, 30, 38, 38 against `L* = 16, 38, 41, 65, 70, 96, 103, 131, 140`).  So
+  `(W≤)` with `C = 2` is false for `9 ≤ n ≤ 14`, `minmax/n → 4`, and **any proof of `(W_C)` needs
+  `C ≥ 4`**.  This supersedes the "2 < C < 3" of addendum 17.  Mechanism: a rotor laps a 2–3-literal
+  hub cycle once per emission (average walk `0.72n`, max `2.7n` at `n = 11`).
+* **The 1-1 lap↔split charge is false.**  Least total revisits over 60 sampled optimal engine runs:
+  4, 14, 14, 24, 24, 34, 35 for `n = 6..12` against `#splits = n−2` — about **3.8 laps per split**
+  (the rotor cycle length).  Not injective — but constant-factor, so the surviving target is
+
+      (Y′)   total laps  ≤  C · #splits     (C ≈ 4;  #splits ≤ |G|)
+
+  which is `O(n)` and gives `L ≤ 2n|G| + Cn + |G| = O(n²)`.
+* **Peel identity** (proved, checked on 284 optimal runs, `s₀` normalised): `L = W + 2(#bad births) +
+  (#bad relocations) + (#hole travel) + (#harmless deletions)`, so `L ≤ 2n + 2(#bad births) +
+  (#hole steps)`: only bad births and hole travel can be large.
+* `P_n` is the opposite extreme (min-max walk 6, 8, 8, 9, 10 for `n = 4..8`, optimal runs with ZERO
+  revisits), so a proof must handle queue and rotor together — which a constant-factor lap-per-split
+  bound does.
