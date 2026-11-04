@@ -8484,3 +8484,26 @@ shelling), all on the same two families — the extremal instances are exactly t
 
 **The question, final form:**  `M = O(n)` (equivalently, on total goals, bounded one-coordinate
 sensitivity of the hypercube distance) ⟹ `L ≤ n·M = O(n²)` ⟹ NP-complete.
+
+### §48 addendum 35: (KE)_C — the cleanest sufficient statement; C = 3 gives L ≤ 3n² (m8, accepted)
+
+* **T1 must be existential** (refuted at `C = 4, 7`): engine set, `n = 14`, `s₀ = 0`, the 12-literal
+  goal and `λ = (2,1)`: `L(T) = 150`, `L(T−λ) = 47`, increment `103 = 7.36n`; true law `10n − O(1)`
+  (`21, 31, …, 103` for `n = 6..14`).
+* **(KE)_C — the headline target.**  With `e(X,λ)` = the token-game distance from configuration `X` to
+  configuration `X+λ`, the triangle inequality gives
+
+      L(T) ≤ L(T−λ) + e(G−λ, λ),
+
+  hence **(KE)_C :  min_{λ ∈ G} e(G−λ, λ) ≤ C·n  for every consistent `G`  ⟹  L ≤ C·n|G| ≤ C·n².**
+  No `s₀`, no solvability, no liveness bookkeeping — which removes the three sources of subtlety that
+  produced every wrong turn in addenda 16–34 (fixed-start artefacts, one-literal-away artefacts,
+  `D₁`-versus-`M`).
+* **Measured**: max `e` = `2n+3` (`P_n`), `2n+4` (engine), `2n+2..3` (random rings, `n ≤ 11`), `1.2n`
+  (random arc sets).  So **`C = 3` gives `L ≤ 3n²`**, better than the R2K estimate `8n²`.
+* **Supply-path lemma (proved).**  If a walk `p₀ → … → λ` exists with `p₀` held in `G−λ` and all inner
+  variables non-goal, then `e ≤ 2(n−|G|)+2`; the `k = 0` case is m6's increment-1 lemma.
+* **Remaining case** (now a single geometric situation): the supply walk meets a goal variable, which
+  must be evacuated and re-parked — *one rotation* (exact optimal run at `n = 8`: walks 7, 4, 7).
+  Crucially the worst (KE) case has **no congestion** (`|G| = 2` or `3`), so (KE) is a **distance**
+  statement, not a carousel statement: none of the congestion machinery is needed for it.
