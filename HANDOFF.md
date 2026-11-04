@@ -8106,3 +8106,37 @@ the problem: it is `O(n)` once the negative-cycle count is bounded, and that cou
 * `P_n` is the opposite extreme (min-max walk 6, 8, 8, 9, 10 for `n = 4..8`, optimal runs with ZERO
   revisits), so a proof must handle queue and rotor together — which a constant-factor lap-per-split
   bound does.
+
+### §48 addendum 21: the Φ-calculus and the single-defect frame — L ≤ n·D1 (m8, accepted)
+
+**The formulation that finally makes the problem local.**
+
+* **Plan view, no exclusion.**  States are total assignments (`2^n`); a step `(p,e)` with `x ⊨ p` sets
+  `var(e) := val(e)`.  Its BFS optima equal the token-game optima (verified), so `Φ(x) := ` the
+  number of goal variables whose value is wrong is well defined on states.
+* **Φ-calculus (proved).**  Every non-no-op step changes `Φ` by exactly `±1`.  Hence
+  `L = fixes + breaks + neutral` and
+
+      fixes  ≤  breaks + |dom G| − Φ(s₀),
+
+  so **only BREAKS need bounding** (steps that increase `Φ`).
+* **Improvement frame (proved).**  Let `I*(x)` be the minimal length of a *live-to-live* repair from
+  `x` to a live state with smaller `Φ`, and `M = max I*` over live `s₀`-reachable states.  Then
+
+      L ≤ Φ(s₀) · M ≤ n · M ,
+
+  so `M = O(n) ⇒ L = O(n²) ⇒ NP`.  `M` is **local**: a bound on repairing one defect.
+* **All quadratic cost is single-defect.**  The argmax of `M` always has `Φ = 1`, so `M = D₁`, the
+  single-defect repair distance.  Exact: `D₁ = 4n−1` (twisted cycle, `n = 6..11`), `2n+9` (engine,
+  `n = 6..14`), `≤ 1` (random).  **So the whole difficulty is: with exactly one wrong goal variable,
+  how long does a repair take?**
+* Defect-push lemma (proved); its obvious use fails — the push digraph is cyclic and dead on both
+  extremal families, yet defects are repairable (`P_6`: 1, 11, 13, 15, 21, 23).  Capped repairs: an
+  absolute constant suffices (cap 2 on twisted cycle and random, caps 2 and 3 fail on the engine,
+  cap 4 works).
+* New laws: engine worst goal `L = n²/2 + 5.5n − 25` over **all** goals (`n = 6..14`); chain length
+  `D` on the engine `4n−15` (odd) / `4n−19` (even) with one literal written `2n−7` times on a chain;
+  `P_n`: `D = 2n+2`, multiplicity 2.
+
+**The gap, final form:**  `D₁ = O(n)`, i.e. *with one wrong goal variable, a repair exists whose
+length is linear in n.*  Then `L ≤ n·D₁ = O(n²)` and STRIPS-1-1 is NP-complete.
