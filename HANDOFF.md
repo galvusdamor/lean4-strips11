@@ -7720,3 +7720,37 @@ on revisits/relocations in some shortest run.  Two sufficient conditions for NP 
   novelty-free interval; `c ≥ 2`; `(BA)` together with Theorem K would give `O(n⁶)` plans.  Random
   instances never show choice changes (`max BA = C₂ˡ = 0` on 900 tasks); 2644 sampled shortest runs
   and ~10⁶ annealed tasks show no alternation violations.
+
+### §48 addendum 6: the residual as a single number; Conjecture S (m2, accepted)
+
+* **Accounting identity** (m2): `length = #splits + Σ_tokens (visited literals + revisits)`, each
+  walk visiting at most `2n` literals, so for `k = |G|`
+
+      shortest plan  ≤  2nk + k + R*,      R* = minimal total literal-revisits over solving runs,
+
+  i.e. the question is exactly whether `R*` is polynomial.
+* **Sharpening:** let `r(T)` be the least `r` such that some solving run has every token visiting
+  every literal at most `r` times.  Then `shortest plan ≤ 2·r(T)·n·k + k`.
+
+      **Conjecture S:**  r(T) ≤ 2 for every solvable task   ⟹   plan ≤ 4n² + n   ⟹   NP.
+
+  Evidence: 483 205 solvable sparse random instances (`n ≤ 5`): `r = 1` for 471 658, `r = 2` for
+  11 547, never `≥ 3`; 1 876 instances at `n = 6`: none `≥ 3`; `P_n` has `r = 1` for `n = 4, 5, 6`.
+* **`r = 1` is FALSE** (explicit counterexample): `n = 2`, `s₀ = (1,0)`, goal `(1,1)`, actions
+  `v0=1→v0=0`, `v0=0→v1=1`, `v0=0→v0=1`, `v1=1→v1=0`; the shortest plan has length 3 and *every*
+  solving run revisits a literal (`v0` is sacrificed to arm the split and then restored).  So any
+  proof of Conjecture S needs `r = 2`.
+* **"All SPLITs first, then MOVEs" is not a normal form**: no such run solves `P_n`, `n = 4..9`
+  (shortest lengths 15, 19, 30, 35, 49, 56).
+
+### §48 close of the swarm
+
+Eight directions ran; all eight delivered rigorous partial results (recorded above).  Nothing in the
+swarm produced a super-polynomial shortest-plan family, and nothing produced a proof of polynomial
+plan length; five natural routes were refuted (matching potential, cyclic-order routing cost,
+first-entry pigeonhole, same-token choice changes, split-first normal form) and two notes lemmas
+were corrected (§19.2; the §25 alternation sketch).  The single open input of the whole programme is
+now expressible in one line:
+
+    ∃ poly p: every solvable n-variable task has a solving run with ≤ p(n) literal revisits
+    (equivalently r(T) ≤ p(n), equivalently plan length ≤ poly(n), equivalently STRIPS-1-1 ∈ NP).
