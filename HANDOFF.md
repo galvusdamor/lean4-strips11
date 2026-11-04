@@ -8140,3 +8140,30 @@ the problem: it is `O(n)` once the negative-cycle count is bounded, and that cou
 
 **The gap, final form:**  `D₁ = O(n)`, i.e. *with one wrong goal variable, a repair exists whose
 length is linear in n.*  Then `L ≤ n·D₁ = O(n²)` and STRIPS-1-1 is NP-complete.
+
+### §48 addendum 22: increments (OLE_C) — L ≤ Cn² from one marginal bound (m7, accepted)
+
+* **Spawn-tree projection lemma** (proved; 847 machine checks).  Tokens form a spawn forest; a token's
+  birth is the split that created it.  If `τ` is subtree-closed and `S` the final literals of `τ`,
+  deleting every token of `τ` (its birth split and all its steps) leaves a **valid** solving run of
+  `(T, G∖S)` of length `|ρ| − Σ_{t∈τ}|w_t| − #{splits in τ}`.  Hence a childless token ending at
+  `G(v)` gives
+
+      inc_G(v)  :=  L(T,G) − L(T,G−v)  ≥  |w_t| + [birth split].
+
+* **Monotonicity** (proved): `G ≤ G'` solvable ⇒ `L(T,G) ≤ L(T,G')`.
+* **Theorem (OLE_C).**  If `inc_G(v) ≤ C·n` for every solvable `(T,G)` and `v ∈ G`, then
+  **`L ≤ C·n²` for all solvable tasks** — apply the lemma to complete spawn trees, telescope the
+  increments and sum over the trees.  So `OLE_C` is a sufficient condition, it implies `(W≤C)`, and
+  it is the peel-view form of the residual.  *Positive producers are done*: `inc = 1` (306/306).
+* **Correction A (accepted).**  The "induction on `|G|`" is **not** refuted: the `27/41/64` of
+  addendum 16 are *fixed-start* distances, which by addendum 12 transfer to nothing.  The true
+  increments on that `P_n` are `13/17/21 = 2n+5/7/9`, at most `2n+3` over its worst-goal family.
+  Addendum 16's refutation stands only for the fixed-start form.
+* **Correction B.**  `(W≤C)` needs `C ≥ 3.26` (engine rotor walk exactly `4n−14`/`4n−18` up to
+  `n = 19`), so "2 < C < 3" (addendum 17) is too small.
+* **Dead end (witness).**  The two-phase peel (delete to one token per source SCC, then walk the
+  survivors home) fails on `P_6`.
+
+**Open item, now uniquely determined:** `OLE_C` for *negative* producers — the marginal cost of one
+goal literal whose producers all read `¬G(u)`.
