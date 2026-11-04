@@ -7754,3 +7754,30 @@ now expressible in one line:
 
     ∃ poly p: every solvable n-variable task has a solving run with ≤ p(n) literal revisits
     (equivalently r(T) ≤ p(n), equivalently plan length ≤ poly(n), equivalently STRIPS-1-1 ∈ NP).
+
+### §48 addendum 7: preconditions are self-supplied — the game is pebble motion (m8, accepted)
+
+**The structural fact that both swarms missed.**  In the token game the precondition of a step is
+always held by the token that takes the step: `TGStep.move` requires `P ⊨ a.pre` and produces
+`(P.clear a.pre.var).set a.eff`, so the token on `a.pre` is the actor; `TGStep.split` likewise acts
+on the token on the precondition.  Hence **no token ever supplies a precondition to another token**
+— tokens interact *only* by exclusion (occupying a variable).  Consequences:
+
+* the token game is **pebble motion on the literal digraph with anonymous tokens, twin exclusion and
+  duplication (splits)**; no "lock", "permission" or "hand-over" mechanism can exist — only
+  congestion can force long runs.  Any future proof should exploit this; any argument in §19–§47
+  that treats a token's position as a *permit* for another token's move is describing the
+  regression bookkeeping, not the game;
+* reversing a run turns SPLITs into DELETIONS that need a live in-neighbour, which is the right
+  notion of reversibility for these runs.
+
+**Conjecture S is false.**  Exact search (complete DFS over all shortest runs with per-token visit
+counts) on the engine family: at `n = 7` (`|G| = n`, `L = 38`) **no** shortest run has
+max per-(token, literal) visits `≤ 6`, the exact minimum being **7**; at `n = 9` (`L = 65`) none has
+`r ≤ 3`.  So the `r ≤ 2` form of Conjecture S (m2, evidence from random instances) is refuted by
+the extremal family; random instances never realise the structure.  The trivial per-walk bound is
+attained too (max per-token walk exactly `2n` at `n = 7`), so `L ≤ 2n|G| + |G|` cannot be improved
+that way.  The residual is now exactly:
+
+    bound each token's WALK LENGTH by poly(n) in some shortest run
+    (equivalently L ≤ poly(n); equivalently STRIPS-1-1 ∈ NP).
