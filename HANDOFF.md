@@ -8013,3 +8013,38 @@ false**: the correct statement can only be `(W≤C)`: *some* solving run has eve
 (no constant-per-literal bound), the constant does not.  What is measured: average walk
 `L/(#tokens·n) ≈ 0.95` and `L/(2n|G|) ≤ 0.475` on `P_n` (`n ≤ 10`), `0.2` on random instances, so `C`
 is probably between 2 and 3, but no instance proves a lower bound on `C`.
+
+### §48 addendum 18: signed producer dependencies — laps come from NEGATIVE CYCLES (m7, accepted)
+
+* **Producer lemma.**  If `s₀(v) ≠ G(v)` then some action has effect `(v, G(v))`.  Sign the
+  dependency `v → u` by whether that producer reads `G(u)` (**+**) or `¬G(u)` (**−**).
+  **If the (+) dependency digraph is acyclic, then `L ≤ |G| ≤ n`** — spawn the goal literals in a
+  topological order, no moves at all.  Sharpest unconditional class on the board.
+* **Negative cycles force the laps.**  If `k ≥ 2` goal variables satisfy "every producer of
+  `(v_i, G(v_i))` reads `¬G(v_{i+1})`" cyclically, then no run with literal-simple walks and no move
+  after reaching a goal can exist, since the final-placement times would give
+  `t_1 < … < t_k < t_1`.  **Laps are forced exactly by these negative cycles**, and the twisted
+  cycle is of exactly this type.  This unifies the two facts that sat side by side all session:
+  `P_n` is quadratic *and* is a negative cycle; the (+)-acyclic case is linear.
+* **The right conjecture.**  The number of passes a token must make is bounded by the negative-cycle
+  structure (at most `n` vertices), hence polynomially many passes: a compensation argument, since a
+  literal-simple walk has length ≤ `2n−1` and `#splits = n − |P₀| ≤ n−1`, so all-walks-simple gives
+  `L ≤ 2n²−1`.
+* Data: NF exists for most `P_n` variants (`n ≤ 5`) and 111/115 random solvable tasks (`n ≤ 5`),
+  never for the engine (`n = 6..9`); the engine is solvable only at `|P₀| = 2` (`n ≤ 11`), so
+  clone-budget arguments that fix `|P₀|` are invalid.
+
+### §48 final status (three swarms, 30+ reports judged)
+
+Not settled.  Machine-checked (`lean/`): Theorem A, the verifier, `inNP_of_polyPlans`, the
+acyclic/ranked class.  Proved on paper: the (+) -acyclic class `L ≤ n`, the rooted-goal class
+`L ≤ 3n−2`, the `g`-separated class of addendum 10, fixed goal size `O(n^c)`, SLP certificates, the
+peel, the write-count calculus, the support forest, the signed-dependency structure with negative
+cycles as the lap engine.  Refuted: `r ≤ 2`, `L ≤ 2n²`'s constant-2 walk form, all three "one route
+per token" normal forms, fixed-start lower bounds, ranks/weights/potentials, the matching potential,
+cyclic-order routing, first-entry pigeonholes, T6, §19.2, and the paper's constant.  The single open
+statement, in its sharpest form:
+
+    (W≤C)  some solving run has every token walk of length ≤ C·n   ⟹   L ≤ Cn²  ⟹  NP-complete,
+
+with C measured between 2 and 3.
