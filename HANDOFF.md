@@ -8048,3 +8048,39 @@ statement, in its sharpest form:
     (W≤C)  some solving run has every token walk of length ≤ C·n   ⟹   L ≤ Cn²  ⟹  NP-complete,
 
 with C measured between 2 and 3.
+
+### §48 addendum 19: the last-write order — establishing writes are O(n); only travel remains
+
+**Lemma (last-write order).**  Let `T` be solvable and let `π` be any solving plan.  For a goal
+variable `v` with `s₀(v) ≠ G(v)`, let `ℓ_v` be the time of the **last** write to `v` (it sets `v` to
+`G(v)`).  Look at the action used at `ℓ_v` and at its precondition `p`; `p` holds at time `ℓ_v − 1`.
+
+* If `p = (u, G(u))` for a goal variable `u`, then `u` already held its goal value before `ℓ_v`,
+  hence `ℓ_u < ℓ_v`   (a **positive** dependency points backwards in the last-write order);
+* if `p = (u, ¬G(u))`, then `u` did not hold its goal value at `ℓ_v − 1`, hence `ℓ_u > ℓ_v`
+  (a **negative** dependency points forwards).
+
+So the last-write order is a linear order in which every producer used at a last write has its sign
+determined: positive edges go backwards, negative edges forwards.  Consequently
+
+* an **all-negative cycle** of goal variables is impossible — this is exactly m7's obstruction
+  (`t₁ < … < t_k < t₁`), now derived from a single ordering statement;
+* if the goal-variable dependency digraph has **no all-negative cycle** (for the producers actually
+  used), then a run exists in which every goal variable is written **exactly once** to its goal value.
+
+**Consequence — the accounting splits cleanly.**  In a shortest run, the writes to goal variables
+that *establish* their final values are `≤ |G| + #(extra placements)`, and each negative cycle forces
+at least one extra placement while one extra placement per cycle breaks it (go around the cycle: write
+`v₁`, …, `v_k`, then disturb and re-write `v₁`).  Since the dependency digraph has at most `n`
+vertices, its cyclomatic number is `≤ n−1`, so
+
+    #establishing writes  ≤  |G| + (#negative cycles)  ≤  2n,
+
+and **every remaining step is travel** (a move to a different variable, or a split).  Hence
+
+    L  ≤  2n  +  Σ_tokens |walk_t|,
+
+with `|walk_t| ≤ 2n + (detours of token t)`.  The open question is therefore *purely* the number of
+detours, and a detour is forced only by blocking — which is the same statement as `(W≤C)` of
+addendum 16.  What is gained here is that the **establishing** part of the plan is no longer part of
+the problem: it is `O(n)` once the negative-cycle count is bounded, and that count is bounded by `n`.
