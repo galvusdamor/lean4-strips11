@@ -8434,3 +8434,25 @@ shelling), all on the same two families — the extremal instances are exactly t
 * Proved phase-local lemmas (first real ones): the witness lemma (a token's return to a literal forces
   another token onto that variable in between); a 0-hole phase is at most `n` flips (flips are
   independent); a 1-hole phase with a simple hole walk has at most `3n` moves.
+
+### §48 addendum 33: the increment is bounded below by the Hamming-1 eccentricity H (m3, accepted)
+
+* **GR_C needs `C ≥ 4.834`** (and `≥5` at `n = 7`), certified twice (plan-view `2^n` BFS and
+  token-game `3^n` multi-source BFS, identical): `W6`: `n = 6`, `s₀ = 0`, total goal `(0,0,0,0,0,1)`,
+  `λ = (5,1)`, 16 actions — `L(T) = 29`, `L(T−λ) = 0`, increment `29 = 4.83n`; `W7`: `n = 7`,
+  `G = (0,1,0,0,0,0,0)`, `λ = (1,1)`, `L = 35 = 5n`.
+* **My routing "reason" is dead too**: a *simple* backward walk has length `≤ 2n−1`, hence would give
+  increment `≤ 2n`; an increment of 29 at `n = 6` (where `2n−1 = 11`) certifies that the cascade
+  **does revisit a literal**.  The counterexample I asked for exists.
+* **The decisive positive step — the right quantity.**  A goal one literal away from `s₀` has
+  `L(T−λ) = 0`, so its increment equals `L(T)`.  Hence every increment is bounded below by the
+
+      **Hamming-1 eccentricity**   H(A) = max over s₀ and v of dist(s₀ → s₀ with v flipped),
+
+  and GR_C follows from `H ≤ Cn`.  Exact `H` for the twisted cycle (`n = 3..10`):
+  `5, 13, 17, 23, 27, 31, 35, 39 = 3.90n` — **linear**; annealed arc sets give `4.4–5.2n`.  So the
+  target is now a single canonical quantity: *flipping one variable of a reachable state costs
+  `O(n)`*.
+* Also certified: literal-simple token walks are impossible (engine `n = 6,7`, any length); "at most
+  one break per variable" is false (engine `n = 9` has 29 breaks); longer runs do not lower the
+  min-max walk (`n ≤ 8`); and `L = Φ + 2(#breaks) + #neutral`.
