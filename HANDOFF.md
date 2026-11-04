@@ -7781,3 +7781,26 @@ that way.  The residual is now exactly:
 
     bound each token's WALK LENGTH by poly(n) in some shortest run
     (equivalently L ≤ poly(n); equivalently STRIPS-1-1 ∈ NP).
+
+### §48 addendum 8: exact single-hole law; the rank route is closed (m1, accepted)
+
+* **Exact law** (exhaustive over all `3^n` configurations, `n ≤ 13`).  On the twisted cycle `P_n` in
+  the single-hole regime (`|G| = n−1`, start any `n−1` tokens of `0ⁿ`, spawns allowed, goal ranging
+  over **all** `(n−1)`-literal configurations) the worst-case shortest plan length is
+
+      2n² − 6   with the chord,        2n² − 3n   without the chord.
+
+  Exactly quadratic; cloning is reachable and never helps.  So this geometry cannot give a
+  superquadratic family, and any such family must force `r ≥ 3` (multiple revisits) — consistent
+  with the refutation of `r ≤ 2` on the engine (§48 addendum 7).  For comparison, the vernier
+  carousel saturates at only `≈ 1.5n²` (§48 experiments, `ro/sec48/`).
+* **The rank/dual route is closed.**  "distance = max over 1-Lipschitz ranks" is a tautology (a
+  complete family of polynomially bounded ranks exists iff the distance is polynomially bounded),
+  and per-literal additive ranks `ρ(C) = Σ_{l∈C} w(l)` certify at most `min{w(l) : l true in s₀} ≤ 2n`
+  because the token game may start from a **single** literal; on the single-hole twisted cycle the
+  truth is `2n²−6`, so the gap is `Θ(n²)`.  Length is carried by **collisions**, not by weights —
+  the same message as the pebble-motion reading.
+* Single-hole bookkeeping: `#tokens` is non-decreasing and `#spawns = |G| − |P₀|`, so with
+  `|P₀| = |G|` a run is a single **hole walk** whose steps are hole-swaps or self-flips and whose
+  every last departure must write a goal colour.  Also: the problem cannot be reduced to bounded
+  goal size (`|G| = c` is polynomial, so Bylander's hardness must use growing `|G|`).
