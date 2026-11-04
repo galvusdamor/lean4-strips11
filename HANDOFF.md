@@ -8636,3 +8636,21 @@ mechanism attached to it (`≈4` waves plus a tail).
 **GR_C, final localisation:** `inc ≤ 1` always, except in the trap configuration (no flip arc for `v`,
 all producers of `λ` false in `t`), where it costs one circulation of a closed trap SCC per
 source-consuming goal variable.
+
+### §48 addendum 41: the residual is EXISTENTIAL (total levels are free); Lean updated (m2, accepted)
+
+* **The total levels of the deletion chain are free** (m2, proved): for a total goal `t` with `d(t) = D > 0`
+  let `w` be the variable written by the last action of a shortest plan; the penultimate state is `t^w`,
+  so deleting the goal literal `(w, t_w)` leaves `L = D−1` and increment exactly **1**.  Hence a
+  polynomial increment bound is needed only at `|G| ≤ n−1`, and the total-goal witnesses (`6.15n`,
+  `8.14n`) obstruct only the *universal* form of GR_C, which is stronger than the chain needs.
+  Certified: engine at `n = 7,8,9` and `P_n` at `n = 6,7,8` have `max over total t of min_λ inc ∈ {0,1}`.
+* **Correct hypothesis (formalised):**  `GR C := ∀ solvable T, ∃ l ∈ T.goal, minLen T ≤ minLen (T−l) + C·n`
+  — the *existential* form.  `lean/Strips11/Residual.lean` was rewritten accordingly (strong induction
+  on `|goal|`); `minLen_le_of_GR`, `polyPlans_of_GR`, `inNP_of_GR` all still machine-check without
+  `sorry` (standard axioms only).
+* The e-route is closed with three witnesses (including a 4-variable 2-action acyclic task with
+  `L(T) = 2`, `L(T−λ) = 1`, `e = ∞` for both `λ`), and even where finite it is weak (`min e = 32` with
+  max increment 5 at an annealed `n = 6` instance).  Structure of an add-run (exactly one split, not
+  necessarily last): `e(X,λ) = 1 + min_{(Y,e)} [mv(X,Y) + mv(Y+e, X+λ)]`, two pebble-motion phases,
+  giving `e ≤ 6n` for `|G| = 2`.

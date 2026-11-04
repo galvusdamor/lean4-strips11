@@ -83,48 +83,53 @@ theorem minLen_restrict_le {T : Task (Fin n)} (hT : T.Solvable) (l : Lit (Fin n)
   have h1 : minLen (restrictTask T l) ≤ π.length := minLen_le (restrict_solves hπ)
   omega
 
-/-- **The residual hypothesis.**  Deleting one goal literal shortens a shortest plan by at most
-`C * n`.  This is the statement the four reductions of the session arrive at; every computed
-instance satisfies it with `C = 7` (`10n − O(1)` increments are the worst known). -/
+/-- **The residual hypothesis (existential form).**  Every solvable task has *some* goal literal
+whose deletion shortens a shortest plan by at most `C * n`.  This is the form the mathematics needs:
+at a total goal the increment is always `1` (delete the variable written by the last action of a
+shortest plan), and the large increments live only at partial goals, where some literal is cheap. -/
 def GR (C : ℕ) : Prop :=
-  ∀ (n : ℕ) (T : Task (Fin n)) (l : Lit (Fin n)), l ∈ T.goal → T.Solvable →
-    minLen T ≤ minLen (restrictTask T l) + C * n
+  ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable →
+    ∃ l ∈ T.goal, minLen T ≤ minLen (restrictTask T l) + C * n
 
-/-- **The deletion chain.**  A shortest plan is at most `C * n` longer per goal literal, and there
-are at most `|goal|` literals, so `minLen T ≤ C * n * |goal|`. -/
-theorem minLen_le_of_GR (C : ℕ) (hGR : GR C) (n : ℕ) (T : Task (Fin n)) :
-    minLen T ≤ C * n * T.goal.card := by
-  suffices H : ∀ (S : Finset (Lit (Fin n))) (T : Task (Fin n)), T.goal = S →
-      minLen T ≤ C * n * S.card from H T.goal T rfl
-  intro S
-  induction S using Finset.induction with
-  | empty =>
-      intro T hT
-      by_cases hsol : T.Solvable
+/-- **The deletion chain.**  A shortest plan is at most `C * n` longer per removed goal literal, and
+there are at most `|goal|` literals, so `minLen T ≤ C * n * |goal|`. -/
+theorem minLen_le_of_GR (C : ℕ) (hGR : GR C) (n : ℕ) :
+    ∀ (k : ℕ) (T : Task (Fin n)), T.goal.card = k → minLen T ≤ C * n * T.goal.card := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro T hk
+    by_cases hsol : T.Solvable
+    · by_cases hemp : T.goal = ∅
       · have h0 : T.Solves [] := by
           refine ⟨trivial, ?_⟩
-          intro x hx
-          rw [hT] at hx
-          exact absurd hx (by simp)
-        have := minLen_le h0
-        simpa using this
-      · rw [minLen_eq_zero_of_not_solvable hsol]
+          intro l hl
+          rw [hemp] at hl
+          exact absurd hl (by simp)
+        have h1 : minLen T ≤ 0 := by simpa using minLen_le h0
+        rw [hemp]
         simp
-  | insert a s ha ih =>
-      intro T hT
-      by_cases hsol : T.Solvable
-      · have hmem : a ∈ T.goal := by rw [hT]; exact Finset.mem_insert_self a s
-        have hstep : minLen T ≤ minLen (restrictTask T a) + C * n := hGR n T a hmem hsol
-        have hgoal : (restrictTask T a).goal = s := by
-          simp only [restrictTask, hT, Finset.erase_insert ha]
-        have hih := ih (restrictTask T a) hgoal
-        have hcard : (insert a s).card = s.card + 1 := by
-          simp [Finset.card_insert_of_notMem, ha]
-        rw [hcard]
-        have : C * n * (s.card + 1) = C * n * s.card + C * n := by ring
         omega
-      · rw [minLen_eq_zero_of_not_solvable hsol]
-        simp
+      · obtain ⟨l, hl, hstep⟩ := hGR n T hsol
+        have hcardeq : (restrictTask T l).goal.card = T.goal.card - 1 := by
+          show (T.goal.erase l).card = T.goal.card - 1
+          rw [Finset.card_erase_of_mem hl]
+        have hpos : 1 ≤ T.goal.card := Finset.card_pos.mpr ⟨l, hl⟩
+        have hlt : (restrictTask T l).goal.card < k := by omega
+        have hT' : (restrictTask T l).Solvable := by
+          obtain ⟨π, hπ, _⟩ := minLen_spec hsol
+          exact ⟨π, restrict_solves hπ⟩
+        have hih := ih _ hlt (restrictTask T l) rfl
+        have hexp : C * n * T.goal.card = C * n * ((restrictTask T l).goal.card + 1) := by
+          rw [hcardeq]
+          have hone : T.goal.card - 1 + 1 = T.goal.card := by omega
+          rw [hone]
+        calc minLen T ≤ minLen (restrictTask T l) + C * n := hstep
+          _ ≤ C * n * (restrictTask T l).goal.card + C * n := by linarith
+          _ = C * n * ((restrictTask T l).goal.card + 1) := by ring
+          _ = C * n * T.goal.card := hexp.symm
+    · rw [minLen_eq_zero_of_not_solvable hsol]
+      simp
 
 /-- A consistent goal has at most `n` literals. -/
 theorem goal_card_le_of_consistent (T : Task (Fin n))
@@ -147,7 +152,7 @@ theorem polyPlans_of_GR (C : ℕ) (hGR : GR C) : PolyPlans := by
       _ ≤ C * (m + 1) ^ 2 := Nat.mul_le_mul_left C h1
   · obtain ⟨π, hπ, hlen⟩ := minLen_spec hT
     refine ⟨π, hπ, ?_⟩
-    have h1 : minLen T ≤ C * n * T.goal.card := minLen_le_of_GR C hGR n T
+    have h1 : minLen T ≤ C * n * T.goal.card := minLen_le_of_GR C hGR n T.goal.card T rfl
     have hcons : ∀ l ∈ T.goal, ∀ l' ∈ T.goal, l.var = l'.var → l = l' := by
       intro l hl l' hl' h
       obtain ⟨σ, hσ, _⟩ := minLen_spec hT
