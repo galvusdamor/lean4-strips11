@@ -7638,3 +7638,21 @@ machine-checked or proved on paper (acyclic literal digraphs: `2n²`; fixed goal
 plus `|G| = 1`: `2n+1` as the case `c = 1`), and the open question is exactly a polynomial bound
 on revisits/relocations in some shortest run.  Two sufficient conditions for NP are on the table:
 `PolyPlans` (formalised) and poly-size SLP certificates (Lemma B; formalisation not yet done).
+
+### §48 addendum 2: two relaxation routes are dead (m5, accepted)
+
+* The **matching potential** `Φ(C,G)` = min over bijections of the summed shortest-path distances
+  in the literal digraph is a correct lower bound but admits **no descent step**: an `n = 3`
+  instance has `Φ = 3`, its unique legal move raises `Φ` to 5, and its shortest run has length 6
+  (a token must lap the cycle `{0,5,3}` so that another token can pass).  Exhaustive `n = 2`
+  testing (all digraphs, 57344 solvable pairs) shows no violation, so small-`n` experiments are
+  misleading here; and an `n = 4` instance with `Φ = 2`, optimum 12, has no configuration at
+  distance ≤ 10 with `Φ < 2`, so no bounded-lookahead repair exists.
+* The **cyclic-order-preserving routing cost** `A` is also unachievable, and off by `Θ(n²)` already
+  on one directed cycle (`n = 4`: `A = 4`, optimum 20; worst excess `2n(k−1)`).
+* **Configuration-pair diameters are not lower bounds** for the instance diameter: the no-split
+  ring has diameter `(3k−1)n − k²` (i.e. `2n² − 2n − 1` at `k = n−1`), while the worst *instance*
+  over start subsets is only `≈ n²/2` (the `P_n` eccentricities).
+* The right bookkeeping is per variable: `length = Σ_a N(a)` (`N(a)` = entries into variable `a`),
+  and in `P_n` `max_a N(a) = n+1` with no token visiting a literal more than twice.  Laps are
+  always witnessed by cross-traffic.
