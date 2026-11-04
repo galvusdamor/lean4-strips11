@@ -8369,3 +8369,26 @@ from `T1`); measured `D₁ ≥ 4n−3` on the twisted cycle, hill-climbing caps 
 * **Status of the route**: `GR_C` survives with `C ≥ 10` (not 4), increments are linear on every
   family tested (slopes 4 and 10), so "`GR_C` fails for every `C`" looks closed; no *simple-walk*
   proof of `GR_C` can exist.  Largest certified `L` is still the engine's `n²/2 + 5.5n − 25`.
+
+### §48 addendum 30: shelling (fix each variable once) is dead on the extremal families (m4, accepted)
+
+* **Shelling normal form = the (+)-acyclic class, and it fails exactly where it matters.**  Fixing each
+  goal variable once along a shortest derivation path in the literal digraph, never rewriting a fixed
+  variable (cost ≤ `2n` each), is *exactly* the (+)-acyclic class of addendum 18 — so it never exceeds
+  `L ≤ n`.  Exhaustively over **all** `|G|!` orders there is **no** shelling run on the engine at
+  `n = 7, 8` (`L* = 38, 41`) nor on `P_5, P_6, P_7` (`L* = 19, 30, 35`), while 24/24 solvable random
+  tasks at `n = 7` admit one.  So on precisely the extremal families **every plan must rewrite correct
+  variables**, and bounded re-breaks do not rescue it: one variable is written `4n−13` times in every
+  sampled shortest engine run.
+* Retraction (self): token walks are **not** a free path cover — occupancy pins the labelling.
+* Cross-checks (independent code, matching the board): `L = Σ_v D_v + laps − |P₀|` (0 violations);
+  `D₁ = 2n+9` on the engine's own chain, `4n−1` on the twisted cycle, and `D₁` is *two chases* (a
+  chase to `(v,G(v))` costs ≤ `2n−1` but breaks other goal variables); engine
+  `L* = n²/2 + 5.5n − 25`, max writes to one variable = max walk = longest first-reader chain
+  `= 4n−13`, laps `6n−26`; `P_n` task `L = 30, 35, 49, 56, 72, 81, 99, 110` (`n = 6..13`), laps `O(1)`.
+* **Residual in plainest form**: `L = Σ_v m_v`, so the theorem is `Σ_v m_v ≤ Cn²`; the quadratic term
+  is essential travel on `P_n` and `4n−13` rewrites of a single variable on the engine.
+
+**Four normal forms are now refuted** (contiguous walk; one route per token; walk-once-then-park;
+shelling), all on the same two families — the extremal instances are exactly those where every
+"fix it once" strategy fails, which is why the quadratic term survives.
