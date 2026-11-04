@@ -38,6 +38,29 @@ other certificate scheme could exist), so the honest statement is the trichotomy
 `Strips11/Main.lean`.  `not_polyPlans_of_not_inNP` records that a proof of non-membership in
 NP would refute the small-solution hypothesis.
 
+## The answer this formalises
+
+Unconditionally: plan existence is NP-hard (Bylander 1994) and lies in PSPACE, and
+
+    STRIPS-1-1 is in NP  <=  every solvable n-variable task has a plan of length <= p(n)   (PolyPlans)
+
+with `p` a polynomial; the formal proof is `inNP_of_polyPlans`, the verifier is `verify`
+(correct, work <= (|pi|+1)(2n+2)).  Two further sufficient conditions are known on paper: poly-size
+SLP certificates (the summary monoid of Lemma B checks a compressed plan in O(s n)), and the
+token-game reduction of Theorem A, in which length = first visits + revisits, first visits <= n+3m
+with m the number of non-flip steps, so a polynomial bound on revisits/relocations suffices.
+
+Unconditional polynomial classes that are proved here:
+
+* acyclic (ranked) literal digraphs: plans <= 2n^2  (`exists_plan_length_le_two_n_sq`);
+* in particular any task whose actions strictly decrease a rank bounded by 2n.
+
+Proved on paper (not yet formalised): fixed goal size `|G| = c` gives plans `O(n^c)`
+(counting configurations with at most `c` tokens), in particular `|G| = 1` gives `2n+1`.
+
+Not decided: whether `PolyPlans` holds, and whether plan existence is NP-complete or
+PSPACE-hard.  `Strips11/Main.lean` records the trichotomy and the contrapositive.
+
 ## Checking
 
 ```sh
