@@ -8507,3 +8507,43 @@ sensitivity of the hypercube distance) ⟹ `L ≤ n·M = O(n²)` ⟹ NP-complete
   must be evacuated and re-parked — *one rotation* (exact optimal run at `n = 8`: walks 7, 4, 7).
   Crucially the worst (KE) case has **no congestion** (`|G| = 2` or `3`), so (KE) is a **distance**
   statement, not a carousel statement: none of the congestion machinery is needed for it.
+
+### §48 addendum 36: the exact residual — a minimiser must reach G in Cn (m5, accepted)
+
+* **GR_C needs `C ≥ 6.15`** (now *proved*, not just searched): for any arc set `A`, state `y` and variable
+  `v` with `x = y` with `v` flipped reachable from `y`, the task `T = (y, full goal x, A)` has
+  `L(T) = d(y,x)`, and with `λ = (v, x_v)` we get `L(T−λ) = 0`, so `inc = d(y,x)` exactly.  Explicit
+  witnesses (two independent BFS): increments `29, 35, 43, 49, 51, 55, 55, 57` for `n = 5..12`.  At
+  `n = 7` the increment is `43 > 6n = 42`, so `GR_6`, `GR_4`, `GR_2` and the `C = 2` routing bound are
+  all false.  With m8's existential correction and m3's Hamming-1 lower bound, the constant is pinned:
+  `6.14 ≤ C`, measured `5.8–6.14` up to `n = 12`.
+* **"One flip repairs the defect" is false**: a certified `n = 5` task has increment 4 while the largest
+  finite single-flip distance is 3 (the minimiser's flip-neighbour is unreachable).  So the Hamming-1
+  eccentricity is a *lower* bound for the increments, not a description of them.
+* **The exact residual (Lemma 2, proved).**  `inc ≤ min{ d(y*, z) : z ⊨ G }`, where `y*` minimises the
+  distance over `G−λ`.  Sufficient for GR_C but **not** equivalent (certified: increment 1 while that
+  repair distance is 3).  So the obligation is:
+
+      **a state minimal for some `G−λ` must reach `G` within `C·n`.**
+
+  This quantifies over one state and one configuration, with no scheduling, no liveness and no
+  bookkeeping — the cleanest statement of the gap in the whole session.
+* New records: `L = 44` at `n = 7`, `L = 51` at `n = 8`; twisted-cycle single-flip distance `4n−3`
+  (`n = 3..14`).  No proof of `inc ≤ Cn` and no superlinear family (ratios 5.8–6.14, search-limited).
+
+### §48 close of swarm 4 (smw2baeky): the residue in one sentence
+
+Four swarms, ~50 judged reports.  The question remains open, and the record now reads:
+
+    define d = the token-game distance; for a consistent goal set G and λ ∈ G let y* minimise d(·,G−λ)
+    over configurations agreeing with G−λ.  Then  L ≤ C n |G| ≤ C n²  follows from
+
+        (R)   d(y*, G) ≤ C n   for every such G, λ,
+
+    with C ≥ 6.15 necessary and C ≈ 6 both necessary and measured.  (Equivalently, the distance
+    function on the cube has bounded one-coordinate sensitivity.)
+
+Everything else is done: Theorem A, the verifier and `PolyPlans ⇒ InNP` are machine-checked; the
+reductions (deletion chain, Φ-calculus, visit identity, visit/Hamming-1 bounds, supply-path lemma)
+are proved; the constants are pinned from below; and four normal forms, twelve certification routes
+and the extend-frame are refuted with witnesses.
