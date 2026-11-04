@@ -1,0 +1,7539 @@
+# Handoff: the complexity of STRIPS-1-1, via a token game (state 2026-10-26)
+
+This file is self-contained.  It records an idea and its current state so that another agent
+can continue the work.  The scripts in this folder reproduce every computational claim.  Checks
+run in minutes; the adversarial searches take a time budget argument (5–30 min were used).
+
+**Working rule.**  Keep experiments short (a few minutes at most) and say what is running.  The
+user dislikes long silent runs.  Use at most 4 CPU cores (user limit, latest 2026-10-26): queue further searches.
+
+**Status summary (2026-10-24, extended 2026-10-26).**  Still open whether STRIPS-1-1 is in NP.  Known lengths are
+quadratic: P_n of Edelkamp–Jonsson (§16), and the engine family n²/2 + 5.5n − 25 (§16).
+* *Proved:*
+  * Theorems A, C′, D (token game, private tracks, goal reduction; §1, §12, §14).
+  * Theorem E: cycle-MX runs ≤ (2k − 1)·M, via marked graphs (§19).
+  * Theorem F: any MX run ≤ (#new moves + 1)·(M + 1)·(2k − 1)·M, so MX is polynomial unless
+    tokens change their choice at shared branching states super-polynomially often (§21).
+  * Window-deletion lemma (§20).
+  * **Theorem G**: in *any* instance, a shortest plan is polynomial unless (I) choice changes
+    (a token leaving a branching literal differently than last time) or (II) carousel segments
+    (tokens chasing each other around a shared cycle within one phase) are super-polynomial
+    (§22).  Every other mechanism is provably polynomial.
+* *Conjectured, heavily tested:*
+  * MX first/last lemma: ≈ 10⁹ adversarial instances, k = 2..7 (random, seeded, choice- and
+    slack-targeted), 0 violations; tightest case has exactly one witness (§18, §20).
+  * Read-once toggle systems ≤ k² − k + 1 (exhaustive for k ≤ 6; §17).
+  * Phase hypothesis, ≤ 3 visits per token, literal and phase (§20).  Choice changes ≤ 3 per
+    (token, literal) and phase; at most 4 in MX under a choice-maximising adversary (§22).
+  * Carousels: single rings never needed a full lap; two rings with cross twins needed at most
+    1 lap, except one instance with 2 laps (≈ 1.3 laps per token: the rings mesh like gears).
+    No growth with ring size was found, and meshed rings rotate 1 : 1 (§22).
+    But pure-move carousels can need Θ(k) laps per token (vernier, (2L+1)((k−1)²+1) moves);
+    in STRIPS-1-1 the same instance is solved by cloning in near-linear length (§23).
+* **New (2026-10-25, §24):** the cheats are now a theorem.  *Clone lemma:* a token that has made
+  more moves since its last split than the length of some clear path from another token to it
+  can be replaced by a clone, so shortest runs never do this.  *Theorem H:* all but 4n² moves of a
+  shortest run are made by *isolated* tokens (no other token has a clear path to them).
+  Consequences:
+  * (II) reduces to carousels of isolated tokens.  Two isolated rings are provably rigid (their
+    interleaving never changes), and isolated carousels need < 1 lap per token in all searches
+    and exhaustively for two rings with N ≤ 9 (vs. 2–3 laps and Θ(k) for the vernier without
+    isolation).
+  * (I) is local: in ≈ 6·10⁷ choice-change windows the first-departure witness is always made by
+    the changing token or by the partner of its state.  This local lemma would also give MX ∈ NP.
+* **New (2026-10-26, §25): the carousel obstruction (II) is solved; only choice remains.**
+  * *Convoy lemma (proved):* in a shortest TG run, consecutive entries into a variable always go
+    to opposite literals.  The proof uses the split and omission cheats.  It generalises MX's
+    twin alternation to all of STRIPS-1-1.
+  * *Theorem I′ + convoy lemma (proved):* every segment in which the moving tokens circle
+    pairwise disjoint simple cycles is a run of a marked graph, so it has < 4n² moves.  No
+    isolation is needed, and any number of tokens per cycle is allowed.
+  * **Theorem K (proved):** every shortest plan has length ≤ poly(n)·(1 + C₂ˡ), where C₂ˡ counts
+    *literal-level choice changes* (a departure from a literal to a different successor than the
+    previous departure from it, by any token).  **STRIPS-1-1 ∈ NP iff (essentially) C₂ˡ is
+    polynomial in some shortest plan.**
+  * Remaining, two kinds of literal-level choice changes:
+    * by the same token: obstruction (I), with the local first-departure lemma as the candidate
+      bound.  It now holds on ≈ 2.7·10⁸ windows of random shortest runs, k ≤ 8.
+    * between different tokens (routing alternation where cycles overlap): these need no novelty
+      at all.  They are linear on the engine family.  A counting argument is needed.
+  * Measured on the known long families: P_n has C₂ˡ ≤ 1 and 0 convoys; the engine family has
+    C₂ˡ = 52 … 112 (linear) and 0 convoys.
+  * The "isolated carousel" route of §24 is superseded.  Its isolated-only model was too strong
+    (laps grow there), and it lacked the split cheat.
+* *(Historical) obstruction:* carousels defeated every first/last charging argument (§18).  They
+  are now handled by the convoy lemma and marked graphs (§25).  In every known long plan the
+  quadratic term is carried by first departures (travel); choice changes are linear (§22, §25).
+
+---
+
+## 0. Problem
+
+**STRIPS-1-1** (Bylander 1994; Edelkamp, Fink, Gregor, Jonsson, Nebel, arXiv 2602.08708).
+
+* `n` Boolean variables.
+* A *literal* is a pair `(x, b)` with `b ∈ {0,1}`.  We write `x` for `(x,1)` and `¬x` for
+  `(x,0)`.
+* An action `p → e` has **one literal precondition `p` and one literal effect `e`.  Both may be
+  negative.**  All four sign combinations are allowed.  Normally `var(p) ≠ var(e)`.  The one
+  exception is the self-flip `¬x → x` (or `x → ¬x`).  The action `x → x` is useless.
+* Initial state `s_I` (total).  The goal `G` is a consistent literal set: total in Edelkamp et
+  al., partial in Bylander's PLANSAT.  Everything below works for both.
+* Question: is plan existence in NP?
+  * NP-hardness is known (Bylander).
+  * Edelkamp et al. conjecture the *small solution hypothesis* (shortest plans have polynomial
+    length) and support it with SAT experiments up to `n = 7`.
+  * Bylander showed that one precondition with unboundedly many effects is PSPACE-complete.
+* The user's goal: find **solvability certificates that are not plans**.  These would exploit the
+  specific structure of these plans, e.g. through placeholders for repeated subplans.  The user
+  also asked whether STRIPS-1+-2 (one *positive* precondition, two effects) could be Σ₂ᵖ-hard.
+
+---
+
+## 1. Theorem A: STRIPS-1-1 is a token game (proved, tested)
+
+### Regression
+
+For a consistent literal set `R` and an action `a = p → e` with `e ∈ R`:
+
+    regress(R, a) = (R \ {e}) ∪ {p},   defined iff the result is consistent (¬p ∉ R \ {e}).
+
+* If `¬e ∈ R`, the action is impossible here.
+* If `var(e) ∉ var(R)`, the action is irrelevant.  Deleting an irrelevant action keeps a plan
+  valid, because regression is monotone: if `R₁ ⊆ R₂`, then whenever `R₂` regresses to a
+  consistent set, `R₁` regresses to a consistent subset of it.
+* So a shortest plan consists of relevant steps only.  Its regression sets `R_t` satisfy
+  `R_m = G`, `R_0 ⊆ s_I`, and `R_t = regress(R_{t+1}, a_t)`.
+
+### The game TG (forward reading of the regression sets)
+
+* **Configuration:** a consistent literal set `P` (the "pending" literals).  Picture it as a
+  token on literal `l` for each `l ∈ P`, so each variable holds at most one token, on one of its
+  two literals.
+* **Start:** any `P₀ ⊆ s_I`, chosen freely.  **End:** `P = G` exactly.
+* **Step with action `p → e`, `p ∈ P`:**
+  * **move:** `P' = (P \ {p}) ∪ {e}`, which requires `var(e)` to be free in `P \ {p}`.  This
+    includes self-flips.
+  * **split:** `P' = P ∪ {e}`, which requires `var(e)` to be free in `P`.
+
+**Theorem A.**  `s_I` reaches `G` iff TG reaches `G`, and the shortest lengths are equal.
+* Plan ⇒ TG: drop the irrelevant steps; the regression sets form a TG run.
+* TG ⇒ plan: each TG step is an applicable action, because `p ∈ P_t` is true at that time.
+  Variables that are not pending never matter.
+
+Negative literals are not special anywhere.  A token on `¬x` occupies `x` exactly as a token on
+`x` does; this is **twin exclusion**.
+
+**Test:** `tg.py`.  It draws random actions with independent random polarities for the
+precondition and the effect, plus self-flips; `n ≤ 6`; full and partial goals.  Run
+`python3 tg.py <seed>` (3000 instances, 0 mismatches, for seeds 1 and 2).
+
+### Immediate facts
+
+* **Tokens never disappear.**  `|P|` never decreases.  There are at most `|G| − |P₀| ≤ n` splits,
+  so a run is at most `n + 1` pure-move phases.  This is the forward form of the "overlap tree"
+  of Edelkamp et al.: a support forest with at most `n` leaves.
+* **Twin exclusion is the only interaction.**  Tokens are anonymous.
+* **Return lemma** (proved).  In a shortest run, suppose a token leaves `l` without splitting
+  and later comes back to `l`.  Then in between, some *other* token occupied `var(l)`, on `l` or
+  on `¬l`.
+  * Proof: otherwise keep the token at `l` and delete its excursion.  All other steps stay legal,
+    and the later configurations are unchanged.
+
+---
+
+## 2. Lemma B: placeholder (SLP) plans are checkable in polynomial time (proved, tested)
+
+This holds for any STRIPS with unconditional effects.
+
+An action word `u` has a summary `(ok_u, R_u, W_u)`:
+* `R_u` = the literals read before they are written;
+* `W_u` = the last writes;
+* `u` is applicable in `s` iff `ok_u` holds and `R_u ⊆ s`, and then the result is `s ⊕ W_u`.
+
+The summary of a concatenation:
+
+    ok_{uv} = ok_u ∧ ok_v ∧ (∀r∈R_v, var(r)∈var(W_u): r∈W_u) ∧ (∀r∈R_v, var(r)∉var(W_u): ¬r∉R_u)
+    R_{uv}  = R_u ∪ {r ∈ R_v : var(r) ∉ var(W_u)}
+    W_{uv}  = W_u overwritten by W_v
+
+So a straight-line program (grammar) of size `s` for a plan is verified in `O(s·n)` time.
+**This is the formal version of the "placeholder" certificate.**
+* Test: `summ.py` (20000 random words under random bracketings; 0 mismatches).
+* Corollary: no shortest plan contains a factor `uu`, because `uu` has the same effect as `u`.
+  Placeholders therefore cannot repeat back-to-back; long plans need `XYX…` patterns, as in Thue
+  words.
+
+---
+
+## 3. Certificate hierarchy
+
+| certificate | check | consequence |
+|---|---|---|
+| explicit plan | linear | NP iff small solution hypothesis |
+| SLP / placeholder plan | poly (Lemma B) | NP iff every solvable instance has a poly-size SLP plan |
+| per-walk placeholders (overlap tree + cycle counts in binary) | **insufficient** | the interleaving of the walks must also be certified (deadlock avoidance) → compress the whole plan instead |
+| pure-move phases between ≤ n splits | **PSPACE-hard** (§4) | dead, unless NP = PSPACE |
+| circuit `i ↦ (action_i, state_i)` | coNP (check all `i`) | Σ₂ᵖ |
+
+**Σ₂ᵖ remark** (for STRIPS-1+-2).
+* If a class is Σ₂ᵖ-hard, then unless Σ₂ᵖ = NP, some solvable instances have no poly-size SLP
+  plan.
+* If every solvable instance has a poly-size circuit plan, the class is in Σ₂ᵖ.
+* "Binary counter plus a computable per-value check" gives plans with small circuits but no small
+  SLP: the Σ₂ᵖ pattern.
+* Free choices inside the counter (Skolem functions) give PSPACE.  In STRIPS-like systems such
+  choices are usually available, so a natural Σ₂ᵖ-hardness gadget probably proves PSPACE.
+
+---
+
+## 4. The pure-move core TX is PSPACE-hard
+
+**TX** is TG with moves only, starting from a fixed configuration `A`.
+
+**1×1 Rush Hour with fixed blocks embeds into TX directly.**  This is PSPACE-complete (Brunner,
+Chung, Demaine, Hendrickson, Hesterberg, Suhl, Zeff, FUN 2021, arXiv 2003.09914).
+* Each cell is a variable.  Orientation is the polarity: horizontal = 0, vertical = 1.
+* Horizontal neighbours `X, Y` give the actions `(X=0 → Y:=0)` and `(Y=0 → X:=0)`.  These have a
+  *negative* precondition and a *negative* effect.
+* Vertical neighbours give `(X=1 → Y:=1)` and `(Y=1 → X:=1)`.
+* An empty cell is an unoccupied variable; a fixed block is a missing cell.
+
+**Caveat to check.**  Their goal is "a designated car reaches the left edge".  TX tokens are
+anonymous and the goal is an exact configuration.  Verify that their win gadget works with the
+goal "some car at cell T" (or a configuration-to-configuration goal).  Related results: Subway
+Shuffle (De Biasi–Ophelders 2015, 4 colours) and the 2-colour oriented Subway Shuffle in the
+same paper.  A Subway Shuffle vertex with at most 2 incident colours can be encoded by mapping
+its colours to polarities locally, using colour-changing actions.
+
+**Consequences.**
+* Twin exclusion alone gives PSPACE-hardness.  "Nebel's directed-pathfinding small-solution
+  theorem (arXiv 2210.04590) plus a polarity bit" cannot be true in general.
+* **If STRIPS-1-1 is in NP, the reason must lie in the cheats (§5).**
+
+---
+
+## 5. The cheats, and Theorem C (proved, tested)
+
+TG = TX plus three **cheats**:
+1. **omission:** `P₀` may leave out tokens of `A`;
+2. **phantoms:** `P₀` may contain the `s_I`-literal of a variable that `A` leaves empty;
+3. **cloning:** a split copies a token along an arc.
+
+Experiment `rush.py` (random 3×3 boards, 400 instances, seed 3):
+* TX-reachable: 9; STRIPS-solvable: 199.
+* The outcome "TX-reachable but STRIPS-unsolvable" never occurs.
+* So the cheats help massively.
+
+**Theorem C.**  Assume both of the following:
+* every weakly connected component `K` of the literal graph (arcs `p → e`) satisfies
+  `|A ∩ K| = |G ∩ K| ≤ 1`;
+* every variable that is empty in `A` has its `s_I`-literal in a component with `|G ∩ K| = 0`.
+
+Then TG and TX coincide.
+* Proof: the number of tokens in `K` never decreases.  It starts at most at `|s_I ∩ K|` and ends
+  at `|G ∩ K|`.  This excludes omission, phantoms and cloning.
+* Test: `robust.py` (6075 instances, all agree).  It imports `rush.py`, so run it from this
+  folder.
+
+**Corollary.**  STRIPS-1-1 with partial goals is PSPACE-hard if TX is PSPACE-hard on such
+*private-track* instances: one token per component, crossings phantom-free.
+
+*Correction (§12):* these hypotheses allow at most `k` crossing variables, where `k` is the number
+of tokens.  Theorem C′ in §12 is the usable form: any `s_I`, and starts chosen from `s_I ∩ K`.
+
+**Why private tracks look weak: no fan-out.**
+* The exclusion relation is always a matching: `l` excludes only `¬l`.  A token occupies one
+  cell, so at any moment it blocks exactly one cell of one other track.
+* An NCL AND vertex needs "blue out ⇒ red₁ blocked and red₂ blocked", which is fan-out 2.
+  Witness and relay tokens do not help, since every relay cell again has a single partner.
+* In contrast, the NCL OR vertex can be built from a single witness token with three positions.
+* Rush Hour gets fan-out from *conservation on shared tracks*: a nearly full row blocks all its
+  crossings at once.  The cheats break this.  Omit all but one car of the row at the start and
+  regrow the rest by cloning when the goal needs them.
+
+**Dichotomy (heuristic):**
+* shared tracks ⇒ cheats are available ⇒ conservation and fan-out are lost;
+* private tracks ⇒ no cheats, but only matching exclusions ⇒ no fan-out.
+
+This is a plausible explanation of why STRIPS-1-1 has resisted classification.
+
+---
+
+## 6. Earlier observations (heuristic)
+
+* **Gear analysis.**
+  * Setup: a lower token on a cycle `C`, and a higher token whose cycle runs through the twins
+    of `C` in the same direction.
+  * Each sweep of the higher token pushes the lower one around once: ratio 1:1.
+  * Fan-in from two higher tokens could double the count, but the higher tokens can travel in a
+    *convoy* and share a single push.
+  * An exponential family would need forced desynchronisation of the higher tokens.  None has
+    been found.
+* **Search.**  Simulated annealing (`sa2.c`, start state `0ⁿ`, which is no loss of generality
+  for STRIPS-1-1) maximising the longest shortest plan:
+  * it reproduces 15 for `n = 4`, but finds only 24 / 32 for `n = 5 / 6`, against the known
+    optima 29 / 39;
+  * so it is too weak to say anything about growth rates.
+  * Usage: `gcc -O2 -o sa2 sa2.c -lm; ./sa2 <n> <seconds> <seed>`.
+* **The reformulation does not carry over to STRIPS-1+-2.**  There an action has two effects,
+  so a relevant step can replace one pending literal by `p` while having to protect the other
+  effect.  That gives a different game, which has not been worked out.
+
+---
+
+## 7. Open tasks (suggested order)
+
+1. **Check the Rush Hour caveat (§4).**  Read arXiv 2003.09914, sections 3–4 and the win
+   gadget.  Confirm PSPACE-hardness of TX with an anonymous or configuration goal.
+2. **Hardness via private tracks.**  Either build fan-out with matching exclusions (§5 suggests
+   this is impossible; try to *prove* that impossibility), or make shared tracks robust against
+   regrowth.  For the latter, the goal tokens must not be regrowable because the regrowth paths
+   are blocked at the end.  Success would make STRIPS-1-1 PSPACE-complete.
+3. **NP side: a skeleton-and-growth normal form.**
+   * Shape: a run is "skeleton" segments with few tokens per component, plus at most `n` growth
+     (split) events.
+   * Splits cannot always be postponed to the end: a source token may have to leave its literal
+     for good.  So growth events at intermediate times must be allowed.
+   * A pure-growth phase from `C` to `G` can be checked in polynomial time: every literal of
+     `G \ C` must be reachable from `C` in the subgraph of the literal graph induced by `G`.
+   * Then prove small or SLP-compressible solutions for the private-track segments.  Together
+     with Lemma B this gives NP.
+4. **STRIPS-1+-2.**  Derive its analogue of the token game.  Then redo the Σ₂ᵖ discussion of §3
+   for it.
+
+## 8. Files
+
+| file | purpose |
+|---|---|
+| `tg.py` | Theorem A test (`python3 tg.py <seed>`) |
+| `summ.py` | Lemma B test |
+| `rush.py` | Rush Hour as TX vs. as STRIPS-1-1 (`python3 rush.py <seed>`) |
+| `robust.py` | Theorem C test (`python3 robust.py <seed>`) |
+| `startsets.py` | Theorem C′ test against STRIPS BFS (`python3 startsets.py <seed>`) |
+| `gear.c` | search over stacked translation-invariant gadgets (§12) |
+| `fib.py` | Fibonacci gear family with two-level fan-in (§12) |
+| `mx.c` | MX search (private tracks), random or incremental `grow` mode (§13) |
+| `mxcheck.py` | validates `mx.c` output against STRIPS BFS |
+| `mxt.c` | translation-invariant MX families (§13) |
+| `mxhand.py` | hand-built MX instances (local Chinese rings) (§13) |
+| `ecc.c` | incremental search for long shortest plans, general instances (§14) |
+| `growth.py` | collapse lemma and the (refuted) hypothesis H_c (§14) |
+| `reduce.py` | Theorem D test: goal reduction to source SCCs (§14) |
+| `sa2.c` | simulated annealing for long shortest plans |
+| `cert.py` | macro-step certificate: verifier, minimum-certificate BFS, local search for `M` or alternations (§10, §11) |
+| `gearD.c` | `gear.c` with links spanning D levels (§16) |
+| `mxtD.c` | `mxt.c` with twins to levels i+1..i+D (§16) |
+| `mxenum.c` | exhaustive translation-invariant MX templates on path / cycle tokens; single-template evaluation (§16) |
+| `pn.py` | Edelkamp–Jonsson family P_n (§16) |
+| `eccs.c` | eccentricity annealing seeded with a given action list (§16) |
+| `revisits.py` | token trajectories and literal revisits of a shortest plan (§16) |
+| `maxflip.c` | annealing for many flips of one variable (§16) |
+| `engine.py` | engine + two-lane track family, n²/2 + 5.5n − 25 (§16) |
+| `engsearch.c` | search for engines with large switching cost (§16) |
+| `readonce.c`, `readonce_ex.c`, `layered.c` | read-once toggle systems: annealing, exhaustive check, layered family (§17) |
+| `flips.py` | per-variable flips vs. reachability in the variable graph (§17) |
+| `ro/` | read-once tests: `rocheck.py`, `alpha.py`, `firstlast*.py`, `lemmaS.py`, `gear2.py` (§17, §18) |
+| `litfl.py`, `tokfl.py`, `tokfl_adv.py` | first/last tests for literal and token–literal events in TG runs (§18) |
+| `rounds.c` | annealing for carousel rounds (visits of one token to one literal) (§18) |
+| `mxfl.py`, `mxfl_adv.py` | first/last tests for MX runs, random and adversarial (§18) |
+| `mxadv.c` | C adversary for MX: first/last violations, choice changes, minimal slack, choice-change first-departure lemma (`cfd`); seeding (§20–§23) |
+| `carousel.c`, `altcross.py` | carousel TX eccentricity annealer; crossing-alternation test (§23) |
+| `vernier.py`, `vernier_strips.py` | vernier carousel: cubic pure-move paths vs. short STRIPS plans (§23) |
+| `mxchain.c` | chain-structured cycle-MX: run length or revolution growth (§19, §20) |
+| `phasemax.c`, `ccmax.c` | adversaries for the phase hypothesis and for choice changes + repeats (§20, §22) |
+| `cyctg.py`, `cyctg_adv.py` | cycle-only token games: per-phase arc usage, laps (§20) |
+| `phasevis.py`, `thmG_decomp.py`, `choicefl.py`, `ro/thmF_check.py`, `ro/cyclemg.py` | checks for Theorems E, F, G and the related lemmas (§19–§22) |
+| `ringcar.py`, `ringcar2.py`, `ringadv.py`, `ringchain.py`, `ringshow.py` | carousel lap tests, gear trains, replay; `ro/two_ring_2laps.pkl` (§22) |
+| `clonecheck.py` | clone lemma check on shortest TG runs (§24) |
+| `carousel.c … iso`, `rigid2.c` | isolated carousels: annealing; exhaustive rigid two-ring systems (§24) |
+| `mxp.c` | period-p template MX families (hub/cycle alternation), run length and choice changes (§24) |
+| `cfdloc.py`, `mxadv.c … cfd` (localisation counters), `mxadv.c … aba` | choice-change witness localisation; ABA counterexamples (§24) |
+| `mxall.c` | local choice-change lemma on *random* shortest MX runs (random tie-breaking); prints windows (§25) |
+| `lapfree.c`, `lapshow.py` | isolated carousels: are laps ever needed (labelled BFS with a lap cap); replay (§25) |
+| `carousel.c … isofull`, `carshow2.py` | carousels: full-graph distances, targets reachable by isolated shortest paths; per-token laps, convoys (§25); results in `ro/sec25/` |
+| `carousel.c … isofull conv` | adversary maximising convoys on isolated shortest carousel paths (§25) |
+| `thmJ_decomp.py`, `convmax.c`, `convcheck.py` | Theorem J quantities; convoy adversary; convoy-lemma check on random shortest plans (§25) |
+| `litcfd.py`, `litcc.c`, `litseg.c` | literal-level choice changes: novelty test, adversary for C₂ˡ, adversary for the bounded-alternation conjecture (§25) |
+| `mxtarget.c`, `ro/sec25/mxlocal.py`, `ro/sec25/pairopt.py` | targeted search, hand-built checks and a local-optimality test for the local choice-change lemma (§25) |
+| `ro/sec25/skiplap.py`, `sync.py`, `rigalt.py`, `latt.py`, `skipgen.py`, `skipinst.py`, `convslack.py`, `convshow.py` | rigid-ring and convoy experiments (§25) |
+
+## 9. References
+
+* T. Bylander, *The computational complexity of propositional STRIPS planning*, AIJ 69 (1994).
+  The one-precondition, unbounded-effects case is PSPACE-complete (Thm 3.4).  Footnote 4 / p.15:
+  the constant-`k` cases "fall into the polynomial hierarchy in a regular way" (a speculation).
+* A. Jonsson, P. Jonsson, T. Lööw, *Limitations of acyclic causal graphs for planning*, AIJ 210
+  (2014).  Two preconditions with one effect is PSPACE-complete.
+* S. Edelkamp et al., *Intermediate results on the complexity of STRIPS-1-1*, arXiv 2602.08708.
+* J. Brunner et al., *1×1 Rush Hour with fixed blocks is PSPACE-complete*, FUN 2021,
+  arXiv 2003.09914.
+* B. Nebel, *The small solution hypothesis for MAPF on strongly connected directed graphs is
+  true*, arXiv 2210.04590.  Also the ICAPS 2020 paper, arXiv 1911.04871, and the AIJ version,
+  which shows multi-agent pathfinding on directed graphs is NP-complete.
+* E. Hearn, E. Demaine, *Games, Puzzles, and Computation* (NCL); De Biasi & Ophelders 2015
+  (Subway Shuffle).
+
+## 10. First certificate design: macro steps (2026-10-21)
+
+**Format.**  A certificate is `(P₀, steps)` with `P₀ ⊆ s_I`.  Each step is
+* `split p → e`: one action, `var(e)` free; or
+* `walk l ⇝ l'`: the token on `l` walks to `l'` along arcs of the literal graph, with every
+  literal on the way on a variable that no *other* token holds (the others stand still).
+
+A walk is checked by one BFS, so the certificate is checked in `O(#steps · |A|)` time,
+whatever the walk lengths.  Expanding each walk into a shortest path gives a TG run, hence a
+plan (Theorem A).  Every TG run is such a certificate (one walk per move), so the format is
+sound and complete.  `M(I)` is the least number of steps.
+* `python3 cert.py check <seed>`: 1500 random instances, `n ≤ 6`.  BFS solvability = STRIPS
+  solvability, every minimum certificate verifies, and its expanded plan reaches `G` (0 errors).
+  On random instances `M ≤ n`.
+* `python3 cert.py climb <n> <secs> <seed>`: local search maximising `M`.
+
+**Result: macro steps barely compress the extreme instances.**  These are the `sa2` instances:
+
+| n | shortest plan | M | walks per phase (phases separated by splits) |
+|---|---|---|---|
+| 4 | 15 | 12 | 1, 1, **7**, 0 |
+| 5 | 27 | 17 | 1, 2, 4, **6**, 0 |
+| 6 | 32 | 21 | 1, 2, 0, **10**, 3, 0 |
+
+* Almost all the length lies in one pure-move phase.  There, 3–4 tokens take turns making
+  short walks around a common cycle of literals (a "carousel").  The same token walks many
+  times in that phase; already at `n = 4` a token walks twice in a phase.
+* So "each token walks at most once per phase", which would give `M ≤ (n+1)·n`, is false.
+  Splitting into phases at the growth events isolates the difficulty but does not remove it.
+  The long phase is exactly a TX instance, the PSPACE-hard core (§4).
+* Consequence for task 3: the skeleton segments need a primitive for repeated rotation.  One
+  option is an SLP over walks, checked via Lemma B.  Another is a "rotate the carousel `k`
+  times" step with `k` in binary, checked by computing the configuration after one period.
+  The next thing to measure is whether carousel phases are periodic: after one round, do the
+  tokens sit on a shift of the original configuration?  If yes, a rotation count in binary
+  is a poly-size certificate for the phase.  If no, look for nested carousels (gears, §6).
+
+## 11. Carousels are not periodic; long phases are shuttles (2026-10-21)
+
+**No exact repetition is possible.**  By the Lemma B corollary (`uu ≡ u`), a round repeated
+word for word never occurs in a shortest plan.  A "rotate `k` times" primitive could only
+describe rounds that use *different* actions, e.g. rounds related by a symmetry of the instance.
+
+**Trajectories** of the three `sa2` instances (from `min_cert`, walks expanded):
+* `n = 4`: token T0 runs once around the 8-cycle `x3 ~x2 ~x1 ~x0 ~x3 x2 x1 x0` (one revisit).
+  The others move 1–5 steps.  This is not a repeated rotation.
+* `n = 5, 6`: the length comes from **shuttles**.  Example, `n = 5`: T1 runs
+  `x1 x4 x1 ~x0 x1 x4 x1 x4`, while T0 crosses `~x1` each time T1 has vacated variable 1.
+  Two tokens have 6–7 revisits each.  Every revisit is a Return-lemma event: another token
+  used the variable in between.
+* So the "carousel" of §10 is really a set of level crossings that the tokens take in turn.
+
+**Alternations** (how often a variable's token switches between `x` and `~x`; `alternations`
+in `cert.py`):
+
+| instance | run length | alternations per variable |
+|---|---|---|
+| sa2, n=4 | 17 | 4 4 2 3 |
+| sa2, n=5 | 29 | 5 8 3 3 4 |
+| sa2, n=6 | 35 | 9 3 6 3 1 5 |
+| `climb … alt`, n=4/5/6, 50 s | 8 / 7 / 10 | max 5 / 6 / 5 |
+
+* Alternations grow at most linearly in this data, and no variable has about twice the count
+  of another.  Hanoi-style doubling, where each switch at one variable forces two at another,
+  never shows up.
+* Caveat: the counts are for one minimum-macro certificate, not minimised over all plans.  The
+  `alt` local search is weaker than `sa2`.
+
+**Where this leaves task 3.**  Walks, phases and rotations do not shorten these plans; their
+length is spread over many crossings.  A poly-size certificate that is not a plan therefore has
+to describe the *crossing schedule* compactly.  Exponential plans would need a doubling gadget:
+one crossing at variable `u` that forces two crossings at `v` (Hanoi).  The gear analysis (§6)
+found only 1:1 forcing, because higher tokens travel in a convoy.
+
+**Next step.**  Try to *prove* the 1:1 forcing as a lemma.  Charge every alternation at `v` to
+an alternation at a variable of the forcing token's track, and show that the charging is
+injective up to a factor 1 + O(1/n).  If that works, a shortest plan has polynomial length,
+i.e. the small solution hypothesis, and the plan itself is the NP certificate.  If it fails,
+the counterexample is the doubling gadget to build an exponential family from.
+
+## 12. Doubling gadgets, Theorem C′, and a fix (2026-10-21)
+
+**Where the 1:1 forcing argument fails: pinning.**  Take a lower token on a directed cycle
+that is chased by a higher token's sweep.
+* A free lower token needs O(1) moves per conflict.  It is pushed around about once per sweep
+  (§6), because the higher token's shortest path is simple and every literal has one twin.
+* If the lower token is *pinned*, i.e. most of its cycle is blocked, one dodge can cost a
+  whole revolution.  So a 1:1 lemma has to deal with pinning.  Pinning is also the only place
+  a doubling gadget can come from.  Two searches for one follow.
+
+**Stacked gadgets (`gear.c`).**  One gadget on `r` variables per level, with arcs inside a level
+and to the next level, stacked `k` times; `s_I` and the goal templates repeat per level.
+* Run: `./gear <r> <K> <secs> <seed> [mode]`.  Mode 0 maximises `L(K)`; mode 1 maximises the
+  convexity `L(K) − 2L(K−1) + L(K−2)`.
+* 60 s runs, r = 2 with K = 4 and r = 3 with K = 3, both modes, two seeds each.  Every family
+  found is linear: `L(k) = 3k+7`, `3k+5`, `5k+9`.  The convexity runs show only an irregular
+  start followed by slopes 1–3.
+
+**Fibonacci gear (`fib.py`).**  Token `T_i` sits on a cycle of segments U1 U2 D1 D2.  U1 is
+twinned with D1 of `T_{i+1}`, U2 with D2 of `T_{i+2}`.  The aim was revolutions growing as
+`R_i = R_{i+1} + R_{i+2}`.
+* Over 32 variants (segment order, pairing direction, which side of each crossing holds `s_I`),
+  every result is trivial (L = 0), unsolvable, or linear.  The best is `6, 11, 16, 21` for
+  k = 3..6.
+* The trivial cases come from the start options described next.
+
+**Theorem C′ (proved, tested).**  Suppose every weak component `K` of the literal graph has
+`|G ∩ K| ≤ 1`, with no condition on `A` or `s_I`.  Then TG is exactly *TX with start sets*:
+* one token per goal component, starting anywhere in `s_I ∩ K` (starts on distinct variables);
+* moves only; shortest lengths are equal.
+* Proof: tokens never disappear and splits stay inside a component.  So the token count of
+  `K` never decreases, and it ends at `|G ∩ K| ≤ 1`.  Hence a goal component holds exactly one
+  token throughout, which never splits, and the other components hold none.
+* Test: `startsets.py` against STRIPS BFS, self-flips included.  Seeds 1 and 2: 6000/6000
+  agree, about half solvable.
+
+**Consequences.**
+* Theorem C (§5) is the special case `s_I ∩ K = A ∩ K`.  Its hypotheses force every
+  *crossing* variable (literals in two goal components) to be occupied in `A`.  So they allow
+  at most `k` crossings, and the §5 corollary is much weaker than it looked.
+* The honest private-track model: every crossing gives a start option to whichever of its two
+  tracks holds its `s_I` literal.  Any crossing literal the run visits can also reach the goal,
+  so this option cannot be neutralised by making it a dead end.  A hardness proof via private
+  tracks needs gadgets that tolerate a token starting at any of its `s_I`-side crossings.
+* One way to concentrate the options: put the `s_I` side of every crossing on one central
+  token `Z`.  Then all interaction is leaf–`Z` (a star) and only `Z` has free starts.  Whether
+  stars can be hard is open.  The leaves are independent given `Z`'s walk, which suggests that
+  stars are easy.
+
+**Fix.**  `rush.py`'s `reach_tg` and `reach_tx` ignored self-flips (`ev == pv`).  This did not
+matter for Rush Hour boards, which have none, but `robust.py` generates self-flips.  After the
+fix, `rush.py 3` is unchanged (199 solvable, 9 TX-reachable).  `robust.py` seeds 1 and 2 agree
+on 6135/6135 and 6272/6272.
+
+**State of task 3.**  Every route tried so far gives at most linear growth:
+* macro steps (§10), carousels and alternations (§11), stacked gadgets, and Fibonacci gears.
+* Each failure has a concrete cause: idempotence (`uu ≡ u`), the twin matching (no fan-out),
+  and start options at crossings.
+* Nothing yet *proves* polynomial bounds.  The cleanest open subcase: TX with start sets on
+  private tracks, in particular the star.
+
+## 13. MX: the private-track problem in its own right (2026-10-24)
+
+**Definition.**  MX is Theorem C′ restated without STRIPS.
+* `k` automata (tokens), each on its own digraph.
+* A matching on local states (the twins).  A token may not enter a state whose twin is occupied.
+* Each matched pair puts one of its two states into `s_I`, which gives a start option.
+  Unmatched states are in `s_I` only if they are the token's home.
+* One goal state per token.
+* By Theorem C′, MX shortest runs equal the shortest STRIPS plans of the encoded instance.
+  `mxcheck.py` confirms this on 18 instances found by search.
+
+**Lemma (twin alternation; proved, from the Return lemma).**  In a shortest MX run, the visits to
+`p` and to `twin(p)` strictly alternate.
+* Between two visits to `p` there is a visit to `twin(p)`; two visits cannot overlap.
+* Hence `|v(p) − v(twin p)| ≤ 1`, while within a token the visit counts form a flow.
+* This gives *upper* bounds only.  It does not rule out doubling: a hub with two return loops
+  has `v(hub) = v(A) + v(B)`, and a token whose every loop passes states `h` and `g` supplies
+  two high-count states, each of which can feed one loop of the next token.
+
+**Lemma (2D walls; proved).**  Take two tokens on simple directed cycles of lengths `a` and `b`.
+* Their obstacle set in the unrolled plane is a periodic partial permutation matrix: each state
+  has at most one twin.
+* A barrier for monotone lattice paths is an 8-connected obstacle chain.  It moves by (±1, ±1)
+  and uses each row and column once per period, so spanning a period forces `a = b` and slope 1.
+* So two cycle tokens can only be geared 1:1.  Other ratios need branching tracks (hubs) or
+  interplay of three or more tokens.
+
+**Searches** (all validated against STRIPS for small `k`):
+* `mx.c`, random restarts, 4–60 s per run.  Best `L` for `k = 2, 3, 4, 5`: 6, 13, 19, 30 at
+  `m = 3`; 11, 24, 30, 44 at `m = 4`.  The search breaks down for `k ≥ 6`.
+* `mx.c … grow` builds the instance for `k` from the best one for `k−1` plus a harmless new
+  token, so `L` is monotone.  Best runs: `m = 4`: 11 24 42 47 51 52 52; `m = 3`: 6 13 19 30 32
+  39 39 42 44.  Growth stalls after `k ≈ 4`, and revisits stall too (about 33).  Search
+  weakness and a true bound cannot be told apart.
+* `mxt.c`, translation-invariant: one template token per level, twins to levels `i+1` and
+  `i+2`, directed arcs allowed, `m = 4, 5, 6`, objective `L(K)` or `L(K) − L(K−1)`.  Always
+  linear: `L(k) = 5k−2`, `6k−1`, `7k−1`.
+
+**Window rules: how much simultaneity exponential length needs.**  Abstract bit-toggle
+puzzles, start `0^k`, goal `0…01`.  Bit `i` may toggle iff `b_{i−1} = 1` and `b_j = 0` for
+`i−w ≤ j ≤ i−2`:
+
+| window w | L(k), k = 2..14 | growth |
+|---|---|---|
+| 1 | 3 5 7 … 27 | linear |
+| 2 | 3 7 13 21 31 … 183 | quadratic, `k² − k + 1` |
+| 3 | 3 7 15 29 53 93 159 267 443 729 1193 1945 3163 | exponential, ratio about 1.62 |
+| ∞ | 2^k − 1 | Chinese rings |
+
+* So a 4-ary *simultaneous* condition suffices for exponential length; a 3-ary one gives
+  quadratic.
+* `mxhand.rings` encodes window 2 in MX.  Bit `i` is the undirected path `0 – c1 – c2 – 1`
+  with twins `c1ᵢ ↔ 0_{i−1}` and `c2ᵢ ↔ 1_{i−2}`.
+  * It is **linear** (`2k+1`) even as pure TX (start exactly `0^k`).  The two checks happen at
+    different moments, and the lower bits change in between.
+  * With start options it collapses further: the top bit starts at `c2`, so `L = 1`.
+
+**Head-on sweeps as a partial lock.**  Suppose bit `i`'s path contains a segment twinned in
+*reverse* order with bit `i−1`'s 0-side, including `0_{i−1}`.
+* Then bit `i` can complete the sweep only if bit `i−1` was on its 1-side when the sweep began.
+  Bit `i−1` cannot pass bit `i` head-on, and a token at `0` cannot escape.
+* But bit `i−1` may *follow* the sweep from behind.  So a sweep certifies the condition at its
+  start, not throughout.  Simultaneity is still missing.
+
+**Current belief (2026-10-24; see §16 for the correction that plans are quadratic in general,
+and §19–§22 for proved bounds).**  MX lacks both fan-out and simultaneity.  Every experiment is
+linear or stalls.  If STRIPS-1-1 is PSPACE-hard (or merely has long plans), the source is more likely to
+be components with `|G ∩ K| ≥ 2`, where tokens share tracks.
+
+## 14. General instances, and Theorem D: WLOG the goal is an independent set (2026-10-24)
+
+**Longest shortest plans** (`ecc.c`: start `0ⁿ`, full goal, grown incrementally in `n`, 15 s
+per `n`, four seeds).  Best values found:
+
+| n | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|
+| L | 15 | 29 | 36 | 43 | 52 | 62 | 68 | 73 | 74 |
+
+* The known optima are 15 / 29 / 39 for n = 4 / 5 / 6.  Growth is about 6–7 per variable,
+  i.e. close to linear, but the search weakens with `n`.
+* Inside the best `n = 12` instances (`regr.py` regresses the plan into a TG run): one shared
+  component of 12 literals holds 8 goal literals.  The run builds up from 2–4 tokens to 10–12
+  through 8–10 splits, with long move phases in between; per-variable alternations reach 10.
+  So long plans live in **shared** components, not MX.
+
+**Hypothesis H_c (refuted).**  "At most `c` tokens per component, then pure growth."  On
+random instances, 274 of 917 solvable ones need more than 1 token, and 84 need more than 2.
+Random instances have one giant component, so this caps the total token count.
+
+**Collapse lemma (proved, tested).**  Suppose component `K`'s goal literals have a *root* in
+the literal graph restricted to `G`.  Then some solving run keeps at most one token in `K`
+until a final pure-growth phase.
+* Proof: keep only the lineage of the token that ends at the root.  Dropping tokens never
+  makes a step illegal, and splits stay inside `K`.  Regrowth at the end works because `G` is
+  consistent.
+* Test: `growth.py`, 3000 instances, all agree.
+
+**Theorem D (proved, tested).**  Let `H` be the literal graph restricted to `G`, and let `R`
+contain one literal from each *source SCC* of `H`.  Then, with `R` as a partial goal:
+
+    G solvable  ⇔  R solvable,      L(R) ≤ L(G) ≤ L(R) + |G \ R|.
+
+* Proof: keep the tokens that are ancestors of `R`-tokens.  At any time `K` holds at most one
+  per source SCC.  Then regrow `G \ R` along `H`.
+* `L(G) = L(R) + |G \ R|` is false: goal literals that are true in `s_I` may simply start
+  as tokens.
+* Test: `reduce.py`, seeds 1–3.  9000 instances, about 2/3 actually reduced, 0 mismatches.
+* **Consequence:** WLOG `G` is an *independent set* of the literal graph (no arc between two
+  goal literals).  Theorem D is idempotent on such goals.  Every hardness construction must
+  survive this reduction.
+  * Rush Hour's exact goal configuration, with adjacent cars in a row, collapses.
+  * A nearly full ring (`L−1` cars) collapses to one token.  The hole fan-out of §5 cannot be
+    *demanded by the goal*.  It can only be forced *during* the run, by components whose goal
+    literals are pairwise non-adjacent, e.g. one goal "pocket" per ring cell.
+* Together with Theorem C′: if after reduction every component has at most one goal literal,
+  the instance is an MX instance (§13).
+
+**Shape of a possible hardness proof (refined).**  Components `K` whose goal literals are
+pairwise non-adjacent but numerous (pockets).  A density on `K` that is forced *mid-run*
+supplies the fan-out, by conservation for as long as the tokens are present.  The cheats
+remain: tokens may be omitted at the start and spawned from a neighbour when needed.  So
+mid-run density must be forced by deadlines: something that becomes impossible later.
+
+## 15. MX as constrained matching / bicircular-matroid reconfiguration (2026-10-24)
+
+**Reformulation (exact).**  Let Δ be the multigraph whose **nodes are the tokens** and whose
+**edges are the variables**.
+* A variable whose two literals lie on tokens `t` and `t′` is an edge `t–t′`.  A variable
+  with one literal on `t` and the other literal untouched is a pendant (private) edge of `t`.
+  A self-flip variable is a loop.
+* An MX configuration has each token *claiming* one incident edge (its current literal's
+  variable), no edge claimed twice (twin exclusion).  In the bipartite token/variable graph
+  this is a matching that saturates the tokens.
+* A move: token `t` re-points its claim along an arc of its own transition digraph `D_t` to
+  an unclaimed incident edge.
+* Equivalently: MAPF on the variables, where every agent has its own movement digraph and
+  every vertex appears in at most two agents' digraphs.
+* "1×1 Rush Hour with one car per row and per column" is a special case.
+
+**Holes.**  The unclaimed edges are holes.  A move slides a hole through the moving token to
+another of its incident edges.
+* The claimed edge set is an independent set of the **bicircular matroid** of Δ: each
+  component of claimed edges has at most one cycle.  A claim set together with one orientation
+  per cycle determines the configuration.
+* With `h` holes there are at most `C(|E|, h) · 2^{#cycles}` configurations.  So few holes
+  plus few cycles means a polynomial state space.
+
+**Complete digraphs: trivial.**  If every `D_t` is complete (a token may re-point to any
+incident edge), moves are basis exchanges, and the matroid basis graph is connected with
+short distances.
+* Experiment: `./mx <K> <m> <secs> <seed> grow complete`.  Longest shortest runs are 3 4 6 7 9
+  10 (m = 3), 3 4 6 7 8 (m = 4) and 3 4 6 7 7 (m = 5) for k = 2, 3, ….
+* So **all of MX's power comes from restricted transition digraphs**.  Compare the 15 to 52
+  reached with random digraphs (§13).
+
+**Literature check (inconclusive).**  NCL with only weight-1 edges and threshold 1, i.e.
+source-free orientations under flips, is close to complete-digraph MX.  I could not find a
+reference for its reconfiguration complexity.  Web search found sampling and counting results
+for sink-free orientations (Cohn–Pemantle–Propp 2002; Anand, Freifeld, Guo et al., arXiv
+2502.05877) and the related k-Compatible Ordering problem (arXiv 2508.13032), which is
+NP-complete, with poly algorithms for k = 1 and bounded treewidth.
+
+**Literature (found).**  An MX configuration is an *independent transversal*: blocks = tokens,
+conflict graph = twin matching, max degree Δ = 1.  Buys, Kang and Ozeki, "Reconfiguration of
+Independent Transversals" (arXiv 2407.04367, Random Structures & Algorithms 2025) prove
+that with blocks of size ≥ 2Δ + 1, all independent transversals are connected under
+one-vertex swaps.  For complete-digraph MX this means tokens with ≥ 3 states.  They do not
+treat restricted moves.
+
+**Witness logic in MX.**  A token releases a slot only by sitting on another of its slots,
+so "slot free" is an **OR** over that token's alternatives.
+* A two-slot token provides **negation**: one slot is free iff the token sits on the other.
+* AND is not available locally.  Conjunction arises only through *simultaneity* (several
+  tokens' requirements at once) or through *time* (sweeps, §13), and neither has given more
+  than linear behaviour so far.
+
+**Tokens on simple directed cycles** (`./mx … grow cycle`).
+* Twin alternation gives **lockstep**: the revolution counts of twin-adjacent tokens differ by
+  at most 2, at every moment.  So an exponential run would need *every* token in an
+  interaction component to revolve exponentially often.
+* Search: 5 9 14 19 27 29 33 (m = 3, k = 2..8); 8 15 22 33 37 40 (m = 4); 11 21 30 34 38
+  (m = 5); 14 26 36 41 (m = 6).  Each token makes only a few revolutions.
+
+**Pumping for two cycle tokens (proved; sketch; superseded by Theorem E, §19, for any k).**  View the run as a monotone lattice path `γ`
+in the unrolled torus `Z²`, avoiding a periodic obstacle set.
+* Let `g(s)` be `x − y` at anti-diagonal level `s`.  Per period `g` drifts by
+  `δ = len_P − len_Q`, and lockstep bounds its deviation from that drift by
+  `B = O(len_P + len_Q)`.
+* Splice `γ` with its translate by two periods `2ℓ`, where `ℓ = (len_P, len_Q)` (two periods
+  fix the parity).  The splice works iff `h(s) = g(s + 2|ℓ|) − g(s)` equals `2δ` at some level.
+* `h` changes by 0 or ±2 per level and has the parity of `2δ`, so it cannot jump over `2δ`.
+  If it never hits it, `h − 2δ ≥ 2` throughout (or `≤ −2`).  Summing over `J` disjoint double
+  periods then gives a deviation of at least `2J`, so `J ≤ B`.
+* So two cycle tokens make `O(len_P + len_Q)` revolutions in a shortest run.  For `k ≥ 3` tokens the
+  splice needs two curves in `Z^k` to meet, which fails generically.  If exponential MX runs
+  exist, they need three or more mutually interlocked cycle tokens.
+
+## 16. Correction: plans are already known to be quadratic; engines (2026-10-24)
+
+**Literature correction.**  Edelkamp et al. (arXiv 2602.08708) cite the Edelkamp–Jonsson (2024)
+family `P_n` with shortest plans `2k² + 5k − 3` (n = 2k) and `2k² + 7k − 4` (n = 2k+1), i.e.
+`n²/2 + O(n)`.  So the "linear" growth reported by my searches in §12–§14 is a search artefact
+(e.g. `ecc.c` reached 74 at n = 12, `P_12` has 99).  Their paper proves no special case in P or
+NP; its appendix has an unverified LLM proof of O(n³) whose key claim ("each variable flips
+O(n) times") is unproved (it is exactly the doubling question of §11).
+* `P_n`: actions `i−1 → i`, `¬(i−1) → ¬i` (i = 1..n−1), `¬(n−1) → 0`, `n−1 → ¬0`, `¬2 → 0`.
+  The literal graph is the **twisted cycle** `0 → 1 → … → n−1 → ¬0 → … → ¬(n−1) → 0` plus one
+  chord.  `pn.py` reproduces 15, 19, 30, 35, 49, 56, 72, 81, 99, 110, 130 (n = 4..14); without the
+  chord the eccentricity is 2n − 1.
+* **Mechanism in TG terms** (`pnrun.py` in the scratchpad): tokens are spawned at one point and
+  each walks about n steps to its slot; the goal pattern alternates `+ − + −`.  Σ travel ≈ n²/2.
+  No token revisits a literal.
+* Annealing seeded with `P_n` (`eccs.c`, 60 s) only gains a constant: 36, 41, 52, 62, 77, 86 for
+  n = 6..11 (P_n: 30, 35, 49, 56, 72, 81).
+* Revisits (`revisits.py`): in all long instances found, at most one token revisits literals;
+  per-token moves stay ≤ ≈ 2.7n.  Without revisits a run has ≤ n · 2n moves, so superquadratic
+  plans need tokens that revisit literals Θ(n) times or more.
+
+**A better quadratic family: engine + two-lane track** (`maxflip.c`, then `engine.py`).
+* `maxflip.c` maximises the flips of a single variable; it found at n = 11 a variable flipping
+  31 times and eccentricity 96 (P_11: 81), at n = 9 eccentricity 65 (P_9: 56).
+* Structure: a hub of 5 variables (the *engine*) emits + tokens into the lane
+  `c1 → c2 → … → cL` and − tokens into the twin lane `¬c1 → … → ¬cL` (same variables).  Tokens
+  cannot pass each other, and the goal on the track alternates (Theorem D forces this: two
+  adjacent goal literals on a lane would collapse).  So emissions must alternate in polarity,
+  and every polarity switch costs the engine a full internal cycle (≈ 20 steps).
+* `engine.py` (hub fixed, track length L): f(L) = 38, 65, 96, 131, 170, 213 for L = 2, 4, …, 12,
+  i.e. **f = L²/2 + 10.5 L + 15 = n²/2 + 5.5 n − 25** (n = L + 5 odd), versus P_n = n²/2 + 2.5n − 7.
+  Same leading term, better linear term.  (Small optima are higher still: 50 at n = 7.)
+* **Nesting would need engines with superlinear switching cost.**  `engsearch.c` maximises
+  D = f(L+2) − f(L) over hubs of m variables: D = 13, 17, 21, 19, 23 for m = 2..6 (120 s each),
+  i.e. linear.  Reason: the planner can switch the emission polarity by walking a single token
+  through the hub, and the other hub tokens can be omitted and regrown at the end (Theorem D).
+* **Dense rotating rings are fast, because of Theorem D.**  A twisted ring with one hole rotates
+  deterministically (period ≈ 2m²), and with an all-`+` pattern an exit variable would switch
+  polarity only every ≈ m² steps.  But all-`+` goals collapse under Theorem D; the only dense goal
+  patterns that survive alternate, and then the exit switches every ≈ m steps.  Forcing a ring
+  to be dense *before* the emissions (a deadline: the ring's entry closes when the track fills)
+  does not help either: inside any region where tokens can be cloned, only one token per region
+  is forced, the rest are regrown at the end.
+
+**MX searches with wider windows (all linear).**
+* `gearD.c` (STRIPS, links over D = 3, 4 levels): L(k) linear in every run.
+* `mxtD.c` (MX, twins to i+1..i+D, D = 3, 4, m = 5..7, 90 s): linear, slopes 5–7.
+* `mxenum.c`: *exhaustive* over translation-invariant templates on undirected path tokens with
+  m = 5, 6, 7 states (196 813 templates for m = 7) and on directed cycles with m = 6, offsets
+  ≤ 3, start all at state 0, goal "top token at the far end".  Every family is eventually
+  linear; the apparently convex ones (2, 3, 6, 11, …) turn linear from k ≈ 6.
+
+**Single-lock holding (why AND fails in MX).**  A token holds exactly one variable.  One move
+`p → q` certifies two facts at that instant: the partner of `p` was not at `twin(p)` while the
+token held `p`, and `twin(q)` is free.  A 2-state partner turns "not at twin" into a positive
+fact, and a chain of 2-state tokens relays it, but a relay chain never branches.  To certify
+"A in ∧ B in" and then *keep* both locked, a token would need to hold two variables
+(hand-over-hand locking).  Sequential checks leave a window in which the first certified
+token escapes.  With 3-valued variables (SAS⁺) one value can exclude two others at once, but
+then the two excluded literals also exclude each other (a clique), which breaks NCL fan-out
+(both red edges out).  Brunner et al.'s 1×1 Rush Hour (single empty cell, unboundedly many cars
+per row, goal "a car reaches the edge") does not give a bounded-domain or
+configuration-to-configuration statement directly.
+
+## 17. Conjunction without fan-out: read-once toggle systems (2026-10-24)
+
+**Model.**  Bits `0..k−1`; bit `i` may toggle (either direction) iff its guard `g_i`, a
+conjunction of literals over the other bits, holds.  **Read-once:** every literal `(j, v)` occurs
+in at most one guard; its reader is `R(j, v)`.  This is "AND without fan-out", the dual of
+STRIPS-1-1 (forward view: guards are single literals, OR-ed over actions, with unbounded
+fan-out).  The state graph is undirected (guards ignore the toggled bit).
+
+**Results (computational).**
+* Exhaustive (`readonce_ex.c`): the maximum eccentricity of `0^k` is exactly **k² − k + 1** for
+  k = 3, 4, 5, 6 (729, 65 536, 9 765 625 and 2 176 782 336 systems).  It is attained by the
+  window-2 chain `g_i = {b_{i−1} = 1, b_{i−2} = 0}` (§13), which toggles bit j exactly
+  `2(k−1−j)` times (top bit once).
+* Annealing (`readonce.c`, F = 1) seeded with that chain never beats it for k = 8..13; from
+  random starts it reaches 13 21 31 43 53 67 67 90 75 (k = 4..12).  With fan-out 2 (`F = 2`):
+  15 29 55 94 169 174 298 410 405, clearly exponential (window-3 rule, ratio ≈ 1.62).
+* Layered read-once systems (`layered.c`, width w, depth d): d(d+1) for w = 2, (d+1)² for w = 3,
+  `d(d+1) + …` for w = 4.  Width does not help.
+
+**Conjecture (read-once theorem).**  Shortest paths in read-once toggle systems have length at
+most k² − k + 1.
+
+**Towards a proof** (scripts in `ro/`).
+* *Cancellation lemma (proved).*  In a shortest path, between two consecutive toggles of `j`
+  (value `v` in between), the reader `R(j, v)` toggles.  Otherwise delete both toggles: only
+  `R(j, v)` reads `(j, v)`.  This alone gives `c_j ≤ 2·min(c_{R(j,1)}, c_{R(j,0)}) + 2`, which
+  still allows exponential growth.
+* *Reader graph:* arcs `j → R(j, 1)`, `j → R(j, 0)`; `reach(j)` = bits reachable from j.
+  Tested on 60 844 BFS paths (`rocheck.py`), most with cyclic reader graphs:
+  `c_j ≤ max(1, 2|reach(j)|)`, tight for every bit of the window-2 chain.
+* *Pairwise alternations* (`alpha.py`, 33 135 paths): the merged toggle sequence of any two
+  bits x, y switches at most `2|cl(x) ∪ cl(y)| − 2` times (`cl` = reach plus the bit); tight.
+* **First/last lemma (conjectured, tested on 41 958 BFS paths and on all 14 414 shortest
+  paths of 600 small systems, `firstlast*.py`):** between two consecutive toggles of `j`, some
+  bit of `reach(j) \ {j}` makes its *first or last* toggle of the whole path.  This implies
+  `c_j ≤ 2|reach(j)| + 1` and hence length ≤ k(2k − 1).
+* *Localisation (tested, 40 002 paths):* the witness can be taken from `cl(R(j, v))`, the
+  closure of the reader that is active in the interval.
+* *A tempting lemma that is false.*  "Lemma S: if `r = R(j, v)` toggles exactly once inside a
+  j-interval of value v, that toggle is r's first or last" holds on all shortest paths of small
+  random systems (`ro/lemmaS.py`, 13 092 intervals), and it would imply the first/last lemma by
+  induction on interval length.  But it fails on perturbed window-2 chains with k = 12
+  (`ro/firstlast_struct.py`: 136 violations, 0 first/last violations).  Example: guards
+  `1[+0] 2[+1−0] 3[+2−1] 4[+3] 6[+5−4] 7[+6−5] 8[+4+7] 9[+8−7] 10[+9−6−8] 11[+10−2−9]`; in a
+  4-interval r = 6 toggles once and is mid, and the witness is the first toggle of bit 9, reached
+  as 6 → 7 → 9.  So a proof must find witnesses deeper in the closure.
+* Partial proof: in a minimal counterexample interval (shortest among all bits), every bit of
+  `reach(j)` that toggles inside toggles there exactly once (two toggles would bound a shorter
+  interval, whose first/last witness lies in `reach(j)`).  A general deletion criterion: a set of
+  toggles can be deleted iff each bit's deleted toggles pair up as `(d₁, d₂)` such that neither
+  reader of that bit keeps a toggle in `(d₁, d₂)`.  Finding a consistent pairing in the minimal
+  counterexample is the missing step.
+
+**Why this matters for STRIPS-1-1.**  The analogous first/last statement *fails* for STRIPS-1-1.
+In the n = 11 engine instance (§16) the hub variable flips 31 > 2·11 + 1 times: the engine
+re-uses its variables for every emission, which is fan-out.  The picture is now:
+* conjunction + fan-out (Chinese rings, window 3) ⇒ exponential;
+* conjunction without fan-out (read-once) ⇒ quadratic (conjectured, exhaustive k ≤ 6);
+* fan-out without conjunction (STRIPS-1-1) ⇒ quadratic families known, nothing better found.
+A small-solution proof for STRIPS-1-1 must therefore bound how often fan-out can be re-used
+without conjunction; per-variable reach arguments alone cannot work.
+
+## 18. First/last charging in STRIPS-1-1: fails exactly at carousels (2026-10-24)
+
+The read-once first/last lemma (§17) suggests a charging proof of polynomial length for
+STRIPS-1-1: charge every repeated event to a "first or last" event inside the interval.  Three
+versions, all tested on TG runs of shortest plans:
+
+| version | statement | result |
+|---|---|---|
+| variable | between consecutive flips of x some variable of reach(x) flips first/last | **false**: engine hub flips 31 > 2n + 1 times (n = 11) |
+| literal | between consecutive token entries into literal l some other literal is entered first/last | **false**: engine family, violations grow with L (`litfl.py`) |
+| token–literal | between consecutive visits of token T to l some token visits some literal for the first/last time | holds on 4 201 random runs, the engine family and most extremal instances (`tokfl.py`), but **false** on one n = 6 annealed instance (`eccs_6_1`), for *every* choice of token identities at the 4 splits |
+
+* If the token–literal version were true, each (token, literal) pair would be visited at most
+  4n² + 1 times, so plans would be O(n⁴) and the problem in NP.
+* The counterexample is a **carousel**.  Two tokens chase each other twice around the cycle
+  `¬0 → 1 → 4 → 3 → ¬0` (with `¬3 → 5 → 0 → 2 → ¬3` interleaved).  Every step in between is a
+  revisit of a literal the token visits before and after.  Steady-state rotation produces no
+  first/last events at all, so no first/last charging can bound the number of rounds.
+* Visits per (token, literal) still grow only linearly in all families found (engine family:
+  7, 11, 15, 19, 23 for n = 7, 9, …, 15).
+
+**Consequence.**  A small-solution proof has to bound carousel rounds directly: how often can
+tokens circulate on a shared cycle while the rest of the configuration makes no "new" progress?
+This is the counter question of §11 in its cleanest form.  Read-once toggle systems have no
+carousels (a bit is not a token on a cycle), which is why first/last works there.
+
+**MX (private tracks) satisfies first/last in every test.**  For MX the natural events are first
+or last visits of a (token, state) pair; tokens are fixed, so there is no identity ambiguity.
+* `mxfl.py`: all saved MX search instances (`mx.c` random / grow / cycle modes, k ≤ 8, runs up to
+  44) have 0 violations, with at most 4 visits per state.  Random MX instances (≈ 2 400 solvable
+  runs, general digraphs and cycles) and random cycle gears (`ro/gear2.py`, ≈ 43 000 instances,
+  k = 2..4): 0 violations, at most 2 visits per state.  `mxfl_adv.py` (annealing for many
+  revisits, ≈ 8.5 M evaluated instances): 0 violations, but it reaches only 2 visits per state,
+  so this is weak evidence.
+* **MX first/last conjecture:** in a shortest MX run, between two consecutive visits of token t
+  to state s, some (token, state) pair is visited for the first or last time.  Consequence:
+  each pair is visited at most 2M + 1 times (M = number of states), runs have length
+  ≤ M(2M + 1), and by Theorem C′ STRIPS-1-1 with at most one goal literal per component
+  has polynomial plans (NP).
+* Two cycle tokens: in the unrolled plane obstacles have ≤ 1 point per row and column per period,
+  so the only barriers are slope-1 diagonals, which need equal cycle lengths (§13).  Without
+  barriers the path can detour locally; with barriers it stays in a diagonal strip.  Either way
+  only O(1) extra revolutions are possible.  This planar argument does not extend to k ≥ 3.
+* Carousels (several tokens on one shared cycle) are exactly what breaks first/last in general
+  TG (§18 table).  MX has one token per component, hence no shared cycles.
+
+**Read-once proof, further reduction.**  Let W be a maximal window containing two consecutive
+toggles of j in which no bit of reach(j) makes a first or last toggle.  For an acyclic reader graph,
+induction on |reach(j)| gives: every bit of reach(j) toggles at most once in W.  Hence j toggles at
+most 3 times in W (its readers r = R(j, v) and N = R(j, ¬v) toggle at most once each).  The open case
+is "j toggles twice in W with r toggling once in between".  Removing that pair would mean moving
+one of j's toggles, and j's *own* guard (lower bits, outside reach(j)) is what can forbid this.
+A proof has to control the lower bits as well.
+
+## 19. Theorem E: cycle-MX has short runs (marked graphs) (2026-10-24)
+
+**Setting.**  Cycle-MX: MX (§13; by Theorem C′ = STRIPS-1-1 with ≤ 1 goal literal per
+component) where every token's digraph is one directed cycle (token t has L_t states).  M = Σ L_t,
+k tokens.  Start options and goals as in MX.
+
+**Theorem E.**  A shortest cycle-MX run has length ≤ (2k − 1)·M.  More precisely, call two tokens
+adjacent if a twin pair joins them.  Then in every connected group of tokens some token makes less
+than one full revolution, and a token at distance d from it makes at most 2d full revolutions.
+
+**Proof.**
+1. *Marked graph.*  Fix a shortest run.  By twin alternation (§13), for every twin pair (s, s′)
+   (s on token t, s′ on token u) the visits to s and to s′ alternate.  Build a marked graph
+   (each place has exactly one input and one output transition):
+   * transitions: the moves (t, i → i+1);
+   * token circuit: place `t@i` between the move into i and the move out of i; one token, at
+     the start state;
+   * turn circuit for each twin pair: `t@s → p₁ → u@s′ → p₂ → t@s`, where `p₁` runs from "t leaves s"
+     to "u enters s′" and `p₂` from "u leaves s′" to "t enters s".  It carries one token: on
+     `t@s` or `u@s′` if occupied at the start, otherwise on `p₁` or `p₂` according to who visits
+     first in the run.
+   Every run of the marked graph is an MX run (each turn circuit keeps s and s′ from being
+   occupied together).  Conversely the fixed shortest run is a firing sequence of it,
+   because visits alternate.  All places are safe (every place lies on a circuit with one token).
+2. *Reachability in marked graphs.*  M′ is reachable from M₀ by firing count vector x if
+   M′ = M₀ + Cx, x ≥ 0, and no circuit inside the support of x is token-free at M₀.  Proof:
+   some transition of the support is enabled.  Otherwise, walk backwards from a disabled
+   transition: an empty input place p of a transition b with x(b) ≥ 1 has its input transition
+   a with x(a) ≥ x(b) ≥ 1 (since M′(p) ≥ 0).  The walk closes into a token-free circuit in the
+   support.  Firing the enabled transition keeps every circuit's token count, so induct on Σx.
+   The converse (token-free circuits never fire) is immediate.
+3. *Subtracting a revolution.*  Let K be a connected component of the marked graph.  Every place
+   adjacent to K has both its input and output transition in K, so C·1_K = 0.  If every
+   transition of K fired at least once in the run (count vector x), then x − 1_K satisfies the
+   state equation for the same final marking and has smaller support.  By 2 it is realisable:
+   a shorter run to the same goal.  Hence some transition of K never fires; its token makes
+   less than one revolution.
+4. *Propagation.*  For a place p from a to b, M′(p) = M₀(p) + x(a) − x(b) with M₀(p), M′(p)
+   ∈ {0, 1}, so |x(a) − x(b)| ≤ 1.  Along a token circuit (one token) the counts take two
+   consecutive values R_t, R_t + 1 (a circuit with one token has at most two places with
+   M′ ≠ M₀).  On a turn circuit the four counts likewise lie in {V, V + 1}.  So for adjacent
+   tokens {R_t, R_t+1} and {R_u, R_u+1} both meet {V, V+1}, hence |R_t − R_u| ≤ 2.  A token at
+   distance d from a token with R = 0 has R ≤ 2d and makes ≤ (2d + 1)·L_t moves.  ∎
+   (An earlier version of this note said "≤ 1" and "(k + 1)·M"; the counting only gives 2.)
+
+**Check** (`ro/cyclemg.py`): 12 211 solvable random cycle-MX instances (k = 2..5, cycles of
+length 2..6): no violation of "some token below one revolution per component", nor even of the
+stronger "R ≤ d + 1"; the longest run was 0.93·M.
+
+**What this does and does not give.**
+* It replaces the 2-token pumping sketch of §15 by a proof for any k.  It also explains the
+  "lockstep" observation and the first/last behaviour of cycle tokens: a run cannot afford a
+  steady phase in which every token of a group revolves.
+* Literal-graph meaning: if every component with a goal literal is a simple directed cycle and
+  holds at most one goal literal, the instance has plans of length O(n²).
+* The marked-graph structure needs in- and out-degree ≤ 1 in every token's digraph.  With
+  choices (out-degree ≥ 2), a place `t@a` has several output transitions with different second
+  inputs, so the net is not free-choice and the realisability theorem fails.  General MX needs
+  another argument (§20).
+
+## 20. Beyond Theorem E: general MX, carousels, and per-phase revisits (2026-10-24)
+
+**MX first/last, larger tests.**  `mxadv.c` (C adversary: annealing for many revisits, low
+witness slack; checks first/last on the BFS run of every evaluated instance).  k = 3..6, m = 3..5,
+general digraphs and cycles, 10 min each: **≈ 2.6·10⁸ instances, 0 violations**, minimum slack 2
+(an interval never had fewer than 2 witness events).  Caveat: the adversary reaches at most 3
+visits per state.  Runs with k = 7..9 were stopped (CPU budget).
+* Observed shape of some high-revisit MX runs (`mx_4_4_1`, `mxg_5_4`): all first visits of pairs
+  come early and all last visits late, with a short crossover.  (This shape is not general: it
+  fails in 25 of 66 saved runs, see below; the first/last lemma itself still holds there.)
+* Equivalent form of the MX lemma: **in every time window without first/last events, each
+  token's walk is simple.**  This gives runs ≤ (2M + 1)·M.
+* Why Theorem E's proof does not extend.  With choices (out-degree ≥ 2) the turn/position net is
+  not a marked graph.  A place `t@a` has several output transitions with different second
+  inputs, so "state equation + no token-free circuit" no longer implies realisability.
+  * Deletion criterion (valid for every MX run): a set of move occurrences can be deleted if
+    in every S-component (each token's walk, and each twin pair's 4-cycle
+    `t@s → A → u@s′ → A′`) the deleted occurrences form contiguous closed segments.
+  * Deleting a closed sub-walk of t from s to s forces deleting the partner's visit to τ(s)
+    inside it *entirely*, not merged: the partner needs a closed sub-walk around that visit,
+    and so on.  The open problem is to show that this closure succeeds when a window is
+    event-free.
+* Chains of cycle tokens (`mxchain.c`, twins only between consecutive tokens, k = 3..7): at most
+  1 revolution per token.  The saved `mx … grow cycle` instances reach 2.75 revolutions
+  (k = 5).  So Theorem E's distance bound is far from attained.
+
+**Carousels: cycle-only token games** (`cyctg.py`, `cyctg_adv.py`).  Every literal lies on one
+simple directed cycle; any number of tokens per cycle; splits allowed.
+* Long instances exist: eccentricity 26, 35, 43, 54 for n = 6..9 (mostly one twisted 2n-cycle).
+  This is quadratic, the same order as P_n.
+* With shared cycles the variable mutex is a free place (two inputs, two outputs).  The all-ones
+  vector of a *single* cycle is then already a T-invariant, but subtracting one lap of a single
+  cycle is often not realisable.  The per-cycle property "some arc unused in each pure-move
+  phase" fails (≈ 10⁵ violations), typically with 2-cycle shuttles.
+* The group version (cycles linked by shared variables) held in every test.  Measured directly,
+  **a token never completed more than 2 laps within one pure-move phase** (annealing n = 6..9).
+  A uniform per-phase lap bound would give O(n³) plans for all cycle-only instances.
+
+**Phase hypothesis (PH).**  Within one pure-move phase of a shortest TG run, every token visits
+every literal at most c times.  This would give O(n³) plans in general.
+* Measured (`phasevis.py`): c = 3 for the whole engine family (n = 7..17), all `eccs`, `maxflip`,
+  `ecc` and `rounds` instances.  The engine hub token's ~2L revisits are spread over the phases
+  created by the emissions (splits).
+* Caveat: each phase is a *shortest* TX path between its endpoint configurations, and TX is
+  PSPACE-hard (§4).  So PH cannot be proved phase-locally; it says that omission and split
+  timing always avoid hard TX phases.  It is a reformulation of the small-solution hypothesis
+  with a sharp, testable constant, not a reduction of it.  `phasemax.c` is the adversary.
+
+**Window-deletion lemma (MX; proved, replaces the S-component closure above).**  Let Z be a set of
+tokens and give each z ∈ Z a window [T₁(z), T₂(z)] such that z is on the same state h_z at both
+ends and moves in between.  Delete all moves of every z ∈ Z inside its window; z then waits on
+h_z, and everything else keeps its order.  The result is a valid (shorter) run iff, for every
+z ∈ Z, the owner w of τ(h_z) is never on τ(h_z) during z's window in the *modified* run.  That
+is: w ∈ Z waits on h_w ≠ τ(h_z) during its own window, otherwise w is where it originally was.
+* Proof: the modified configuration differs from the original only in that z sits on h_z instead
+  of its original states.  Leaving states only frees variables, and h_z blocks only τ(h_z).
+* Validity does *not* need twin alternation to survive.  The closure demanded in the
+  S-component formulation above (full alternation rounds) is sufficient but not necessary.
+* Special cases: Z = {t} with a window between two visits of s is the Return lemma (generalised
+  to non-consecutive visits).  Theorem E's subtraction is a reordering version of it.
+* Two tokens are trivial for length: a shortest run is a shortest path in the product graph and
+  never repeats a configuration, so it has ≤ m_t·m_u moves.  For fixed k, MX runs are
+  ≤ ∏ m_t.  The whole difficulty of MX is growing k.
+* Attempted proof of the MX first/last lemma from it.  Take a minimal event-free window
+  W = (a₁, a₂) of t at s.  Inside W every walk is simple, and every pair *entered* in W is visited
+  before and after W.  The partner u enters τ(s) once in W, so Z must contain u with a window
+  around that visit.  u's walk in W is simple, so u's window must leave W.  Its merged state h_u
+  then requires the partner of h_u not to visit τ(h_u) outside W, and the closure grows.  A
+  choice of windows that provably closes has not been found.
+
+## 21. Theorem F: general MX reduces to counting choice changes (2026-10-24)
+
+**Definitions.**  Fix a shortest MX run.  A move of token t out of state q is *new* if it is t's
+first departure from q, or if it goes to a different successor than t's previous departure from
+q.  Let C₁ ≤ M count the first departures and C₂ the *choice changes* (the other new moves).
+
+**Theorem F.**  A shortest MX run has length at most (C₁ + C₂ + 1)·(M + 1)·(2k − 1)·M.
+
+**Proof.**
+1. Cut the run at its new moves.  Inside a piece, every departure of a token from a state repeats
+   its previous departure from that state.  So each token t follows a fixed successor function
+   f_t, and its walk in the piece is a ρ: a tail visited once, then laps of one f_t-cycle.
+2. Cut each piece further at tail moves (≤ M per piece).  In each resulting segment every
+   moving token goes around one fixed simple cycle of its digraph; the other tokens stand still.
+3. A segment of a shortest run is a shortest run between its two endpoint configurations.
+   Otherwise replace it; validity of the rest depends only on the configuration.  It stays
+   shortest in the instance restricted to these cycles, because restricting only removes options.
+   That restricted instance is cycle-MX (standing tokens are tokens that never move), so
+   Theorem E (whose proof works for any start and end configuration) bounds the segment by
+   (2k − 1)·M.
+4. There are at most C₁ + C₂ + 1 pieces, each with at most M + 1 segments.  ∎
+
+**Corollary F1.**  If every state with out-degree ≥ 2 in its token's digraph is unpaired, then
+C₂ = 0, so shortest runs are O(k·M³).
+* Unpaired states are never revisited: by the Return lemma a revisit needs another token on the
+  same variable.  So choices happen only at states visited at most once.
+* In literal-graph terms: in every component with at most one goal literal, every literal with
+  two or more outgoing arcs has its twin outside all goal components.  This includes
+  Theorem E's setting (simple cycles) and lassos.
+
+**What remains for general MX.**  Bound the choice changes: how often can a token, returning to a
+shared branching state q, leave it towards a different successor than last time?  Each change
+needs a revisit of q, i.e. a pass of the partner through τ(q) in between (Return lemma).
+* Measured: max visits per state ≤ 4 in all MX searches, so C₂ is tiny there.
+* The picture matches §17: long behaviour needs choices to alternate many times (the "OR over
+  alternatives" of §15), just as in toggle systems it needs fan-out.
+* *Link to §17.*  MX has OR (a token chooses among successors at a hub) and NOT (a 2-state
+  token), so it can build AND by composition.  But every state blocks exactly one other state,
+  so every signal is used once: MX logic is *read-once*.  The read-once toggle systems of §17
+  (conjunctions allowed, each literal read once) are the abstract version.  Their exhaustively
+  confirmed maximum k² − k + 1 is the best evidence that choice changes in MX stay polynomial.
+  Fan-out, the only route to exponential toggling (§13 window rules), needs shared tracks, and
+  there the cheats of §5 apply.
+* Adversary for C₂: `mxadv.c … general - choice` (objective: choice changes of the BFS run).
+
+## 22. Theorem G: the whole token game reduces to choice changes and carousels (2026-10-24)
+
+**Setting.**  A shortest TG run (any STRIPS-1-1 instance), token identities by the "stay"
+convention (a move carries the token; at a split the token on p stays and a new token appears).
+Cut the run at:
+* (a) splits (≤ n);
+* (b) *new moves*: a token's first departure from a literal (≤ n·2n), or a departure to a
+  different successor than its previous departure from that literal (*choice changes*, C₂);
+* (c) inside each piece obtained from (a) and (b), tail moves.  Each token follows a fixed
+  successor function, so its walk is a ρ whose tail is visited once; ≤ n·2n per piece.
+
+In each resulting segment every moving token circles one fixed simple cycle of the literal
+graph, and the other tokens stand still.  Call a segment a *carousel segment* if two moving
+tokens' cycles share a literal.
+
+**Theorem G.**
+* Every carousel-free segment has length ≤ (2n + 1)·2n.  A moving token whose cycle runs through
+  a standing token's literal (or the twin of one) can never complete a lap.  Restricted to the
+  reachable part of its cycle it is a path token whose transitions fire at most once.  The
+  marked-graph argument of Theorem E still applies: path places have one input and one output,
+  so a component either contains such a token or has a transition that never fires.  Firing
+  counts again grow by at most 2 per hop from a transition fired at most once.
+* Hence a shortest plan has length ≤ (n + 2n² + C₂ + 1)·(2n² + 1)·(2n + 1)·2n plus the lengths
+  of all carousel segments.
+* In particular, **the small-solution hypothesis holds unless choice changes or carousel
+  segments are super-polynomial.**
+
+**Proof.**  Take a carousel-free segment; it lies inside one phase, so it has moves only.
+1. The moving tokens' cycles are literal-disjoint, so every variable meets at most two tokens'
+   cycles (one literal each) or one cycle and a standing token.  The segment is therefore a
+   cycle-MX run with standing tokens.
+2. It is a shortest run between its endpoint configurations, also in the restricted instance:
+   any shorter replacement would shorten the whole plan, since the rest depends only on the
+   configuration.
+3. Twin alternation holds by the Return lemma, because each variable is shared by at most two
+   tokens.  Theorem E (§19, any start and end configuration) gives ≤ (2k − 1)·M with k ≤ n and
+   M ≤ 2n.  ∎
+
+**Map of what is left.**
+* (I) *Choice changes*: a token returning to a branching literal and leaving differently.  In MX
+  this is the only obstacle (Theorem F); it is the read-once "OR" logic of §21.
+* (II) *Carousel segments*: tokens chasing each other around a shared cycle with fixed routes,
+  inside one phase.  Measured: at most 2 laps per token per phase in cycle-only instances (§20),
+  and per-phase visits ≤ 3 everywhere (phase hypothesis, §20).
+* A PSPACE-hardness proof must make one of (I), (II) super-polynomial.  An NP proof must bound
+  both.  Every other mechanism is now provably polynomial.
+* *Why choices are the fan-out of MX.*  Encode a token one-hot (bit b_s = 1 iff the token is
+  on s).  A move s → s₂ is guarded by b_s = 1 and b_{τ(s₂)} = 0.
+  * The twin literal b_{τ(s₂)} = 0 is read only by moves into s₂, so it is read-once.
+  * The literal b_s = 1 is read by the moves to every successor of s: its fan-out is the
+    out-degree.
+  * Out-degree ≤ 1 at shared states is therefore the read-once case, settled by Theorems E and F.
+    Choice changes are precisely the use of this fan-out.
+* Candidate lemma (checker `choicefl.py`): between two consecutive new moves of the same
+  (token, state) pair, some other pair makes its first departure.  This would give C₂ ≤ M(M + 1).
+
+**Where the length of known long plans comes from** (`thmG_decomp.py`, token identities "stay").
+Split a plan's steps into splits, first departures (token, literal), choice changes, and repeated
+moves (same successor as last time):
+
+| instance | plan | splits | first departures | choice changes | repeated |
+|---|---|---|---|---|---|
+| engine n = 9 | 65 | 7 | 33 | 14 | 11 |
+| engine n = 13 | 131 | 11 | 73 | 26 | 21 |
+| engine n = 17 | 213 | 15 | 129 | 38 | 31 |
+| mf_11_3 | 96 | 9 | 51 | 20 | 16 |
+| eccs_10_1 | 77 | 9 | 56 | 1 | 11 |
+| eccs_6_1 (carousel example of §18) | 33 | 4 | 14 | 3 | 12 |
+
+* The quadratic term of every known family is carried by **first departures**.  They are
+  bounded by (#tokens)·2n ≤ 2n², the "travel" of §16.  Choice changes and repeated moves grow
+  linearly.
+* After cutting at splits, new moves and tail moves, *every* segment of these runs has length 1:
+  no token completes a lap inside a piece.  Theorem G's segment bound is never even approached.
+* So a super-quadratic plan must make choice changes or laps grow super-linearly.  These are
+  exactly obstructions (I) and (II).
+* Per phase, choice changes are also bounded by a small constant in all extremal runs: at most 3
+  for one (token, literal) within one phase (engine family n = 9..17 and all saved instances).
+  Choice changes in the engine family come from its emissions, i.e. its splits.  With at most
+  n + 1 phases, a constant per-phase bound would make C₂ = O(n³).  Adversary: `ccmax.c`
+  (maximises choice changes plus repeated moves).
+* *Laps on a shared cycle are collective.*  Tokens on the same cycle keep their cyclic order, so
+  a full lap of one token forces every token of that cycle to advance by about L.  Laps of a
+  carousel are rotations of its whole pattern.  If a group of carousels rotated once and every
+  other token returned too, a configuration would repeat.  So super-polynomial laps need the
+  interleaving of uses of shared variables (C-uses vs D-uses of a variable) to act as a counter
+  across rotations.  This is the case Theorem E cannot reach, because there consecutive uses
+  need not alternate.  Tests: `ringcar.py` (one ring, internal twins) and `ringcar2.py` (two
+  rings with cross twins, several tokens each), exact BFS.
+
+**Further adversarial results (2026-10-24, single core, sequential).**
+* MX first/last, k = 2 (m = 6, 7, 8; 5 min each): ≈ 2.9·10⁸ instances, 0 violations.
+* MX first/last, seeded with the strongest known instances (`mxadv.c … <seed file>`,
+  15 min each):
+
+  | seed | instances | violations | best run | visits per state | min slack |
+  |---|---|---|---|---|---|
+  | cycle gear (cy4, k = 5) | 1.9·10⁷ | 0 | 33 | 3 | 8 |
+  | general (mxg_5_4, k = 5) | 3.5·10⁷ | 0 | 45 | 4 | 3 |
+  | general (mx_4_4_1, k = 4) | 7.9·10⁷ | 0 | 22 | 4 | **1** |
+
+  Slack 1 means an interval with exactly one witness: the lemma is tight but holds.
+* Phase hypothesis, seeded with the engine instances n = 9 and n = 11 (15 min each): max
+  per-phase visits 3, no improvement over the seeds.
+* Choice-change adversary for MX (`mxadv.c … general - choice`, 5 min each): at most **4** choice
+  changes in the BFS run (k, m = 4 4 / 5 4 / 4 6), 0 first/last violations in ≈ 6·10⁷ instances.
+* `ccmax.c` (general STRIPS-1-1, maximises choice changes plus repeated moves; 4–5 min each):
+  11, 20, 13 for n = 7, 9, 11 from random starts.  Seeded with the n = 11 engine instance it
+  stays at the seed's 36 (= 20 choice changes + 16 repeats).  No super-linear growth.
+* Carousels, exact BFS (obstruction II):
+  * `ringcar.py`: one ring with internal twins, (L, k) = (12, 4), (14, 5), (16, 6); ≈ 500
+    random instances: **no token ever completed a lap**.
+  * `ringcar2.py`: two rings with cross twins, several tokens each; ≈ 550 random instances:
+    at most **1 lap**.  `ringadv.py` (annealing over twins and start/goal, 5 min each): at most
+    1 lap (11 and 12 moves of one token on rings of length 7 and 8).
+* Chains of cycle tokens, maximising the last token's revolutions (`mxchain.c` objective 1):
+  revolutions ≤ 1 for every token (k = 5, 6; m = 4, 6).  Theorem E's 2d allowance is not
+  approached.
+* Slack-minimising adversary (`mxadv.c … <seed> slack`: maximise violations, then minimise the
+  number of witness events in the tightest revisit interval), seeded with the slack-1 instance:
+  k = 4 (30 min, 1.4·10⁸ instances) and k = 5 (15 min, 1.9·10⁷): minimum slack **1**, never 0.
+  The tight intervals are 2-step oscillations (s → s′ → s) whose only witness is another
+  token's *last* visit, the "late" regime of the first/last pattern.
+* `choicefl.py` (between two consecutive new moves of the same pair, some other pair makes its
+  first departure): 0 violations on all ≈ 60 saved MX instances, including the adversaries'
+  best ones (up to 4 choice changes).  Small sample; the adversaries do not target it directly.
+* The "all first visits before all last visits" shape seen in `mx_4_4_1` and `mxg_5_4` (§20) is
+  **not** a law: it fails in 25 of 66 saved runs.  Only the first/last lemma itself (every
+  revisit interval contains *some* first or last visit) holds everywhere.
+* `ccmax.c` seeded with the n = 13 engine instance (30 min): stays at the seed's 47
+  (= 26 choice changes + 21 repeats).  The engine family is a local optimum; its choice changes
+  grow linearly (14, 20, 26, … for n = 9, 11, 13).
+* Phase adversary seeded with the n = 13 engine instance (30 min): max per-phase visits 3.
+* Two-ring annealing (`ringadv.py`, 10 min each): (LA, kA, LB, kB) = (9, 3, 9, 4) reached
+  **2 laps** once (22 moves of one token on a ring of length 9; exact BFS).  (10, 4, 10, 4)
+  found 0 laps, but the search is weaker there (larger state space).  A rerun of (9, 3, 9, 4)
+  with seed 11 reached only 1 lap; that instance was not saved (`ringadv.py` now saves the best
+  instance with an extra argument).  So carousels *can* need more than one lap; whether laps
+  grow with size is the open part of obstruction (II).
+* What a forced carousel lap looks like (`ringshow.py` on the saved (9, 3, 9, 4) instance,
+  seed 22): a shortest path of 82 moves for 7 tokens on two rings of length 9, i.e. ≈ 1.3 laps
+  per token on average.  *Both* carousels rotate collectively, meshing like gears through
+  the cross twins.  So interaction between multi-token rings does force collective rotation
+  beyond one lap.  The growth question for obstruction (II) is whether such gear trains can
+  amplify, e.g. via several rings with different token densities.
+* Denser or larger two-ring configurations (20 min each, 4 parallel): (9, 4, 9, 4) 0 laps,
+  (10, 4, 10, 5) 0, (12, 5, 12, 5) 0, (7, 3, 7, 3) 1 lap.  No sign of laps growing with size,
+  though the annealer weakens as the BFS state space grows.
+* MX first/last at larger k (20 min each, 4 parallel): k = 6 (m = 3, 4), k = 7 (m = 3, general
+  and cycle): ≈ 1.3·10⁸ instances, 0 violations, minimum slack 2.
+* **Total for the MX first/last lemma: ≈ 10⁹ adversarially chosen instances, 0 violations.**
+* Unseeded final searches (20 min each): `ccmax` 28 (n = 10) and 29 (n = 12), below the engine
+  family (36 at n = 11, 47 at n = 13); `phasemax` per-phase visits 2 (n = 10, 11).
+* **Saved 2-lap carousel instance** (`ro/two_ring_2laps.pkl`, replay with
+  `python3 ringshow.py ro/two_ring_2laps.pkl`): rings of length 9 with 3 and 4 tokens.  The
+  shortest path has **127 moves**, ≈ 2 laps per token on average.
+  * Twins (A pos, B pos): (0,1) (2,0) (3,2) (4,3) (5,4) (6,5) (7,8) (8,6): mostly A i ↔ B i−2, an
+    almost perfect diagonal *wall* (§13 2D-walls lemma).  The two dense carousels mesh like gears.
+  * **This is the concrete lead for obstruction (II).**  Can chains of meshed carousels with
+    different token densities transmit a gear ratio ≠ 1 (here 3 vs 4 tokens) and so amplify laps
+    along the chain?  If so, laps would grow multiplicatively; if every mesh forces ratio ≈ 1, a
+    Theorem-E-style lap bound for carousels is plausible.
+  * *Measured gear ratio:* in both saved gear instances the two rings rotate by the same number
+    of laps per token: 1.93 vs 2.08 (`two_ring_2laps`) and 1.26 vs 1.33 (seed 22).  Passes per
+    position scale with the token counts (3 : 4).  So the mesh transmits **rotation 1 : 1**, as
+    the 2D-walls lemma does for single tokens (§13).  This is evidence *against* amplification
+    by carousel gear trains, and for a Theorem-E-style lap bound in obstruction (II).
+* Gear trains of three rings A–B–C (`ringchain.py`, twins A↔B and B↔C, exact BFS, annealing
+  14 min each, 4 parallel; token counts (2,3,2), (3,2,3), (2,3,4) on rings of length 7, 8): at
+  most 1 lap of one token.  Laps per token by ring, e.g. (1.0, 1.05, 0.57) and (0.79, 0.76, 0.5):
+  the far end of the chain rotates *less*.  No amplification along gear trains was found.
+
+## 23. Attacking the two obstructions (2026-10-24, evening)
+
+**(II) Carousels as a problem of their own ("carousel TX").**  R directed rings, ring r carries
+k_r anonymous tokens; a position holds one token; twin pairs (a matching on positions) may not
+both be occupied.  `carousel.c` anneals over twin matchings and start configurations and
+maximises the eccentricity of the start, reported as laps per token = ecc / Σ k_r·L.
+* Crossing uses do **not** alternate (`altcross.py`).  Same-ring blocks of up to 4 consecutive
+  uses of a crossing occur, also in the gear instances (convoys).  So the marked-graph proof
+  of Theorem E does not extend directly: a ring alone is a marked graph, but a crossing between
+  two multi-token rings is a free place.
+* Two rings, half density (10 min each; L = 12: 4 seeds × 20 min):
+
+  | L | k per ring | ecc | laps per token |
+  |---|---|---|---|
+  | 6 | 2 | 39 | 1.62 |
+  | 8 | 3 | 113–141 | 2.35–2.94 |
+  | 10 | 4 | 166 | 2.08 |
+  | 12 | 5 | 262–311 | 2.18–2.59 |
+
+  The configuration space is exponential (C(L, L/2)²), yet laps per token stay at about 2.5–3,
+  with no visible growth in L.
+* More rings, similar size (10 min): R = 3 (L = 8, k = 3,3,3) 1.94; R = 3 (L = 7, k = 2,3,2) 1.94;
+  R = 4 (L = 6, k = 2,2,2,2) 1.77.  No amplification with the number of rings (the search is
+  weaker there).
+* *Perfect walls are trivial.*  If the twins pair A position i with B position i + c for all i,
+  no index can hold an A- and a B-token at once.  The two rings act as one ring with
+  k_A + k_B tokens of two colours that can never pass each other, so the colour order is
+  invariant and no extra laps help.  Laps come only from *unmatched* positions, where
+  colours can overtake.  For an order-preserving matching, a carousel pair is "sorting a
+  cyclic colour sequence with overtaking only at fixed passing places".  That suggests
+  polynomially many laps (O(k²) overtakes); this is not proved.
+
+**(I) Choice changes.**  The *choice-change lemma*: between two consecutive new moves of the same
+(token, state) pair, some other pair makes its first departure.  `mxadv.c … cfd` hunts directly
+for violations, rewarding choice changes and few witnesses (15 min each, 4 parallel; two seeded
+with the strongest MX instances, two random): **≈ 1.4·10⁸ instances, 0 violations**, up to 6
+choice changes in a run.
+* Consequence if true: C₂ ≤ M(M + 1), so by Theorem F MX runs are O(k·M⁵).  This gives MX ∈ NP
+  and, by Theorem C′, STRIPS-1-1 with at most one goal literal per component ∈ NP.
+* So MX now has two independent, heavily tested sufficient conjectures: the first/last lemma
+  (≈ 10⁹ instances) and the choice-change lemma (≈ 1.4·10⁸).
+
+**(II) A growing carousel mechanism: the vernier — and how the cheats defeat it.**
+* `vernier.py`: ring A of length L and ring B of length L + 1, twins A i ↔ B i for i < L, so
+  B position L is the only passing place.  Start: k A-tokens then k B-tokens in blocks; goal:
+  alternating colours.  Exact BFS (pure moves, all tokens present):
+
+  | L | k = 2 | 3 | 4 | 5 |
+  |---|---|---|---|---|
+  | 10 | 42 | 105 | 210 | – |
+  | 12 | 50 | 125 | 250 | 425 |
+
+  Exactly **(2L + 1)·((k − 1)² + 1)** moves, about k laps per token.  The colour order can
+  change only at the passing place, one transposition per collective rotation.
+* So **pure-move carousels (carousel TX) have super-quadratic shortest paths**: with
+  N = 2L + 1 positions and k ≈ N/4 tokens per ring, Θ(N³).  Neither a constant lap bound nor the
+  phase hypothesis (§20) holds for carousel TX.
+* But the same instance written as STRIPS-1-1 (`vernier_strips.py`; variable i carries A_i and
+  B_i as its two literals) has shortest plans **25, 33, 45** for L = 10, k = 2, 3, 4, against
+  42, 105, 210 for the pure-move version.  The planner does not sort: it omits tokens and
+  *clones* them into the alternating pattern.  A clone appears right ahead of its parent, i.e.
+  exactly where the pattern needs it.
+* Lesson for (II): in STRIPS-1-1 carousels are always shared components (a binary variable cannot
+  be shared by more than two private tracks), so cloning and start options are always
+  available.  A long carousel segment in an optimal plan needs its tokens to be present
+  *before* the sorting and to be impossible to create later.  That is the forced-density /
+  deadline problem of §14.  Any proof of (II) must use the cheats; a phase-local argument is
+  impossible because carousel TX itself is cubic.
+
+## 24. The cheats as a theorem: the clone lemma and isolation (2026-10-25)
+
+**Clone lemma (proved; `clonecheck.py`).**  Fix a shortest TG run, token identities by the stay
+convention.  For a token X and a time T let t₀ be the time of X's last split before T, or of X's
+creation if X has not split.  Suppose that at time T another token Z sits on a literal z and the
+literal graph has a path z = l₀ → l₁ → … → l_d = pos_X(T) whose inner variables var(l₁), …,
+var(l_{d−1}) are free at T (a *clear path* of length d).  Then
+
+    moves of X in (t₀, T]  +  [X was created by a split and has not split since]  ≤  d.
+
+* Proof.  Delete X's trajectory after t₀: if t₀ is X's creation by a split, delete that split; if
+  X is in P₀, omit it from P₀; if t₀ is X's split p → e, turn it into the *move* p → e (X takes
+  over the child's role and p stays empty).  Deleting a token only frees variables, and no other
+  token's step uses X as its precondition, so every other step stays legal.  At time T insert
+  the split l₀ → l₁ by Z and the moves l₁ → … → l_d of the new token.  Each step is legal (the
+  inner variables are free; var(l_d) was occupied only by X), and afterwards the configuration
+  equals the original one at T.  The new run is shorter unless the inequality holds.  ∎
+* Check: `clonecheck.py`, random instances n = 3..7 (full and partial goals): 1538 shortest runs,
+  ≈ 5000 applicable (token, time) pairs, 0 violations, about 40 % tight.
+* In MX (one token per component) no other token ever has a path to X, so the lemma is empty
+  there.  It is the precise form of the cheats "omission + cloning" of §5.
+
+**Theorem H (isolation).**  Call X *isolated* at T if no other token has a clear path to pos_X(T).
+In a shortest TG run, all but at most 4n² moves are made by tokens that have moved at least 2n
+times since their last split (or creation), and such tokens are isolated.
+* A clear path can be taken simple, so d ≤ 2n − 1.  By the clone lemma a token that has made
+  ≥ 2n moves since its last split (or creation) is isolated.  The pairs (token, interval between
+  its splits) number at most #tokens + #splits ≤ 2n, and each contributes < 2n non-isolated
+  moves.
+* So every super-quadratic behaviour of shortest plans happens among isolated tokens.  MX is
+  the special case where isolation is automatic; in shared components it is a strong
+  restriction: two tokens on one cycle must always be separated by a *shield*, a token on the
+  twin of a literal between them.
+
+**Consequence for carousels (obstruction II).**  The vernier (§23) is killed exactly: there the
+only arcs into ring A come from ring A, so an isolated configuration must have a B-token on a
+twin between any two consecutive A-tokens and vice versa, i.e. the colours alternate — the goal
+pattern.  The sorting phase of the pure-move solution consists of non-isolated configurations,
+so in a shortest STRIPS-1-1 plan it is replaced by cloning, as observed in `vernier_strips.py`.
+* Reduction of (II).  Cut a carousel segment of Theorem G additionally at the ≤ 4n² moves of
+  non-isolated tokens.  In the pieces only isolated tokens move, so each piece is a shortest path
+  in the graph of *isolated* carousel configurations (every moving token isolated, the others
+  standing); a shortest path in a graph is also shortest in every subgraph containing it.  So
+  (II) follows from: **shortest paths inside the isolated carousel configuration graph have
+  polynomial length.**
+* *Measured* (`carousel.c … iso`: BFS restricted to isolated configurations, annealing over twins
+  and isolated start configurations, 10 min each, ≈ 1.9·10⁹ evaluations in total):
+
+  | rings, L, tokens | laps per token, isolated | without isolation (§23) |
+  |---|---|---|
+  | 2, 8, (3,3) | 0.42 | 2.35–2.94 |
+  | 2, 10, (4,4) | 0.33 | 2.08 |
+  | 3, 8, (3,3,3) | 0.12 | 1.94 |
+  | 3, 8, (2,3,4) | 0.03 | – |
+
+  Isolation removes the carousel laps entirely: no token needs even one lap in these searches.
+* *Two rings are rigid (proved).*  Two disjoint rings A, B with k_A, k_B ≥ 2 tokens and twins only
+  between them.  In an isolated configuration every A-gap (the cells strictly between consecutive
+  A-tokens) contains the twin of a B-token's cell (its *marker*), and distinct gaps need distinct
+  B-tokens; so k_A ≤ k_B and symmetrically, hence k_A = k_B, every token sits on a twinned cell,
+  and gaps and markers are in bijection on both rings.  A move of an A-token never empties an
+  A-gap (it cannot enter a marker cell), but it moves its own marker on ring B, which must stay in
+  the same B-gap because that gap has no other marker.  Hence the cyclic interleaving of tokens and
+  markers is invariant on both rings: no token ever passes a marker.
+* *Rigid two-ring systems exhaustively* (`rigid2.c`): N variables, ring A visits them in order
+  0..N−1, ring B in the order of any permutation; k tokens per ring; configurations where the
+  occupied sets alternate in both orders (= isolation with all cells twinned, the only case in
+  which tokens can move at all).  All-pairs BFS for every permutation:
+
+  | N, k | 5,2 | 6,2 | 7,2 | 7,3 | 8,2 | 8,3 | 9,3 | 9,4 |
+  |---|---|---|---|---|---|---|---|---|
+  | max distance | 9 | 14 | 19 | 13 | 24 | 20 | 27 | 17 |
+  | laps per token | 0.45 | 0.58 | 0.68 | 0.31 | 0.75 | 0.42 | 0.50 | 0.24 |
+
+  The maximum is always attained by *parallel* rings (B order = A order), which is just one ring
+  with 2k order-preserving tokens: every token moves less than one lap.  Crossing orders only
+  restrict.  Conjecture: in isolated carousels every shortest path moves each token < 1 lap
+  (proved for parallel rings, where the system is a single ring of order-preserving tokens).
+
+**(I) The choice-change lemma is local (2026-10-25).**  `mxadv.c … cfd` now records, for every
+window between consecutive new moves of a pair (t, q), which tokens make first departures inside
+it.  Four 5-minute runs (k, m = 4 4, 5 4 seeded, 4 5, 4 4 seeded; ≈ 7.4·10⁷ instances, ≈ 6.2·10⁷
+windows): the window *always* contains a first departure **by t itself or by the partner u of q**
+(the owner of τ(q)); never only by other tokens (0 cases), and 0 cfd violations.
+* *Local choice-change lemma (conjecture):* between consecutive new moves of (t, q), t or the
+  partner of q makes a first departure.  It gives at most 1 + m_t + m_u new moves of (t, q), so
+  C₂ ≤ Σ_(t,q) (m_t + m_{u(q)}) ≤ 2·m_max·M, and by Theorem F MX runs are O(k·m_max·M⁴).
+* So a choice change at q is always "paid" by novelty of the two tokens that share the variable
+  of q, not by the tokens that block q's successors.  This suggests a proof that looks only at
+  the projection of the run onto t and u.  Smallest example where only the partner witnesses:
+  `mx_3_3_1` (run 13): T0 leaves state 1 at time 4 (first departure) so that T1 can pass
+  T1.0 = τ(T0.1); T1 makes its first departures at 5 and 6; T0 returns at 7 and leaves state 1
+  in the other direction at 8.
+* The simpler rule "no ABA" (a token never returns to a successor it has abandoned at q) is false:
+  `mxadv.c … aba` finds counterexamples within minutes (k = 4, 5; e.g. T3 at state 2 goes to 3,
+  then 1, then 3 again, with first departures in between).
+* *Doubling chains do not appear.*  The flow equations of §13 allow exponential visit counts in
+  chains that alternate hub tokens (v(h) = v(a) + v(b)) and cycle tokens.  `mxp.c` searches
+  period-2 and period-3 template families (token i uses template i mod p; twins to tokens
+  i + 1..i + 3), 10 min each, k up to 10: run length always linear in k (best slopes ≈ 4 per
+  token), and at most 6 choice changes when choice changes are maximised (K = 7), 0 cfd
+  violations.  Counting allows doubling; forcing it does not seem possible, because a token
+  can always park on a state whose twin is not needed at the moment.
+* *The local lemma also holds in general TG runs* (`tgcfd.py`, stay convention; "partner" = any
+  token that occupies var(q) in the window): engine family L = 9, 11, 13, 15 (26–44 windows
+  each), all `eccs_*` and `mf_*` instances: every window between consecutive new moves of a
+  (token, literal) pair contains a first departure by that token or by a token on var(q).
+  Random instances n ≤ 7 have no such windows at all.
+* *Where the witness sits* (`mxadv.c … cfd`, ≈ 1.6·10⁷ windows): in ≈ 72 % of windows the partner
+  leaves τ(q) for the first time inside the window; otherwise t makes a first departure (≈ 26 %),
+  or the partner makes a first departure from another state (≈ 2 %).
+* *What a proof must handle.*  The lemma cannot be proved by modifying only t and u with the other
+  tokens' timed walks fixed: with arbitrary time-dependent obstacles on the routes via s₁ and s₂,
+  t could be forced to alternate.  So the proof must use the optimality of the other tokens too.
+  The lemma is exactly what excludes the doubling chains: t alternating its loops at a hub is a
+  sequence of choice changes without novelty of t or of the hub's partner, while the "block"
+  pattern (all s₁-loops, then all s₂-loops) splits into cycle-MX segments, which Theorem E bounds.
+
+## 25. Sharpening the two open lemmas (2026-10-26)
+
+**(I) The local choice-change lemma holds for every shortest run, not only the BFS run.**
+`mxall.c` samples shortest MX runs with random tie-breaking (random predecessor on the BFS
+layers) and anneals instances for many choice changes.  3 min each, k, m = 2 6 / 3 4 / 3 5 / 4 4,
+30 sampled runs per instance: ≈ 1.6·10⁸ windows between consecutive new moves of a pair (t, q),
+**0 violations**.
+* So a proof may not use a canonical choice of shortest run; any shortest run must do.
+* Larger k with tiny tracks (k, m = 6 3 / 7 3 / 8 3 / 6 4; 20 min each): ≈ 7.7·10⁷ more windows,
+  0 violations.  Between two consecutive first departures (of any token) there are at most 3
+  choice changes in all these runs.
+* Single-chooser MX (`mxall … 1` as last argument: token 0 general, all other tokens on directed
+  m-cycles): ≈ 3.2·10⁷ windows, 0 violations, at most 3 choice changes per run.
+* What a violation would need (hand analysis, `ro/sec25/mxlocal.py` checks hand-built instances).
+  t at q must step aside twice, into s₀ and then s₁, with neither step-aside state new.  Its
+  exits must be blocked at exactly those moments by the owners of τ(s₀), τ(s₁) and τ(s₂).  The
+  partner u must pass τ(q) a second time through old states only.  The partner must be pushed
+  off its goal by a path token so that it laps once.  Each of these timings needs a gate, i.e. a
+  token waiting for a twin to be vacated, and the gates found so far all have to be triggered by
+  a first departure of u.  This is where a proof might come from: the events that open the
+  needed gates are new moves of t's or u's neighbourhood.
+* For k = 2 and m ≤ 6 the witness was always t itself (2.1·10⁷ windows), but that is an artifact
+  of small m.  Hand-built counterexample (`ro/sec25/k2hand.py`): t on s₁ ⇄ q → s₂, u on the path
+  u₀ → τ(s₁) → x → τ(q) → y → τ(s₂) → z.  The unique shortest run (10 moves) has t walk
+  s₁ q s₁ q s₂: t steps aside into the *old* state s₁ while u passes τ(q), then changes its choice
+  to s₂; only u's first departures lie in the window.  For k = 3, 4 the partner-only case occurs
+  in ≈ 0.4–0.7 % of windows.
+* Typical mechanism (printed by `mxall … <samples> 2 2`): t at q *steps aside* into s₁ so that the
+  partner u can pass τ(q), returns, and leaves towards s₂.  If s₁ is new for t, its departure from
+  s₁ is the witness; if not, u's pass of τ(q) is a first departure of u (u travelling).
+* Index form for k = 2.  A two-token run is a pair of walks W_t, W_u plus a monotone lattice path
+  in the index grid avoiding the points (i, j) with W_t[i] = τ(W_u[j]); "t makes a first departure
+  in the window" means some index strictly between the two visits of q is the first visit of its
+  state.
+
+**(II) Correction: the isolated-only carousel graph is the wrong model; the right one is
+"isofull".**  §24 reduced (II) to shortest paths in the graph of *isolated* carousel
+configurations.  That is sufficient but much stronger than needed, and it fails to be lap-free:
+* `lapfree.c` (labelled BFS where a token may re-enter its start cell at most c times): with a ring
+  carrying a *single* token (a *sweeper*: it supplies shields by circling its own ring), some
+  targets need 1 or 2 laps of the sweeper.  Example `ro/sec25/cap_3_6_2_2_1.txt`: rings (2, 2, 1),
+  L = 6, the sweeper makes 12 moves (2 laps) in a 23-move shortest path.  Without sweepers (rings
+  (3,3,3), (2,3,2), L = 7, 8) no lap is ever needed (10 min each).
+* In the isolated-only graph, sweepers make laps grow with L (`carousel.c … iso`, rings
+  (2, 2, 1, 1)): laps per token 0.83, 2.02, 2.29, 2.83, 3.92 for L = 5, 7, 8, 10, 12; the
+  sweepers do ≈ 5–6 laps at L = 8, 9.  This is still about quadratic, not exponential.
+* But a carousel piece of a shortest TG run is a shortest path of the **full** configuration
+  graph that happens to pass only through isolated configurations.  Deleting a sweeper's lap may
+  create non-isolated configurations, which TG allows, so the Return lemma applies to the piece and
+  the isolated-only graph overstates the lengths.  (A sweeper with an untwinned cell makes ≤ 1 lap
+  in a TG piece, by the Return lemma.)
+* `carousel.c … isofull`: BFS in the full graph; a target counts only if a shortest path to it
+  runs through isolated configurations.  Annealing, 10–15 min each:
+
+  | rings, L, tokens | 3, 9, (2,2,1) | 4, 8, (2,2,1,1) | 4, 10, (2,2,1,1) | 4, 12, (2,2,1,1) | 3, 12, (2,2,1) | 3, 10, (3,3,1) | 4, 7, (2,2,2,1) | 5, 7, (2,2,1,1,1) |
+  |---|---|---|---|---|---|---|---|---|
+  | ecc | 43 | 47 | 55 | 66 | 57 | 48 | 36 | 44 |
+  | laps per token | 0.96 | 0.98 | 0.92 | 0.92 | 0.95 | 0.69 | 0.73 | 0.90 |
+  | max laps of one token (`carshow2.py`) | 1.44 | 1.38 | 1.20 | 1.17 | 1.25 | 1.30 | 1.14 | 1.14 |
+
+  No growth with L (the search weakens at L = 12).  Isolated shortest paths are a tiny part of
+  the configuration graph (e.g. 143 of 51 893 reachable configurations).
+* **Corrected form of (II):** *a shortest path of the full carousel configuration graph whose
+  configurations are all isolated has polynomial length.*  Evidence: < 1 lap per token on
+  average, ≤ 1.44 laps for any single token.
+* *Crossings still do not alternate.*  Along isofull shortest paths, consecutive entries into a
+  variable shared by two dense rings (≥ 2 tokens each) come from the same ring in up to ≈ 10 % of
+  cases (convoys; `carshow2.py` prints them).  Sweeper sides never repeat (Return lemma).  So
+  Theorem E's marked-graph argument does not apply directly even under isolation.
+
+**(II) Structure of isolated carousels: dense rings are rigid, slack comes only from sweepers and
+standing tokens.**  Call a ring with ≥ 2 moving tokens *dense*.  Every gap of a dense ring needs a
+shield, and a token shields at most one gap.  So #gaps = Σ_dense k_r ≤ #tokens (moving and
+standing).  The slack is the number of sweepers (rings with one token) plus standing tokens.
+* With no slack (only dense rings), every gap has exactly one marker, which can never leave it.
+  So the rigidity proof of §24 extends to any number of dense rings: all token/marker words are
+  invariant, every token sits on a twinned cell at all times, and a token can only advance to a
+  cell whose twin lies in its designated gap on its designated ring.
+  * For R ≥ 3 random dense rings this freezes almost everything: random walks never let all
+    tokens lap (`skipgen.py … 1.0`, 3000 walks).
+* **Two rigid rings: lap subtraction works.**  Random isolated walks on rigid two-ring systems
+  (N = 6, 7, 8 with k = 2; N = 9 with k = 3) until every token has made ≥ N + 2 moves (395 walks).
+  Then apply *skip the first lap*: every token waits on its start cell until its original
+  trajectory returns there, then follows it.  The result was **always a valid run** (no variable
+  doubly occupied; `skiplap.py`).  So if every token of a rigid two-ring system laps, the run is
+  not shortest.
+* *Drift* (`sync.py`): along rigid two-ring walks of up to 3000 moves, two tokens' displacements
+  never differ by more than N/2 over any time interval.
+* Together these would give: in a shortest run of a rigid two-ring system no token makes 2 laps
+  (drift < N, so one token with 2 laps forces every token to lap once, and then skip-first-lap
+  shortens).  Neither claim is proved yet.
+* *The valid lifted configurations are not a lattice* (`latt.py`): two tokens can compete for the
+  same free variable, so a lattice proof of lap-freeness is impossible.
+* **With sweepers, skip-first-lap fails** on random isolated walks of the saved `isofull`
+  instances (`skipinst.py`: e.g. rings (3, 3, 1), L = 10: 32 of 40 walks give an invalid
+  modified run).  For general isolated carousels any lap-subtraction must therefore use that the
+  run is shortest (Return lemma for sweepers), not only isolation.
+
+**Theorem I (slack-free carousels; proved).**  Take a piece of a shortest TG run in which the
+moving tokens circle disjoint simple cycles of the literal graph (*rings*), every ring carries
+≥ 2 tokens, every configuration is isolated, and no token outside the rings sits on the twin of a
+ring cell.  Then the piece has length ≤ T², where T ≤ 2n is the number of ring cells.
+* *Rigidity.*  Each gap of each ring needs a shield (isolation), a token shields at most one gap,
+  and #gaps = #tokens.  So every gap holds exactly one marker at all times, and a marker never
+  changes its gap.  (This is §24's two-ring argument; it does not use the number of rings.)
+* *Alternation lemma.*  For a variable v with cells a (ring A) and b (ring B; B = A allowed),
+  entries into a and into b strictly alternate.  Proof: let X leave a at time t₁ and let the next
+  entry into a be by Y at t₂.  Y is the token right behind X on A, so Y ≠ X (A carries ≥ 2
+  tokens).  At t₁⁻, X's marker is b, so b lies in X's gap g_X on ring B.  At t₂, Y's marker is b,
+  so b lies in Y's gap g_Y.  Distinct tokens shield distinct gaps, so g_X ≠ g_Y.  The cell b can
+  change its gap only when a B-token moves across it, and B-tokens move cell by cell, so some
+  B-token enters b in (t₁, t₂).  The case of B-entries is symmetric.  ∎
+* *Marked graph.*  Transitions: the moves τ_i^r (cell i → i+1 of ring r).  Places: occ_i^r (in
+  τ_{i−1}^r, out τ_i^r) and free_i^r (in τ_i^r, out τ_{i−1}^r) for every cell, and for every
+  variable with both cells on rings the turn circuit of §19 (enter a → occ_a → leave a → p →
+  enter b → occ_b → leave b → p′ → enter a, one token).  Every place has one input and one
+  output.  Every firing sequence is a valid run: cells and variables hold ≤ 1 token, and
+  off-ring twins are never occupied, by hypothesis.  By the alternation lemma the piece is a
+  firing sequence.
+* *Theorem E's argument.*  If every transition of a connected component fired, subtracting one
+  firing from each is realizable (no token-free circuit in the support) and reaches the same
+  configuration with fewer moves.  The result need not be isolated, but TG does not require
+  that.  So some transition of each component never fires.  Every place stays in {0, 1}, so
+  firing counts differ by ≤ 1 across a place, and every count is ≤ the distance to a transition
+  that never fired, which is < T.  So the piece has < T² moves.  ∎
+* Check: random rigid two-ring walks (N = 6, 7, 8; k = 2; `rigalt.py`): 78 045 entries into
+  variables, 0 consecutive entries from the same ring.
+* *What remains of (II):* slack.
+  * *Sweepers* (rings with one token).  They need no shield of their own, but they supply
+    shields, so a gap can hold two markers and one may leave.  Then words change and convoys
+    appear (the `isofull` convoys above all occur in instances with sweepers).
+  * *Standing markers.*  These cut their ring into a path, whose tokens move < L each, but they
+    also free the marker that was in their gap.
+  * *Overlapping cycles.*  Rings that share literals.
+
+**Theorem I′ (carousels reduce to convoys; proved).**  Isolation enters the proof of Theorem I only
+through the alternation lemma.  Hence, for *any* pure-move segment of a shortest TG run in which
+the moving tokens circle disjoint simple cycles (any number of tokens per ring, standing tokens
+allowed):
+
+    length < (C + 1) · T²,
+
+where T ≤ 2n is the number of ring cells.  C is the number of *convoys*: two consecutive entries
+into the same variable from the same side, where the variable has a literal on a ring and its twin
+on a ring.
+* Proof: cut the segment between the two entries of every convoy.  In each piece entries
+  alternate at every ring–ring variable, so it is a firing sequence of the marked graph of
+  Theorem I.  Sweepers are rings with one token, and standing tokens are permanent occ tokens.
+  Each piece is a shortest path between its endpoints, so Theorem E's argument gives < T².  ∎
+* Sweeper sides never produce convoys (Return lemma).  In slack-free isolated runs C = 0
+  (alternation lemma).  In the vernier (not isolated), C grows with k and the length is cubic.
+* **So obstruction (II) is now exactly: bound the number of convoys** in carousel segments of
+  shortest runs, where all moving tokens are isolated.
+* A convoy at a variable with cells a (ring A) and b (ring B) means that the same B-gap holds b as
+  the marker of two different A-tokens at two times, with no B-token crossing b in between.  So
+  some gap holds ≥ 2 markers in between: every convoy uses slack (a sweeper's or standing token's
+  marker, or a dense token whose marker is momentarily redundant).
+* Measured: on isolated shortest paths of all saved `isofull` instances (all good targets), at
+  most **5 convoys per path** (`carshow2.py`, last line; `ro/sec25/convshow.py` prints the path).
+  In `isf_4_10_2_2_1_1` three of five convoys are at variables shared with a sweeper.
+
+**Theorem J (unified reduction; proved).**  For every shortest TG run,
+
+    length ≤ ((n + 2n² + C₂ + 1) · (4n² + 1) + D) · 4n⁴ + n,
+
+where C₂ is the number of choice changes and D the number of *pattern breaks* defined below.
+So **STRIPS-1-1 has polynomial plans (hence is in NP) as soon as C₂ and D are polynomial in some
+shortest plan.**
+* Cut the run at splits, at new moves (first departures and choice changes) and at tail moves, as
+  in Theorem G.  In each resulting segment every moving token circles one fixed simple cycle; the
+  others stand still.
+* *Virtual cells.*  Give every pair (cycle C, literal l on C) used by a moving token its own cell.
+  Tokens on the same cycle share its cells (an anonymous ring); tokens on different cycles never
+  share a cell.  A variable x then has several *sides*: the virtual cells of its two literals,
+  plus a standing token if one sits on x (that side is never left).  The rule "x holds ≤ 1 token"
+  becomes mutual exclusion among x's sides.
+* *Pattern breaks.*  Within a segment, scan the uses (entries) of each variable in time order and
+  cut the segment just before a use whenever the sides used since the last cut, together with
+  this one, no longer repeat a fixed cyclic order.  For a variable with two sides this means two
+  consecutive entries from the same side (a *convoy*).  D counts all these cuts.
+* In each final piece, every variable's sides are used in a fixed cyclic order.  So the piece is a
+  firing sequence of a marked graph with these parts:
+  * transitions: the arcs of the used cycles, ≤ 2n² of them;
+  * places: occ/free for every virtual cell;
+  * one turn circuit per variable through its sides in that cyclic order, carrying one token.
+  Every firing sequence of this marked graph is a valid run.  Theorem E's argument (subtract one
+  firing per transition of a component; firing counts change by ≤ 1 across a place) bounds the
+  piece by (2n²)² = 4n⁴.  The turn token of a variable starts on the side that occupies it at the
+  start of the piece, if any.
+* Counting: Theorem G gives ≤ (n + 2n² + C₂ + 1)(4n² + 1) segments, the pattern breaks add D
+  pieces, and the splits add ≤ n steps.
+* Special cases.  MX: D = 0 by twin alternation, giving Theorem F.  Rings with isolated tokens and
+  no slack: D = 0 by the alternation lemma, giving Theorem I.  Two-sided variables: Theorem I′.
+* **Map of the open problem after Theorem J.**  Two kinds of non-marked-graph events remain:
+  (I) choice changes, i.e. conflicts at branching literals, and (II) pattern breaks, i.e.
+  conflicts at shared variables.  All measurements give few of both: C₂ ≤ 6 and ≤ 5 convoys per
+  isolated shortest carousel path.  For (II), pattern breaks between isolated tokens need slack
+  (sweepers, standing markers, overlapping cycles).
+
+**Theorem J on the known long families** (`thmJ_decomp.py`).
+
+| family | plans | choice changes C₂ | convoys |
+|---|---|---|---|
+| Edelkamp–Jonsson P_n, n = 6..14 | 30 … 130 | **0** | **0** |
+| engine, L = 9..17 (n = 14..22) | 140 … 328 | 26 … 50 (+6 per step) | **0** |
+
+So every known quadratic plan is, apart from linearly many choice changes, a concatenation of
+marked-graph pieces.  The quadratic term is the first-departure travel of §16.
+* A test of whether the local lemma follows from *pair optimality* (`pairopt.py`: no pair of
+  tokens can be re-routed more cheaply with the others' moves fixed) was inconclusive.  On random
+  small instances every local optimum was already a shortest run.
+
+**Convoy lemma (proved; the cheats give twin alternation everywhere).**  In a shortest TG run the
+entries into any variable alternate between its two literals.  Entries are moves or splits into
+one of its literals, and the initial occupant counts as the first entry.
+* Proof.  Suppose the entries into x at times t′ < t₂ both go to the literal l, with no entry into
+  x in between.  The first is by X, which leaves l at some t₁ ∈ (t′, t₂); the second is by Y.
+  * If Y = X, the Return lemma applies.
+  * Otherwise let X **split** l → e at t₁ instead of moving: X stays on l, and the new token takes
+    over X's later trajectory.
+  * Delete Y's moves after its last split t₀ (or after its creation), including its entry into l
+    at t₂.  If t₀ is a split by Y, turn it into the move p₀ → e₀.  If Y was created by a split
+    and has not split since, delete that split.  If Y ∈ P₀, omit it.
+  * If the entry at t₂ is itself a split, simply delete it.
+  * Validity: x is free throughout (t₁, t₂), so X staying on l blocks nobody.  Deleting Y only
+    frees variables.  From t₂ on the configurations coincide.  The run became shorter.  ∎
+* Checks: `convcheck.py` (random instances n = 4..7, random tie-breaking among shortest plans):
+  ≈ 11 800 plans, 0 convoys.  `convmax.c` (annealing for convoys over BFS plans, n = 7, 9, 11,
+  13, 20 min each): maximum **0**.  Engine family and P_n: 0.
+* This is the TG version of MX's twin alternation (§13).  It explains why the isolated-carousel
+  measurements above still showed convoys: the carousel model is pure TX, without the split
+  cheat.
+
+**Consequence: obstruction (II) is gone for disjoint rings.**  In Theorem I′ the number of convoys
+is now C = 0.  **Every segment in which the moving tokens circle pairwise disjoint simple cycles
+has length < T² ≤ 4n²**, with no isolation hypothesis and any number of tokens per ring.
+
+**Theorem K (proved).**  For literals, call a departure from l *new* if it is the first departure
+from l by any token, or if it goes to a different successor than the previous departure from l
+(by any token).  Let C₂ˡ be the number of the latter (*literal-level choice changes*).  Then every
+shortest TG run has
+
+    length ≤ (3n + C₂ˡ + 1) · (2n² + 1) · 4n² + n.
+
+* Proof.  Cut at splits (≤ n), first departures from literals (≤ 2n) and literal-level choice
+  changes.  Inside a piece every literal has one fixed successor F(l), so every token walks a ρ
+  in the functional graph F.  Cut also at tail moves (≤ 2n per token, ≤ 2n² per piece).  In each
+  remaining sub-piece the moving tokens circle cycles of F.  Cycles of a functional graph are
+  disjoint, so the previous paragraph bounds the sub-piece by 4n².  ∎
+* So **STRIPS-1-1 ∈ NP follows from a polynomial bound on literal-level choice changes in some
+  shortest plan.**  Nothing else is left.
+* *Two kinds of literal-level choice changes.*
+  * *Token-level* (the same token leaves l differently than its own last departure): the
+    obstruction (I) of §21–§24, with the local first-departure lemma as the candidate bound.
+  * *Routing alternations*: different tokens leave l to different successors, i.e. overlapping
+    cycles.  These need **no** novelty.  On the engine family the literal-level choice changes
+    are 52, 64, 76, 88, 100 for L = 9..17 (twice the token-level count).  Of these windows
+    15, 19, 23, 27, 31 contain no first departure anywhere, and 7, 9, 11, 13 (L = 9..15)
+    contain no first departure and no split (`litcfd.py`).  They grow linearly, but no
+    novelty lemma can bound them; they need a counting argument of their own.
+  * In MX (one token per component) the two notions coincide, so MX needs only (I).
+
+**The last conjecture: bounded alternation.**  Call a step a *novelty event* if it is a split or
+the first departure from a literal (by any token).  There are ≤ 3n of them.
+* *Bounded-alternation conjecture:* between two consecutive novelty events of a shortest TG run,
+  every literal changes its exit (literal-level) at most c times, for an absolute constant c.
+* With Theorem K this gives C₂ˡ ≤ (3n + 1)·2n·c and therefore **STRIPS-1-1 ∈ NP**, with plans of
+  length O(n⁶).
+* In MX it is implied by the global form of the first-departure lemma (§23), with c = 1.
+* Engine family, L = 9..19: between consecutive novelty events there are at most 6
+  literal-level choice changes in total and **at most 2 per literal**.  This is constant, while
+  the total grows linearly.
+* Note that the literal-level choice changes of a novelty-free interval cannot be charged to
+  novelty *inside* the interval (`litcfd.py` shows windows without any first departure or
+  split).  Only their number per interval is bounded.
+* Adversaries (20 min each, results in `ro/sec25/adv/`):
+  * `litseg.c` maximises the largest number of exit changes of one literal within one
+    novelty-free interval.  From random starts, n = 8..14: **1**.  Seeded with the engine
+    instances L = 9, 11 (n = 14, 16): **2**, never more.
+  * `litcc.c` maximises C₂ˡ.  From random starts, n = 8..14: at most 13.  Seeded with the engine
+    instances: 58 (n = 14) and 70 (n = 16), slightly above the seeds (52, 64); still linear.
+  * Mechanism in the engine (`engine L=9`, steps 18–24): literal ~4 is left by T0 towards ~1 and
+    then by T3 towards 2.  Two tokens on overlapping cycles take turns.  The hub token T1
+    alternates its exits at literal 4 (1, ~2, 1, ~2), and every alternation is separated by a
+    split or a first departure, as the token-level lemma predicts.
+
+## 26. Towards bounded alternation (2026-10-26, continued)
+
+**Unconditional corollaries of Theorem K (proved).**
+* **Corollary K1.**  Suppose every literal is the precondition of at most one action, i.e. the
+  literal graph has out-degree ≤ 1.  Then C₂ˡ = 0, so every shortest plan has length
+  ≤ (3n + 1)(2n² + 1)·4n² + n = O(n⁵), and plan existence for this class is in NP.
+  * This contains all *cycle-only* instances (§20), where every literal lies on one simple
+    cycle, and all instances whose literal graph is a disjoint union of paths and cycles.
+* **Corollary K2.**  A literal l can change its exit only at a repeated departure.  By the convoy
+  lemma (the initial occupant counts as an entry), two entries into l need an entry into ¬l in
+  between.
+  * If no action has effect ¬l, then l is entered (or initially occupied) at most once, so it is
+    departed at most once and never changes its exit.
+  * Hence if every literal of out-degree ≥ 2 has a twin that is not the effect of any action,
+    C₂ˡ = 0 and plans are O(n⁵).
+  * This is the TG analogue of Corollary F1, and it contains K1.
+* **Corollary K3.**  In general C₂ˡ ≤ Σ over branching literals l of (number of entries into ¬l + 1),
+  since departures from l and entries into ¬l interleave.
+  * A token can enter a literal that lies on no cycle of the literal graph at most once, since a
+    return needs a cycle.  There are at most n tokens (stay convention).
+  * So if the twin of every branching literal lies on no cycle, C₂ˡ ≤ 2n(n + 1) and plans are
+    O(n⁶).
+  * Hence choice changes can only be numerous at branching literals whose twins lie on cycles.
+    In MX terms: the partner state τ(q) must lie on a cycle of the partner's track.
+  * This is exactly the doubling-chain picture of §13: hub tokens whose hubs are twinned with
+    cycle states.
+
+**Sharper conjectures from the data.**  Call I a *novelty-free interval* if it lies between
+consecutive novelty events (splits and first departures from literals).
+* **Conjecture S:** inside I, the exits of the departures from any literal change at most once
+  (A…A B…B, never A…B…A).
+  * Engine family L = 9..19: holds; `altcheck.py` finds no change pattern A…B…A.
+  * `litin.c` (20 min each): max 0 from random starts (n = 9, 11), max 1 seeded with the engine
+    (n = 14, 16).
+  * In MX, S is implied by the global first-departure lemma.  For k = 2, MX runs even have at
+    most one choice change per interval in total (`mxall 2 7`, 7.4·10⁸ intervals).
+* **Conjecture S2:** inside I, every literal is departed at most twice.
+  * Engine family L = 9..19: max 2.  P_n, n = 8..14: max 1.  Novelty-free intervals have length
+    ≤ 2L + 7 on the engine family.
+  * S2 would give plans of length ≤ (3n + 1)·2·2n = O(n²), exactly the order of all known
+    families.
+  * It is a pure counting statement: departures from l and from ¬l interleave (convoy lemma),
+    so a third departure from l inside I needs two complete ¬l-visits inside I as well.
+
+**Conjecture M (MX: departures are injective between first departures). REFUTED (§27a).**  In a shortest MX run,
+between any two departures of the same token from the same state, some token makes a first
+departure.  Equivalently, inside a first-departure-free interval every (token, state) is departed
+at most once.
+* Tests (`mxall … 1` as last argument, the S2 objective; annealing that maximises exactly this
+  count; 10–20 min each, k, m = 4 4 / 5 4 / 6 3 / 4 6): maximum **1**.  No pair was ever departed
+  twice inside an interval.  The windows checked in these runs number ≈ 7.4·10⁷.
+* Consequences, if true:
+  * MX runs are ≤ (M + 1)·M + M, i.e. quadratic.
+  * It implies the global choice-change lemma and conjecture S for MX.
+  * It is the TG-free analogue of S2 with constant 1.
+* Relation to the first/last lemma (§18, §20).  That lemma allows first *or last* visits as
+  witnesses of a revisit interval.  Conjecture M uses first departures only, but over the window
+  between two *departures*, which also contains the token's stay after it returns.  The tight
+  "late regime" oscillations s → s′ → s of §22 end with the token staying on s, so they do not
+  contradict M.
+
+**Why the proof attempts stall (for the next agent).**
+* Counting is not enough.  The convoy lemma and flow conservation give v(l) ≈ v(¬l) per
+  variable and conservation per literal.  A literal of out-degree 2 splits its count, and a
+  cycle passing two twins of a hub's loops copies it.  So the counting constraints admit
+  doubling chains (§13).  Any proof must use *forcing*: a token only moves when it must vacate
+  a state for someone's entry, or towards its goal, and an idle blocker never has to move.
+* The history matters.  Conjecture M is false for standalone shortest paths between arbitrary
+  configurations: TX is PSPACE-hard, so such paths can be long.  The hypothesis "no first
+  departure" refers to the run before the interval, so a proof must link the interval to the
+  earlier traversals of the same states.
+* *Motion lemma (trivial but useful).*  Inside a novelty-free interval a token can only depart
+  states it departed before.  In particular, a cycle token moves only if it has already
+  completed a full lap.  So the moving tokens of an interval are exactly those whose current
+  state is a re-visit.
+* Minimal-counterexample attempt for M.  Take the violation (t, p, d₁ < d₂) with d₂ − d₁ minimal.
+  * Inside (d₁, d₂) every other pair is departed at most once.
+  * The partner u passes τ(p) during t's excursion (Return lemma).  That pass is u's only
+    departure from τ(p) inside the window, and its previous one lies before d₁.
+  * Cancelling t's excursion requires cancelling u's pass, which requires a window of u that
+    starts before d₁, and the closure problem of §20 reappears.
+  * A proof seems to need a choice of windows that closes, perhaps by induction on d₂ − d₁ using
+    the minimality of the violation.
+
+## 27. Lean formalisation (2026-10-26)
+
+Repository `lean4-strips/` (clone of github.com/AmosNico/lean4-strips, Lean v4.35, mathlib),
+branch **`negative-preconditions`**, build with `lake build StripsOneOne`.
+* Upstream extension: `Action.preNeg` (negative preconditions) and `PlanningTask.goalNeg'`
+  (negative goals), both defaulting to `∅`; `Applicable` and `GoalState` check them.  The
+  parser accepts `PRENEG:` lines (`test/task3.txt`).
+* New library `StripsOneOne` (no `sorry`; axioms only `propext`, `Classical.choice`,
+  `Quot.sound`):
+
+  | Lean | proves | notes |
+  |---|---|---|
+  | `Act.successor_toAction_iff` | STRIPS-1-1 semantics = STRIPS semantics with negative preconditions | Basic.lean |
+  | `theoremA` | plans of length ≤ L ⇔ token-game solutions of length ≤ L | Theorem A (§1), TokenGame.lean |
+  | `IsShortest.le_cost`, `tgRun_of_seq` | surgery framework: stutter sequences and their cost | Sequences.lean |
+  | `consistent_conf`, `IsShortest.conf_succ_ne` | ≤ 1 token per variable; shortest runs have no stutter | StepLemmas.lean |
+  | `del_back` | deleting the history of an anonymous token | DeleteBack.lean |
+  | `convoy`, `convoy_steps`, `convoy_initial`, `alternation` | **convoy lemma** / twin alternation (§25) | Convoy.lean |
+  | `return_lemma` | Return lemma (§1), as a special case | Convoy.lean |
+  | `enter_once` | a literal whose twin is no action effect is entered ≤ once (core of Corollary K2) | Corollaries.lean |
+  | `MarkedGraph.Net.fires_delFirst` | deleting the first occurrence of every transition of a closed set keeps a firing sequence valid (same final marking) | MarkedGraph.lean |
+  | `MarkedGraph.Net.length_lt_sq`, `count_lt_of_no_round` | shortest firing sequences between safe markings: each transition fires < \|T\| times | core of Theorems E/I/K |
+  | `MarkedGraph.Net.sum_invariant`, `lift` | place invariants; lifting firing sequences | MarkedGraph.lean |
+  | `segment_bound` | **Theorem K, segment form**: steps α…β−1 of a shortest solution that are moves along a cyclic action set A (no self-flips) number ≤ \|A\|² | Segment*.lean |
+
+* *A simpler proof of the marked-graph step (new, used in the formalisation).*  For a closed set K
+  of transitions that all fire, deleting the *first* occurrence of each transition of K keeps the
+  sequence fireable.  A place whose input is deleted before its output loses one token
+  temporarily, but its output transition does not fire in between, because that occurrence is
+  the first one.  No state equation and no token-free-circuit argument is needed.
+* **Theorem K is formal** (`theoremK`, files Functional/Pieces/TheoremK.lean):
+  ss.length ≤ (3n + choiceChanges ss + 1)·(Q n + 1), with Q n = n·2n + (n·2n + 1)·(2n)².
+  * The formal proof bounds tail moves by the potential "number of off-cycle literals reachable
+    from a token's literal" (`tailPot`).  This needs no distances and no pigeonhole argument.
+  * The hypothesis `hflip` (no self-flip actions x → ¬x) is harmless.  Replace each self-flip
+    x → ¬x by x → z and z → ¬x with a fresh variable z, initially false and not in the goal.
+    * Original plan to new plan: replace each self-flip use by these two steps, or by the second
+      alone once z is true.
+    * New plan to original plan: drop the x → z steps, and replace z → ¬x by the self-flip when
+      x is true (when x is false it is a no-op).
+    So plan existence is preserved and lengths change at most by a factor 2.  This reduction is
+    not formalised yet.
+  * The open mathematical problem is exactly the hypothesis that makes this polynomial: a
+    polynomial bound on `choiceChanges` of some shortest solution.
+* Formalisation notes.  Tokens are anonymous: configurations are `Finset (Lit n)` and the run is
+  a list of steps (action plus move/split flag).  Surgery is done on configuration sequences
+  indexed by time with stutters allowed, so deleting a step does not shift indices.  A shortest
+  solution is never longer than the cost of such a sequence.  The token of the convoy proof is
+  followed backwards by `del_back`, which also covers the Return case (the deleted chain passes
+  through the leaving move).
+
+## 27a. Conjecture M is false; the choice-change lemma survives (2026-10-26)
+
+The slack-minimising adversary (`mxall … 0 0 0 0 0 1 1`: minimise the number of first departures
+inside a window between two departures of the same pair; 30 min, k, m = 4 4 and 5 4) reached
+**slack 0**.  Counterexample, verified independently by `ro/sec25/verifyM.py`:
+* k = 4, m = 4; the instance is printed in the script.  A shortest run of length 22 (= BFS
+  distance from the start set).
+* T0 leaves state 2 at steps 2, 16 and 22, always towards state 1.
+* The first departures are at steps 1–8, 10, 11, 13 and 14, so the window (16, 22) contains none.
+* Mechanism: after the last first departure, T0 shuttles 2 → 1 → 2 → 1 while T2 and T3 make only
+  repeated moves.  A shuttle repeats a departure *to the same successor* without any novelty.
+* Consequently S2 with constant 1 fails in MX: two departures of one pair occur inside a
+  first-departure-free interval, and the same runs report that maximum, 2.  Inside these
+  intervals the departures are not injective.
+* **What survives.**  In the very same runs the local choice-change lemma had 0 violations in
+  ≈ 5.7·10⁸ windows.  Changes of exit (new moves) still need a first departure of t or of the
+  partner of q; only repeats of the same exit do not.  Theorem F needs exactly the choice-change
+  count, so the target for MX ∈ NP is the choice-change lemma (§24), not M.
+* For general STRIPS-1-1 the target remains a polynomial bound on literal-level choice changes
+  (Theorem K): token-level changes plus routing alternations.  Conjecture S (each literal's exit
+  changes at most once inside a novelty-free interval) is not refuted.
+
+## 27b. State after the Lean session (2026-10-26)
+
+**Adversarial test of the choice-change lemma.**  `mxall … 0 0 0 0 1 2` minimises the number of
+first departures by t or by the partner of q inside a window between consecutive new moves of
+(t, q).  30 min each, k, m = 4 4 / 5 4 / 4 5: ≈ 8.1·10⁸ windows.  Minimum **1**, never 0, both
+locally and globally; 0 violations.  The tight windows are step-asides into a new state:
+t dodges into s, and its first departure from s is the only witness (`ro/sec27/cs_*.txt`).
+Contrast with conjecture M (§27a): repeats to the *same* exit need no novelty, *changes* of exit
+do.
+
+**What is proved, formally (Lean, `lean4-strips`, branch `negative-preconditions`):**
+* Theorem A;
+* the convoy lemma and the Return lemma;
+* the marked-graph round deletion and length bound;
+* Theorem K: shortest solutions have length ≤ (3n + C + 1)·(Q n + 1), where C counts the
+  literal-level choice changes and Q n = O(n⁴).  The proof assumes no self-flip actions.
+
+**What remains for STRIPS-1-1 ∈ NP:** a polynomial bound on literal-level choice changes in some
+shortest solution.
+* Candidate statement (*conjecture S*, §26): between consecutive novelty events, each literal
+  changes its exit at most once.  This gives C ≤ (3n + 1)·2n.  Not refuted by any search.
+* For MX (one token per component) the literal and token levels coincide.  There the local
+  choice-change lemma is the candidate: ≈ 8·10⁸ adversarial windows, minimum slack 1.
+
+## 28. Classifying the changes; conjecture S′; K1–K3 in Lean (2026-10-27)
+
+**Classifying literal-level changes** (`litclass.py`).  A literal-level change at step k (move out
+of l whose exit differs from the previous exit out of l) is one of
+* (a) the departing token's *first* move out of l;
+* (b) a *token-level* change: the token has left l before, by a different exit;
+* (c) a *routing alternation*: the token repeats its own previous exit, but another token left l
+  by a different exit in between.
+
+Engine family L = 9..19: a/b/c = 22/26/4 … 47/56/9.  Routing alternations are few and grow
+linearly.  So C is not driven by many tokens interleaving through one literal.
+
+**Conjecture S′.**  Between two consecutive literal-level changes out of l, some token makes a
+token-level first departure (anywhere in the task).  There are ≤ 2n² first departures, so S′ gives
+C ≤ 2n·(2n² + 1), and with Theorem K (formal) STRIPS-1-1 ∈ NP.
+* `litclass.sprime`, engine family L = 9..19: 0 violations, minimum witness count 1 (tight).
+* Adversary `litsp.c` (from `ccmax.c`; maximises violations of S′, prints "S' VIOLATION"),
+  seeded with the engine; results below.
+
+**Witness route (discussed with the user).**  If plans are not provably short but are
+structured: the pieces between events are certified by firing-count vectors (marked graph,
+§27), so only the event sequence needs a compact form, e.g. an SLP.  Lemma B (§2) checks SLP
+plans in polynomial time.  No instance has yet shown numerous-but-structured events; every
+family seen has C polynomial.
+
+**New in Lean** (`StripsOneOne/PolyClasses.lean`, `PolyK3.lean`; all without `sorry`, axioms
+`propext`, `Classical.choice`, `Quot.sound`).  Under "no self-flips", every solvable task has a
+plan of length
+* K1 (`plan_bound_K1`): ≤ (3n + 1)(Q n + 1) if no literal is the precondition of two actions;
+* K2 (`plan_bound_K2`): same, if for each branching literal l no action ever adds ¬l;
+* K3 (`plan_bound_K3`): ≤ (3n + 4n² + 1)(Q n + 1) if for each branching literal l, ¬l lies on no
+  cycle of the literal graph (x → y for each action x ⇒ y).
+
+The K3 proof is the template for S′.  At a change at l (step k), let j be the last move out of l
+before k.  The convoy lemma forces the next entry into var(l) to be ¬l.  Since l is occupied
+again at k, ¬l must be left at some d ∈ (j, k).  The map k ↦ d is injective, because d lies after
+all earlier moves out of l.  So C ≤ #(moves out of acyclic literals) ≤ 4n² (potential argument:
+each such move strictly decreases the number of acyclic literals reachable from the token's
+position, up to splits).
+**General principle:** every change at l is charged to a move out of ¬l inside the window.  S′
+asks that this move (or something in the window) be a *first* departure.
+
+**Self-flips removed formally** (`SelfFlip.lean`).  `T.sf` lives on 3n variables: z_x for each
+literal x, x → ¬x becomes x → z_x, z_x → ¬x, and no-ops are dropped.  Plans transfer both ways,
+never longer (`IsPlan.sf`, `IsPlan.of_sf`).  K1–K3 hold without the self-flip hypothesis
+(`plan_bound_K1'`, `K2'`, `K3'`).  `plan_bound_of_choice_bound`: a polynomial bound p on the
+choice changes of shortest solutions of self-flip-free tasks gives plans
+≤ (9n + p(3n) + 1)(Q(3n) + 1) for all tasks.
+
+**Token identities and the minimal sufficient conjecture** (`Tokens.lean`).
+* Tokens are named by their initial literal or by the split step that created them.
+* `card_fd_le`: at most (n + 1)·2n token-level first departures, because initial tokens plus
+  splits number ≤ n.
+* **Conjecture Sep** (`ChangeSep`): between two literal-level choice changes out of the same
+  literal, some token makes a first departure.
+* `choiceChanges_le_of_sep`: Sep ⇒ C ≤ 4n²(n + 1).  The map k ↦ (l, last first departure before
+  k) is injective.
+* `plan_bound_of_sep`: **Sep (for shortest solutions of self-flip-free tasks) ⇒ STRIPS-1-1 ∈ NP**,
+  formally.  So the whole question now rests on Sep.
+* Strength order: W ⇒ S′ ⇒ Sep.
+
+**Conjecture W** (strongest form seen to hold).  Between the last move out of l and a move out
+of l with a different exit, some token makes a first departure.  Equivalently: between
+consecutive token-level first departures, each literal departs by a single exit.
+* Engine L = 9..15 (`witloc.py`): every change has a first departure in (j, k) (column B).  Only
+  ~20% have a first departure *from ¬l* there (column A), so the K3 charge (move out of ¬l) is
+  usually not itself novel.
+* The engine witnesses are mostly fresh split tokens, which is weak evidence.  MX (no splits) is
+  the real test: `mxw.c` = `mxall` + `slackmode 3` (minimise first departures inside W windows).
+  Literal level: `litw.c`.
+* Conjecture M's counterexample (§27a) does not touch W: T0's three departures from state 2
+  all use the exit 2 → 1.
+
+**Sep_c** (`ChangeSepC`, Lean): among any c + 1 changes out of the same literal some token makes
+a first departure.  `choiceChanges_le_of_sepC`: C ≤ c·4n²(n + 1).  `plan_bound_of_sepC`: Sep_c
+with polynomial c for *some* shortest solution of each self-flip-free task ⇒ STRIPS-1-1 ∈ NP.
+This is the fallback in case routing alternations break Sep with bounded multiplicity.
+
+**Warning (S′ adversary).**  `litsp` (seeded with the engine, n = 14) printed "S' VIOLATION" twice
+within its first 20 min.  Its random actions include self-flips (10%), and its run is the BFS
+plan, which is only one of the shortest solutions.  `spcheck.py "<actions>" <far bits> [--all]`
+re-checks such an instance independently.  It reports S′/W/Sep violations of the BFS run and
+prints the window with token ids.  With `--all` it checks every shortest plan (up to a cap).
+`litsep.c` is the Sep adversary: no self-flips, and violations are printed immediately with the
+instance.
+
+**S′, W and Sep are false as stated; Sep⁺ survives** (2026-10-27).
+* `litsep` (seeded with the engine, n = 14, no self-flips) found violations within seconds
+  (`ro/sec28/sep_violation.txt`).  `spcheck.py` confirms them independently.
+* Example: target far = 00000000110110.  264 shortest plans; S′, W and Sep are each violated by
+  74 of them, including the BFS plan.  The window at ¬4 runs over (11, 16]:
+  * step 11: tok 0 moves ¬4 → ¬1 (first departure);
+  * steps 12–14: three repeat moves;
+  * step 15: a split creates tok 12 on ¬4;
+  * step 16: tok 12 moves ¬4 → 2.
+  The only novelty is the split and the new token's first departure *at* the second change.
+* **Sep⁺**: novelty = first departure *or split*, and the window (k₁, k₂] includes the second
+  change.  It holds on every shortest plan of all three reported instances (264, 3640 and
+  16768 plans; 0 violations).  S′/W/Sep fail on 20–30% of them.
+* Lean: `ChangeSepPlus c`, `card_nov_le` (≤ (n+1)·2n + n novelty events),
+  `choiceChanges_le_of_sepPlus`, `plan_bound_of_sepPlus`: **Sep⁺_c for some shortest solution
+  of each self-flip-free task ⇒ STRIPS-1-1 ∈ NP.**
+* `litsep.c` now checks Sep⁺.  Running: seeded with engine 9 (n = 14), engine 13 (n = 18), and
+  random n = 12 (1 h each).
+* In MX there are no splits, and the second change cannot be a first departure (t has left q
+  before).  So in MX, W = W⁺, and `mxw` stays valid.
+
+**Sep⁺ fails for some shortest plans, but only with c = 2, and most interleavings satisfy it.**
+* `litsep` (Sep⁺ version) found violations within minutes (instance:
+  `ro/sec28/sepplus_violation_acts.txt`, format "pv pb ev eb", n = 14, target 00000001001001).
+* Window (16, 21] at literal 4:
+  * 16: tok 1 moves 4 → 1;
+  * 17–18: tok 0 moves ¬0 → ¬4 → 2;
+  * 19: tok 1 moves 1 → 4;
+  * 20: tok 0 moves 2 → 3;
+  * 21: tok 1 moves 4 → ¬2.
+  It is a pure step-aside of tok 1 to let tok 0 through ¬4, made only of repeat moves.
+* The novelty (first departures of tokens 9 and 10) sits just before the window, at 13–15.  It
+  is independent of tokens 0 and 1, so other interleavings move it into the window.
+* Full enumeration: 1696 of 15016 shortest plans violate Sep⁺.  Sampling 2000 shortest plans
+  (`spcheck.py … --sample 2000`, which reports the c of Sep⁺_c), on 3 instances:
+  c = 1 for ≈ 95% of the plans, c = 2 for the rest, never more.
+* So: Sep⁺ (c = 1) is false for ∀-shortest, plausible for ∃-shortest.  Sep⁺_2 holds on everything
+  seen.  The Lean reduction (`plan_bound_of_sepPlus`) accepts any polynomial c and only needs
+  some shortest solution.
+* **Next test: the growth of c.**  `litc.c` maximises c on the BFS plan (score 1000·c + changes)
+  and prints records with the instance.  Running 1 h each: seeded with the violation instance
+  (n = 14), seeded with engine 13 (n = 18), and random n = 12.
+
+**Causal reformulation (trace-invariant).**  Steps on disjoint variable sets commute.  Causal
+order = transitive closure of "earlier and sharing a variable" (`csep.py`).
+* *Causal Sep⁺*: some novelty event can be interleaved into (k₁, k₂].  Too weak for counting,
+  since a novelty concurrent with everything could serve every window.
+* **Causal-past Sep⁺**: some novelty event lies in past(k₂) \ past(k₁).  It charges each change
+  to a distinct novelty event per literal (k₁ precedes all later changes at l causally), so it
+  bounds C exactly as Sep⁺ does.  It is the same for every interleaving.
+* Equivalent view: schedule past(k₁) first (k₁ last), then Δ = past(k₂) \ past(k₁).  The window
+  (k₁, k₂] is then exactly Δ.  A violation is a *causally tight* novelty-free segment, every step
+  in the causal past of k₂, containing two changes at l.
+* The Sep⁺ violation above satisfies both causal forms (0 violations; 500 sampled plans
+  agree).
+* Adversary `litcp.c` (bitset causal pasts on the BFS plan, cross-checked with `csep.py`):
+  running 1 h, seeded with the Sep⁺ violation instance.
+
+**W in MX survives** (`mxw 5 4 3600 201 … 1 3`, 1 h, `ro/sec28/mxw_5_4.txt`): 3.4·10⁸ W windows,
+minimum slack 1, 0 violations.  MX has no splits, and the second change is never a first
+departure, so here W = W⁺.  The literal-level failures of S′/W/Sep/Sep⁺ come only from multi-token
+literal traffic: split tokens, and step-asides of one token while another passes through the twin.
+TX control (one start per token, `TX=1 mxw`): running.
+
+**Growth of c (litc, 1 h each, BFS plans).**  Seeded with the Sep⁺ violation (n = 14): max c = 2.
+Seeded with engine 13 (n = 18): max c = 1 (82 changes).  No instance needed c ≥ 3
+(`ro/sec28/lc_*.txt`).
+
+**Lean: causal-past Sep⁺** (`CausalSepPlus`, `Dep`, `CLe`): `choiceChanges_le_of_causalSep`
+(C ≤ 2n((n+1)·2n + n + 1)) and `plan_bound_of_causalSep`.  So any of Sep⁺_c (some shortest
+solution, polynomial c) or causal-past Sep⁺ (some shortest solution) implies STRIPS-1-1 ∈ NP,
+formally.
+
+**TX control: W fails without start options** (`TX=1 mxw 5 4 …`, one fixed start per token;
+`ro/sec28/tx_W_violation.txt`).
+* Token T2 leaves state 1 by exit 3 at step 13 and by exit 0 at step 18.
+* In between, only repeat moves: T4 cycles 0 → 3 → 2 → 1 and T2 returns 3 → 1.  W slack 0.
+* The local choice-change lemma fails there too (local slack 0).
+* With start options (MX), 3.4·10⁸ W windows gave minimum slack 1.
+* So W and the choice-change lemma depend on the start-option cheat, as expected from TX's
+  PSPACE-hardness.  **Any proof must use the start options (in TG: P₀ ⊆ lits(init) free,
+  omission, cloning).**  Plain exchange arguments on a fixed-start run cannot work.
+
+**Causal-past Sep⁺, first hour** (`litcp`, seeded with the Sep⁺ violation, n = 14,
+`ro/sec28/lcp_V14.txt`): 0 violations, minimum witness count 1.
+
+**Causal-past Sep⁺ fails for some shortest traces, very rarely.**
+* `litcp`, seeded with the first Sep violation, found violations
+  (`ro/sec28/causalpast_violation_actions.txt`, target 00000001100000).
+* Window (19, 26] at literal 4 (BFS plan):
+  * 19: tok 1 moves 4 → 1;
+  * 20: tok 0 moves ¬0 → ¬4;
+  * 21–22: tok 2 moves ¬5 → 0 → ¬3;
+  * 23–24: tok 0 moves ¬4 → 2 → ¬0;
+  * 25–26: tok 1 moves 1 → 4 → ¬2.
+  These are nested step-asides made only of repeat moves.
+* Sampling 1000 shortest plans: only 1 violates causal-past Sep⁺ (and 1 violates causal Sep⁺).
+* The violating plans are not the ones with more changes.  On both violation instances every
+  sampled plan has C ∈ {6, 7}, and the violators have the minimum C.  So "take a C-minimal
+  shortest plan" is not a selection rule.
+* Every *∀-shortest* form tested so far is refuted: S′, W, Sep, Sep⁺, causal Sep⁺ and
+  causal-past Sep⁺.  The *∃-shortest* forms survive.  The Lean reductions only need ∃.
+* Adversary for the ∃ form: `litcpx.c`.  For each target whose BFS plan violates, it samples S
+  shortest plans and maximises the violating fraction.  An instance where all samples violate is
+  printed.  Running 1 h, seeded with the causal-past violation.
+
+**The violations are an artefact of the split convention.  Refreshing splits: Sep⁺ᶠ.**
+* Closest repair of the causal-past violation: the non-violating shortest plan that shares the
+  longest prefix (17 of 30 steps) uses *the same actions*.  It only swaps "split ¬2 → ¬8, move
+  ¬2 → 4" into "split ¬2 → 4, move ¬2 → ¬8".  The token that later steps aside from 4 is then the
+  fresh split copy, so its move is a first departure.
+* So which copy of a split counts as new is a convention.  **Refreshing splits**: both copies
+  get new identities.  The tokens then number ≤ |P₀| + 2·splits ≤ 2n, so counting still works.
+  A refreshing history is a suffix of the standard history, so refreshing only adds novelty.
+* `spcheck.FRESH2` / `litsep` with `FRESH2=1`.  On all 9 violation instances (401 shortest plans
+  each: 400 sampled plus BFS), Sep⁺ with refreshing splits has **0 violations, c = 1**.  The
+  standard convention gives 11–22 violating plans per instance and c = 2.  This is back to a
+  ∀-shortest statement.
+* **Conjecture Sep⁺ᶠ**: in every shortest TG solution, with refreshing splits, between two
+  literal-level changes out of the same literal a novelty event (first departure or split)
+  occurs, the second change included.
+* Lean: all of `Tokens.lean` is parametrised by `r : Bool` (`r = true` refreshing).  Bounds use
+  2n + 1 token names.  `plan_bound_of_sepPlus` with `r = true`, `c = 1`: **Sep⁺ᶠ ⇒ STRIPS-1-1 ∈ NP.**
+* Adversaries running (1 h each): `FRESH2=1 litsep`, seeded with the Sep⁺ violation, with the
+  causal-past violation (both n = 14), and with engine 13 (n = 18).
+
+**Sep⁺ᶠ (linear window) is also false.**
+* `FRESH2=1 litsep` (seeded with the Sep⁺ violation) found a mutated instance
+  (`ro/sec28/sepplusF_violation_actions.txt`, target 00000001001001) whose BFS plan violates it.
+* It is the same pure step-aside of two *initial* tokens (tok 1: 4 → 1 → 4 → ¬2 around tok 0
+  passing ¬0 → ¬4 → 2 → 3), with no split involved, so refreshing cannot help.
+* 400 sampled shortest plans: Sep⁺ 12 / 4 violating (standard / refreshing), max c = 2.
+  **Causal-past Sep⁺: 0 under both conventions.**
+* Summary of the forms, ∀-shortest:
+  * Sep⁺ is false under both conventions, with c = 2.
+  * Causal-past Sep⁺ is false under the standard convention (one rare trace, via a split copy).
+  * **Causal-past Sep⁺ᶠ** (causal past, refreshing splits) has no known violation: it holds on
+    all 12 violation instances × ~400 sampled plans.
+* Lean: `plan_bound_of_causalSep` with `r = true` gives NP from causal-past Sep⁺ᶠ.
+* Running (1 h each): `FRESH2=1 litcp`, seeded with each of the three violation instances.
+* Why the causal form survives the step-aside: the novelty in past(k₂) \ past(k₁) is tok 11's
+  first departures ¬1 → ¬3 → ¬5 (steps 13–14).  They free ¬1 and ¬3, which the step-aside must
+  enter (1 and 3).  To enter x, ¬x must be vacated first (twin exclusion), so the novelty is
+  causally forced even when the interleaving puts it before the window.  This is the "forcing"
+  that §26 says any proof must use.  Proof idea: follow the chain of vacating moves backwards
+  from the entries inside Δ = past(k₂) \ past(k₁).  Show that the chain must end in a novelty
+  event, because a novelty-free chain would let a whole round be deleted (marked-graph
+  argument, cf. `MarkedGraph.fires_delFirst`).
+
+**Causal-past Sep⁺ᶠ, 3 h CPU** (`FRESH2=1 litcp 14 3600`, seeded with the three violation
+instances, `ro/sec28/lcpF_{a,b,c}_n14.txt`): **0 violations**, minimum witness count 1 in each run
+(scores 201/224/230 = 190 + changes).  Started next: n = 16 and n = 11 from random starts, and
+engine 13 (n = 18; seed alone: 72 changes, min witness 1).
+
+**What a counterexample to causal-past Sep⁺ᶠ must look like** (refreshing splits; Δ =
+past(k₂) \ past(k₁) novelty-free).
+* Δ has no splits, and every move in Δ is a repeat departure.
+* *Entanglement.*  Every token identity starts with a novelty (its first move is a first
+  departure from its birth literal, and under refreshing it is born at the start or at a split).
+  All of a token's events are causally ordered.  So every token that moves in Δ has its birth and
+  **all** its first departures in past(k₁), even those that happen long before k₁ in time.  The
+  causal form charges a crossing token's exploration to the window even if the interleaving puts
+  it far earlier.  This is exactly what the linear forms miss.
+* All var(l) events in (k₁, k₂] lie in Δ.  Departures from l in Δ before k₂ use exit e₁.
+* *Return lemma* (§1): every closed walk of a token identity from x back to x is crossed: another
+  token enters var(x) in between.  Otherwise deleting the walk shortens the run.  Under refreshing
+  a split from x ends the identity, so the walk contains no split.  For a repeat move j of token T
+  out of x, with previous departure a, the crossing entry c satisfies c ∈ past(j) \ past(a).  If
+  a is causally ≥ k₁ (in Δ or a = k₁), c ∈ Δ.  So an attempted descent stays in Δ only while the
+  previous departures do.  When it leaves Δ, the argument has to use the cheats (§26: TX violates
+  W, so fixed-start exchange arguments cannot work).
+
+**Second round (1 h each, 0 violations).**
+* `FRESH2=1 litcp`: n = 11 random start (min witness 2); n = 16 random start (the search fails to
+  get going at this size); engine 13, n = 18 (no improvement on the seed: 72 changes, min witness 1).
+* **Partial goals** (`litcpg.c`: the search state includes 6 goal masks; for each projected goal
+  a closest full state gives a shortest plan, regressed from the partial goal only, with a check
+  that every step is relevant), n = 12 random start: 0 violations, min witness 1.  The best
+  window was for the full mask.
+* `litcp` has `RANDPLAN=1`: a random shortest plan per target (new each evaluation) instead of the
+  BFS plan, for the ∀ form.  Running next, seeded with the three violation instances, plus
+  `litcpg` seeded with the Sep⁺ᶠ violation (n = 14).
+
+**Causal-past Sep⁺ᶠ is false in the ∀ form (2026-10-27, 13:00).**
+* `RANDPLAN=1 FRESH2=1 litcp` (seeded with the Sep⁺ᶠ violation) found an instance
+  (`ro/sec28/causalpastF_forall_violation_actions.txt`, target 10010000110111, distance 23) where
+  some shortest plans violate it.  Independent check (`spcheck`/`csep`, FRESH2): 3 of 3000
+  sampled shortest plans violate; the BFS plan does not.
+* Violating plan (action indices) `29 44 22 2 11 10 5 0 23 12 28 17 27 30 34 48 44 22 2 13 5 45 23`.
+  Window (15, 20] at ¬4, Δ = {16, 17, 18, 20}: tok 1 repeats ¬2 → 4 → 1 (as in steps 1–2) and
+  tok 0 repeats ¬0 → ¬4 → 2 (as in steps 3, 6).  A *second round* of an earlier dance, entirely
+  of repeat moves.  The change k₁ = 15 (tok 11: ¬4 → ¬8) sits between the two rounds.
+* So every ∀-shortest form tested is now refuted, including causal-past Sep⁺ᶠ.  The Lean
+  reduction `plan_bound_of_causalSep` needs only the **∃ form** (some shortest solution), which
+  survives: here 2997 of 3000 plans satisfy it.
+* Running: `FRESH2=1 litcpx` (∃ adversary: for targets whose BFS plan violates, sample 24
+  shortest plans; maximise the violating fraction), seeded with this instance and with the
+  other two; and one more `RANDPLAN` run seeded with this instance.
+
+**A selection rule: maximal novelty.**  On the ∀-violation instance (6000 sampled shortest plans,
+grouped by (|P₀|, first departures, violates)): the 8 violating plans all have |P₀| = 8 and 12
+first departures, i.e. the *minimum* novelty count (first departures + splits = 18; |G| = 14, so
+splits = 14 − |P₀|).  Plans with more novelty never violate.  The BFS plan uses a fresh split
+copy (¬0 → ¬4) where the violating plan sends tok 0 around a second round.
+* **Conjecture N.**  Every shortest TG solution with the maximum number of novelty events
+  satisfies causal-past Sep⁺ᶠ.  It would give the ∃ form, and it is the natural shape for an
+  exchange proof: a novelty-free second round should be replaceable by a fresh clone, which
+  raises the novelty count.
+* Adversary `litcpn.c`: for targets whose BFS plan has ≤ 1 witness, sample 24 shortest plans;
+  among these and the BFS plan take the max-novelty ones; score the fraction of them that
+  violate.  Running 1 h, seeded with the ∀-violation instance.
+
+**Round 4 (13:00–14:05).**
+* `FRESH2=1 litcpx` (∃ form, 24 samples) and the first `litcpn` (24 samples): no signal; the
+  violators are too rare (≈ 0.3 % of shortest plans) to be seen by 24 samples, so these searches
+  drift.  `litcpg` n = 14 (partial goals, seeded): 0 violations, min witness 1.
+* `RANDPLAN=1 FRESH2=1 litcp` seeded with the causal-past violation found **five more
+  ∀-violation instances** (`ro/sec28/lcpR_b.txt`, first one also in
+  `causalpastF_forall_violation2_actions.txt`).
+* **Conjecture N on all of them** (`novgroup.py`, 2000 sampled plans each, rows (novelty,
+  violates): count):
+
+  | target | min novelty class | higher classes |
+  |---|---|---|
+  | 10001100011111 | (19, viol) 6 | 20–23: 0 violating of 1994 |
+  | 10101101011111 | (19, viol) 5 | 0 of 1995 |
+  | 11001101011111 | (21, viol) 4 | 0 of 1996 |
+  | 10001101010101 | (19, viol) 3 | 0 of 1997 |
+  | 01001100011111 | (19, viol) 5 | 0 of 1995 |
+
+  The violators are *exactly* the minimum-novelty class each time, and every plan with more
+  novelty satisfies causal-past Sep⁺ᶠ.  This is much stronger than N needs.
+* `litcpn.c` reworked for N: per target, the BFS plan and one random plan; on a violation, 200
+  more samples estimate the max novelty M; a violator with novelty ≥ M is printed.  Four 1 h runs
+  (seeds: both ∀-violation instances).
+
+**The exchange behind N (instance 10001100011111).**  The violator and the closest plan with one
+more novelty event (common prefix 12 of 24 steps) use the same actions at p = ¬4, in a different
+order and with the split role moved:
+
+    violator : split p→¬1 · move p→¬5 · (tok 0 enters p) · move p→2      [steps 10, 14, 18, 19]
+    neighbour: move  p→¬1 · (tok 0 enters p) · split p→¬5 · move p→2      [steps 10, 16, 17, 18]
+
+In the neighbour p empties earlier, tok 0 enters sooner, and the final exit p → 2 is made by the
+fresh copy of the split, so it is a first departure.  Pattern: *move early, split late*.  The
+swap needs var(¬5) to be free at the later split time; in general it is not always legal, so a
+proof of N would need to cover the cases where it is not.  The ∀-violation of 13:00 has the same
+shape (§28 above: the BFS plan uses a fresh split copy ¬0 → ¬4 where the violator moves tok 0).
+
+**Conjecture N, first 4 CPU hours** (`litcpn`, n = 14, seeded with both ∀-violation instances,
+`ro/sec28/lcpN_13{1,2,3,4}.txt`): the runs kept finding ∀-violators (score 600 = a violator
+1–2 novelty events below the sampled maximum, plus min witness 0), but **never a violator with
+maximal sampled novelty**.  Next 4 runs (15:07): seeded with the best instances of runs 133/134,
+with the Sep⁺ᶠ violation at n = 15, and with the causal-past violation at n = 16.
+
+## 28a. The Delay lemma: causal-past Sep⁺ᶠ reduces to case D (2026-10-27, afternoon)
+
+**Observation (all 36 violating windows on the 10 ∀-violation instances, `swapcheck.py`).**  The
+var(p) event just before k₁ is always a split p → a, and k₁ is the first move of the copy that
+stayed on p.  Moving the action of k₁ to just before k₂ always gives a valid shortest plan with one
+more novelty event, which satisfies causal-past Sep⁺ᶠ.  With Φ = Σₜ |Pₜ| (token-time of the TG
+run), violators are never Φ-minimal (`phigroup.py`: 0 of 47 min-Φ samples on 6 instances violate;
+violators sit 18–40 above the minimum).
+
+**Setting.**  π a shortest plan, its TG run with refreshing splits, (k₁, k₂) consecutive changes
+out of p with Δ = past(k₂) \ past(k₁) novelty-free.  k₁ = move p → b by token X.  Let π_lin be π
+with the events between k₁ and k₂ that are *not* in past(k₂) postponed to just after k₂ (relative
+order kept).  This is trace-equivalent: same length, same TG events, same novelty.  Since Δ has no
+splits, the postponement only moves splits later, so Φ(π_lin) ≤ Φ(π), where Φ = Σₜ |Pₜ| is the
+token-time of the TG run.  Φ is positional, i.e. it depends on the linearisation.  (A first version
+used the full relinearisation past(k₁) · Δ · rest.  That moves splits in past(k₁) *earlier* and
+can raise Φ; `delaycheck.py` caught it.)  In π_lin the events between k₁ and k₂ are exactly the
+Δ events after k₁.  A Δ event before k₁ shares no variable with k₁, otherwise it would be in
+past(k₁).
+
+**Delay lemma (proved below).**  Suppose no event of Δ touches var(b), i.e. X stays on b
+throughout Δ.  Let π′ be π_lin with the action of k₁ moved to just before k₂.
+1. π′ is a valid plan of the same length, hence shortest.  STRIPS-level: the action p → b reads
+   only p and writes only var(b).  p holds just before k₂ (k₂ needs it).  Nothing in between reads
+   or writes var(b).
+2. If the var(p) event e before k₁ puts X on p (a move y → p or a split y → p), π is **not
+   shortest**.  In π′, after the moved action is removed from position k₁, nothing between e and
+   the entry of k₂'s token into p reads p.  Splits from p and departures of X are excluded: there
+   is no var(p) event between e and k₁, and a split in Δ is novelty.  The crossing visits through
+   ¬p read only their own literals.  Any token on p at k₂ entered after k₁, since X left, so
+   that entry writes p.  Hence e's effect is irrelevant in π′.  Deleting it (§1, monotonicity of
+   regression) gives a plan of length |π| − 1.
+3. Otherwise e is a split p → a and X is its staying copy, or X is initial on p with no earlier
+   var(p) event.  In the TG run of π′ the token count is lower by one on the whole interval
+   (e, k₂ − 1) (respectively [0, k₂ − 1)).  So **Φ(π′) < Φ(π_lin) ≤ Φ(π)**.
+4. If X is fresh, i.e. the staying copy of a split (case 3, first alternative), the hypothesis
+   holds automatically.  A Δ event touching var(b) would need X to leave b (a first departure,
+   since X has only ever left p) or a split from b (novelty).
+
+**Machine check** (`delaycheck.py`, sampled shortest plans of 8 instances, all change pairs whose
+X stays on b in Δ, novelty or not).  P1: the var(p) event before k₁ is never X's arrival.  P2:
+π′ is always valid, and Φ drops in all 97 such windows without a split in Δ (the lemma's
+setting).  The 11 windows where Φ does not drop all have a split in Δ.
+
+**Corollary.**  In a Φ-minimal shortest solution, every violation of causal-past Sep⁺ᶠ is of
+**case D**: X leaves b inside Δ, by a repeat departure (so X had visited b before k₁), and X
+arrived at p by a move, by a split into p, or was initial.
+
+**Conjecture D (∀ form).**  In every shortest solution, every case-D window has a novelty event in
+Δ.  With the corollary it gives causal-past Sep⁺ᶠ for Φ-minimal solutions, hence the ∃ form, hence
+STRIPS-1-1 ∈ NP (Lean: `plan_bound_of_causalSep`, r = true).
+* Data (`caseD.py`, 300 sampled plans × 7 instances, ≈ 6300 case-D windows): case-D windows
+  always have **≥ 2 witnesses** (mostly 3), while the other windows go down to 0–1.  (A first
+  version counted every departure of X from b in Δ.  When that departure is a first departure it
+  is itself a witness, and those windows go down to 1.)  **Every violator found so far is not
+  case D, and the near-violations are exactly the windows the Delay lemma handles.**
+* Running: adversary for Conjecture D (`litcp` with `CASED=1 RANDPLAN=1 FRESH2=1`), two 1 h runs.
+* Remaining step to a proof: case D.  X steps aside from p to b and leaves b again inside Δ, so
+  the delay is blocked by X's own later move.  A natural attempt is to delay the whole segment
+  of X's walk from k₁ on, but X's later moves vacate variables for others.
+
+**Conjecture N, second batch** (n = 14 / 15 / 16, 4 runs, partly 1 h): no candidate.  Runs:
+`ro/sec28/lcpN_14{1..4}.txt`.  Started 16:08: two more Conjecture-D runs (seeded with the
+∀-violation instance, and engine 13 at n = 18).
+
+**Lean (17:15).**  `StripsOneOne/Delay.lean` proves the Delay lemma for the re-interleaved run
+π_lin (hypotheses stated on positions; the re-interleaving from the causal setting is on paper):
+* `delay_arrival` (part 2): arrival at p ⇒ not shortest.  Proof via *relaxed* configuration
+  sequences, in which tokens may vanish: they give plans (`exec_of_rseq`), and Theorem A gives a
+  TG solution of length ≤ L − 1.
+* `delay_split`, `delay_initial` (part 3): same length, strictly smaller `phi` (= Φ).
+  These need the steps between k₁ and k₂ to be moves, i.e. no split in Δ.
+* Axioms: propext, Classical.choice, Quot.sound only.
+
+**Conjecture D searches** (`litcp CASED=1 RANDPLAN=1 FRESH2=1`, 4 × 1 h: seeded with the Sep⁺ᶠ
+violation, the causal-past violation, the ∀-violation instance, and engine 13 at n = 18):
+**0 violations**.
+
+## 28b. Attacking Conjecture D (2026-10-27, evening)
+
+**Where the witnesses sit** (`caseDloc.py`, 3019 case-D windows on 4 instances).  With d = X's
+repeat departure from b inside Δ, c = the first entry into var(p) after k₁, and y = the entry of
+k₂'s token into p:
+* W1 (novelty in past(d) \ past(k₁)): in all 3019 sampled windows;
+* W2 (in past(c) \ past(k₁)): fails in 267;
+* W3 (in past(y) \ past(k₁)): in all.
+* k₂ is made by X itself (step-aside and return) in about 90 % of them.
+
+**Conjecture R′ (refuted).**  "If X enters b by a move a that is a literal-level change at its
+source, and X's next departure d from b is a repeat, then past(d) \ past(a) has novelty."  It
+implies D and does not mention k₂.  On samples it held in 433/433 windows (`revisit.py`).  Plain R
+(any entry) fails, because the entry itself can be the novelty.
+* The mechanism on samples: Γ = past(d) \ past(a) = {d} ∪ (past(v) \ past(a)), where v is the
+  last event on var(c) before d (c = exit of d).  X always had to *wait* on b for c to be freed,
+  and the freeing chain contained the novelty.
+* **Counterexample**, found at once by `litcp` with `REV=1` (an R′ adversary mode) and checked in
+  Python: the BFS plan of the Sep⁺ᶠ violation instance
+  (`ro/sec28/sepplusF_violation_actions.txt`, target 00000001001001).
+  * a = 16 (tok 1: 4 → 1, a change at 4), d = 19 (tok 1: 1 → 4, a repeat);
+  * Γ = {17, 18, 19}: tok 0 crosses ¬0 → ¬4 → 2 by repeat moves.
+* Conjecture D still holds for the case-D window (16, 21] at 4 on that plan.  The witness is 14
+  (tok 11: ¬3 → ¬5, a first departure).  It enters Δ through step 20 (tok 0: 2 → 3), which vacates
+  var(2) for k₂ = 21 (tok 1: 4 → ¬2).  So the witness of a case-D window is not in a fixed chain.
+  Sometimes it is in the chain that frees b's exit (W1), sometimes only in the chain that frees
+  k₂'s exit.
+
+**What a proof of D needs.**  Δ is generated by k₂'s two vacating chains (var(p): the crossing
+visits and the entry y; var(e₂): the freeing of k₂'s exit) together with X's return.  A proof has
+to show that some chain contains a first departure or split, without fixing which one in advance.
+Every attempted *local* statement (one chain, one stay of one token) is false: S′, W, Sep, Sep⁺,
+linear Sep⁺ᶠ, R′.  The global ones survive: causal-past Sep⁺ᶠ in the ∃ form, D, N, Φ-minimal.
+This matches §26: the start options and cloning must enter the argument, and a local exchange
+does not see them.
+
+**Splitting case D.**  Under refreshing splits, if k₂ is made by X itself ("Y = X",
+step-aside and return), X must leave b inside Δ.  If that departure is a first departure it is a
+witness.  So case D = (Y = X, X old at b) ∪ (Y ≠ X, X leaves b inside Δ by a repeat).  Y = X is
+≈ 90 % of the case-D windows.
+
+**Bypass lemma (proved on paper, no novelty hypothesis; machine-checked by `bypass.py`).**  Let π be
+shortest.  Let k₁ < k₂ be consecutive changes out of p, both made by the same token identity X
+(refreshing splits).  X: p → b at k₁, a walk back to p, X: p → e₂ at k₂.  Let c be the first var(p)
+event after k₁, and v₂ the last var(e₂) event before k₂.  Then c is an entry into var(p) by another
+token Z, v₂ exists, and **c ≤ v₂ causally**.
+* *c is by another token*: otherwise X returns to p with nobody crossing var(p), and X's closed
+  walk can be deleted (Return lemma).
+* *Proof of c ≤ v₂.*  Let F = the events of Δ causally ≥ c (it contains every var(p) event after
+  k₁, X's return r and k₂).  Suppose v₂ ∉ F (or v₂ does not exist).  New run: keep everything up
+  to k₁, but X stays on p.  Then run Δ \ F without X's moves, then X: p → e₂ (k₂'s action), then F
+  without X's moves and without k₂, then the rest.
+  * Δ \ F is downward closed in Δ and touches no var(p): every var(p) event after k₁ is ≥ c.
+  * X's walk only occupied literals.  Deleting it frees variables.  No step used X as its
+    precondition: a split from X's literal would rename X under refreshing, contradicting Y = X.
+  * var(e₂) is free when X moves there: v₂ ∈ Δ \ F has already happened.  No F event touches
+    var(e₂), since such an event g would satisfy g ≤ v₂ (both on var(e₂), g earlier), forcing
+    v₂ ∈ F.
+  * F after k₂: X is on e₂ instead of on its walk or on p, which F does not touch.
+  * The final configuration is unchanged.  At least two moves (k₁ and X's return r) are gone, so π
+    was not shortest.  ∎
+* Special case (*Advance*): if Δ \ {k₂} does not touch var(e₂), X could have gone to e₂ at k₁.
+  `advcheck.py`: never happens (2216 windows).
+* `bypass.py` (5 instances, 2607 Y = X windows, any shortest plan): c always by another token, and
+  v₂ ≥ c always.
+* Meaning: in a step-aside and return, X cannot go to e₂ at k₁ because var(e₂) is blocked.  The
+  blocker W leaves only after, and causally because of, the crossing that X steps aside for.  The
+  structure is a cyclic wait p → var(p) crossing → var(e₂) → p, broken by the step-aside.
+
+**Induction structure.**  If some change j ∈ Δ has its previous change k₁′ (same literal) causally
+≥ k₁, then past(j) \ past(k₁′) ⊆ Δ.  So induction on k₂ gives a witness in Δ.  In a minimal
+counterexample, every change in Δ has its predecessor change outside the cone above k₁.
+
+**Where the witness sits in a step-aside and return** (`wv2.py`, `v2show.py`; Y = X windows, all or
+case D, 5 instances, ≈ 2900 windows):
+* in past(v₂) \ past(k₁): always;
+* in past(r) \ past(k₁) (r = X's return into p): not always;
+* **at c or in past(v₂) \ past(c): always**, with ≥ 2 witnesses in every window seen.
+
+**Conjecture V₂.**  For consecutive changes k₁ < k₂ out of p by the same token, c is a first
+departure, or past(v₂) \ past(c) contains a novelty event.  Since c ≥ k₁, V₂ ⇒ V (witness in
+past(v₂) \ past(k₁)) ⇒ D for Y = X.  It is local to the cyclic wait of the Bypass lemma.
+* Typical shape: the crossing token Z is also the blocker.  Z: z → ¬p (c) → twin(e₂) → z′ (v₂).
+  X has to wait for Z to clear e₂'s variable.  Z's exit to z′ waits for var(z′) to be freed, and
+  that freeing chain contains the first departure (e.g. tok 11: ¬3 → ¬5, or tok 3: 0 → 9).
+* Adversary: `litcp` with `V2=1` (∀ form, random plans), 2 × 1 h running from 18:00.
+
+**V₂ needs case D.**  `litcp V2=1` found, within minutes, instances where V₂ fails
+(`ro/sec28/v2_violation_actions.txt`, target 10101000011110; Python-checked: 1667 failing windows
+in 3000 sampled plans).
+* All failures have X *fresh* at b, and c = v₂: one step (tok 0: ¬2 → 4) both enters var(p) and
+  frees var(e₂).  This is a **swap**: X on p wants e₂, Z on var(e₂) wants var(p), and X steps aside
+  into b.  The window still has witnesses (X's first departure from b).
+* Restricted to case D (X leaves b by a repeat), V₂ held in all 3000 windows of the same plans.
+  The adversary now checks only case-D windows (`V2=1` includes the case-D filter); two 1 h runs
+  started at 18:05.
+
+**The other half of case D: Y ≠ X** (`yne.py`, 334 windows, all from the `lcpF_*` instances; the
+violation instances have none).  **Y's entry into p is always a first departure** (and it lies in Δ).
+* **Conjecture YN.**  In a case-D window with k₂ made by Y ≠ X, the event that puts Y's identity on
+  p is a novelty: a split from p (which renames the token on p), or a move onto p that is a first
+  departure of Y.  (The first version looked only at the last *entry* into p.  `litcp YN=1`
+  then reported a "violation" at once, target 01011100000110 of the `lcpF_b` instance.  There a
+  split from p at step 46 had renamed the token, and that split is itself in Δ.)
+  Python check after the fix: 243/243 windows on that target.  Two `YN=1 CASED=1 RANDPLAN=1` runs
+  start when the YX runs end (≈ 18:50).
+* V₂(case D) and YN together would give Conjecture D.  Hence causal-past Sep⁺ᶠ for Φ-minimal
+  solutions, hence STRIPS-1-1 ∈ NP.
+
+**Shutdown (2026-10-27, ≈ 18:15).**  All searches stopped early on request.  The step-aside and
+return (`lcpY_*`) and case-D V₂ (`lcpW_*`) runs had run ≈ 25 / 10 min; outputs in `ro/sec28/`.
+Open: Conjecture D, split into V₂(case D) for Y = X and YN for Y ≠ X.  Both are unrefuted.
+Next steps:
+* rerun `litcp` with `V2=1` and `YN=1 CASED=1` (with `RANDPLAN=1 FRESH2=1`) for hours;
+* attempt proofs of V₂(case D) and YN.  The swap pattern (X on p wants e₂, Z on var(e₂) wants
+  var(p)) is the core of V₂.
+
+## 28c. 2026-10-28: Bypass in Lean; V₂ and YN still open
+
+* `StripsOneOne/Bypass.lean` (`bypass`, commit `30bb083`): the Bypass lemma in linear form.  X's
+  position is given by `pos` on (k₁, k₂].  Each step in between is a move of X or does not start
+  from X's literal.  The steps split at s into a part avoiding var(p) and a part avoiding var(e).
+  The proof is an explicit stutter sequence of length L + 1 with three stutters (k₁, X's return,
+  k₂), fed to `IsShortest.le_cost`.  Axioms: propext, Classical.choice, Quot.sound.
+* Proof attempts for V₂(case D) and YN (no proof found):
+  * *YN.*  In every tight Y ≠ X window, Y is *created by a split into p* (e.g. ¬0 → ¬4) just
+    before k₂.  So the statement to prove is that an old token cannot arrive on p by a repeat
+    move in this position.  No exchange found: swapping the futures of X and Y fails on timing
+    (X leaves p before Y arrives, and Y cannot reach b).
+  * *V₂, swap case (c = v₂).*  X on p wants e₂, Z on var(e₂) wants var(p), X steps aside into b
+    (old).  V₂ says Z's move is a first departure.  A counterexample would be two tokens geared
+    1:1 on intertwined cycles, repeating the swap every lap, with the laps needed by a third
+    party.  That is exactly the carousel situation of §20–§25 (Theorem G's open obstruction).
+    So V₂ is not easier than the carousel problem.  This is why every local exchange fails: the
+    witness comes from a third token's progress.
+* Searches (3 h each, started 07:30): `litcp V2=1` × 2 and `YN=1 CASED=1` × 1, random plans.
+
+**Reduction of Conjecture D to two statements (2026-10-28, proved on paper).**
+* **V₂tok.**  Let a < k be consecutive departures of the same token X from p with different exits
+  b and e (a token-level change).  Suppose X leaves b inside (a, k) by a repeat departure.  Let
+  c = the first var(p) event after a and v₂ = the last var(e) event before k.  Then c is a novelty
+  event, or past(v₂) \ past(c) contains one.
+* **YF.**  In a case-D window whose k₂ is made by Y ≠ X, k₂ is Y's first departure from p.
+* **Lemma: V₂tok ∧ YF ⇒ D.**  Take a case-D window with Δ novelty-free.
+  * If k₂ is made by X, let a be X's last departure from p before k₂.  Its exit is b: every
+    departure from p in (k₁, k₂) uses b.  X's departure from b after a lies in Δ (X must return to
+    p), so it is a repeat.  V₂tok gives a witness at c or in past(v₂) \ past(c).  c ≥ a ≥ k₁ and
+    v₂ ≤ k₂ causally, so the witness lies in Δ.
+  * If k₂ is made by Y ≠ X, YF makes k₂ itself a witness.
+* With the Delay corollary (§28a): **V₂tok ∧ YF (for all shortest solutions) ⇒ causal-past Sep⁺ᶠ
+  for Φ-minimal ones ⇒ STRIPS-1-1 ∈ NP.**
+* Data (`reduce.py`, 6 instances): V₂tok 2519/2519.  Y ≠ X case D: k₂ is a first departure in all
+  209 windows; the reduction's residual case (Y's previous departure from p before k₁) never occurs.
+* YF needs the case-D context.  For general Y ≠ X windows, k₂ is a repeat in 147 cases
+  (`yfgen.py`).  Within case D it was a first departure in all 185 windows.
+* Searches (3 h, from ≈ 07:45): `V2TOK=1` (Sep⁺ᶠ seed), `YF=1 YN=1 CASED=1` (lcpF_b seed), and the
+  older `V2=1` (v2v seed), all with `RANDPLAN=1 FRESH2=1`.
+* **How Y reaches p in case D** (`yorigin.py`, 325 windows): always through a split.  It is a
+  split *into* p from X's current literal in 321 windows (X walks p → b → … → x and clones itself
+  back: split x → p), and a split *from* p in 4.  It is never a move.  A split on var(p) in
+  (k₁, k₂) lies in Δ and is novelty.  So YF is equivalent in practice to
+  **YS: if Δ has no split, then in case D k₂ is made by X.**  This is a pure exchange statement:
+  an old token never takes over p from a stepping-aside old X without a split.  It is the clone
+  cheat (§24) at work.  The proof should be: if Y arrives by a move, let X return (or Y take X's
+  route) and save moves.  No such exchange has been found yet, because X never returns to p in
+  these windows.
+
+## 28d. Analytic attempt on V₂tok and YS: isolation, shields, laps (2026-10-28)
+
+**Isolation lemma I1 (proved; the clone lemma of §24 with d = 1, refreshing identities).**  Let m be
+the number of moves of token X since its identity was born, plus 1 if X was born as the new copy of
+a split.  If m ≥ 2, then at no time does another token sit on a literal z with an action
+z → pos(X).
+* Proof: delete X's trajectory since birth (omit it from P₀, delete the creating split, or turn
+  the renaming split into a move).  At that time, re-create X by the split z → pos(X).  This saves
+  m − 1 ≥ 1 steps.  Splits from X's literal would end X's identity, so no step used X as its
+  precondition.
+* Machine check (`isolation.py`): 122 169 (token, time) checks on 6 instances, 0 violations.
+
+**Consequences.**
+* *YS, first half (proved).*  In case D, X is old once it is on b, and p → b is an action (k₁).  So
+  **no token is on p while X sits on b**: Y arrives only after X has left b.  The general clone
+  lemma also kills Y ≠ X whenever, at some time of Y's stay on p, X's route back from p is a clear
+  path.  The obstruction is a token on the *twin* of a route literal (a shield).
+* *V₂tok: the blocker is always a shield* (`shield.py`, 1730 windows).  The last occupant of var(e₂)
+  before k₂ sits on ¬e₂, never on e₂, and is never X.  I1 explains why: on e₂ it would have the
+  waiting X (on p, with p → e₂) as an occupied in-neighbour.
+* So the clone lemma eliminates every unshielded configuration.  What remains of V₂tok and YS
+  are shielded, i.e. *isolated*, configurations: the carousel situation of Theorem H and
+  obstruction (II) in §24.
+
+**Lap conjecture L (refuted).**  "A token's closed walk x → … → x has novelty in
+past(return) \ past(departure)."  `lap.py`: 15 of ≈ 2900 laps fail.  All are on the Sep⁺ᶠ instance,
+the same step-aside as the R′ counterexample (tok 1: 4 → 1 → 4 while tok 0 crosses with repeats).
+A single lap can be free.  Only a later *change of exit* costs novelty.
+
+**Where the V₂tok witness sits** (`shield.py`, 1730 windows):
+* the shield leaves ¬e₂ by a first departure: 1559;
+* the shield leaves by a repeat, but the crossing c is a first departure: 158;
+* both repeats (witness deeper in the chain c ⇝ v₂): 13.
+No single local event is always the witness.
+
+**Assessment.**  V₂tok and YS reduce, via I1, to statements about shielded (isolated) carousels.
+Two tokens geared through twin literals each complete laps, and the claim is that a change of exit
+needs a new event somewhere in the gearing chain.  This is the open obstruction (II) of §24 in a
+local form.  The tools proved so far (Return, Delay, Bypass, clone/I1) handle every unshielded
+case.  A proof of the shielded case needs a genuinely global argument, e.g. the marked-graph /
+"< 1 lap per token" behaviour of isolated carousels conjectured in §24–§25.
+
+## 28e. 2026-10-28 (morning): more Lean; V₂ refuted, replaced by Vtok
+
+**Lean (lean4-strips, branch negative-preconditions, local commits).**  All use only propext,
+Classical.choice, Quot.sound.
+* `Bypass.lean` (`bypass`, 30bb083): Bypass lemma, positional form.
+* `Reorder.lean` (`swap_steps`, `run_partition`, `run_partition_past`, e60b0e4): steps on disjoint
+  variables commute; a block can be re-interleaved with the causal past of k₂ first.
+* `Clone.lean` (`clone_one`, 99ee7c0): clone lemma for clear paths of length 1, for all three kinds
+  of identity birth (initial, new split copy, renamed staying copy) = isolation lemma I1.
+* `DelayCausal.lean` (`delay_causal`, 0bf1b19): **the Delay corollary in causal form.**  In a
+  Φ-minimal shortest solution (`PhiMin`) there are no k₁ < k₂ such that k₁ is a move p → b, k₂ is a
+  move needing p, and every step strictly between them in the causal past of k₂ is a move avoiding
+  var(b).  The proof combines re-interleaving (`run_partition_past`), "re-interleaving with moves
+  forward never increases phi" (`nsplits_take_partition`), the classification of the last event on
+  var(p) (`last_var_event`) and the three Delay lemmas.  This formalises §28a's corollary except
+  the identity bookkeeping.  It is stated without token identities: Δ split-free and avoiding
+  var(b) replaces "X stays on b, Δ novelty-free".
+* Still paper-only: the identity bookkeeping (a token's consecutive events are Dep-linked; X fresh
+  ⇒ stays on b), the reduction Vtok ∧ YF ⇒ D, and the clone lemma for longer clear paths.
+
+**V₂ (case D) is false** (`litcp V2=1`, run 202, `ro/sec28/v2D_violation_actions.txt`, target
+01010000000001; Python check: 84 of 6000 windows).
+* Crossing token tok 5 enters var(p) by a repeat (3 → ¬4), and nothing between the crossing and the
+  freeing v₂ is new.
+* D still holds: the witness is tok 5's first departure 5 → 3 on its way *to* the crossing.  It
+  lies in past(c) \ past(k₁), outside V₂'s region.
+* Corrected conjecture **Vtok**: for consecutive departures a < k of one token from p with
+  different exits, case D, past(v₂) \ past(a) has novelty.  It held in all earlier data (Wv₂).  The
+  reduction Vtok ∧ YF ⇒ D is unchanged.  Adversary `VTOK=1`, 2 × 3 h from 08:40; `YF` run until
+  ≈ 10:45.
+
+**Lean milestone (d3d8585): `ConjD ⇒ STRIPS-1-1 ∈ NP`.**
+* `Clone.lean` also has `clone_path` (e51d877): the general clone lemma for clear paths of length
+  d (needs d + 1 superfluous steps).
+* `ConjD.lean`:
+  * `ConjD` is the identity-free Conjecture D.  In a Φ-minimal shortest solution, for consecutive
+    changes k₁ < k₂ out of a literal: if some step strictly between them, in the causal past of
+    k₂, touches var(eff k₁), then a novelty event (refreshing convention) lies in
+    past(k₂) \ past(k₁).
+  * `causalSep_of_conjD`: ConjD ⇒ `CausalSepPlus true` for every Φ-minimal shortest solution.
+    Non-consecutive pairs reduce to consecutive ones.  A split in Δ is novelty.  Windows not
+    touching var(b) are impossible by `delay_causal`.
+  * `exists_phiMin`, and `plan_bound_of_conjD`: polynomial plans for every task.
+  * Axioms: propext, Classical.choice, Quot.sound.
+* **So the formal gap to STRIPS-1-1 ∈ NP is exactly `ConjD`.**  On paper, ConjD ⇐ Vtok ∧ YF (with
+  the identity bookkeeping): a window touching var(b) is either X leaving b by a first departure
+  (a witness), or case D.
+
+## 28f. Φ-minimality is essential; the crossing is a split (2026-10-28, late morning)
+
+* *Delay check on Φ-min plans* (`phimin_caseD.py`, 7 instances): windows whose Δ does not touch
+  var(b) **never occur** in the minimum-Φ samples, as `delay_causal` predicts.  Case-D windows do
+  occur in Φ-min plans, always with ≥ 3 witnesses.
+* **Vtok (∀ form) is false** (`litcp VTOK=1`, run 222, `ro/sec28/vtok_violation_actions.txt`,
+  target 00010011001001).
+  * tok 1 steps aside 4 → 1 → 4 → ¬2 while tok 0 crosses ¬0 → ¬4 → 2 → 3, everything repeats.
+  * The same plans also violate D/ConjD (2 windows in 3000 sampled plans).
+  * **All 6 ConjD-violating plans (of 6000) have Φ ≥ min Φ + 28.**  The min-Φ plans satisfy
+    ConjD.  So the ∀ form of ConjD is false, but the Φ-minimal form that `ConjD.lean` uses
+    survives.  The Φ-minimality in `ConjD` is essential.
+* **Conjecture CX** (`cx.py`): in Φ-min plans the crossing c of a case-D step-aside is almost
+  always a split into var(p) (a fresh clone created just in time) or a first departure.  One
+  exception has c a repeat, but other witnesses.  Over all sampled plans, repeat crossings are
+  common.  So Φ-minimality forces the crossing token to be cloned late.  This points to a proof of
+  ConjD via the clone lemma *with Φ*: an old crossing token should be replaceable by a later
+  split, lowering Φ without lengthening the run.
+* Adversary for the Φ-min form: `litcpm.c`.  When a plan violates ConjD, 300 more plans are
+  sampled; a violator with Φ ≤ the sampled minimum is printed.  Three 3 h runs from ≈ 09:00.
+
+## 29. Literature map, and ConjD* (2026-10-28, midday)
+
+**Literature map** (details in the chat summary of 2026-10-28):
+* *Unfoldings*: TG is a 1-safe net with read arcs, and causal pasts are local configurations.
+  (length, Φ) acts as an adequate order and ConjD violations behave like cut-offs whose repair
+  lies on another branch (Khomenko–Koutny–Vogler; Bonet–Haslum–Khomenko–Thiébaux–Vogler).
+* *Mazurkiewicz traces / Zielonka gossip*: ConjD = "a process changes its local choice only after
+  its view gained a novelty event".
+* *Free-choice nets*: our choices are asymmetric (they depend on other tokens).  Esparza:
+  reachability in live safe free-choice nets is NP-complete.
+* *Ghrist–Peterson state complexes*: locally CAT(0); carousels are π₁-loops (π₁ ↪ RAAG of moves).
+* *Planning*: Giménez–Jonsson k-dependence; Nebel's directed MAPF small-solution result.
+
+**Where the repair of a ConjD violator lives** (`prefixphi.py`, instance 00010011001001):
+* With the first 19 steps of the violator fixed (up to and including the step before k₁ = 19),
+  every sampled completion still violates and none has lower Φ.  With only 18 fixed, completions
+  with Φ 249 < 261 and no violation exist.
+* The decisive step is 18: the move ¬1 → ¬11 that *vacates var(b) = var(1)* so that tok 1 can step
+  aside into b = 1 at k₁.  Its causal chain contains the new events 15–17 (a split ¬3 → ¬5 and the
+  fresh tokens' moves).  So **the novelty that pays for the change is absorbed into past(k₁)
+  through the freeing chain of b**.  In the repaired plan var(1) is freed earlier by a plain move,
+  and the novelty lands in the window.
+* So the causal-past violations are a bookkeeping artefact: the payment is charged to the wrong
+  side of k₁.
+
+**ConjD\*** (k₁⁻ = the last event on var(p) before k₁): for consecutive changes k₁ < k₂ out of
+p, a novelty event lies in past(k₂) \ past(k₁⁻).  It excludes only what lies below var(p)'s
+history before k₁, not k₁'s own b-side past.
+* Charging: with consecutive changes c₀ < c₁ < … at p, c_{i−1} ≤ c_i⁻ causally.  So a witness of
+  window i lies in past(c_{i+1}) \ past(c_{i−1}), which happens for at most 2 consecutive windows:
+  factor 2.
+* **Data (`conjdstar.py`): ConjD\* holds on every sampled shortest plan of all six violation
+  instances (47 000 plans), including all causal-past violators; minimum 2 witnesses.**  It is a
+  ∀-statement: no Φ-minimality needed.
+* **Lean (`Star.lean`)**: `CausalSepStar` (the witness is below no var(p)-event before k₁),
+  `choiceChanges_le_of_causalSepStar` (fibres of size ≤ 2: three changes a < b < c at one literal
+  cannot share a witness, because a lies before c's predecessor change b), and
+  `plan_bound_of_causalSepStar`.  Axioms: standard.
+* Adversary: `litcp STAR=1 RANDPLAN=1 FRESH2=1`, three 3 h runs from ≈ 09:20.
+
+**Consequences of a ConjD\* violation** (Γ = past(k₂) \ past(k₁⁻) novelty-free; refreshing):
+1. k₁ ∈ Γ, so k₁ is a repeat departure: X has left p before.
+2. Hence k₁⁻ is X's *arrival* at p by a move.  If X were the staying copy of a split from p, born
+   by a split into p, or initial on p with no earlier var(p) event, k₁ would be a first departure.
+3. If X stayed on b throughout Δ, `delay_arrival` (Lean, no Φ needed) would make the run not
+   shortest.  So **X leaves b inside Δ, by a repeat**: case D with X old at both p and b.
+* **The hard core** (`core.py`, ≈ 18 000 windows on 5 instances, every sampled plan): k₁ a
+  repeat and X leaving b by a repeat.  There are **always ≥ 3 witnesses**.  Typical witnesses are
+  the token that vacates var(b) for the step-aside (e.g. tok 8: ¬1 → ¬3, a first departure), and
+  first departures in the freeing of e₂.
+* Picture: X is an *escape token* at p with two routes, the main lap p → e₀ → … → y → p and the
+  step-aside p → b → p.  Every crossing of var(p) forces X out by whichever route is free.  ConjD\*
+  says that alternating escape routes cannot be sustained by repeating tokens.  This is the
+  counter mechanism behind TX's hardness, so the proof must use the cheats.
+* TX check (`txstar.py`, `mxstar.py`) on the TX counterexample to W
+  (`ro/sec28/tx_W_violation.txt`): with fixed starts the run (length 19) has no literal with two
+  changes, so ConjD\* is vacuous; with start options the instance collapses to a 2-step plan.  No
+  TX instance separating ConjD\* yet.
+* **BF is false** (`bf.py`): "a change k₁ that is a repeat departure has novelty in
+  past(k₁) \ past(k₁⁻)".  It fails in about 7 % of such changes, e.g. tok 0: ¬0 → ¬4 → 2, where
+  past(k₁) \ past(k₁⁻) = {k₁}.  So the ConjD\* witness genuinely needs both changes.  It sits in Δ
+  or on k₂'s side when k₁'s b-side is empty.
+* Searches for ConjD\*: `litcp STAR=1` × 3 (from ≈ 09:20) and partial goals `litcpg STAR=1`
+  (`STAR` mode added to litcpg.c), from ≈ 10:20.
+
+**LapStar (2026-10-28, ≈ 10:45): the strongest and simplest conjecture so far.**
+* Statement: let a < g be consecutive departures of the same token identity from a literal x,
+  with any exits.  Let a⁻ be the last var(x) event before a, normally the token's arrival at x.
+  Then a novelty event lies in past(g) \ past(a⁻).
+* It strengthens the Return lemma (proved), which says only that someone crosses var(x) in
+  between.  The version with past(a) in place of past(a⁻) is L, refuted in §28d.
+* Data (`lapstar.py`): **no failure** in ≈ 48 000 departure pairs (exit changes and pure laps),
+  on the 7 violation/stress instances and the n = 18 engine.
+* **Lean (`Lap.lean`, 164dabe):**
+  * `length_le_of_lapStar`: the length of a shortest solution is at most
+    (1 + 2·2n(2n+1)) · ((2n+1)·2n + n), i.e. O(n⁴), directly with no Theorem K.  First departures
+    and splits are novelty.  Every other step is a repeat departure g, charged to its witness,
+    keyed by (literal, token name, witness).  The fibres have ≤ 2 elements: of three departures
+    a < b < c of one token from one literal, a lies before c's predecessor b, so c's witness is
+    not below a.
+  * `plan_bound_of_lapStar`: LapStar for some shortest solution of each self-flip-free task ⇒
+    polynomial plans for every task.
+  * Axioms: standard.
+* LapStar ⇒ ConjD\*-like statements are not needed: it bounds the length outright.  **The open
+  gap is now the single statement `LapStar`.**
+* Adversaries: `litcp LAPSTAR=1 RANDPLAN=1 FRESH2=1` × 2 (from ≈ 10:10), next to ConjD\* runs.
+
+**Lemma U: unpaid departures are final (2026-10-28, ≈ 11:00).**
+* Call a departure a of token X from x *unpaid* if past(a) \ past(a⁻) has no novelty: a is a
+  repeat, and everything that enabled it since X's arrival is old.
+* **Lemma U: after an unpaid departure, X never departs x again** (`ralemma.py`).  On the data X
+  does not even *return* to x.  ≈ 2500 unpaid departures on 9 instances including the n = 18
+  engine, no exception.
+* U ⇒ LapStar: a LapStar failure (a, g) has an unpaid a followed by another departure g.
+  Lean: `UnpaidFinal`, `lapStar_of_unpaidFinal`, `plan_bound_of_unpaidFinal` (Lap.lean).
+  **The formal gap to STRIPS-1-1 ∈ NP is now the single local statement U.**
+* The repeat condition is essential (`passthru.py`).  After a pass-through whose departure is a
+  *first* departure, X returns in ≈ 25 % of cases (≈ 5100 returns).  After a repeat pass-through,
+  never.  So U is about a token's *third* visit: one that has visited x before and passes through
+  x again "for nothing new" never comes back.
+* Witness regions in the LapStar hard core (`lapregions.py`): the freeing chain of a's exit (Ra),
+  of g's exit (Rg) and the crossing's past (Rc), each minus past(a⁻), always all contain novelty.
+  Ra ⊆ Rc.
+* Provable piece (on paper, Bypass-style; it does not use novelty).  In a U violation X arrives
+  at x by y → x at a⁻ and returns at r.  If no event touched var(y) in (a⁻, r), X could wait on y
+  and enter x only at r, saving the move a and X's walk back (≥ 2 steps).  So someone enters
+  var(y) after X leaves it: X is *pushed* off y, and then (Return lemma) pushed off x.
+* Open: why a third visit to x needs new information.  The unpaid condition concerns a's *past*,
+  while the forcing events (the push off y, the crossing of x) lie in a's future.  So the proof
+  has to transport the "nothing new" property forward, presumably with the cheats.
+* **Lemma U is false** (`litcp UNPAID=1`, found within minutes; `ro/sec28/U_violation_actions.txt`,
+  target 11100001010111; Python check: 227 of 6363 departure pairs).
+  * tok 1 goes ¬2 → 8 → ¬2 and then departs ¬2 again at a = 4 (¬2 → 4).  That departure is a
+    repeat right after its arrival, hence unpaid.
+  * It returns to ¬2 (13) and departs again (18).  Its walk in between contains first departures
+    (4 → 1, 1 → 4), which pay for the return.
+  * **LapStar holds on all 6363 pairs.**  The earlier "X never returns" observation was a
+    sampling artefact of the instances.
+  * The Lean definitions stay (U ⇒ LapStar is still a valid implication), with the docstring and
+    README corrected.  **LapStar is the open hypothesis.**
+* **Where the LapStar witness comes from** (`lapwhere.py`, ≈ 28 000 pairs on 6 instances, including
+  the U counterexample).  For consecutive departures a < g of X from x: either (i) a is paid, or
+  (ii) X's own walk from a back to x contains a first departure of X.  "Novelty only elsewhere"
+  never occurs.
+* **Lemma UW** (the corrected U): if X departs x at a and its walk until its next departure g from
+  x consists only of repeat departures, then a is paid.  UW ⇒ LapStar.  It is token-local: a
+  token that starts a lap with an unpaid departure must explore something new before it can come
+  back.  Adversary `litcp UW=1` (from ≈ 10:30).
+* **Lemma UW is false** (`litcp UW=1`, found within a minute; `ro/sec28/UW_violation_actions.txt`,
+  target 01100100011110; 1 of 7477 pairs).
+  * tok 0's departure 4 → ¬2 at a = 11 is unpaid, and its walk back (¬2 → 4) is a repeat.
+  * The payment comes only from the crossing token tok 10's first departures (3 → ¬4 → ¬1 → ¬0)
+    and a split.  **LapStar holds on all 7477 pairs.**
+* Summary of the day's pattern: every *local* refinement has failed (R′, V₂, V₂tok, Vtok, BF, U,
+  UW, CX in ∀ form).  The *window-level* forms survive: ConjD\*, and above all **LapStar**, which
+  is the strongest and simplest.  The witness can lie in the token's own past, its walk, the
+  crossing's history, or the freeing of its exits; no single region suffices.  A proof has to
+  treat the whole window past(g) \ past(a⁻) at once.
+
+## 30. Attacking LapStar (2026-10-28, from ≈ 10:40)
+
+**Structure of a minimal counterexample** (proved on paper).  Let (a, g) be a LapStar violation
+for X at x with g minimal, Γ = past(g) \ past(a⁻) novelty-free.
+1. a⁻ is X's arrival at x by a move (otherwise a is a first departure), and a is a repeat.
+2. The Return lemma gives a crossing c ∈ (a, r) of var(x) by Z ≠ X.  Z leaves var(x) at c′
+   before X's return r, so c, c′ ∈ Γ.  If c′ were Z's first departure from the crossed literal x̂
+   it would be novelty; so **Z visited x̂ before**, and by the alternation on var(x) that visit
+   [q⁻, q] precedes a⁻.
+3. Minimality gives LapStar for Z's pair (q, c′).  Its witness lies in past(c′) ⊆ past(g), hence
+   in past(a⁻) \ past(q⁻).  Likewise X's previous pair (d₀, a) is paid below a⁻.
+4. So a counterexample needs **two old tokens geared on var(x)**: …, Z@x̂ [q⁻, q], X@x [a⁻, a],
+   Z@x̂ [c, c′], X@x [r, g].  The round before a⁻ is paid, the round after it is not.  In MX the
+   crossing token is always the partner u of x, and twin alternation makes this exact.
+* Data: in every hard-core window the crossing token is fresh (split copy or first pass; e.g.
+  3 → ¬4 → ¬1 → ¬3).  The smallest hard-core windows already involve 4–5 tokens
+  (`lapsize.py`).
+* Mutual-deletion attempts fail as in §13 (2-D walls): deleting X's second lap forces Z to skip
+  its second visit to x̂, which needs a route around x̂; deleting both laps puts X and Z on the
+  twin pair at the same time.
+
+**LapStar in MX** (`mxlap.c` = mxw.c + causal LapStar, slackmode 4; variables = twin pairs).
+* With start options: 5.1·10⁶ windows in 30 s, min 3 witnesses.
+* TX (fixed starts): min 1 witness in 30 s.  TX is PSPACE-hard, so LapStar should fail there; a TX
+  counterexample would show what the start options repair.
+* 1 h runs (5 tokens × 4 states, MX and TX) started ≈ 10:45.
+* **Result: TX violates LapStar** (`ro/sec28/tx_lapstar_violation.txt`; 0 witnesses, token 3,
+  state 3, departures 16 and 25, run length 25).  With the start options of the same instance the
+  shortest run has length 3.  So the start options remove it entirely, as with the TX
+  counterexample to W.  This is expected from TX's PSPACE-hardness, and it means **a LapStar proof
+  must use the start options (P₀ free) or Φ-minimality**.  Shortest-run arguments that also hold in
+  TX cannot prove it.  The MX run (start options) has 0 violations so far.
+* Cycle-only control (`CYCLE=1 mxlap`, with and without TX): 0 violations, min 7 witnesses, as
+  Theorem L-cyc predicts.  L-cyc needs no start options: the never-firing transition t₀ (step 4)
+  comes from the T-invariant alone (firing every transition of a closed set once restores the
+  marking, `fires_delFirst`).  So the start options are needed exactly where choices break the
+  T-invariant.
+* The TX violation's Γ contains a choice change: T3 leaves state 2 towards 3 (before: towards 1) at
+  step 20 (`ro/sec28/txlapshow.py ro/sec28/tx_lapstar_violation.txt 3 3 16 25`).  T3 oscillates
+  3 ↔ 2 to let T1 through var(3) and T4 through var(2).
+* **Functional TX** (`FUNC=1 TX=1 mxlap`: every state has exactly one out-arc, so tails plus
+  cycles, no choices, fixed starts): 2.3·10⁷ windows in 3 min, min 3 witnesses, no violation
+  (general TX needed ≈ 25 min).  Hypothesis **L-nc**: a Γ with neither a first departure nor a
+  choice change is impossible even in TX.  Test: `LNC=1 TX=1 mxlap` counts choice changes as
+  witnesses (`mxlnc_tx54.txt`, 45 min).  `MXCLOSE=1 TX=1 mxlap` searches TX violations whose
+  start-option length stays close to the TX length, to see the minimal repair.
+* MXCLOSE first results (`ro/sec28/mxrepair.py`): TX 25 → MX 3, TX 31 → MX 10.  Each time the
+  same gadget: T3 oscillates 3 ↔ 2 to let T1 through var(3) and T4 through var(2), and in MX T3 and
+  T4 start at their goals, so the gadget disappears.
+* **Time-asymmetry constraint.**  Reversing an MX run gives a run with fixed start and flexible
+  end.  Witness notions closed under reversal (e.g. "first departure or last arrival") are bounded
+  by O(k·m) events per run.  If such a notion satisfied LapStar in TX, then the counting of
+  `length_le_of_lapStar` would make TX runs polynomial, which is impossible since TX has
+  exponentially long shortest runs (the counter construction behind its PSPACE-hardness).  So a proof must use the time-asymmetric cheat
+  (flexible starts), and first departures are the matching witness kind.
+* **L-nc holds in TX** (`LNC=1 TX=1 mxlap 5 4`, 45 min): 3.7·10⁸ windows, 0 violations, min 1
+  witness.  Plain LapStar in TX had 6701 violations in the same budget.  So in every TX
+  counterexample, Γ contains a choice change.
+* **MXCLOSE result** (40 min; best instance `ro/sec28/mxclose_30_13.txt`): TX 30, MX 13, and only
+  one start differs.  T4 starts at its goal 2 instead of at 1.  In TX, T4 starts behind T0, whose
+  goal 0 is twin to T4.0, and T0 cannot step aside: its exits are blocked by T4 itself (T0.2 ~
+  T4.1) and by T1 (T0.3 ~ T1.2).  Resolving this deadlock creates the gear (T4 oscillates 0 ↔ 2,
+  choice changes at T0), and the gear creates the violation.  Start options remove the deadlock
+  instead of paying for it.
+* Both TX counterexamples share one shape: the lapping token t oscillates x → y → x, and the choice
+  change in Γ is t's own exit at y (previously y → elsewhere).  Hypothesis **L-own**: if t's own
+  walk a..g has no choice change, then Γ contains a first departure, even in TX
+  (`LOWN=1 TX=1 mxlap`, running, min 3 so far).
+* TX with one choice token and all others on directed cycles (`single`): 1.4·10⁸ windows, min 4,
+  no violation.  So a single choice token is not enough to break LapStar without start options.
+* Tool for analytic work, **no repeated cut (NC)**: in a shortest run there are no prefix-closed
+  event sets K₁ ⊊ K₂ such that every token moving in K₂ \ K₁ ends where it started.  Proof: the
+  configurations at K₁ and K₂ coincide, so K₂ \ K₁ can be deleted.  `fires_delFirst` is the
+  marked-graph instance of this, where the deleted set is the first occurrences instead of a cut
+  difference.
+* **Core reduction (★★), analytic.**  A causally closed event set K of a shortest solution is, run
+  alone (first, in original order), a shortest run to its own end configuration: a shorter one
+  followed by the remaining events would beat the solution.  Novelty and token identities depend
+  only on the past, so they do not change.  Take S = Nov ∩ past(g) and K = past(g) ∩ {e : Nov ∩
+  past(e) ⊆ S}.  A LapStar violation (a, g) then becomes a shortest run R = past(g) to its end
+  configuration Q in which **every novelty event lies below a⁻**.  Every token in
+  Γ = R \ past(a⁻) is old, Γ has no split, and every departure in Γ is a repeat.  The Return lemma
+  makes every literal of every lap in Γ crossed, so all local deletions are blocked, and the
+  contradiction must be a global re-start (P₀ or splits).
+  * Lean (`Restrict.lean`, commit 2243d66): `isShortest_prefix` — a prefix of a shortest solution
+    is shortest for the task `T.withGoal Q`.  With `run_partition_past` at k₁ = a⁻ the violation
+    becomes `take(a⁻+1) ++ B ++ rest`, where B = the steps of past(g) after a⁻ (contains a, the
+    whole lap, and g as its last step) has no novelty, and `take(a⁻+1) ++ B` is shortest to its
+    end.  Still missing for the full reduction in Lean: tokAt/IsNov invariance under that
+    reordering.
+  * **The open core**, stated for that run: B is a block of moves only (no split), each a repeat
+    departure of an old token, ending with g; t walks x → y₁ → … → y_k → x → y₁ inside B; both
+    var(x) and var(y₁) are crossed inside B by old tokens (Return lemma).  To show: the prefix
+    `take(a⁻+1) ++ B` is not shortest to its end.  The TX cores show that the shorter run changes
+    the start (P₀) and collapses the gear rounds that only served t's journey, so the argument has
+    to rebuild the history, not exchange inside B.
+* Core cuts of the TX examples (`ro/sec28/corecut.py`): shortest to Q is TX 22 / MX 5 and TX 22 /
+  MX 1.  In both, the lapping token's final state y₁ (target of g) is a start option of that token,
+  and MX starts it there.  The one-token late start at y₁ is blocked by the gear on var(y₁), so
+  the re-start moves several tokens at once (in the 22 → 5 case T4 starts at y₁ and makes one
+  oscillation 2 → 0 → 2 for T1).
+* **Which witness kinds can work in TX.**  Novelty kinds with O(#arcs) events per run, such as the
+  first firing of an arc (τ, y → z), cannot satisfy LapStar in TX, by the same counting.  L-nc
+  survives this test only because choice changes recur without bound.  Proof plan for L-nc (TX,
+  shortest only): *regimes*.  A choice change or first departure at (τ, y) starts a new regime of
+  the arc it uses; inside the regimes the run is a marked-graph process (twin alternation holds in
+  every shortest run, §13).  The L-cyc counting x(t_in) ≤ x(t′) + δ(t′, t_in) should then hold
+  with firing counts taken since the regime start, and a regime start on a δ-minimal path at the
+  right gear distance is the witness.  Then LapStar in MX reduces to windows whose Γ contains a
+  choice change, the only place where start options are needed.
+* Reformulation: a token's events form a causal chain, so every first departure of a pair (τ, y)
+  departed in past(g) lies in past(g).  Hence LapStar for (a, g) ⟺ Dep(past g) ⊋ Dep(past a⁻),
+  where Dep(E) = set of (token, state) pairs departed in E.
+* Random cycle-MX / general MX (`mxlap.py`, mxhand.solve): revisits almost never occur in random
+  instances, so these give no evidence.
+
+**LapStar for Φ-minimal solutions: the crossing is a split** (`phimin_cross.py`).  In Φ-min plans
+every hard-core lap is crossed by a *split*: a fresh clone entering var(x).  44 of 44 cases on 4
+instances.  Over all sampled plans, crossings by old tokens are common (≈ 1000).  A split crossing
+lies in Γ, so this gives LapStar for Φ-minimal solutions, which is all the Lean reduction needs.
+* **Conjecture CS**: in a Φ-min shortest solution, the crossing of every hard-core lap is a split.
+* **Split relocation** (proved on paper; a Φ-version of the clone lemma).  Let a token W be born at a
+  split s on w (new copy or renamed staying copy), make no move until its first move c₁: w → x̂, and
+  suppose another token Z sits on z with z → x̂ ∈ acts at time c₁.  Then delete W, turn s into a
+  move (staying copy) or delete it (new copy), and do the split z → x̂ at c₁.  A new copy gives a
+  shorter run; a staying copy gives the same length and Φ lower by c₁ − s.
+  * Data (`reloc.py`): relocatable splits occur only in non-Φ-min plans, and only of the
+    staying-copy kind.
+  * In the first example (`crossfix.py`, instance 00000001001001) the Φ repair of an old crossing
+    is exactly one relocation: split 3 → 0 becomes a move, and the crossing token is created later
+    by split ¬0 → ¬4 from the old crosser's literal.  That refreshes the old crosser's identity, so
+    its next crossing is a first departure.
+* But old crossings also occur without any relocatable split (144 plans on 00010011001001).
+  Their Φ repair reshuffles several splits: the crossing becomes a split from Z's literal, Z's
+  staying copy takes over a role of another split, and an unrelated split is delayed.  So CS has no
+  one-step exchange proof; the repair changes which split creates which token.
+* Possible selection rule for a proof: "lexicographically latest split times" among shortest
+  solutions.  Each repair seen so far increases it, which is stronger than lowering Φ.
+
+**Theorem L-cyc (proved on paper): LapStar holds for every shortest cycle-MX run.**
+Setting as in Theorem E (§19): every token's digraph is one directed cycle, start options, the
+marked graph G built from token circuits and turn circuits.  A first departure of a token from a
+state is the first firing (t, 1) of that state's unique out-transition.
+1. *Causality coincides.*  The four transitions touching a twin pair (into s, out of s, into s′,
+   out of s′) lie on one turn circuit and fire alternately (twin alternation).  So consecutive
+   events on a variable are exactly consecutive firings joined by a place, and shared-variable
+   causality is the process causality of G.  In a marked graph that is
+   (t′, j) ≤ (t, i)  ⟺  j + δ(t′, t) ≤ i,
+   where δ(t′, t) is the minimum initial token count over paths t′ → t.  The i-th firing of t
+   consumes the token produced by the (i − M₀(p))-th firing of the input transition of each input
+   place p.
+2. *The window.*  Let X depart x at a = (tₓ, i) and next at g = (tₓ, i+1).  X's arrival before a
+   is a⁻ = (t_in, j) with j = i − mₓ, where mₓ ∈ {0, 1} is the initial marking of place x, and
+   δ(t_in, tₓ) = mₓ.  We need a fired transition t′ with (t′, 1) ≤ g and (t′, 1) ≰ a⁻, i.e.
+   δ(t′, tₓ) ≤ i and δ(t′, t_in) ≥ j.  Any t′ with δ(t′, t_in) = j exactly will do, because
+   δ(t′, tₓ) ≤ δ(t′, t_in) + mₓ = i.
+3. *It fired.*  The state equation along a path P from t′ to t_in gives
+   0 ≤ M′(P) = M₀(P) + x(t′) − x(t_in), so x(t_in) ≤ x(t′) + δ(t′, t_in).  X re-enters x before g,
+   so x(t_in) ≥ j + 1.  Hence x(t′) ≥ 1.
+4. *It exists.*  By Theorem E step 3 (Lean: `MarkedGraph.exists_not_mem_of_shortest`), some
+   transition t₀ of the component never fires, so δ(t₀, t_in) ≥ x(t_in) ≥ j + 1 by 3.  Along a
+   δ-minimal path from t₀ to t_in the remaining distance drops by M₀(p) ∈ {0, 1} at each place
+   (places are safe), so the path passes a transition t′ with δ(t′, t_in) = j.  ∎
+* Meaning: the witness is a *wave of first firings*.  Each repeated lap of X is paid by the
+  first turn of a token at exactly the right gear distance; the never-firing transition
+  guarantees the wave has not passed yet.  This is the "no perpetual motion" principle made
+  exact for marked graphs.
+* What breaks with choices: step 1 (δ-causality) and step 3 (the counting inequality) need every
+  place to have one output transition.  A natural reduction to try: if Γ contains no choice
+  change, the allocation is fixed inside Γ and the system behaves like a marked graph there.  A
+  LapStar violation would then need a choice change inside Γ.
+
+**Afternoon (≈ 13:30–): Φ-min core, late start** (searches all finished: `lcpL_27x/29x/30x`,
+`lcpLG_281` 0 violations; LOWN TX 5.1·10⁸ windows, 0 violations, min 1, so **L-own holds in the
+tested range**).
+* Lean `phiMin_prefix` (`Restrict.lean`, commit 2e185bc): Φ is additive over `l₁ ++ l₂` through the
+  middle configuration (`phi_append`), so **a prefix of a Φ-minimal solution is Φ-minimal for its
+  end configuration**.  The core (★★) may therefore assume Φ-minimality, which is where the data
+  says the crossing of every hard-core lap is a split (Conjecture CS).  In the core, B has no
+  splits, so CS for Φ-min cores is exactly "no old token crosses a lap inside a novelty-free
+  block".
+* Lean `late_start` (`Start.lean`, commit 09227f3), the first lemma that **adds** a literal to P₀:
+  a token X followed by `pos` from its birth to τ, with `pos τ ∈ lits init`, no other token on
+  var(pos τ) during [0, τ], and one superfluous step (a move of X, or the new-copy split creating
+  X) contradicts shortestness.  Same deletion as `clone_one`; the new run inserts `pos τ` into
+  the clone configurations (`seqStep_insert`).
+* Why late start alone cannot pay laps: it only constrains the *first* use of each variable
+  (O(n) events), and the time-asymmetry argument above rules out every O(n)-per-run witness kind.
+  The per-lap payment has to come from splits (clone/relocation, `clone_path`) at the right
+  moment, i.e. from Φ-repairs as in `crossfix.py`.  Late start is the base case those repairs end
+  in when no split source exists.
+* TG view of the core: the clone lemma (I1, §28d) forbids another token on an in-neighbour of a
+  lapping token's literal whenever it arrives; so every token in Γ runs on a *private track* at
+  its arrivals, which is the MX situation.  Theorem F then says that without choice changes the
+  core is cycle-MX-like, matching L-nc.  The core therefore splits into
+  (i) L-nc: novelty-free and change-free Γ is impossible (TX-valid; generalise L-cyc via regimes),
+  (ii) a choice change in a novelty-free Γ of a Φ-min core is impossible (needs start options /
+  Φ-repairs).
+* **Why L-cyc does not extend to L-nc by restriction** (analytic, 2026-10-28 afternoon).  Let N be
+  the new events (first departures, choice changes) in R_g = past(g); by assumption N ⊆ past(a⁻).
+  Run K* = past(N) first; the rest S is a shortest run from conf(K*) with fixed routing, hence a
+  marked-graph process, and it has a transition that never fires in S (`fires_delFirst`).  L-cyc's
+  steps 2–4 inside S then give a transition t′ whose *first firing in S* lies in
+  past(g) \ past(a⁻).  But S is new-free, so that firing repeats one in K*: no contradiction.
+  L-cyc works on whole runs only because "first firing since time 0" *is* a first departure.  So
+  L-nc needs a counting that crosses the boundary K*/S, i.e. regime-relative counts
+  x_ρ(t) (firings since the arc's last choice change) with a state equation that survives the
+  other in-arcs of a state place and the twin places.  Not done.
+* Lean `LapLast.lean` (commits 4ebd4b7, f474d5d): `lapStar_of_last` and
+  `plan_bound_of_lapStarLast`.  **The open statement is now `LapStarLast`**: LapStar only for
+  windows (a, g) whose g is the *last* step of a Φ-minimal solution.  Token names, novelty and the
+  causal order below g survive cutting after g (`tokAt_take`, `isNov_take`, `cLe_take`).  Still
+  missing for the full (★★) form: "every step after a⁻ lies in past(g)" (needs tokAt/IsNov
+  invariance under `run_partition_past`).
+* **Star MX** (§12: centre Z holds the s_I side of every crossing; leaves interact only with Z;
+  `STAR=1 mxadv`).  Facts on paper:
+  (S1) a token at an unpaired state blocks nothing, so in a shortest run every token visits each
+  unpaired state in one contiguous stay (an excursion u → … → u is deletable); in particular every
+  leaf leaves home at most once.
+  (S2) by twin alternation, Z's visit count to z and leaf i's visit count to twin(z) differ by at
+  most 1; a loop of either side at a pair needs a pass of the other side.
+  (S3) `late_start`: Z on a paired p after moving ⇒ some leaf used twin(p) before.
+  Leaf positions can store bits and Z can read them by being blocked, so stars are not obviously
+  polynomial; the question is whether the start freedom of Z kills nested tours.
+* Star TX vs general TX (`STAR=1 TX=1 mxadv 6 5 600 … choice`): star 3/2 choice changes (run 20/21),
+  general 5/4 (run 28/25); with start options star 1/1, general 4/2.  **Stars are weak even with
+  fixed starts**, so they do not isolate the role of the start options (the serialised schedule
+  argument above probably works for stars regardless).  Minimal TX-hard shape is a gear *path*
+  (T1–T3–T4 in the TX counterexample).
+* **Lean `Core.lean` (commit b7506d2): the full core reduction (★★) is formal.**
+  `plan_bound_of_lapCore`: if every Φ-minimal solution of every self-flip-free task satisfies
+  `LapCore`, STRIPS-1-1 has polynomial plans.  `LapCore` = LapStar for windows (a, g) with
+  g the last step, every step j ≥ a in past(g) and not novel; the witness must lie before a.
+  Ingredients: `coreRun` (keep steps ≤ a−1 and past(g) ∩ [a, g]), `phiMin_coreRun` (Φ does
+  not grow because only moves move forward; then `phiMin_prefix`), the token-name invariant
+  `tokAt_core` (names agree on literals whose variable no dropped step touched; needs the kept
+  steps to be moves, because split names are step indices), `isNov_core`, `cLe_core_lift`.
+  **The single open statement of the whole Lean development is now `LapCore`.**
+* **Conjecture NoCore** (`ro/sec28/nocore.py`): a Φ-minimal shortest solution has *no* core window
+  (no lap window (a, g) with past(g) ∩ [a, g] novelty-free), i.e. `LapCore` holds vacuously.
+  Data (minimum-Φ among N sampled shortest plans): 0 core windows among 150 + 90 + 20 + 15 + … Φ-min
+  windows on 6 instances; core windows do occur in non-Φ-min shortest plans (41 sepF, 39 vtok,
+  22 lcpD_a per 3000 plans).
+* **Repairs of core windows** (`nocore.py --any / --norel`):
+  - sepF and lcpD_a: every core plan has a *relocatable split* (§30 split relocation, Φ drops by
+    c₁ − s).  Example (sepF, window (16, 21)): token 11 = renamed stayer of split 5 on (3,1), first
+    move at 10 to (4,0) while Z = token 0 sits on (0,0) with (0,0)→(4,0); relocating renames Z, so
+    Z's second crossing becomes first departures.
+  - vtok: 34 of 39 core plans relocatable; the other 5 admit **re-sourcing**: a split s: w₁ → x̂
+    while another token Z sits on z with z → x̂ at time s.  Let Z be the parent instead (same time,
+    same effect).  Valid, same length, **same Φ**; the renaming moves from w₁'s token to Z, so Z's
+    later departures become first departures and the core window disappears.  (Example: vtok
+    window (19, 24), split 10 (3,1)→(4,0) re-sourced to (0,0)→(4,0).)
+  - So NoCore needs a *secondary selection* among Φ-min solutions under which re-sourcing is an
+    improvement; Φ-minimality alone admits Φ-neutral core plans in principle.  Next: find a
+    potential Ψ (e.g. lexicographic on renaming times) that strictly improves under re-sourcing
+    in core windows, and check that relocation + re-sourcing cover all core plans.
+* **NoCore batch** (all 21 saved adversary instances `ro/sec28/lc*.txt`, 1500 samples each):
+  **0 core windows among ≈ 2800 Φ-min windows** (lcp_V14b alone: 305 Φ-min plans, 2135 windows).
+  Core plans (non-Φ-min) on 5 instances: 8 + 19 + 21 + 41 + 39; all but one are repaired by a
+  relocation (Φ drops) or a re-sourcing that leaves 0 core windows (Φ equal).
+* The exception (lcpW_202, window (22, 30), oscillator token 0 on (4,1), crosser token 5 =
+  new copy of split 3: (0,1)→(4,0)): the Φ-min plan turns split 3 into a move and re-creates the
+  stayer's route (0,1)→(4,0)→(1,0)… by a later split (3,1)→(4,0) from the *same* token, which
+  must wait on (3,1) until step 8 instead of leaving at step 6.  So the general repair is
+  **relocation with delay** (the source token is held at z until W's first move).  Repair
+  vocabulary so far: relocation (Φ↓), re-sourcing (Φ =), relocation with delay (Φ↓, needs the
+  Delay-lemma conditions for the held token).
+* Proof plan for NoCore: select among shortest solutions lexicographically (Φ, then a renaming
+  potential Ψ that re-sourcing increases), and show that a core window always admits one of the
+  three repairs.  The window gives the ingredients: the crosser Z is old (no renaming since its
+  previous pass), and every token of the window moves on a private track (clone/I1).
+* Potential check (vtok = lcpV3_222, the only instance with non-relocatable core plans): all 5
+  window-killing re-sourcings move the renaming to an **older** parent (age 10 instead of 4–5) and
+  add **3 first departures**.  So both Ψ₁ = Σ_splits age(parent) and Ψ₂ = #first departures
+  increase; selection candidate: lexicographically (min Φ, max Ψ).
+
+**Proof plan for NoCore (2026-10-28 evening).**  NoCore for the selected solution gives LapStar
+directly (a novel step of past(g) ∩ [a, g] is a witness: it is ≥ a, so below no event before a), so
+the Lean reduction is not even needed; `plan_bound_of_lapStar` needs LapStar for *some* shortest
+solution, and the selection (min Φ, then max Ψ) provides one.
+* Pattern (`ro/sec28/corepat.py`, 144 core windows on vtok, sepF, lcpD_a, lcpW_202, no
+  exception): t laps x; Z = token of the crossing c (enters x̂ = twin of x inside the window);
+  **between Z's previous pass over x̂ and c there is ≥ 1 other visitor W of x̂**, W's entry is
+  novel (139× W's first departure from its literal, 5× a split onto x̂), and **at W's entry Z sits
+  on z** (Z's literal before c, z → x̂ ∈ acts) in 142/144 cases.
+* Case analysis when Z is on z at W's entry we (all repairs exist on paper):
+  1. W enters by a split onto x̂: **re-source** it to Z (Φ, length unchanged); Z is renamed, so
+     c (Z's departure z → x̂) becomes a first departure inside the window.
+  2. W enters by a move and W is a new copy or has made ≥ 2 moves since birth: `clone_one`
+     (re-create W at we + 1 by the split z → x̂) contradicts shortestness.
+  3. W's entry is its first move and W is initial or a renamed stayer: **relocation** (create W at
+     we by the split z → x̂; drop W from P₀ resp. turn its birth split into a move): Φ drops.
+* Gaps: **G1** a visitor W ≠ Z of x̂ exists between Z's passes (by twin alternation the alternative
+  is the pure gear Z, t, Z, t on var(x)); **G2** if Z is not on z at we (2 cases, lcpW_202: Z made
+  an excursion z → … → z around we), hold Z on z by a Φ-neutral reordering; **G3** a potential Ψ
+  that re-sourcing strictly increases.
+* Lean `Repair.lean` (commit 2ddda57): `resource` (re-sourcing keeps validity, length and Φ),
+  `relocate` and `PhiMin.not_relocatable` (relocation lowers Φ strictly; covers initial W and
+  renamed-stayer W).  With `clone_one` all three repairs of the case analysis are formal.
+* **G3 refined** (vtok, all 5 re-sourcings): the first index where the novelty vector changes is
+  Z's crossing c, and it is a *gain*; the old parent A's departures keep their status because A
+  had not departed those literals under its current name.  So with Ψ = novelty vector compared
+  lexicographically from the start, re-sourcing increases Ψ provided A makes no departure in
+  (we, c) from a literal it already departed under its current name.
+* **G1 refined** (`ro/sec28/gearcheck.py`, vtok and sepF, 1500 plans each): pure gears (no other
+  visitor of x̂ between Z's passes, i.e. Z, t, Z, t on var(x)) occur ≈ 430× per instance, but only
+  in non-core windows, and **every pure-gear window contains a first departure of Z and one of t**
+  inside past(g) ∩ [a, g].  So G1 = "a pure gear forces new literals for both gear tokens in the
+  current round".  No proof idea yet; it is the analytic heart of NoCore.
+* **Correction to G1 data**: the "pure gears" above were all trivial (a itself a first departure).
+  Restricted to windows where a is a repeat (`gearcheck.py`, now skips novel a): **0 pure gears**
+  among ≈ 2,980 (sepF) and ≈ 3,000 (vtok) windows, core or not.  So G1 is a statement about
+  shortest runs alone:
+  **Lemma NPG (no pure gear, conjectured).**  In a shortest solution, var(x) has no three
+  consecutive occupancies Z@x̂ [q⁻, q], t@x [a⁻, a], Z@x̂ [c, c′] (Z keeps its name from q⁻ to c′)
+  such that t visited x before a⁻ under its current name.
+  It needs neither Φ nor the core condition, so it is the first gap to attack (paper, then Lean via
+  `alternation` and `return_lemma` in `Convoy.lean`).
+* Status of the NoCore plan: repairs formal (`Repair.lean`, `clone_one`); open: NPG (G1), holding Z
+  on z (G2, 2/144 cases), and the parent condition for the lexicographic potential (G3).
+* **NPG fails in TX**: the TX LapStar counterexample (`ro/sec28/tx_lapstar_violation.txt`) is a pure
+  gear on var(T3.3 ~ T1.3): T1@x̂ rows 0–1, T3@x row 4, T1@x̂ rows 9–10, T3@x row 15, T1@x̂ row 18,
+  T3@x rows 20–24.  So NPG is exactly "start options kill pure gears"; any proof must use P₀
+  freedom (late start / splits).  The single-variable deletions all fail (2-D wall, §13), so the
+  proof has to re-create one of the two gear tokens later (clone/relocation-type), as in the
+  MX repairs of the TX cores (one token starts at y₁).
+* **NPG as a shortest-run statement is false** (`mxadv … npg`, MX with start options): pairs with
+  4 occupancies Z, t, Z, t occur at run length 6 (benign: t's first departure pays).  The right
+  form for G1 counts **departures**: a window with a repeated a needs t, Z, t, Z, t departing the
+  pair (5 departures).
+* **Conjecture P5 (MX, start options): no twin pair has ≥ 5 departures**, i.e. no paired state is
+  departed three times.  Adversary (`NPGOCC=5 mxadv 5 5 600 s general - npg`, 4 × 10 min,
+  17.6·10⁶ instances): **none**; TX finds them within 2 min (run 17–18).  P5 implies LapStar for MX
+  outright (every window starts with a first departure) and MX runs of length ≤ 2·#states.  In
+  cycle-MX not even TX has them (L-cyc), so P5 is about choices.
+* TG does not satisfy the analogue: Φ-min TG plans have tokens departing one literal up to 29× under
+  one name (`ro/sec28/dep3.py`, lc_E18, lcpD_d); there the window novelty comes from splits.  So in
+  TG, G1 must use the core property, not a departure bound.
+* The 2-D wall, made precise for a 5-departure gear on (x of t, x̂ of Z) [t: x →(p) … u →(a⁻) x
+  →(a) … u′ →(r) x →(g); Z: w →(q⁻) x̂ →(q) … z →(c) x̂ →(c′)]:
+  option A (t stays on x during [p, a], Z waits on w until c and enters by w → x̂) and option B
+  (Z stays on x̂ during [q⁻, c′], t waits on u until r) each delete ≥ 4 moves and are blocked
+  exactly by a crossing of var(w) during [q⁻, c] (A) resp. of var(u) during [a⁻, r] (B).  So a
+  5-departure gear needs both walls; with fixed starts the walls close into the deadlock gadget,
+  with start options P5 says they cannot.  Proof of P5 = show the walls cannot both exist when the
+  first occupant of every pair is on its non-s_I side or starts on it (late start).
+* **G3 bookkeeping (exact).**  Re-sourcing the split at we from A (on w₁) to Z (on z) changes the
+  novelty vector only at: gains = Z's first departure after we from each literal Z had departed
+  before we under its current name; losses = A's first departure after we from each literal A had
+  departed before we under its pre-we name.  A sits on w₁ at we, so its first candidate loss is
+  its next departure from w₁, a loss iff A has revisited w₁.  Z's first candidate gain is its next
+  departure from z, a gain whenever that departure is c or Z had left z before.  So Ψ = novelty
+  vector (lexicographic from the start) increases iff Z's first gain precedes A's first loss; no
+  general argument yet (Z is old by the core condition, A's age is unconstrained).
+
+## 31. The chain of argument against other theory (2026-10-28, night; no experiments)
+
+**Chain.**  (1) STRIPS-1-1 = TG, NP ⇐ poly plans (Lean `plan_bound_of_lapStar`).  (2) LapStar ⇐
+NoCore for a (Φ, Ψ)-selected solution, via the repairs (Lean `relocate`, `resource`, `clone_one`).
+(3) The NoCore gaps reduce to G1: a core window is not a pure gear; its MX form is P5 (no paired
+state departed three times with start options).
+* **Bridge TG → MX.**  The §5 dichotomy (hardness needs shared tracks without cheats; private
+  tracks have no fan-out) meets the isolation lemma I1 (`clone_one`): in a core window every token
+  is old, hence never has another token on a literal with an action into its own.  So inside a core
+  window the TG behaves like private tracks, and G1 is P5 in TG clothing.
+* **Directed algebraic topology (new; the closest theory).**  MX is a PV program: token = process
+  with its own control graph, twin pair = binary mutex shared by exactly two processes, each holding
+  it at one location; a move s → s′ holds s and requests s′ (hold-and-wait with two resources).
+  Runs are dipaths in a cubical state space with forbidden points, laps are windings, carousels are
+  dihomotopy classes.  The §15 two-token pumping lemma is a directed-topology argument in the unrolled
+  torus; P5 says "with free starts, a shortest dipath winds at most once around each obstacle".
+  Relevant: Fajstrup–Goubault–Raussen (trace spaces; PV programs with loops; components of the
+  fundamental category), Raussen–Ziemiański.
+* **Unfoldings (§29) as the proof template.**  The NoCore plan is the Esparza–Römer–Vogler
+  completeness argument: a configuration minimal for an adequate order (length, Φ, Ψ) has no
+  cut-off, because a cut-off's future can be transplanted to a smaller past; our repairs are the
+  transplants.  Standard cut-offs compare full markings (exponentially many classes); what is
+  needed is a *local* cut-off criterion, made sound by the cheats, with polynomially many classes.
+* **Idempotence (§2) lifted to traces.**  Lemma B gives: shortest plans are square-free traces (no
+  trace factor u·u).  Too weak alone (Thue), but it is the mechanism behind "a change-free,
+  novelty-free lap is deletable": such a lap repeats the previous lap's actions, and it would be a
+  square if the two copies were adjacent in the trace.
+* **CAT(0) state complexes (§29)** need reversible moves; TG is directed.  The directed analogue is
+  the d-space theory above.
+* **Conflict-free / free-choice nets.**  Inside a change-free window the net is a marked graph
+  (Theorem E, L-cyc); choices are asymmetric, so Esparza's free-choice results do not apply.
+* **Lean `NoCore.lean`** (commits 19c9526, 6986bad): `NoCore`, `lapStar_of_noCore` (a core-free run
+  satisfies LapStar directly), `plan_bound_of_noCore` (some core-free shortest solution per task
+  suffices), `psi` (novelty vector as a binary number), `exists_phiMin_psiMax`, `CoreRepairable`,
+  `exists_noCore_of_repairable`, **`plan_bound_of_coreRepairable`**.  The single open statement is
+  now `CoreRepairable`; its intended proof is the case analysis (G1–G3) with `resource`, `relocate`,
+  `clone_one`.
+* Literature (searched 2026-10-28): arXiv 2602.08708 states NP membership of STRIPS₁¹ is open and
+  contains no flip bound beyond an unverified LLM appendix; the directed-topology literature
+  (Raussen, Ziemiański, Fajstrup–Goubault–Haucourt–Mimram–Raussen trace spaces) computes trace spaces
+  of PV programs (also with loops) but has no shortest-path/winding bounds.
+* G1 structure: in a minimal-g core window with the pure gear Z, t, Z on var(x), Z's lap (q, c′) is
+  not core, so its novelty lies in [q, a) ∩ past(c′): the gear is paid one round earlier.  Moving
+  that payment into the window by re-linearising (novel events as late as possible) only reaches
+  "past(g) \ past(a) has novelty", which is the refuted Lemma L (§28d).  So G1 needs a genuine
+  exchange that re-creates one gear token later (clone/relocation type).
+* **Start-option closure lemma (MX, proved on paper; the set version of `late_start`).**  Fix a
+  shortest MX run and a time T.  Let Y_T be the tokens on s_I states at T, p_y the state of y.
+  Draw y → u if u owns twin(p_y) (a non-s_I state) and u visited twin(p_y) before T.  Call
+  Y ⊆ Y_T *closed* if every arrow from Y ends in Y.  Then teleporting Y (every y ∈ Y starts on p_y
+  and waits until T, its moves before T deleted; everything else unchanged) is a valid run.
+  Proof: a waiting y blocks only twin(p_y); the owner u is either in Y (then it waits on its own
+  s_I state, never on twin(p_y)) or never occupies twin(p_y) before T; deleting moves only frees
+  states; after T the original configuration is restored.
+  **Consequence:** in a shortest run, for every T, every token of Y_T that moved before T reaches,
+  along arrows, a token that is on a non-s_I state at T.  Single-token case: `late_start`.
+  This is the only start-option exchange; P5 needs it combined with the window-deletion lemma
+  (§20).  Obstruction chains of teleports point backwards in time (to earlier visits of non-s_I
+  twins), whereas window walls point forwards, so a proof of P5 should combine one teleport chain
+  with one window chain and show that both cannot be blocked at once.
+
+**Correction (2026-10-29, on paper): P5 is false, and the G1 route is dead.**
+* Theorem E (§19): in cycle-MX some token of every group makes < 1 revolution, so it occupies each
+  of its states at most once; by twin alternation its neighbour occupies a shared pair state at most
+  twice, and a token at distance 2 can occupy (and depart) its pair state three times.  The saved
+  `mx … grow cycle` instances (§20: 2.75 revolutions at k = 5, start options) realise this; with the
+  optimal start the marked-graph firing counts are forced, so every shortest run with that start has
+  a triple departure.  The `npg` adversary (§30) simply did not find these.
+* In MX every gear is pure (a pair has exactly two owners), so the "visitor W" of G1 never exists,
+  and MX instances (Theorem C′: no splits) admit none of the repairs (re-sourcing, relocation,
+  clone).  Hence `CoreRepairable`/NoCore can only hold in MX instances if MX shortest runs have no
+  core windows at all, which is doubtful; the time-ordered NoCore was an artefact of the repair
+  approach.  The Lean files stay (they are valid implications), but the target goes back to the
+  causal, linearisation-free **LapStar** (`plan_bound_of_lapStar`).
+* **L-cyc gives more than LapStar.**  For X's i-th and (i+1)-th departures a = (tₓ, i), g = (tₓ, i+1)
+  pick t′ on a δ-minimal path from the never-firing t₀ to tₓ with δ(t′, tₓ) = i (possible since
+  δ(t₀, tₓ) ≥ x(tₓ) ≥ i + 1 and distances drop by ≤ 1 per place).  Then (t′, 1) ≤ g, (t′, 1) ≰ a
+  (not only ≰ a⁻), and x(t′) ≥ 1 by x(tₓ) ≤ x(t′) + δ(t′, tₓ).  So in marked-graph regions the
+  witness lies in past(g) \ past(a).
+* New plan: generalise L-cyc's counting to choices.  Route: LapStar′ (witness = first departure,
+  split or **choice change**) + a polynomial bound on choice changes (`choiceChanges_le_of_causalSepStar`
+  in Lean) ⇒ polynomial length.  LapStar′ is TX-valid (L-nc, §30) and is a marked-graph statement
+  inside choice-free regions.
+* **Simplification:** the choice-free counting is already formal.  `plan_bound_of_causalSepStar`
+  (`Star.lean`, via Theorem K) gives polynomial plans from **ConjD\* alone**: Theorem K bounds the
+  length by the number of choice changes, so laps without choice changes need no witness.  With P5/G1
+  dead, the open statement of the whole development is **ConjD\* (`CausalSepStar`): between
+  consecutive choice changes out of a literal p, a novelty event lies in past(k₂) below no var(p)
+  event before k₁.**  Cycle-MX phenomena (triple departures) are irrelevant to it (no choices).
+  (A generalised `length_le_of_lapStarW` with choice changes as witnesses was written and discarded
+  as redundant.)
+* **Lean `NoChange.lean`** (commits 45a9d98, 10dd7f3, standard axioms):
+  `change_needs_twin_entry` (a literal-level choice change out of p forces an action entering ¬p
+  between the two departures), `plan_bound_of_noTwinEntry` (no branching literal with enterable
+  twin ⇒ no choice changes ⇒ plans ≤ (3n+1)(Q n+1)), and **`exit_blocked`**: if a token X leaves p
+  at d₁, returns, and leaves p at d₂ to b′, some other token holds var(b′) during [d₁, d₂];
+  otherwise X takes b′ at d₁ and waits (the exchange exists only at choice changes, not in cycles).
+* **ConjD\* structure.**  For consecutive changes k₁ < k₂ out of p with d₁ = last departure from p
+  before k₂ (exit b, d₁ ≥ k₁), two forced crossings lie in past(k₂) after k₁ (so outside
+  past(k₁⁻)): the twin entry of ¬p (Return lemma) and the departure of the blocker W of var(b′)
+  (`exit_blocked`; it precedes X's entry into b′ on the same variable).  A ConjD\* violation needs
+  both, and everything after k₁⁻ in their pasts, to be repeats.  If b′ = b₀ (X alternates exits),
+  W gears with X on var(b′) and the symmetric application at k₁ gives a blocker W′ of var(b) during
+  [d₀, k₁]: the escape token of §29 with its two exits blocked alternately by W and W′.  Caveat for
+  the literal-level statement: the tokens departing p at d₁ and k₂ may differ (p re-entered by
+  another token); `exit_blocked` covers the same-token case.
+* **Lean `TokTrack.lean`** (commits 1a58f15, 472a36a, standard axioms): token names are unique
+  (`tokAt_unique`), sit on occupied literals (`tokAt_mem_conf`), persist between two times at which
+  they occur (`tokAt_alive_between`, fresh names exceed all older ones), and have a position function
+  with the walk property (`tokPos_walk`, refreshing convention).  Consequences: `exit_blocked_tok`
+  (exit-blocking for token names) and **`blocker_departure`**: if the token named τ departs p at d₁
+  and again at d₂ > d₁, a move j ∈ [d₁, d₂) takes a token off var(eff d₂) and CLe j d₂.  For
+  consecutive changes k₁ < k₂ with d₁ = last departure from p before k₂ (so d₁ ≥ k₁) and the same
+  token at d₁ and k₂, j is a ConjD\* witness as soon as it is novel (it is ≥ k₁, hence below no
+  var(p) event before k₁).  ConjD\* (same-token case) is thus reduced to: **the blocker of the new
+  exit leaves by a first departure or a split, or something new lies in its post-k₁ history** — the
+  exit analogue of the crossing condition CS.
+* Exchange analysis behind it (paper): X can wait on p over [d₁, s] and on b′ over [s + 1, d₂] for
+  any s (one inserted move, ≥ 2 deleted); blocked for all s iff the first ¬p entry after d₁ comes
+  no later than the last var(b′) departure before d₂.  In MX the blocker is the owner W of b̂′, and
+  a repeat departure of W makes var(b′) a pure X/W gear (X used b′ before, e.g. alternating exits);
+  closing this case needs the start options exactly as in P5's analysis, where cycles showed that
+  gears alone are not contradictory — the contradiction must use that X *has the alternative exit*.
+* **Literature: Nebel, diMAPF small solutions (arXiv 2210.04590), read 2026-10-29.**  Technique:
+  on a strongly connected digraph every move can be undone with O(|V|²) moves by rotating all agents
+  along a cycle (relative order on a cycle is invariant; Props. 2–3), so directed reachability
+  reduces to the undirected case (Kornhauser–Miller–Spirakis) and, with rotations, to permutation
+  groups with polynomial diameter (Driscoll–Furst, 3-cycles in primitive groups); general digraphs
+  reduce to SCCs because agents cross the SCC-DAG monotonically.  Does not transfer: in MX/TG an
+  inverse move needs the *twin* states along the cycle free, and those belong to other tokens, which
+  is exactly the blocking that ConjD\* is about.  The SCC monotonicity does transfer trivially
+  (choice changes happen inside SCCs of a token's digraph) but bounds nothing new.
+
+## 32. A global counting route instead of ConjD* (2026-10-29)
+
+**Why switch.**  ConjD* is *local* (one novelty per pair of consecutive changes).  A periodic,
+novelty-free stretch of polynomial length in a shortest run already violates it, while Theorem K
+only needs the *number* of choice changes to be polynomial.  The counting arguments below are
+global (marked graphs, anchors, Lipschitz bounds, as in Theorem E) and seem to be the right tool.
+
+**Counting facts (MX, shortest run).**
+* Strict twin alternation (Return lemma).  Hence for twin states s (token t) and s′ (token u):
+  |V_t(s) − V_u(s′)| ≤ 1 (V = number of visits).
+* Cycle tokens: all states visited R or R + 1 times.  So adjacent cycle tokens satisfy
+  |R_t − R_u| ≤ 2 (Theorem E, step 4).
+* Push bound: V_t(s) ≤ V_owner(twin s)(twin s) + 1 for *every* state; unpaired ⇒ V ≤ 1.
+* Figure-eight token X (two cycles C, C′ through a shared path P ∋ p): visits to P are c + c′ (± 1),
+  to C-only states c, to C′-only states c′.  This is the only way counts *add up* (ratio 2).
+
+**Exponential counts need chained doublers.**  A *doubler* is a choice token X whose p-side
+component B (the tokens reached from the owner of ¬p without passing through X) is attached
+only at P, while its lobes attach to slower components (A at C, A′ at C′).  Lipschitz across
+X: R(B) ≈ c + c′, R(A) ≈ c, R(A′) ≈ c′.  When A = A′ the T-invariant has ratio 2, and a chain of
+such doublers (B_{k+1} = A_k) has counts that are consistent with Lipschitz and an anchor at the
+slow end, with 2^K at the top.  So anchors + Lipschitz (Theorem E) alone do *not* exclude
+exponential runs; a deletion has to kill the top.
+
+**Common-start window lemma (paper, MX; a corollary of the window-deletion lemma of §20).**  Fix
+T₀ and a set K of tokens.  Each z ∈ K sits on h_z at T₀; its window is [T₀, R_z], with R_z the
+first return of z to h_z after T₀ (assumed to exist).  Delete all moves of every z ∈ K inside its
+window.  The result is a valid shorter run if, for every z ∈ K whose twin(h_z) has an owner u,
+the (unique, by alternation) visit of u to twin(h_z) during z's window happens with u ∈ K and
+before R_u.  For u a *cycle* token this holds automatically: u's first revolution after T₀ visits
+every state, and u's first visit to twin(h_z) after T₀ is the one inside z's window.  For u a
+choice token it holds iff u's first lap after T₀ passes twin(h_z).
+*Proof.*  §20: waiting z blocks only twin(h_z), and alternation gives exactly one u-visit in
+z's window, which is deleted.
+**Consequence (anchor).**  If K is closed (every twin of a T₀ state of a K token is owned in K,
+with the covering condition), some z ∈ K does not return to h_z after T₀.  For cycle tokens
+this is "< 1 revolution after T₀".  Theorem E's Lipschitz step on the suffix after T₀ then bounds
+every revolution count in a connected set of cycle tokens by 2·diam + 1.
+(Marked-graph variant: if every lap of a choice token traverses a path P_X in the same order, the
+token can be abstracted to a cycle and `fires_delFirst` applies, as in Theorem E.)
+
+**Theorem (MX-1C, paper).**  If all tokens except one figure-eight token X are simple cycles, X
+makes O(k) laps, so shortest runs are polynomial (Theorem F with C₂ ≤ laps).
+*Proof.*  Let B be the component of (adjacency graph − X) containing the owner Z of ¬p.
+* If B attaches to a C-only state as well as to ¬p: Lipschitz inside B gives
+  |(c + c′) − c| ≤ 2|B| + O(1), so c′ = O(k).  Symmetrically for C′.
+* If B attaches only to P: let T₀ be any time X is on p, and K = B ∪ {X}.  B's T₀ states have their
+  twins in B or on P, and X's first lap after T₀ passes all of P; the twin of p is Z's.  So the
+  lemma applies, and some B token makes < 1 revolution after T₀.  By Lipschitz, Z makes
+  ≤ 2|B| + 1 revolutions after T₀, so X makes ≤ 2|B| + 3 laps after T₀.  Take T₀ = X's first
+  visit to p.
+* If B attaches to P and to C only: then c′ = O(k) by the first case.  Take T₀ = the start of the
+  first C-lap: X's first lap after T₀ passes P and C, so the covering condition holds, and as
+  before X makes O(k) laps after T₀.  Before T₀ there are only C′-laps, so O(k) of them.  ∎
+(This corrects the end of §31: the single-choice-token case is *not* open for the counting route,
+only for the local ConjD*.)
+
+**Chains.**  The top doubler of a chain has a component B₁ attached only at visible paths, so the
+lemma bounds it by O(k), and the counts below it halve.  Formally: let A → B mean that component
+A attaches to a lobe of a choice token whose p-side is B (so R(A) ≲ R(B) + O(k)).  A component
+with no outgoing arrow (a top) is bounded by the lemma.  So R is polynomial along every arrow path
+that ends in a top.  **Open:** (i) terminal strongly connected classes of → (cycles of doublers;
+there each choice token has min(c, c′) = O(k²) by Lipschitz around the cycle, so it is periodic
+except at O(k²) times, and the lemma applies between those times); (ii) a *common* T₀ for several
+choice tokens of a top (they must all sit on their visible paths at T₀; staggered windows need
+the window-deletion lemma of §20 instead of `fires_delFirst`); (iii) general digraphs instead of
+figure-eights (the visible part = the states that every lap visits, in a fixed cyclic order).
+
+**Orbit refinement (paper).**  In the common-start window lemma only the *forward orbit* has to be
+parked.  At T₀ let f(z) be the owner of the twin of z's current state, *if that owner enters it
+during z's window*.  Start from one token X and take K = {X, f(X), f²(X), …}: a path followed by
+a cycle, at most k tokens.  So a blocked deletion means: some orbit token u enters twin(h_w)
+during its predecessor w's window but never returns to h_u afterwards.  Then **u's last departure
+from h_u lies inside w's window.**  If all windows stayed inside X's lap, every lap of X would
+contain a last departure, so laps ≤ M + 1 per state, and runs would be polynomial; this is the
+first/last lemma of §20.  Windows grow along the orbit, though: a slow orbit token has a long
+window.  This is exactly the rate structure above.  In MX-1C the orbit from X at p stays in
+B ∪ {X}, and Lipschitz along the orbit (consecutive orbit tokens are twin-adjacent) gives the
+O(k) bound.
+* For several figure-eight tokens the remaining issue is (ii): the orbit from X₁ may reach a
+  class token sitting on the twin of a P_j state while X_j is inside a lobe.  Then f(X_j) is a
+  slow lobe-side token and the orbit leaves the class.  A cut (= time T₀ after re-linearising,
+  which keeps the run shortest) where every X_j met by the orbit is on P_j suffices.  Pairwise
+  compatibility suffices for a common cut (Helly for downsets); incompatibility for all laps
+  means strict causal anti-phase of X₁ and X_j.
+* **Lean `MXWindow.lean`** (standard axioms): standalone MX model; `window_delete` (arbitrary
+  per-token windows), `blocked_of_shortest`, `return_lemma`.
+
+**A top that the common cut cannot kill, and mixed-length windows (paper, 2026-10-29).**
+* Mutual top: figure-eights X₁ (shared path {p}) and X₁′ (shared path {¬p}), so each is the
+  other's Z.  X₁'s lobe entries b, b′ are twinned with the two shared-path states q, q₂ of a
+  figure-eight Y, so c_{X₁} ≈ c′_{X₁} ≈ laps(Y).  The same holds below Y, and symmetrically below
+  X₁′ (Y′, …).  Counts double towards the top on both sides, and the push bounds
+  (V_t(s) ≤ V_owner(twin s)(twin s) + 1) allow it, with anchors at both bottoms.  X₁ and X₁′ can
+  never both be on their shared paths (they are twins), so no common cut exists.
+* Yet the window lemma kills it with **windows of different lengths**.  Take T₀ with X₁ on p,
+  X₁′ on its D-lobe state e with next lap D′, and Y′ on q₂′ (twin of X₁′'s D′-entry e′).
+  Windows: X₁ one lap; X₁′ two laps (from e back to e); Y′ one lap.  Checks: X₁′'s ¬p-entries in
+  X₁'s window are inside X₁′'s window; Y′'s single q′-entry in X₁′'s window (alternation q′/e) is
+  Y′'s first after T₀, inside its lap; X₁′'s single e′-entry in Y′'s window is inside X₁′'s
+  two laps.  Everything else only sees states freed.  So the run is not shortest.  The deletion
+  is not a T-invariant (X₁ loses one p-visit, X₁′ two ¬p-visits); the window lemma does not care.
+* General picture: the orbit from the top **descends** through tokens that sit inside lobes at T₀
+  (f of a lobe state is the slower token whose shared path is twinned with it) and **ascends**
+  (closes) at the first token that sits on its shared path (f of a shared-path state points back
+  up).  A deletion is blocked at T₀ only if the descent reaches a token that cannot return (an
+  anchor).  **Conjecture (good cut):** if the top makes many laps, some cut (re-linearisation,
+  which keeps the run shortest) has the descent stop above the anchor.  This would make all
+  figure-eight MX instances polynomial, and it is the form in which the general MX question
+  should be attacked: no rates, only the existence of a cut with a closing orbit.
+* **Lean `MXCount.lean`, `MXTop.lean`** (commit 9653d58, standard axioms): `nEnt_twin_le` (twin
+  alternation for counts), `nEnt_cycle_le` (cycle tokens), `anchor_of_closed` (common-start
+  window lemma for a closed set B of cycle tokens plus X: some B token never returns to its T₀
+  state), `nEnt_le_of_within` (Lipschitz from the anchor, 2d + 1), **`laps_le_of_closed`**:
+  X enters p at most 2D + 2 times after T₀.  This is the "B attaches only to visible states" case
+  of MX-1C.  The lobe-attached case uses the same theorem with Pv = P ∪ C and T₀ before a C-lap;
+  the flow step "c′ = O(k)" (comparing X's lobe and p visits through B) is not formalised.
+* Sanity check (scratchpad `dchain.py`, mutual-top doubler chains K = 1..3, 3000 random start
+  sides and goals each): best shortest lengths 5, 9, 16, and every token moves ≤ 3 times.  The
+  doublers are not forced by random goals; no evidence of growth beyond the token count.
+* **Lean `TGWindow.lean`** (commits 548c334, 0b16ba0, standard axioms): `window_delete_tg`, the
+  multi-token window-deletion lemma in the token game.  Tokens are tracked by position functions
+  with the Bypass walk property on windows [a j, b j] and return to their start literal.  Their
+  moves inside the windows are deleted (relaxed sequence → plan → shorter TG solution).  The
+  hypotheses: no remaining step in a window enters the parked variable (`hfree`) or leaves the
+  parked literal (`hdep`); distinct indices sit on distinct literals (`hdisj`).  `hdep` (instead
+  of forbidding deleted moves into the parked literal) is what literal cycles with several tokens
+  need: the token behind passes the parked literal by a deleted move.
+* **Lean `ChoiceBound.lean`** (commit af83568): the open hypothesis in counting form,
+  `ChoiceBound B` (some shortest solution has ≤ B m choice changes), with
+  `plan_bound_of_choiceBound` (polynomial plans, via Theorem K) and
+  `choiceBound_of_causalSepStar` (ConjD* ⇒ ChoiceBound).  **The single open statement is now
+  `ChoiceBound` for a polynomial B**; ConjD* is one sufficient local form.
+
+**Plan for the counting route in TG.**  (1) window lemma ✓ (`window_delete_tg`); (2) literal
+alternation ✓ (convoy lemma); (3) literal cycles with fixed exits play the role of cycle tokens
+(Segment/Theorem K machinery); (4) TG anchor lemma for a branching literal p whose ¬p side is
+closed (all tokens on its literal cycles tracked, one revolution each); (5) Lipschitz at literal
+level.  (6) The global step (tops, terminal classes, good cuts) is open already in MX and is the
+mathematical core.
+
+**Literature pointer for an alternative NP structure (not yet read in full).**  Doubler chains
+behave like weighted event graphs / synchronous dataflow (count ratio 2 at each figure-eight).
+If shortest runs could be exponential only through such chains, NP membership could still follow
+from certificates of polynomially many phases with binary-encoded firing counts.  That requires
+the state equation to characterise reachability in each phase, which is known for some weighted
+subclasses: Hujsa, Bérard, Devillers et al., "Checking marking reachability with the state
+equation in Petri net subclasses", arXiv 2006.05600.  Kumagai–Kodama–Kitagawa (IEICE 1984) do
+submarking reachability in marked graphs via minimum firing-count vectors.
+
+## 33. FE-MX: reduction to a slot lemma (2026-10-29)
+
+FE-MX: every token is a simple cycle or a figure-eight (shared path P, lobes C, C′).  Labels:
+V(s) = visits of state s.  Twin alternation: |V(s) − V(twin s)| ≤ 1; cycles: all labels equal
+± 1; figure-eight: V(P) = V(C) + V(C′) ± 1.
+
+**High region.**  Let R* = max V.  The M labels leave a value R* − Δ − 1 that no label takes, for
+some Δ ≤ 3M.  H = {s : V(s) ≥ R* − Δ} is then twin-closed.  If R* > 2Δ + 2, a token meets H as:
+* a cycle token, wholly inside H;
+* an *almost-cycle*: a figure-eight with P and one lobe in H; its other lobe has ≤ Δ + 1 laps;
+* a *P-only doubler*: a figure-eight with only P in H; its lobes are twinned with lower tokens.
+No figure-eight has both lobes high.
+
+**Reduction.**  Cut the run at the ≤ k(Δ + 2) minority laps of almost-cycles; inside a segment
+they are cycle tokens.  In a segment, take any cut (re-linearise; this keeps the run shortest)
+where every P-only doubler of an H-component sits on P.  Then the common-start window lemma
+(Lean `anchor_of_closed`, with the visible states = P) applies to K = the H-component.  So some
+token of K makes < 1 revolution after the cut, and Lipschitz bounds all K-labels after the cut by
+2k + 1.  Hence **R* = O(k·M) as soon as every H-component has an early cut with all its P-only
+doublers on P.**
+
+**Slot lemma (open).**  The obstruction is P-only doublers that can never be on P at the same
+time, e.g. the mutual top (P_X = {p}, P_X′ = {¬p}).  There the deletion must reach one level down:
+X′ is parked in a lobe state e, and the lower token Y owning twin(e) is parked on its own P-state
+(whose twins are lobe states of H-doublers, so the closure turns back up), with multi-lap windows
+(§32).  Statement to prove: *in each segment with many H-laps there is a cut where every P-only
+doubler is on P, or in a lobe state whose lower twin owner is on its P.*  For the doubler chain
+with a mutual top, the needed pairwise causal compatibilities hold (checked by hand: the only
+causal links run through the twin pairs p/¬p, e/q′, e′/q₂′, and none orders the relevant
+departures before arrivals).  Helly for downsets: pairwise compatibility of the chosen stays gives
+the common cut.
+
+**Why marked graphs alone cannot do it.**  Unrolling each strictly alternating doubler into one
+cycle (super-lap C·C′) turns the whole chain into cycle-MX.  The deletion closure then reaches the
+bottom anchor, and Theorem E bounds counts only in unrolled units (the top makes 2^depth laps per
+unrolled revolution).  So exponential chains are consistent with every marked-graph argument.
+They must be killed by deletions that stop at H's boundary (freeing lobe states only), and these
+need the slot lemma.
+
+**Slot lemma, tree case (paper sketch).**  Assume each P-only doubler D of the H-component has
+private lower structure: its lobe states are twinned only with tokens below D, and those tokens
+connect to the rest only through D's lobes (a tree of attachments, e.g. any doubler chain,
+including the mutual top).  Model case: D's lobe entries e, e′ are twinned with the shared-path
+states q, q₂ of a private lower token Y (order q → q₂ → Y's lobes → q).
+* Take any cut with one doubler D₁ on P.  For another doubler D at e (inside lobe C): Y has left q
+  (D entered e after that), and Y cannot re-enter q before D leaves e (not in the cut).  So Y is on
+  q₂ or below it in its lobe.  Y's departure from q₂ and all its consequences lie in Y's private
+  subtree, apart from D's next entry into e′, which is not in the cut.  So the cut can be shrunk
+  to put Y on q₂ and stay downward closed.  Symmetrically for D at e′ (Y on q).  Doublers on P need
+  nothing.
+* Deletion: K = H-component ∪ {Y_D : D inside a lobe}.  Windows: each doubler inside a lobe from
+  its lobe state back to it (it re-enters through the other lobe, so ≥ 2 laps); each Y_D one lap;
+  the H tokens long enough to cover the P-entries of the doublers' windows.  The covering checks are
+  those of the mutual-top example (§32): Y_D's single q-entry falls in D's window, D's single
+  e′-entry falls in Y_D's lap, and twin owners in H are cycle tokens or doublers whose laps pass P.
+  The windows of H tokens must be matched to the doublers' (possibly unequal) lap counts.  This is
+  bookkeeping, but not yet checked for non-alternating doublers.
+* Conclusion (sketch): tree-attached FE-MX has polynomial runs; doubler chains of any depth are
+  killed at their top.  **Open: non-tree attachments**, where lower tokens are shared between
+  several H-doublers or link back, so the per-doubler adjustments of the cut can conflict.
+
+**Closed configurations (2026-10-29; Lean `closed_no_repeat`, commit 88daf81).**  If a set K of
+tokens is at the same states at T₀ < T₁, with a K-move in between, and every twin of these
+states is owned inside K, the run is not shortest.  At any time, f(z) = owner of twin(pos z)
+partitions the tokens into in-trees hanging on *f-cycles*, and every f-cycle is a closed set.
+So **every f-cycle configuration occurs (as a maximal interval) at most once**; after
+re-linearisation this holds for every pair of nested cuts.
+* **Doubler pairs, simplified.**  D (lobe entries e, e′) and its lower partner Y (P_Y = q → q₂,
+  twins e↔q, e′↔q₂): the configurations (D on e, Y on q₂) and (D on e′, Y on q) are closed
+  2-cycles.  The given run can avoid them (e.g. D does e and e′ while Y sits in its lobe), but in
+  the tree case they are causally realisable in every period.  Y's departure from q₂ and D's entry
+  into e are concurrent, since no causal chain links Y's lobe side back to D's P side.  Two periods
+  give two nested cuts with the same closed configuration, which is a contradiction.  **Hence a
+  doubler with private lower structure makes O(1) periods; no H-region analysis is needed.**  The
+  mutual-top deletion of §32 is this with K = {X₁′, Y′}.
+* Cycle-MX: the first occurrences after a cut form a downset that returns every token of a
+  closed component, so Theorem E's step 3 is a special case.
+* Limits: a binary counter in which every f-cycle is long (all tokens in one f-cycle) would
+  satisfy the lemma vacuously, since the global configuration never repeats anyway.  A
+  polynomial bound needs short f-cycles to recur.  Doublers create 2-cycles (D, Y), which is why
+  they are killed.
+* Needed infrastructure: the MX trace lemma (any downset of the dependency order, where moves
+  depend when they share a token or touch twin states, can be executed first).  Not yet formalised.
+* Search `fesearch.c` (scratchpad): all-figure-eight MX, annealing over twin matchings, start
+  sides and goals.  Best shortest lengths for k = 3..9: 18, 21, 25, 32, 35, 31, 27 (the search
+  weakens at k ≥ 8); max visits per state ≤ 3.
+* **Lean `MXTrace.lean`** (commit 8bd24a7, standard axioms): dependency `Dep` (same token, or
+  entering the twin of the other move's source or target), downsets, `posAfter`;
+  `posAfter_step`; **`run_between`** (cut lemma: for downsets B ⊆ C the moves of C \ B form a run
+  from after-B to after-C); `isRun_glue`, `nMoves_glue`; **`closed_no_repeat_cut`** (no closed
+  configuration at two nested cuts with a move in between).  This is the formal form of "after
+  re-linearisation".
+* What remains for the doubler-pair theorem (tree case) in Lean: show that the downward closure
+  of D's entry into e contains Y's entry into q₂ (it depends on Y leaving q) but not Y's departure
+  from q₂, when Y's other twins lie in a private set of tokens.  Then two such entries of D give
+  nested cuts with the closed configuration (D on e, Y on q₂).
+* **Open core (unchanged):** non-tree attachments.  When D's lobes are twinned with different lower
+  tokens Y ≠ Y′, D on a lobe state lies on no closed 2-cycle.  Any closed f-cycle through D must
+  run Y → … → Y′ (on u′) → D through the lower region, or pass through other H-doublers.  A general
+  argument must show that some *short* closed configuration recurs at nested cuts whenever a token
+  makes many laps.
+
+**Why non-tree is the whole difficulty, and a general strategy (paper, 2026-10-29).**
+* Case (b) doublers: D's lobe entries e, e′ are twinned with *different* lower tokens Y, Y′.  Then
+  D in a lobe lies on no closed 2-cycle.  Every closure through Y descends into Y's lower region,
+  which contains an anchor, unless it returns.  Returning to D is possible only through Y′ on u′
+  (twin of e′) or through H.
+* **Trees give linear labels.**  If the attachments below the doublers form a tree (D's lobes go to
+  disjoint lower subtrees), then label(D) ≈ label(Y) + label(Y′) recursively, so the top label is
+  at most O(number of tokens).  **Exponential labels with polynomially many tokens need merges**:
+  lower tokens shared by several branches (a DAG with exponentially many top-to-bottom paths).
+* **Merges create anchor-free closed cycles.**  Example: D's lobes go to Y and Y′, and Y, Y′ are both
+  on the p-side of the same doubler D₂ (states twinned with D₂'s p and p₂).  Then
+  D → Y → D₂ → Y′ → D is a closed f-cycle in the configuration
+  (D on e, Y on its state twinned with p, D₂ on p₂, Y′ on u′).  It never enters D₂'s lobes, so it
+  avoids the anchor.  If it can be formed at a cut with covering windows (mixed lengths, as in the
+  mutual top), the run is not shortest.
+* **General strategy.**  (1) Combinatorial: in the twin-adjacency graph with flow conservation
+  inside tokens and equality across twins, label growth beyond O(k·M) forces a merge cycle whose
+  tokens all have large labels.  (2) Causal: such a cycle can be formed at some cut, by pairwise
+  compatibility of the stays "z_i on h_i" plus Helly for downsets (`MXTrace` gives the cuts).
+  (3) Deletion: `window_delete` with mixed windows, or `closed_no_repeat_cut` if the configuration
+  recurs at nested cuts.  (1) looks like a lemma about flows; (2) is the real open step.
+
+## 34. Twisted rings, vacancy chains, and why deletions alone may not suffice (2026-10-29, evening)
+
+**Vacancy (hole) chains: a partition of every shortest MX run (paper, proved).**  Call a move
+m = (u: a → b) a *non-last departure* if u returns to a later.  By strict twin alternation, the
+owner t of twin(a) then enters twin(a) exactly once before u's return; call that entry
+cause(m).  cause is injective (the entry determines the preceding stay of u at a) and strictly
+later in time.  So the moves split into disjoint paths m₁ → m₂ → …, each ending in a last
+departure.  **There are at most M paths** (M = number of (token, state) pairs), so a shortest run
+is short iff every path is short.  A path is the trajectory of a *vacancy*: m_l frees the lock
+{a_l, twin a_l}, and m_{l+1} = (u_{l+1}: a_{l+1} → twin(a_l)) takes it and frees lock(a_{l+1}).  So
+MX is pebble motion with typed pebbles, where each vertex (lock) is usable by at most two pebbles.
+* Path segment m_i … m_j with (u_j, a_j) = (u_i, a_i) (a vacancy passes the same slot twice): the
+  windows W_l = [departure m_l, next return of u_l to a_l] satisfy the covering condition of
+  `window_delete` for every l < j−1 automatically (the entry to cover is m_{l+1}, the first move of
+  W_{l+1}).  Only the wrap-around fails: covering it needs u_i's window to reach one period further,
+  then the next one, and so on.  If the path keeps repeating with period p, windows spanning two
+  periods cover every link except the wrap-around, which is again one period short.
+  **A vacancy circulating around a cycle of slots is exactly what no window deletion can remove.**
+
+**Twist (paper).**  Take a ring of tokens T₀ … T_{n−1} with lock j between T_j and T_{j+1}, each
+token alternating between its two ring locks (with absences in other rings allowed), in a
+periodic regime.  Strict alternation fixes, for every lock, the offset between the visit counts of
+its two users.  The sum of these offsets around the ring is an integer invariant s (the twist).
+In marked-graph terms, the two ring circuits carry n + s and n − s tokens.
+* The only closed configurations inside the ring are Q⁺ (everyone holds the lock towards its
+  successor) and Q⁻.  Both are cuts of the trace iff s = 0.
+* Window deletions confined to the ring: with windows of L_j periods, covering gives
+  u_j := (shift of lock j) ≥ 0 and L_{j+1} ≥ L_j + u_j, while Σ u_j = s.  So a valid window
+  family exists iff s = 0.
+* In a cactus of rings (rings glued at single doubler tokens, e.g. doubler chains whose lobes go
+  to different lower tokens that merge one level down), every f-cycle lies in one ring.  So
+  **twisted rings defeat both `closed_no_repeat_cut` and `window_delete`.**  A twisted ring with
+  two or more periods is a vacancy circulating around it.
+* Lap swap: a doubler whose two lobes lie in the ring can reorder its lobes within a period, which
+  shifts s by one.  For the 4-ring (scratchpad `ring4trace.py`, all start configurations, lobe
+  orders and first users per lock) every start admits an untwisted live trace.  But
+  (`ringswap.py`) **12 of 80 twisted traces (m = 1) and 128 of 624 (m = 2, chains of two cycle
+  tokens per side) cannot be untwisted by swapping the doubler's lobe order**.  Robust twists
+  exist.  So the strategy "find a recurring closed configuration" (§33, steps 2–3) cannot be
+  completed by lap swaps alone.
+* Sanity searches on doubler chains of rings (scratchpad `mutual.py` + `mxbfs.c`: mutual top
+  X ~ X′, K rings per side, chains of 2-cycle tokens, random s_I sides, exact BFS eccentricity
+  over all goals): **K = 1, 2, 3: 17, 28, 38**, linear.  Without a top that has slack (2-cycle
+  top token, `ringchain2.py`) the top ring deadlocks: 4, 11, 18.  No doubling is ever forced.
+* Interpretation.  Exponential schedules of twisted doubler rings may well be live, but they are
+  never *shortest*: the instances always have a short run that is not obtained from the long one
+  by any window deletion.  If that is the general situation, a proof of polynomial length cannot
+  be purely deletion-based (local surgery on a given shortest run).  It needs a global or
+  constructive argument: build a short run directly, as Kornhauser–Miller–Spirakis do for pebble
+  motion.
+
+**Literature: Nebel, "The small solution hypothesis for MAPF on strongly connected directed
+graphs is true" (arXiv 2210.04590).**  diMAPF (labelled pebbles on a digraph) has polynomial
+plans.  Method: inside a strongly connected digraph every move can be reversed with polynomial
+overhead (rotate along a cycle), which reduces to undirected pebble motion (Kornhauser et al.,
+O(n³)).  Synchronous rotations are handled with Kornhauser-style group arguments.  Across the DAG
+of SCCs, moves are monotone.  Relation to us: TG with positive-literal actions only is unlabelled
+diMAPF plus splits.  Twins add the constraint that one token blocks two literals, and the
+interaction *between* components through twins (MX) is exactly what the SCC reduction does not
+cover.  A constructive "reversal inside components" argument for MX would have to reverse a
+token's move while all twin owners on its cycle make way, i.e. it would need a bound on the
+induced cascade.
+
+**Window deletions are not complete: exponentially long deletion-free runs (2026-10-29, late).**
+* Setting: the mutual-top doubling chain of depth K (scratchpad `mutual.py`; both sides: top
+  doubler X / X′ with P = {p} / {¬p}, figure-eight doublers T₁ … T_{K−1}, one 2-cycle chain token
+  per lobe, bottom B: h → p → p2 → g).  Ring R_j has 2^{K−j} periods.  Walks are fixed periodic
+  doubling walks; interleavings come from a greedy simulation (fixed walks + strict alternation
+  make a marked graph, so greedy completes iff live).  Phases are chosen by local search
+  (`chainls.py`) so that **no ring with ≥ 2 periods has a closed-configuration cut** (all twisted).
+* Found: fully twisted live runs of length **130 (K = 3)** and **274 (K = 4)**, with walk lengths
+  doubling level by level (X: 16 / 32 moves).
+* `wincheck.py` (K = 3): exhaustive DFS over window families (one window per token, covering
+  closure, final validity by simulating the shortened run; 155 317 nodes): **no valid window
+  family exists.**  The covering condition depends only on lock orders and per-token orders, so this
+  holds for every re-linearisation, i.e. for the whole trace.  But the exact BFS shortest run
+  between the same start and end configurations has length **37**.
+* So the long runs are not shortest, yet no window deletion, closed-configuration repeat or
+  re-linearisation witnesses this.  The shortcut is global: the short run uses different walks
+  (e.g. a doubler returns through the same lobe instead of alternating, so the rate equations
+  imposed by strict alternation do not hold there).
+* **Consequence for the proof strategy.**  Every tool used so far (Return lemma, convoy lemma,
+  window deletion, anchors, `closed_no_repeat(_cut)`, Delay/Bypass/ConjD* attempts) is a deletion
+  argument.  The family above shows that "no window deletion applies ⇒ polynomial length" is
+  **false**: deletion-free traces of length ≈ 17·2^K exist with O(K) tokens.  A polynomial bound
+  for shortest runs must also use *rerouting* (changing choices at branching states), or be
+  constructive.  The open statement `ChoiceBound` is not refuted (these runs are not shortest).  But
+  §33's step 3 (deletion) can only succeed after a rerouting step has untwisted the rings.
+
+**Rescheduling repairs it: lap deletion on walks + re-interleaving (2026-10-29, late).**
+* A run = walks (one state sequence per token) + an interleaving.  Validity is *pairwise*: a move
+  of t into s is legal iff the owner of twin(s) is not on it.  So a family of walks is
+  *schedulable* iff some k-dimensional monotone lattice path through the walk indices avoids, in
+  every coordinate plane (t, u), the points where w_t[i] and w_u[j] are twins (a Dijkstra progress
+  diagram).  Window deletion = delete a closed sub-walk *and keep the lock orders* (the order of
+  stays at each lock).  *Rescheduled lap deletion* = delete a closed sub-walk of one token and ask
+  only that the new walks be schedulable (any lock orders).
+* On the fully twisted K = 3 run (scratchpad `reroute3.py`; exact schedulability by DFS over walk
+  indices, guided by the old move times, `sched2.c`): repeated single-token lap deletions with
+  rescheduling shrink **130 → 42**, without any lobe flip (true shortest 37).  The first step
+  deletes four laps of the top doubler LX at once.  The left side collapses first, then the right
+  side.  Final walks: each doubler makes at most one lap, through one lobe.
+* The twist analysis applies only to fixed lock orders.  Deleting a lap of one token changes
+  the lock order at the lock where it is parked, which shifts the twists of the rings through it.
+  Twisted rings are therefore not an obstruction for rescheduled deletions.
+* Corrected picture of why the deletion tools fail on twisted chains.  When all states are
+  twinned, f is total, so every cut has an f-cycle (closed set) or every f-path runs into an
+  untwinned state.  In the twisted chain there is no closed cut in any ring, so **at every cut all
+  f-paths descend to the bottom anchors B, B′**, which never return.  This is a counterexample to
+  §32's "good cut" conjecture for non-shortest runs.  In cycle-MX the same descent is harmless:
+  one-revolution windows from a common cut always cover (Theorem E), and Lipschitz from the anchor
+  bounds everything.  Doublers break Lipschitz, so FE-MX needs good cuts, and twisted runs have
+  none.
+* **New target (cleaner than ChoiceBound).**  Call a walk family *lap-minimal* if deleting any
+  closed sub-walk of any single token makes it unschedulable.  Shortest runs are lap-minimal.
+  Conjecture LM: lap-minimal MX walk families have polynomial total length.  A proof needs a theory
+  of schedulability (deadlock avoidance for processes holding one binary lock at a time,
+  hand-over-hand), e.g. via progress diagrams / disjunctive graphs, in which lap deletions act on
+  circuit token counts as "slack".
+* Test of Conjecture LM (`reroute4.py`, fresh fully twisted runs found by local search): repeated
+  single-token lap deletions with rescheduling reduce **K = 4: 274 → 35** and **K = 3: 130 → 38**
+  (another instance).  These are linear-size local minima: each doubler ends with at most one lap,
+  through a single lobe.  The top doubler loses 14 laps in one deletion.
+
+**Postponement lemma (paper, exact).**  Let G be the trace of a run (moves; edges from token
+order and from lock orders).  Let L be a lap of X from stay σ₁ to stay σ₂ at h, and let ρ be the
+unique stay of u = owner(twin h) at twin(h) between them (strict alternation).  Delete L, merge
+σ₁ and σ₂, and call the result G′.
+* (B) If G′ has no path arr(ρ) ⇝ dep(σ₂), then adding the edge dep(σ₂) → arr(ρ) keeps G′ acyclic,
+  and any linear extension is a valid run without L ("postpone ρ").
+* (A) If G′ has no path arr(σ₁) ⇝ dep(ρ), then "prepone ρ" works in the same way.
+* Proof: G′ only drops constraints, and the merged stay conflicts at lock(h) only with ρ, which
+  the new edge orders.
+* **So in a lap-minimal family, every lap L of every token carries two support paths through
+  other tokens:** u's arrival at twin(h) ⇝ X's next departure after L, and X's arrival at h ⇝ u's
+  departure from twin(h).
+* Why the doubler chains collapse: the top doubler X is a cut vertex.  Its lobe twins lie on one
+  side, and its P twin (X′) on the other.  For a lap at a lobe state, path (B) would have to run
+  from the lobe side to X′ without passing through X, which is impossible.  Likewise for a lap at p.
+  So every lap of X not forced by its own start and goal is deletable.  This is the opposite of
+  the deletion world, where descending to the anchor *blocks* the deletion.  With rescheduling,
+  the separated side simply waits.
+* Open (the new core): show that lap-minimal families, where every lap has both support paths,
+  have polynomial length.  The doubler chains show that the support paths must use cycles of the
+  token graph that do not pass through X.  A counting argument over support paths is the natural
+  next step.
+
+**Cut-vertex lemma (paper, from the postponement lemma).**  Let X sit at h in stay σ₁, entered
+from g, and let σ₂ be its next stay at h, left towards h′.  Write v, u, w for the owners of
+twin(g), twin(h), twin(h′).  Any trace path for (A) or (B) avoids X: such a path cannot use X's
+events before σ₁ or after σ₂, since that would close a cycle with the lock order σ₁ < ρ < σ₂.  So:
+* if v and u are in different components of Γ − X (Γ = token graph, tokens adjacent when they
+  share a lock), then (A) fails, and the closed sub-walk σ₁ … σ₂ can be deleted;
+* the same holds if u and w are separated, via (B).
+Corollary: **in a lap-minimal family, a figure-eight X whose lobe partners and P partners lie in
+different components of Γ − X enters each lobe-entry state at most once.**  Take h = the lobe
+entry: g = p2 is on the P side and h on the lobe side.  So cut-vertex doublers make O(1) laps.
+This covers every doubler of the chain families above and explains their collapse.  Doubling with
+lap-minimal walks therefore needs doublers whose two sides are joined in Γ − X by another doubler
+(e.g. the "ladder": two doublers per level).
+* Ladder test (scratchpad `ladder.py`: X_j, Y_j per level, 8-rings between levels, top
+  X₀.p ~ Y₀.p, X₀.p2 ~ Y₀.p2, bottoms B, B′).  K = 2: live doubling run 66 → lap-minimal 25 (BFS
+  shortest 12).  K = 3 and K = 4 are reducing in the same way (≈ 140 → < 80, ≈ 270 → < 160 at the
+  time of writing).  No doubler is a cut vertex here, so the reduction uses timing, not
+  connectivity.
+* Final ladder numbers: **K = 3: 146 → 39 and 146 → 37; K = 4: 306 → 30** (lap-minimal).
+* Random check (`lmrand.py`): random FE-MX instances (k = 3..6), random valid runs of 150 moves,
+  reduced by rescheduled lap deletions.  **In 40 of 40 cases the lap-minimal local minimum equals
+  the exact BFS shortest length.**
+* **Scripts of §32–§34 are saved in `ro/sec34/`** (the scratchpad is session-local).  Build the C
+  tools with `gcc -O2 -o X X.c`.  The Python drivers expect the binaries (`mxbfs`, `mxbfs2`,
+  `mxbfs3`, `trexp`, `sched3`) in the working directory and import `mutual.py` from it.  `dchain.py`,
+  `vacancy.py` and `lmrand.py` import `mxhand`/`mxfl` from the project root.
+
+**State after §34 (summary).**
+1. Deletion-only arguments (everything in the current Lean development and in §20–§33) cannot
+   prove polynomial length: there are fully twisted doubling chains whose traces admit no window
+   deletion, of length ≈ 17·2^K with 6K + 2 tokens.
+2. With rescheduling, single-token lap deletions remove them, and the postponement lemma explains
+   why.  The cut-vertex lemma proves O(1) laps for every doubler that separates its lobe side from
+   its P side (paper).
+3. New target: **Conjecture LM** (lap-minimal MX walk families have polynomial length).  It holds
+   on chains, ladders and random instances, and on random instances it even reaches the exact
+   optimum.  Proving it needs a timing argument for support paths through partner doublers (the
+   ladder case).
+4. `ChoiceBound` (the Lean open statement) is unchanged.  LM would imply it for MX through
+   Theorem F.  The TG lift is still open.
+
+**§34 addendum (2026-10-29, night): robustness of LM on ladders.**
+* Batch (`ladmany.sh`): ladder doubling runs reduced by rescheduled single-token lap deletions:
+  K = 3: 146 → 16, 23, 27, 30, 30; K = 4: 306 → 21, 26; **K = 5: 626 → 26**.  The local minima do not
+  grow with K.
+* Search for phase-aligned lap-minimal ladders (`ladlm.py`, K = 2, local search over phases and
+  interleaving priorities, objective = number of deletable consecutive laps): four searches stay at
+  **34–36 deletable laps** (run length 66).  Counting the support paths is exactly tight on ladders
+  (every doubler lap needs one crossing of the partner doubler and one transit of a chain token,
+  and the rates match exactly).  Yet no phase choice comes close to lap-minimal.
+* `ladwhy.py`: in a K = 2 ladder run **every doubler lap is deletable, including those where both
+  restricted support paths (A) and (B) exist**.  Full rescheduling (re-merging every lock, not
+  only lock(h)) is therefore much stronger than the postponement lemma.  A proof of LM must use
+  lock re-merges at several locks; the single-lock analysis (support paths, cut-vertex lemma) is
+  only the first layer.
+
+**§34 addendum 2: the right minimality notion, and what a proof has to do.**
+* **Single-token LM is false as stated.**  Take two cycle tokens geared 1:1, e.g.
+  X: x1 → x2 → x3 → x1 and u: u1 → u2 → u3 → u1 with twins xᵢ ~ uᵢ, start = goal, both making N
+  laps.  In the plane (X, u) the forbidden points are the diagonals d ≡ c (mod 3).  Removing one
+  lap of one token moves the end point into another strip, so no schedule exists.  Removing one
+  lap of each token works.  The correct notion is **K-minimality**: no set K of tokens can delete
+  one closed sub-walk each (rescheduled).
+* **Geometric criterion (exact).**  In the progress grid Π[0, n_t], let Reach be the points reachable
+  from the origin by valid monotone paths, and Co the points from which the end is reachable.
+  Deleting closed sub-walks (a_t, a′_t] for t ∈ K is schedulable **iff** there are points p, q with
+  p_t = a_t, q_t = a′_t for t ∈ K, p_t = q_t for t ∉ K, p ∈ Reach and q ∈ Co.  (The two slabs have
+  identical forbidden structure, so they can be glued.)  If K is closed at p (every twin of a
+  K-state is owned in K), it suffices that p_B ≤ q_B on the complement B, because B can advance while
+  K idles.  This generalises `closed_no_repeat_cut` to points on *different* schedules.
+* Mutual-exclusion ladder (`ladmx.py`: top doublers with one-state P twinned with each other, so
+  they are never on P together; lower sides merged, so no cut vertex): K = 3: 130 → 13.
+  Collapses again under single-token rescheduled deletions.
+* **Transmission counting.**  A support path enters a token at a move that acquires one lock and
+  leaves it at a move that releases another.  So each move of a token transmits in one direction
+  only (from the side of the acquired lock to the side of the released lock).  A bridge's P-laps
+  (rate 2r) each need one slow → fast transmission inside the lap window, i.e. a lobe entry of
+  another bridge (rate 2r: tight), and one slow-internal transmission from its lobe partner to
+  that bridge's lobe partner.  If the slow region's cut between the two bridges' lobe partners is
+  a single chain token, capacity is one per direction per slow period against demand two: half
+  the laps lose support and are deletable.  Wider slow regions restore capacity.  So counting
+  alone does not exclude doubling.  The empirical collapse comes from timing and from absorption
+  at the anchors.
+* **Absorption picture (paper, informal).**  Deleting one period of the fast block A (the top
+  region including its bridges) shifts A's phase against the slow block B by one A-period.  Across
+  bridges the coupling between A and B consists of isolated forbidden points (a lobe is visited
+  once per slow period), not of walls.  So the shift is harmless wherever B's interface is
+  periodic; it only has to be absorbed once:
+  * at the end (A sits at its goal while B does the lagging work),
+  * at the start, or
+  * at an interior configuration of A in which every bridge is on its shared path.
+  A long K-minimal family therefore needs, at every level, both boundaries blocked and no reachable
+  "all bridges on P" configuration.  Static exclusion (one-state P twinned with each other) is
+  only possible at the top.  Below the top the exclusion would have to be dynamic, and every
+  ladder and chain tested so far collapses.
+
+## 35. Block reduction: MX reduces to 2-connected token graphs (2026-10-30)
+
+Notation.  Γ = token graph (tokens adjacent iff they share a lock, i.e. a twin pair).  For a
+token X and a state s of X, partner(s) = owner of twin(s) (if any).  Every lock is an edge of Γ, so
+every lock belongs to exactly one block (2-connected component or bridge edge) of Γ.
+
+**Postponement lemma** (§34, restated in trace form, proved).  G = trace of a run (moves; edges =
+token order + lock order "departure of a stay → arrival of the next stay at that lock").  Delete a
+closed sub-walk of X between consecutive stays σ₁, σ₂ at h, merge them, and call the result G′.  G′ is a
+sub-order of G, hence acyclic.  The unique partner stay ρ between them (strict alternation) is
+* **preponed** (edge dep ρ → arr σ₁) if G′ has no path arr σ₁ ⇝ dep ρ, or
+* **postponed** (edge dep σ₂ → arr ρ) if G′ has no path arr ρ ⇝ dep σ₂.
+Every linear extension of the result is a valid shorter run with the same start and end.
+
+**Separating-arc lemma (proved).**  In a shortest MX run, suppose X traverses an arc g → h such
+that partner(g) and partner(h) lie in different components of Γ − X (or g is untwinned).  Then X
+never visits h again afterwards.
+*Proof.*  Let σ₁ be the stay entered by that move a₁ and σ₂ the next stay at h.  The out-neighbours
+of a₁ in G′ are X's merged departure (which cannot precede dep ρ, since dep ρ ≺ arr σ₂ ≺ dep σ₂) and
+the next arrival at lock(g), which is by partner(g).  Any X-event on a path from a₁ to dep ρ would
+create a cycle with the lock order σ₁ < ρ < σ₂.  So a path a₁ ⇝ dep ρ runs through non-X tokens only,
+i.e. along Γ − X from partner(g) to partner(h).  With the two in different components there is no
+path, ρ can be preponed, and the run was not shortest.  ∎
+
+**Theorem (block reduction, proved).**  Let L(I) be the maximum shortest-run length of an MX
+instance I over start and goal configurations.  Then
+    L(I) ≤ (M + 1) · Σ_B L(I_B),
+where B ranges over the blocks of Γ, and I_B is the instance on B's tokens in which each cut vertex
+X is restricted to its states whose partners lie on B's side.  **Hence MX has polynomial
+shortest runs iff 2-connected MX does.**
+*Proof.*  For a cut vertex X the components of Γ − X correspond one-to-one to the blocks containing X
+(two blocks through X in the same component would lie on a common cycle).  Label each state of X by
+the block of its lock.  A *crossing* is a move of X between differently labelled states (or out of an
+untwinned state).  By the separating-arc lemma each crossing enters a state that X never visits
+again, so there are at most |S_X| crossings per token and at most M overall.  Between consecutive
+crossings (a *phase*) every cut vertex uses the locks of a single block, so the blocks use pairwise
+disjoint lock sets and evolve independently.  In particular each block's sub-run within a phase is a
+shortest run of I_B between its phase-start and phase-end configurations, since a shorter one could
+be swapped in without touching the other blocks.  ∎
+* Consequences: every cactus-shaped structure reduces to rings (cycle blocks) and two-token blocks.
+  This includes all doubler chains of §32–§34, mutual tops whose sides are separate, and the twisted
+  chains.  The fully twisted chains are not shortest; this is now proved via cut vertices (the
+  experiments' first deletions were exactly separating-arc deletions of the top doubler).
+* The open core is **2-connected token graphs** (ladders, merged mutual tops, …).
+
+**Generalised window–prepone lemma: the acyclicity argument has a gap (do not use as stated).**
+The idea: delete a window (cut C → later return) for every z ∈ K, and prepone the kept partner stays
+at twin(h_z) before z's last arrival a_z, assuming a_z is maximal in C.  The flawed step: in G′ the
+lock order is recomputed among kept stays, so a_z also points to the *next kept* arrival x_z at the
+lock it released, i.e. the post-window arrival of the partner v of g_z.  A path x_z ⇝ dep ρ (through
+v's post-window moves, H, a bridge, L) closes a cycle whenever v's window ends before z's.  The
+chain d_{z₁} ≺ d_{z₂} ≺ … only covers the token-order successor.  A correct version needs the
+windows of the partners v to last until z's return (or another argument).  `xanchor.py` checks
+acyclicity exactly (topological sort plus replay), so its verdicts are not affected.
+* Intended use: bridges parked in lobes without the slot lemma, provided they have *just arrived*
+  at the cut.  `xanchor.py` implements the construction literally.
+* **Why it does not finish FE-MX.**  The anchor argument needs a cut at which every H-token that is
+  off H sits in a lobe it has just entered (condition (i)).  In nearly sequential traces at most one
+  token can be "just arrived" at any cut.  With two mutually exclusive top bridges (X.p ~ X′.¬p),
+  one of them is always in a lobe, and its arrival is never maximal when the other is on P.
+  `xanchor_test.py` on the K = 3 twisted chain: no cut satisfies the conditions
+  (all 130 cuts → `needs-cover`).  The twisted chain is still killed, but through the
+  separating-arc lemma, since its mutual top has separate sides.
+* So the remaining obstruction is precisely: **2-connected token graphs with sequential,
+  mutually exclusive bridges.**  Ladders and merged mutual tops collapse in every experiment
+  (`ladder.py`, `ladmx.py`: K = 3: 130 → 6–13; K = 4: 274 → 10).
+
+**State after §35 (2026-10-30).**
+* *Proved (paper):* postponement lemma; separating-arc lemma; **block reduction** (MX polynomial ⇔
+  2-connected MX polynomial, with L(I) ≤ (M+1)·Σ_B L(I_B)).  All cactus-type doubling structures
+  (doubler chains, rings glued at doublers, mutual tops with separate sides) are therefore not a
+  source of long shortest runs.  This settles every structure from §32–§34 except the 2-connected
+  ones.
+* *Corrected:* single-token LM is false (geared closed pairs; K-minimality is the right notion).  The
+  generalised window–prepone lemma has a gap in its acyclicity argument.
+* *Open core:* 2-connected token graphs whose doublers are mutually exclusive and sequential, e.g.
+  the merged mutual-top ladder.  There:
+  * Single-lap support counting is **exactly tight**.  Each top lap needs one P-pass of a level-1
+    doubler inside overlapping (A)/(B) windows, and each level-1 doubler passes P exactly once per
+    period.
+  * Restricted postponement fails.
+  * Full rescheduling still deletes six top laps at once (`ladmx.py`, `lmx3_1`: first step X0 −12).
+    So a proof has to use simultaneous re-ordering at several locks.  A plausible form is a
+    phase-shift-with-absorption lemma: the delayed lower region catches up because its interface
+    tokens are periodic, and the slack sits at the anchors.  This is not proved.
+* *Not touched:* lifting any of this from MX to the full token game (shared tracks, splits).  The
+  Lean open hypothesis `ChoiceBound` is unchanged.
+
+**Lean (2026-10-30): `MXSep.lean`** (commits edd214c, 8f7626c; standard axioms).
+* `sep_shortcut` / `sep_no_return`: the separating-arc lemma, with a much simpler proof than the
+  trace argument.  Delete X's lap and move the separated component's moves of the interval in
+  front of X's arrival.  Run = prefix · S-moves · X's move · other moves · suffix (`filter_run`,
+  `reach_trans`, `nMoves_partition`).
+* **`two_block_shortcut` / `two_block_blocked`**: the same construction with *any* split of the
+  other tokens into S and the rest.  It needs only two position conditions:
+  * (C1) no S-move of the interval enters the twin of a time-a₁ state of a non-S token (X counts,
+    sitting on g);
+  * (C2) no other move enters the twin of a time-(r+1) state of an S-token, or twin(h).
+  No graph separation, twin symmetry or ownership assumption is needed.  For a given lap, a feasible
+  S exists iff the closure of {tokens entering twin h} under the implications
+  "i ∈ S ⇒ j ∈ S if (C1)/(C2) fails for i ∈ S, j ∉ S" avoids the tokens entering twin g.  So
+  feasibility is a polynomial closure check.
+
+**Two-block minimality: experiments** (scratchpad copies in `ro/sec34/`: `twoblock.py`,
+`twoblock_test.py`, `twoblock_rand.py`, `tbadv.py`).
+* Reducing long runs with two-block shortcuts only:
+  * twisted chain 130 → 46;
+  * ladder K = 2, 3, 4: 66 → 34, 146 → 48, 306 → 62;
+  * merged mutual-top ladder 58 → 34, 130 → 48.
+  The leftovers are linear in K (+14 per level), with at most 2 visits per (token, state).
+* Random FE/cycle instances (k ≤ 7), random 400–800-move runs: reduced to ≤ 28 moves (mean 11 vs
+  mean shortest 7.6), at most 3 visits per state.
+* **But single-token two-block minimality is not enough.**  The adversarial search (`tbadv.py`)
+  found three cycle tokens geared 1:1:1 (k = 3, m = 3) with a periodic run of 240 moves that has no
+  two-block shortcut: the global configuration repeats every 8 moves.  Multi-token deletions are
+  required, at least closed-configuration repeats (K-parking).  Search with two-block + K-parking
+  shortcuts is running.
+* With the fast reduction (two-block shortcuts plus deleting the segment between two equal global
+  configurations), the adversarial search (`tbadv.py`, 4 runs × 4000 iterations, k ≤ 6, m ≤ 5,
+  random digraphs) never produced a reduced run with more than **3 visits per (token, state)**.
+  Reduced lengths were ≤ 21.
+
+**Multi-token two-block shortcut (MTB; `mtb.py`, validity checked by replay).**  Take an interval of
+moves [t₁, t₂) and a token set K.  Each z ∈ K is either
+* *parked*: same state at t₁ and t₂, all its interval moves deleted; or
+* *arrival*: its first interval move g_z → h_z is kept, it is on h_z at t₂, its other interval moves
+  are deleted.
+The other tokens are split into S and R.  New order: S-moves of the interval (K on its t₁ states),
+then the K-arrivals in original order, then the R-moves (K on its t₂ states).  The conditions are
+the pairwise position conditions of the two-block lemma plus:
+* nobody enters the twin of a parked state;
+* entering twin(g_z) forces R, entering twin(h_z) forces S.
+* With K = the top pair, MTB finds shortcuts where nothing single-token did:
+  * twisted chain (mutual top LX, RX): 130 → 122;
+  * **merged mutual-top ladder** (X0, Y0; 2-connected, sequential, no closed-configuration repeat):
+    130 → 122;
+  * ladder: 146 → 140.
+* So the 2-connected sequential core is reachable by a *sound, local, position-based* rescheduling.
+  Arrival-type tokens play the role of the "just arrived" bridges, and the block order replaces the
+  flawed prepone acyclicity argument.
+* Interpretation: a two-block chain u → … → v (closure from the tokens entering twin h to those
+  entering twin g) is the position-based form of the support path (A) of §34.  X's arrival at h frees
+  g; v enters twin(g); a chain of "must move before" relations leads to u's entry into twin(h), which
+  forces X off h.  So two-block minimality says every lap is forced by such a dependency chain
+  through the rest of the system inside the lap.
+* **Open:** show that long runs always admit an MTB shortcut, e.g. with K = the high-count region
+  (§33) and an interval of one period.  Feasibility of the S/R split is a closure problem in the
+  low region (forced-in lobe partners of arriving bridges against forced-out lobe partners of
+  bridges leaving lobes).
+
+## 36. Plan (2026-10-30) and top-region evidence
+
+**Evidence for a top-region lemma.**  `mtbH2.py`: reduce long runs using *only* MTB shortcuts whose
+K is a twin-connected component of the tokens with maximal visit count ≥ θ (all θ tried).
+* twisted chain 130 → 83, stuck at max count R* = 3;
+* merged mutual-top ladder 130 → 42, stuck at R* = 2;
+* `mtbH_rand.py`: 80 random instances (k ≤ 5, random digraphs, 120-move random runs) all get
+  stuck at R* ≤ 3 (64 of them at R* = 1).
+Earlier sessions saw shortest runs with 4 visits per state, so the constant is at least 4.
+Conjecture TOP: **if some (token, state) is visited more than c times, a top-region MTB shortcut
+exists.**  This would give shortest MX runs of length O(M), and polynomial would already suffice.
+
+**Plan.**
+1. Formalise MTB (multi-token two-block shortcut) in Lean as the general sound shortcut.
+2. Formalise the block reduction: the interaction-free split of a segment into blocks, plus the
+   crossing bound from `sep_no_return`.
+3. Core: prove a top-region lemma, i.e. a polynomial bound on R* via anchor + Lipschitz in the high
+   region, using MTB arrival tokens instead of the slot lemma.  Formalise.
+4. Combine with Theorem F (choice changes) to discharge `ChoiceBound` for MX-type tasks.  Then
+   address the TG lift.
+
+**Lean status after §36 (2026-10-30).**  All with the standard axioms only:
+* `MXMTB.lean` (commits 52e6eb4 and 3150849): `mtb_shortcut`/`mtb_blocked`, and
+  **`active_path`**.  For a lap of X at h, entered from g, the owners of twin(h) and twin(g)
+  are joined in the token graph by a path that avoids X and uses only tokens that move during the
+  lap (single-lap support).
+* `MXBlock.lean` (e317ff7): the block reduction (`block_bound`).  Since 06ceb51 there is also
+  `block_bound_run`, in which the region questions only have to be answered from configurations
+  that occur in the run.
+* `MXSmall.lean` (034dd34, 06ceb51): see §37.
+
+## 37. Small blocks, rings and pseudoforests are polynomial; the start-option count (2026-10-30)
+
+**Theorem (two-state regions; Lean `regReach_two`, `block_bound_two`).**  Suppose every token
+owns at most two states in each block.  Then every cheapest run from a conflict-free configuration
+has at most m + (m + 1)·q·k moves, where q is the number of blocks.
+*Proof.*  By the block reduction it suffices to answer each region question from a conflict-free
+configuration c.  Let c′ be the target.  A region run from c to c′ moves each token only between
+its at most two region states.  For a token i with c i ≠ c′ i, these two states are exactly c i
+and c′ i.  Project the run: freeze every token with c j = c′ j, and keep the moves of the other
+tokens.  This is the coordinatewise majority maj(c, u, c′).  The projected run is still a run:
+* moving token i enters c i or c′ i;
+* a frozen token j sits on c j = c′ j;
+* c and c′ are conflict-free.
+So the projected run's first effective move, a differing token y going to c′ y, can be made first.
+Induction on the number of differing tokens then gives a run with one move per differing token.
+This is the bijunctive argument of Gopalan–Kolaitis–Maneva–Papadimitriou (2-CNF reconfiguration,
+distance = Hamming distance).  ∎
+* Rings make this concrete.  Take tokens T₀ … T_{n−1} on a cycle, with lock j between T_j's state
+  r_j and T_{j+1}'s state l_{j+1}.  A configuration is a cyclic word over {l, r} with no factor
+  "r l", so it is constant, and a full ring is frozen.  If some token is outside the ring, every
+  path segment has configurations l^a r^b, and a move shifts a by one.
+
+**Theorem (small blocks; Lean `reachIn_short`, `regReach_prod`, `block_bound_prod`,
+`block_bound_mixed`).**  A region run from c only visits configurations in which every token sits
+on c's state or on one of its region states.  So a region question has an answer with at most
+∏_i (n_{r,i} + 1) moves (pigeonhole, no repeated configuration).  Blocks with at most b tokens
+therefore contribute at most (m + 1)^b each, and polynomially many such blocks give polynomial
+runs.  Mixed form: two-state blocks contribute k, the others their product.
+
+**Corollaries (paper; the graph-theoretic instantiation of `Separated` by the block-cut tree is
+not formalised, see `MXBlock.lean`'s docstring).**
+1. **Pseudoforest token graphs.**  If every component of the token graph Γ (multigraph,
+   self-twins removed, which is harmless because a token never blocks itself) has no more locks
+   than tokens, then its blocks are bridges and at most one cycle per component (a pair of
+   parallel locks is a 2-cycle).  Every token owns at most two states per block, so cheapest runs
+   have at most m + (m + 1)·m·k moves.
+2. **Theorem C instances are polynomial; this closes the §5 route to hardness.**  Under the
+   hypotheses of Theorem C (|A ∩ K| = |G ∩ K| ≤ 1, and every variable empty in A has its
+   s_I-literal in a goal-free component), every crossing variable is occupied in A by one of its
+   two tokens.  Its s_I-literal lies in a component that holds a token, so it cannot be empty in A.
+   Each token occupies one variable, so per component #crossings ≤ #tokens and Γ is a pseudoforest.
+   Hence TX on such private-track instances has shortest runs O(m²k).  **The corollary of §5
+   ("STRIPS-1-1 with partial goals is PSPACE-hard if TX is hard on private-track instances")
+   cannot be used**: under Theorem C's hypotheses those instances are polynomial.
+3. **Stars (§12) are polynomial.**  If the s_I side of every crossing lies on one central token Z,
+   every block is {Z, leaf}: two tokens with any number of parallel locks.  `block_bound_prod`
+   gives at most m + (m + 1)·q·(m + 1)² moves.  This settles §12's "cleanest open subcase".
+4. **Unique start options give pseudoforests.**  Let d_t be the number of s_I-states of token t
+   among its twinned states.  Each lock has exactly one s_I side, so Σ_{t ∈ C} d_t = #locks(C) for
+   every component C.  Hence Σ_{t∈C} (d_t − 1) = (cyclomatic number of C) − 1: **every independent
+   cycle of the token graph beyond the first gives some token an extra start option.**  With one
+   start option per token, Γ is a pseudoforest, so by 1 the runs are polynomial.  So every long
+   private-track instance needs tokens with several start options, and as many of them as Γ has
+   independent cycles.
+   * Sanity check (scratchpad `goodbad.py`, `gbrun.py`; BFS shortest runs with start options):
+     random instances have walks of the form G B* (G B*) (G = s_I side), with at most one return to
+     a good state.  But annealed long runs (`mx 5 4`, lengths 36–46) have cycle tokens that pass
+     good and bad states alternately 3–4 times.  So there is no simple good/bad normal form.
+   * Exact consequence of the free start (paper, trivial): in a shortest run over all starts, no
+     configuration after time 0 has all tokens on s_I-states.  More strongly, no co-reachable point
+     of the progress grid other than 0 is all-good.  A token first entering an s_I-state x at
+     time τ > 0 needs the partner to have entered twin(x) before τ; otherwise it could start on x.
+
+**Why doublers are never forced: soft versus rigid obstacles (paper, informal; explains §32–§36).**
+* In the progress grid of two tokens, obstacles are isolated points (w_t[i] ~ w_u[j]).  A barrier
+  for monotone paths is an 8-connected chain.  Steps (1,0) or (0,1) would need one state with two
+  twins, so **barriers are diagonal (slope ±1)**: this is §13's wall lemma.
+* A *finite* diagonal segment, for example a lobe twinned along a stretch of a lower token,
+  leaves a gap at each end.  The path can go around it, which means either token can make all its
+  passes first while the other waits outside the segment.  Only twin chains that close up around
+  both tokens' whole cycles give infinite walls, hence lockstep (Theorem E), and those are 1:1.
+* So the 2:1 coupling of a doubler is soft.  The doubler acts as a **valve**:
+  * sitting on P it lets the lower side run (P's twins are upper states);
+  * sitting in a lobe it lets the upper side run.
+  A chain of doublers can therefore be batched: let the bottom do its whole required progress
+  while every doubler sits on P.  Only O(1) valve switches per level are needed, so the work is
+  linear in the depth instead of 2^depth.  This is exactly what the rescheduled reductions of §34
+  do (130 → 42, 274 → 35).
+* A forced exponential run would need, at every level, that neither valve position is harmless.
+  Then the two sides must be coupled by another path (2-connectivity).  Any rigid coupling along
+  that path is a wall, hence 1:1, which contradicts the ratio 2.  A soft coupling is itself a
+  valve.  This is the intuition behind Conjecture TOP and LM.  Turning "soft obstacles can always
+  be batched" into a proof needs a theory of barriers in the k-dimensional progress space
+  (unions of cylinders over 2D diagonal segments).  **This is the open core**, restated.
+
+**Freeze lemma and few branching tokens (Lean `MXFreeze.lean`, commit 9421f17).**
+* **Freeze lemma** (`freeze`).  Take a cheapest run from a conflict-free configuration and times
+  t₁ ≤ t₂.  Suppose every token whose states at t₁ and t₂ differ only enters those two states in
+  between.  Then every token that moves in between is in different states at t₁ and t₂: tokens
+  that come back are idle.  The proof replaces the stretch by its majority projection
+  maj(conf t₁, u, conf t₂), which freezes the agreeing tokens.  This is window deletion with a
+  common window, whose covering condition holds automatically when the differing tokens shuttle.
+  Contrapositive: **if a token returns to its state over [t₁, t₂] after moving, some token that
+  is displaced over [t₁, t₂] visits a third state in between.**  Also `move_changes`: no loops.
+* **Shuttle bound** (`shuttle_bound`).  Let every token outside F move only inside a set T i of at
+  most two states.  Then:
+  * the configuration of F never repeats across an F-move (`F_distinct`);
+  * between two moves of a shuttle there is an F-move (`shuttle_between`).
+  Hence a cheapest run has at most (k + 1)·(∏_{i∈F} (|T i| + 1) + 1) moves.
+* **`block_bound_few`.**  In the block reduction, a region contributes
+  (k + 1)·(∏_{i ∈ F_r} (n_{r,i} + 1) + 1), where F_r are the tokens with more than two states in
+  region r.  **So MX is polynomial unless some block contains unboundedly many tokens with three
+  or more states in it.**  Two-state tokens (the chain tokens of all doubling constructions) are
+  transparent.  A chain of them acts like a direct twin between its two end tokens, up to one
+  extra move per permission switch.
+* The core is therefore: 2-connected blocks in which unboundedly many tokens have at least three
+  states.  Cycle tokens (Theorem E) count among them, so even "many cycle tokens + two choice
+  tokens" is not covered by any proved statement (MX-1C covers one figure-eight).
+
+**State after §37.**
+* Proved and formalised: every instance whose blocks each contain boundedly many tokens with three
+  or more states in that block (`block_bound_few`).  This covers rings, bridges, blocks of bounded
+  size, the Theorem C setting and stars.  Two §5/§12 questions are settled: both are polynomial, so
+  neither gives hardness.
+* Open: 2-connected blocks with unboundedly many tokens of three or more states that are not all
+  cycle tokens (all-cycle blocks are covered by Theorem E on paper).  Examples are ladders and
+  merged mutual tops.  `ChoiceBound` is unchanged, and so is the lift to the token game.
+* Next steps:
+  1. Combine Theorem E (cycle tokens) with the freeze lemma, to cover blocks of cycle tokens plus
+     boundedly many choice tokens (MX-1C is the case of one choice token).
+  2. For the unbounded core, a barrier theory in the k-dimensional progress space.  It must show
+     that couplings across valves are soft, so batching is always possible; this is the valve
+     paragraph above made rigorous.  The freeze lemma with re-linearised cuts (any downsets
+     C₁ ⊆ C₂ of a cheapest run's trace) is the strongest local tool available.
+
+## 38. Dominating states and the top map; experiments on small-state tokens (2026-10-30)
+
+**Experiments (scratchpad `star3.c`, `forced.c`, `fshow.py`, `s3show.py`; saved in `ro/sec34/`).**
+Exact BFS with simulated annealing over twin matchings, digraphs and starts (fixed start, no start
+options).  "Forced moves" = the maximum over targets c and tokens t of the minimum, over all
+shortest runs to c, of t's number of moves (computed exactly by DP on the shortest-path DAG).
+* Undirected 3-state stars (leaf – centre – leaf): eccentricity exactly 4k for k = 4..9 (directed
+  sub-digraphs of the star), slightly less undirected.  Forced moves per token: **4**, for every
+  k = 4..9.  Every token moves exactly 4 times in the extremal runs (walks like 0 1 0 1 2).
+* Undirected path tokens: forced moves 4 / 5 / 7 for 3 / 4 / 5 states.  Undirected general
+  4-state graphs: 5.  No growth with k (k ≤ 6; the search weakens beyond that).  Mechanism of the
+  extremes: two path tokens twinned head-on must pass, and one retreats into its far end (a
+  "passing bay") and comes back.
+* Directed tokens (cycles allowed): 9 for 3 states, 11 for 4, 13 for 5 (k ≤ 6).
+* **Conjecture U**: in undirected MX a token is never forced to move more than O(its number of
+  states) times, so shortest runs are O(M).  Directed cycles (carousels) are where per-token counts
+  can grow with k (Lipschitz chains of Theorem E).
+
+**Counting: doubling needs both summing and fan-out.**  A token *sums* if one of its states is
+visited once per visit of two different lobes (choice).  It *fans out* if two different states lie
+on every lap (each copies the token's lap count to a different twin).
+* A star sums but has fan-out 1 (only the hub lies on every lap).
+* A cycle token fans out but does not sum.
+* A figure-eight with |P| ≥ 2 does both.
+Stars combined with cycle tokens can still double (cycle → two star leaves → star hub → next
+cycle …), so restricting token shapes alone does not remove the core.
+
+**Theorem (dominating states; Lean `MXDom.lean`, commit a1bfdd9).**  Give each token X a
+*dominating state* d X on every cycle of its digraph: the hub of a star, any state of a cycle, a
+shared-path state of a figure-eight, anything for an acyclic token.  Let the *top map* be
+f X = owner of twin(d X).  In a cheapest run:
+* every state of X is entered at most once more than d X (`nEnt_le_dom`): between two entries
+  into s, the walk must pass d X;
+* an untwinned d X is entered at most once (`nEnt_untwinned`, Return lemma);
+* X enters d X at most twice more than f X enters d(f X) (`nEnt_dom_step`, by twin alternation):
+  **counts can only grow towards the top**, by at most 2 per step.
+Hence (`nEnt_dom_le`, `dom_bound`): if a rank decreases along f outside a set Top, and Top's
+tokens enter their dominating states at most N times, the run has at most m·(N + 2R + 3) moves.
+**If the top map is acyclic and ends in untwinned dominating states, the run has at most
+m·(2R + 3) = O(m·k) moves.**
+* This is the first proved class that contains 2-connected blocks with unboundedly many branching
+  tokens.  For example, every ladder or doubling chain whose top token's shared path is untwinned
+  falls under it.  The block reduction is not needed, and nothing has to be bounded in size.
+* There is freedom in choosing d: a cycle token can take any state, a figure-eight any state of
+  P.  In a component of cycle tokens that has an untwinned state, choosing d along a BFS tree
+  towards it makes f acyclic.  This is Theorem E's Lipschitz bound with the anchor supplied by the
+  Return lemma.  Closed components (every state twinned) still need Theorem E's deletion anchor.
+* **The core in this language: cycles of the top map that no choice of dominating states
+  breaks.**  For the ladders and doubling chains of §32–§36, f leads level by level upwards
+  (lobe twins → chain token → upper shared path).  Its only cycle is the **mutual top**
+  X₀.p ~ Y₀.p, where both hubs are twinned with each other.  All other counts are at most the
+  mutual top's count plus 2·depth.
+* Upper bounds via f and demand equations (hub ≈ sum of lobes) are both consistent with
+  exponential counts at the top.  What remains is a dynamic (batching) argument for top-map
+  cycles: show that a mutual-exclusion pair of dominating states cannot be forced to alternate
+  more than polynomially often.
+
+**Roadmap.**  The full pathway to completing the proof (work packages WP0–WP6, milestones M1–M10,
+decision points and the hardness fallback) is in `PLAN.md` (2026-10-30).
+
+## 39. Executing PLAN.md: M1 (Lean), M2 (classification, checkpoint), M3 (decision) (2026-10-29)
+
+**M1 done (Lean, standard axioms, commits b4297f7, acec309).**
+* `MXCycle.lean`, **Theorem E in Lean.**  `Inst.CycleTok`; `anchor_cycles` (pure anchor lemma: a
+  nonempty set of cycle tokens whose time-`T₀` states have their twins owned in the set contains a
+  token that never re-enters its time-`T₀` state; derived from `anchor_of_closed` with `X` one token
+  of the set, whose visible states are all its states); `cycle_set_bound`, `cycle_closed_bound`
+  (anchor + Lipschitz); the twin graph `twinGraph` (Mathlib `SimpleGraph.fromRel`), components
+  `comp`, `comp_closed`, `comp_within` (diameter `< k`, via `Walk.toPath`); **`theoremE`**: if every
+  token is a cycle token, a cheapest run from a conflict-free configuration has `≤ m·(2k − 1)` moves;
+  **`dom_bound_cycles`**: `dom_bound` where the rank only has to decrease outside tokens whose
+  components consist of cycle tokens (`≤ m·(2k + 2R + 2)` moves).  Note: closure is only needed
+  for the *time-`T₀` states*, so a twin-closed component always has an anchor (untwinned states need
+  no separate case).
+* `Targets.lean` (WP0): `litEnt`, `length_eq_sum_litEnt`; the TG target **`CountBound V`** (some
+  shortest solution of every self-flip-free task enters every literal `≤ V m` times),
+  `choiceBound_of_countBound`, `plan_bound_of_countBound`; the final target **`SmallSolutions`**
+  and **`smallSolutions_of_countBound`** (`V m = (m + 2)^c` gives plans `≤ (n + 2)^(2c + 3)`);
+  `MX.PolyBound`, `MX.IsShortestFrom` (start sets), `MX.PolyBound.from`.  The single open Lean
+  statement can now be taken to be `CountBound` with polynomial `V` (equivalently `ChoiceBound`).
+
+**M2, WP3a: classification of top cycles (Lean `MXTopCycle.lean`).**
+* `nEnt_dom_path`, `nEnt_dom_cycle`: on a top cycle of length `r` all dominating-state counts are
+  within `2r` of each other, so bounding one token of the cycle bounds the cycle.
+* `twin_dom_private`: the dominating state of a top-cycle token is twinned with exactly one state
+  (of the next token).  So **everything hanging below a top cycle only sees its lobe states**.
+* Types: mutual top (`twin d X = d Y`, one lock); two-lock 2-cycle (`d X ~ s_Y`, `d Y ~ s_X`, both
+  lobe states); rings of length ≥ 3 have **only** dominating-to-lobe twins (`ring_lobe`;
+  dominating-to-dominating twins force a 2-cycle, correcting PLAN 3a).
+
+**M2, WP3b: checkpoint (`ro/sec39/hubforced.c`, `hubmax.c`, `showrun.py`).**  Every token has
+dominating state 0 (arcs between non-zero states only go upwards); the top cycle is fixed (mutual
+top `T0.0 ~ T1.0`, or the 3-ring `Ti.0 ~ T(i+1).1`); other twins, arcs and starts are annealed;
+objective = max over targets of the minimum (resp. maximum) over all shortest runs of a top token's
+hub entries; exact BFS + DP; 60 s (45 s) per point, 4 jobs.
+
+| setting | k = 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|
+| mutual top, directed, S = 4, min | 3 | 3 | 3 | 3 | 2 | 2 |
+| mutual top, undirected stars, S = 4, min | 2 | 2 | 2 | 2 | 2 | 2 |
+| 3-ring, directed, S = 4, min | – | 3 | 3 | 2 | 2 | 2 |
+| mutual top, directed, S = 5, min | 4 | 3 | 3 | 2 | 2 | – |
+| mutual top, directed, S = 4, **max over cheapest runs** | 3 | 3 | – | – | – | – |
+| mutual top, directed, S = 5, max | 3 | 3 | – | – | – | – |
+
+(The decrease for large k is the annealer weakening: 10⁵ instead of 10⁷ evaluations.)  The extremal
+instances (e.g. `A.txt` k = 6: `T0.1 ~ T1.3`, `T0.2 ~ T1.2`) get their alternations from locks
+*inside* the top pair, i.e. from a bounded block, not from the lower region.  **Outcome A**: the
+top cycle's hub entries look bounded by a small constant, even over *all* cheapest runs.
+
+**M3 decision: route R2 first (D2).**  But see the next item: R2 cannot be replaced by a better
+anchor.
+
+**`anchor_vis` (Lean, `MXTopCycle.lean`): the anchor lemma for any number of choice tokens.**
+If every twin `s'` of a time-`T₀` state of a token of `K` (owned by another token `u`) is owned in
+`K` and *visible* (whenever `u` re-enters its time-`T₀` state at `t₂`, it entered `s'` in
+`[T₀, t₂)`), some token of `K` never re-enters its time-`T₀` state.  The proof needs neither
+conflict-freeness nor cycle tokens; it subsumes `anchor_of_closed` and `anchor_cycles`.
+`enters_dom_before_return`: a token returning to a non-dominating state passes its dominating state.
+* Consequence for orbits (paper).  Start the orbit at `X` on its hub `x` at `T₀`: `X → Y` (visible,
+  since `Y` sits in a lobe and every return passes `y`) `→ owner(twin m) → …`.  Visibility is
+  automatic as long as the orbit *descends* (a token on a lobe state `ℓ` → the token whose
+  dominating state is `twin ℓ`), and also for cycle tokens.  It fails exactly where the orbit
+  *ascends* (a token on its dominating state → a lobe state of its parent, which must lie on the
+  parent's next lap) or goes sideways through lobe–lobe twins.
+* Frozen tokens (in their final stay) are trivial anchors.  At every cut of the deletion-free
+  twisted chains of §34 the descending orbit ends in such frozen bottom tokens, so **no cut choice
+  for `anchor_vis` alone can bound the top**.  This is §34's obstruction again: the top-cycle anchor
+  needs a rescheduling step (R2).  `anchor_vis` is the deletion half of that argument.
+* **Refinement (Lean):** `anchor_vis` only needs to cover twin owners that *enter* the twin after
+  `T₀`.  Owners that never enter it again, e.g. tokens sitting still, may stay outside `K`.  Without
+  this, any token that sits still is a trivial anchor and the lemma says nothing.
+
+**Mutual top over cycle tokens: what `anchor_vis` gives (paper, 2026-10-29).**  Setting MT-C:
+`X`, `Y` with dominating states `x ~ y`, every other token a cycle token.  Take an `X`-hub entry
+`T₀` (`X` at `x`, `Y` at a lobe state `m`) and the **orbit** `X → Y → z₁ → … → z_j`, where `z_{i+1}`
+owns the twin of `z_i`'s time-`T₀` state and enters it again later.  Put `K` = orbit.
+* Visibility is automatic on every link into a cycle token, and on the link `X → Y` (`y` dominates,
+  `enters_dom_before_return`).  It can fail only on a link that **closes the orbit** back into `X`
+  (the twin `ℓ` is a lobe state not on `X`'s next lap) or into `Y` (not on `Y`'s way back to `m`).
+* *Good `T₀`* (the orbit ends without closing): some orbit token never returns.  In every case `Y`
+  enters `m` at most `2j + 3 ≤ 2k + 1` times after `T₀`.  If the anchor is `X`, there are no more
+  hub entries.  If it is `Y`, there are no more entries into `m`.  If it is `z_i`, apply Lipschitz
+  up the orbit, since consecutive orbit tokens are twin-adjacent.  Between two good hub entries
+  with `Y` on the same `m`, `Y` re-enters `m`.  Hence **good hub entries number at most
+  `|S_Y|·(2k + 2)`**.
+* *Bad `T₀`*: the orbit `Y → z₁ → … → z_j → X` (or `→ Y`) is a cycle of the token graph through
+  the top.  This is exactly the 2-connected case.  Extending `X`'s window to the lap that passes
+  `ℓ` turns the covering conditions into the staggered-window system of §34, which is solvable iff
+  the twist is 0.  So the bad case is the twisted-ring obstruction, and it needs the rescheduling
+  step: here the marked-graph realisability of Theorem E is the natural candidate, since all orbit
+  tokens except `X`, `Y` are cycle tokens.
+
+**M4 / WP2: dominating sets (Lean `MXDomSet.lean`, commit e551d79).**
+* `nEnt_le_domset`: with a feedback vertex set `D X` (certified by a rank increasing along arcs
+  avoiding it), every state of `X` is entered at most once more than `D X` in total.
+* `cnt_le_sum` (the top relation): `cnt X ≤ ∑_{d ∈ D X} (cnt (owner twin d) + 2)`.
+  `cnt_le_pow`: if a rank decreases along the top relation outside `Top` (its SCCs), then
+  `cnt X ≤ (N + 2)·(Δ + 1)^(r X + 1)`.  Every instance fits: `D X` = all states always works, but
+  then the top relation is the whole token graph.  Small `D X` (minimum feedback vertex sets) is
+  what makes the reduction informative.
+* **Outcome (as anticipated by PLAN option (a)):** counts reduce to the SCC counts plus *path
+  sums*.  This is polynomial for `Δ = 1` (`MXDom.lean`) or for logarithmic depth.  For `Δ ≥ 2`
+  along long paths the bound doubles per level, and nothing in the counting excludes this.
+  Doubling by fan-in is the same soft/valve phenomenon as doubling by figure-eights: a token
+  alternating between two disjoint cycles `C₁ ∋ d₁`, `C₂ ∋ d₂` can always sit in `C₁ \ {d₁}`,
+  away from both `d₁` and `d₂`, unless dense demands squeeze it.  **So WP3's argument (batching)
+  must also cover fan-in sums, not only top-map cycles.**  WP2 is closed as a Lean reduction; its
+  polynomiality is part of the core.
+
+**MT-C rate structure (paper, for the record).**  With `X`, `Y` flowers (disjoint lobes) and all
+other tokens cycle tokens:
+* every lobe `λ` attached (by a twin) to a cycle-token component `B` has `n_λ = R_B ± O(k)`;
+* lobes are connected through components and internal `X`–`Y` locks into *parts* with a common
+  rate;
+* hub alternation forces `∑ (a_i − b_i) R_i = O(1)`, where `a_i`, `b_i` count `X`- and `Y`-lobes in
+  part `i`.
+Deleting one revolution of a set of parts is a T-invariant iff it is balanced at the hubs.  For
+marked graphs (Theorem E) such a subtraction is always realisable.  With the choice tokens `X`,
+`Y` the net composes state machines with mutexes and is not free-choice, so realisability is
+exactly the open point.  It is the cleanest form of the rescheduling question: **is every balanced
+revolution vector that fits under the run's counts realisable after rescheduling?**
+
+**Theorem C′ in Lean (`PrivateTrack.lean`, commit b1d1996; part of M7).**  `Task.PrivateTrack` (no
+weak component of the literal graph has two goal literals).  `no_split`; `ccount_conf_goal` /
+`ccount_conf_free` (one token per goal component at all times, none elsewhere); the MX encoding
+`mxInst` (tokens = goal literals via `Finset.equivFin`, states = literals via
+`Fintype.equivFin`, twins `l ~ ¬l`, arcs of the literal graph; literals of goal-free components
+are owned by an arbitrary token and never occupied); `mx_isRun`, `tg_of_mx`;
+**`mx_isShortestFrom`**: a shortest TG solution is a cheapest MX run over the start sets
+`mxStart` (initially true literals of the component); **`private_track_plan`**: `MX.PolyBound q`
+⇒ every solvable private-track task has a plan of length `≤ q (2n) |G|`.  Self-flips need no
+special treatment, since they are moves onto a self-twin, which MX ignores.  To apply structural MX theorems such as
+`theoremE` at STRIPS level, the never-occupied literals of goal-free components must be excluded:
+either remove their arcs from `mxInst.edge`, or state the MX theorems for the occupiable states
+`St` (as `anchor_of_closed` already does).
+
+**Flower tops over cycle tokens: good cuts exist when parts are simple (paper).**  MT-C with `X`, `Y`
+*flowers* (lobes pairwise disjoint apart from the hub).  The *parts* are the classes of lobes
+joined through cycle-token components.  Assume every part contains at most one lobe of `X` and at
+most one lobe of `Y`.
+* At an `X`-hub entry `T₀` where `X`'s next lap and `Y`'s current lap lie in the same part `P`, every
+  link of the orbit is visible.  Links into `Y` at states of its lobe are always visible for
+  flowers: `Y` passes every state of its lobe before re-entering `m`.  Links into `X` are visible
+  because `X`'s next lap is `P`'s `X`-lobe.  So `anchor_vis` applies, and with orbit Lipschitz
+  `P`'s laps after `T₀` number `O(k)`.
+* If no such `T₀` ever occurs for `P`, `X`'s `P`-laps and `Y`'s `P`-laps are never zipper-adjacent.
+  Within a part both rates agree up to `O(k)` (Lipschitz through the component), so this is only
+  possible when the part has a lobe of just one top token.  Then the symmetric cut (an `X`-hub entry
+  inside a `Y`-lap of the other part) bounds the other side, and alternation bounds this one.
+* So in this class all laps are `O(r·k)` (`r` = number of parts), and by Theorem F the runs are
+  polynomial.  The assumption excluded exactly the case of two lobes of one top token in one part.
+  That is summing inside a part, i.e. the doubling core.  **The remaining core is therefore:
+  parts that contain two lobes of the same top token (or a fan-in token, WP2).**
+
+**WP5a–b in Lean: the token-game counting route (commits a903922, 4309a9a).**
+* `TGCount.lean`: **`litEnt_le_neg`**: in a shortest TG solution a literal is entered at most once
+  more than its twin, over the *whole* solution (convoy lemma `alternation`; no phase split needed).
+* `TGDom.lean`: `DomLit T l d ρ` (a rank increases along every arc of `l`'s SCC that avoids `d`).
+  **`name_enters_dom`**: between two entries of one token *name* (refreshing convention,
+  `tokPos_walk`) into `l`, the name enters `d`.  **`litEnt_le_dom`**: summing over the
+  `≤ 2n + 1` names, `V(l) ≤ V(d) + 2n + 1`.  **`litEnt_dom_step`**: `V(d) ≤ V(dom ¬d) + 2n + 2`,
+  the literal top map.  **`litEnt_le_top`, `length_le_top`**: if a rank decreases along
+  `d ↦ dom(¬d)` outside `Top`, then a shortest solution has `≤ 2n·(N + (2n + 2)·R)` steps.
+* **So the token-game target `CountBound` now reduces in Lean, exactly as MX does, to two things.**
+  (i) The counts on cycles of the literal top map (top cycles at literal level).  (ii) SCCs of the
+  literal graph without a single dominating literal: they need dominating *sets*, i.e. path sums
+  (`MXDomSet` has the MX version).  A new phenomenon in TG is the *self-top*: if `d` and `¬d` lie
+  in one SCC dominated by `d`, the top map has a fixed point.  These are carousel structures
+  (several tokens on one SCC), where Theorem I′ and the convoy lemma give marked-graph bounds per
+  segment.
+
+**TG freeze lemma (Lean `TGFreeze.lean`, commit f4a83ad).**  Stated on literals, so no names are
+needed.  Let `D` be the literals occupied at exactly one of the times `t₁ ≤ t₂`, and let no step in
+between be a split or cross between `D` and its complement.  Then every step in between starts in
+`D` (`freeze_tg`).  Proof: the sequence `A ∪ (conf u ∩ D)` with `A = conf t₁ ∩ conf t₂` turns moves
+inside `D` into moves and steps outside `D` into stutters.  The consistency of `conf t₁` and
+`conf t₂` keeps frozen literals off the variables of `D`-moves.
+* The M8 "TG adversary checkpoint" was not run (theory-first rule).  Known data already shows
+  *linear* literal counts in TG: the engine family has `C₂ˡ = 52…112` and quadratic length.  So the
+  checkpoint cannot be decisive between polynomial and super-polynomial; only growth faster than in
+  MX would matter.
+
+**Refined M5 strategy: the rigid/soft dichotomy (paper, 2026-10-29).**  The flower-top analysis
+splits every long stretch into two kinds, matching §37's "soft versus rigid obstacles".
+* *Rigid.*  Take a part with two lobes `λ₁, λ₂` of a top flower `X`, attached to one cycle token
+  `u` (`u₁ ~ ℓ₁ ∈ λ₁`, `u₂ ~ ℓ₂ ∈ λ₂`).  Strict alternation at both locks, together with `u`
+  passing `u₁` and `u₂` alternately, forces `X`'s laps to alternate `λ₁ λ₂ λ₁ λ₂ …` up to `O(k)`
+  defects (Lipschitz inside the component).  So rigid couplings make lobe patterns *periodic*.  A
+  periodic regime of a closed set of tokens, rolled up over one period, is a marked graph.  Its
+  token circuits are the period walks, which may visit a state several times, e.g. `x` twice for
+  `λ₁λ₂`.  Its turn circuits follow the periodic alternation at each lock.  Two full periods
+  contradict minimality by `MarkedGraph.fires_delFirst` / `exists_not_mem_of_shortest`, exactly as
+  in Theorem E.  This is a rescheduling argument, so it also kills twisted regimes.
+* *Soft.*  If a lobe choice is not forced, i.e. the pattern has free alternatives, there is a good
+  cut.  The next lap's lobe can be the one the orbit closes into, so `anchor_vis` applies and
+  bounds the part after the cut.
+* **Conjecture (dichotomy):** in a long cheapest run, every top region contains either two full
+  periods of a periodic regime or a good cut, within polynomially many top laps.  Both halves have
+  Lean tools: the deletion half is `anchor_vis`; the rescheduling half is `MarkedGraph.lean`,
+  already used for TG cycle segments in `Segment.lean`/`SegmentBound.lean`.  Missing in Lean: the
+  marked graph of a *periodic regime with repeated states*, which generalises `Segment.lean`'s
+  simple cycles to period walks.
+* The twisted doubling chains of §34 (deletion-minimal but not shortest) are periodic regimes.
+  They have only one bottom period, though, and the top's `2^K` laps lie inside it.  So the
+  dichotomy has to be applied to the *top region alone* (closed at a cut).  Its period is one top
+  lap pair, and the region below acts as a time-varying environment.  Making "closed at a cut"
+  precise for a sub-region is the remaining gap: the environment is not periodic.
+
+**WP2 at literal level and the final assembly (Lean `TGDomSet.lean`, commits bc9751e and the next).**
+`DomLitSet`, `name_enters_domset`, `litEnt_le_domset` (`V(l) ≤ ∑_{d∈D} V(d) + 2n + 1`),
+`litEnt_domset_step` (literal top relation `x ↦ D(¬x)`), `litEnt_le_pow`
+(`V(x) ≤ (N + 2n + 2)(Δ + 1)^(r x)`).  **`TopBound c`** and **`smallSolutions_of_topBound`**: the
+whole remaining problem is now one Lean hypothesis.  For every self-flip-free task, some shortest
+solution must have dominating sets, a top set `Top` (the SCCs of the literal top relation, entered
+`≤ N` times) and a rank outside it, whose path sums are `≤ (m + 2)^c`.  `TopBound` implies
+`CountBound`, `ChoiceBound` and `SmallSolutions`.  Mathematically, `TopBound` asks for exactly the two
+core items of this section: polynomial counts on top cycles, and polynomial path sums despite
+fan-in (doubling by dominating sets with `Δ ≥ 2`).
+
+**New polynomial classes of STRIPS-1-1, fully formal (commits 3bad4f4 and the next).**
+* **`private_cycle_plan`** (`PrivateCycle.lean`): a solvable private-track task whose goal
+  components are simple directed cycles (`GoalCycles`) has a plan of length `≤ 2n·(2|G| − 1)`.  This
+  is §19's literal-graph form of Theorem E, now proved end to end: Theorem C′ (`mx_isShortestFrom`)
+  plus Theorem E on live states (`MXCycleSt.lean`, `theoremE_live'`).  The literals of goal-free
+  components are dead states; `mxInst` now keeps only arcs that start in goal components.
+* **`plan_bound_acyclic_top`** (`TGDom.lean`): *any* solvable task whose literal top map
+  `d ↦ dom(¬d)` is acyclic for some choice of dominating literals has a plan of length
+  `≤ 2n·(2n + 2)·R` (`R` ≤ number of literals).  Shared tracks and self-flips are allowed.  The
+  previous proved classes (bounded choice changes, K1–K3, no-twin-entry) were all phrased via
+  Theorem K.  This is the first class proved by the counting route.
+
+**Corollary K4, a new polynomial class (Lean `PolyK4.lean`, commit e600ec9).**  `K4 T`: every
+literal has at most one successor inside its own SCC of the literal graph; arcs leaving the SCC are
+unrestricted, and twins are unrestricted.  It contains K1 and carousels on simple cycles with exits.
+* Potential `reachPot x` = number of literals reachable from `x`.  It is non-increasing along every
+  arc and strictly decreasing along an *exit* (an arc whose head cannot reach back).  Splits add
+  `≤ 2n`, so a shortest solution makes `≤ 4n²` exit moves (`exitDeps_total`; same accounting as K3).
+* A choice change at `l` goes to a different successor than the previous move out of `l`.  Under K4
+  at most one of the two stays in the SCC, so the change or the previous move is an exit.  Both
+  charging maps are injective; injectivity uses `exitAt_latest`, i.e. the previous move is the
+  *latest* move out of `l`.  Hence `choiceChanges ≤ 8n²` and `plan_bound_K4`.
+* **Consequence for the core.**  By Theorem K, unbounded choice changes need *internal branching*:
+  literals with two successors inside their own SCC, alternated many times.  This is the literal
+  form of the figure-eight/doubler, and K4 is exactly the class without it.  Combined with
+  `TopBound`, the core is: internal branching on top cycles of the literal top relation.
+* **Corollary K5 (Lean, same file):** if a literal has two different successors inside its own SCC,
+  its twin lies on no cycle.  This contains K3 and K4.  Changes that involve an exit are charged as
+  in K4, changes between two internal successors to the convoy witness out of the acyclic twin as
+  in K3.  Hence `choiceChanges ≤ 12n²` and `plan_bound_K5`.  **The core is therefore internal
+  branching at a literal whose twin lies on a cycle**, i.e. both a two-way choice inside an SCC and
+  a twin that can circulate.  This is the literal-level mutual-top/doubler pattern.
+
+**State after §39 (2026-10-29).**
+* *Lean, new this session (all standard axioms):* `MXCycle` (Theorem E), `Targets` (`CountBound`,
+  `SmallSolutions`, `MX.PolyBound`), `MXTopCycle` (classification, `anchor_vis`), `MXDomSet`,
+  `PrivateTrack` (Theorem C′), `TGCount`, `TGDom`, `TGFreeze`, `TGDomSet` (`TopBound`,
+  **`smallSolutions_of_topBound`**), `MXCycleSt`, `PrivateCycle` (**`private_cycle_plan`**),
+  `PolyK4` (**K4, K5**).  Also `plan_bound_acyclic_top`.
+* *The open problem in Lean:* `TopBound c`.  Mathematically it is *internal branching at a literal
+  whose twin lies on a cycle* (K5 boundary), on cycles of the literal top relation (`TGDom`), with
+  fan-in sums (`TGDomSet`).  In MX it is the top-cycle anchor (§38) for parts with two lobes of one
+  top token.
+* *Routes (PLAN D2):*
+  * R2 (rescheduling) gave its deletion half (`anchor_vis`) and good cuts for flower tops with
+    simple parts.  The rescheduling half is open; the candidate is marked-graph realisability of
+    periodic regimes (rigid/soft dichotomy).
+  * The charging-to-irreversible-events method (exits, acyclic departures) is a form of R3.  It
+    succeeded exactly up to K5.  Beyond it every witness the convoy lemma provides is reversible.
+  * R1 (untwisting) and R4 (induction on height) were not attempted.
+* *Next concrete steps (for the next session):*
+  1. marked graph of a periodic regime with repeated states (generalise `Segment.lean`);
+  2. the dichotomy for the simplest internal-branching core: one SCC with internal branching at `l`,
+     the twin `¬l` on a simple cycle, everything else K4.  This is MX-1C at literal level; the
+     paper proof of MX-1C (§32) is the template;
+  3. ~~formalise MX-1C~~ done in generalised form (`one_choice_bound`).  Next: two choice tokens
+     with simple parts (flower tops), then the internal-branching core.
+
+**MX-1C generalised: one choice token over cycle tokens (paper, 2026-10-29).**  Let `X` have a
+dominating state `p` (any digraph whose cycles all pass `p`), and let every other token be a cycle
+token.  Then in a cheapest run `X` enters `p` at most `|S_X|·(2D + 4) + 2D + 3` times, where `D`
+bounds distances in the component `B` of `Γ − X` containing `Z = owner(twin p)`.  If `twin p` is
+untwinned or owned by `X`, the bound is 1.  All other counts follow by Lipschitz, or by Theorem E for
+components not attached to `X`, so such runs are polynomial.  The figure-eight assumption of MX-1C
+is not needed.
+* `A` = the states of `X` whose twins are owned in `B`.  Relative Lipschitz in `B` (cycle tokens,
+  twin alternation) gives, for each `a ∈ A` and on every time interval,
+  `V_X(p) ≤ V_X(a) + 2D + 3`.
+* *Laps* are the intervals between consecutive `p`-entries.  Each lap enters `a` at most once
+  (between two `a`-entries the walk passes `p`).  So `V_X(a) ≤ #(laps through a) + 2`, and **the laps
+  avoiding `a` number at most `2D + 4`**.
+* Let `t` start the first lap that passes all of `A`, and put `T₀ = t + 1`.  Each earlier lap avoids
+  some `a ∈ A`, so there are at most `|A|·(2D + 4)` of them.  At `T₀` apply `anchor_vis` to
+  `K = B ∪ {X}`.  Links into `X` are visible because the lap passes all of `A`; links inside `B` are
+  visible because `B` consists of cycle tokens; `twin p` is owned by `Z ∈ B`.  `X` returns (at the
+  next `p`-entry), so the anchor is some `b ∈ B`.  Lipschitz from `b` to `Z` gives
+  `V_Z(twin p) ≤ 2D + 1` after `T₀`, hence `V_X(p) ≤ 2D + 2` after `T₀`.
+* If no lap passes all of `A`, every lap avoids some `a`, so `V_X(p) ≤ 1 + |A|·(2D + 4)`.
+* **Lean: done** (`MXOneChoice.lean`, `one_choice_bound`, bound `m·(2D + 5) + 2D + 3`; the lap
+  bookkeeping uses the entry sets `Ep`, `passes`, `avoids`; standard axioms).  This
+  is the first class with genuine top-map cycles (`X → Z → … → X` through `B`) where the soft half of
+  the dichotomy suffices.  It fails for two choice tokens exactly when a part has two lobes of one
+  of them (§39, flower tops).
+
+## 40. The rigid/soft attack: full-visibility parking, single-rate regimes, and the multi-rate core (2026-10-29, continued)
+
+**Lean (`MXWindowAnchor.lean`, commit ebd97ce).**  `isShortest_prefix`; `anchor_window` (anchor on a
+window `[T₀, T₁)`).  **`skip_of_returns`**: if every token of `K` returns to its time-`T₀` state
+inside the window, some `z ∈ K` holds the twin of a state `s'` of a token `u` that enters `s'` inside
+the window, and either
+* (a) `u` does not return inside the window, or
+* (b) `u` returns to its own time-`T₀` state *before* entering `s'` (a **skip**).
+Cycle tokens never skip.  This is the deletion half in its final form.
+
+**Full-visibility parking (paper).**  For a token `u` and a time `T`, let `h` be the state among
+those `u` enters after `T` whose first entry after `T` is latest.  Park `u` from its last entry into
+`h` before `T` (this needs `h` to have been visited before `T`).  Then every state that `u` enters
+after the parking time is entered before `u` returns to `h`.  So `u` cannot skip anything.  No
+flower structure is needed.  For a token whose lobe word is balanced within a part (lobe counts
+within `c` of each other on every suffix, which Lipschitz gives inside a part), runs of laps without
+a good parking position have length `≤ 2c(r − 1)`.  At any `T` the lobe with the latest next use
+was absent from the whole run.
+* **Single-rate regimes are excluded by deletion alone.**  Example: a mutual top over cycle tokens
+  with doubling inside a part (`X` alternates `λ₁ λ₂`, forced by one cycle token `u` with
+  `u₁ ~ a₁ ∈ λ₁`, `u₂ ~ a₂ ∈ λ₂`).  Park `X` mid-`λ₁` and `Y` mid-`μ₁`, both fully visible; one
+  period later every token has returned.  So `K` = all tokens, there are no skips and no case (a),
+  and `skip_of_returns` gives a contradiction.  Hence such periodic doubling lasts `O(1)` periods.
+  The marked-graph "rigid half" is not needed: full-visibility parking does it with `anchor_vis`.
+* **What remains is multi-rate.**  If tokens linked from the fast region return only after the
+  window (slower tokens), case (a) occurs at every window.  Counting excursions that straddle
+  window ends gives at most (number of slow tokens) × (number of windows) obstructions: a constant
+  ratio, as in a doubling chain.  The twisted chains of §34 are deletion-free.  Hence **no
+  deletion argument, however the parking is chosen, can bound multi-rate regions**; the slow
+  region has to be rescheduled (absorption).
+* Why single-token rescheduling must move a third party (paper): deleting laps of `X` with `X`
+  parked anywhere keeps `X` on a state `ℓ` across the interval.  The owner `w` of `twin ℓ` entered
+  it during `X`'s absence (Return lemma).  In an MTB split that entry is blocked in both phases.
+  So `w`'s entry must leave the interval: preponed before `X` reaches `ℓ` or postponed after `X`
+  leaves (§34's postponement lemma), which moves `w`'s neighbourhood as well.  The absorption lemma
+  has to construct this relocation globally for the slow region.
+* **`no_returning_window` (Lean, commit 81b75e3).**  In a cheapest run there is no window in which
+  some token moves, every token that moves returns to its time-`T₀` state, and nothing skips.
+  Tokens that sit still in the window are harmless.  The window is chosen so that idle blockers
+  are outside `K`.
+
+**Bottom-up anchoring (paper).**  Let `X` have a dominating state, and let all its *non-hub*
+twinned states attach to a set `B` of cycle tokens closed up to `X`.  `X`'s hub twin may be
+anything, e.g. a mutual partner.  Then `X` makes `O(m²·D)` laps.
+* Proof: let `T` be the last first entry into an attached state, and `h` the attached state whose
+  next entry after `T` is latest.  Park `X` at its last entry into `h` before `T`.  `X` then has
+  full visibility, so `anchor_vis` on `B ∪ {X}` puts the anchor in `B`, and Lipschitz bounds `B`
+  and `X`'s attached laps after the parking time.
+* For the prefix, recurse on the prefix (a cheapest run, `isShortest_prefix`), which uses one
+  attached state fewer.  Depth `≤ |A|`.
+* What it does not give: if `X`'s lobes attach to tokens whose counts are only *bounded*, not to
+  cycle tokens, alternation multiplies the bound by `|lobes|` per level.  This is the doubling
+  chain again.
+* Separated mutual tops (each top token's lobes attach to its own region) are already covered by
+  the separating-arc lemma (`sep_no_return`).  Each move from the hub into a lobe crosses
+  separated components, so each lobe's first state is entered at most once.
+
+**The remaining core, precisely (2026-10-29).**
+1. *Joint parking (single-rate, 2-connected).*  A part `P` with lobes of two top tokens `X`, `Y`
+   and cycle-token components attached to both.  Windows of `O(k·m)` laps contain a revolution
+   of every component token, so `K = B ∪ {X, Y}` returns.  The deletion works iff some common
+   time has neither `X` nor `Y` skipping a *held* state.  Full visibility of each token
+   separately is frequent (balanced lobe words).  What is missing is a common good time in the
+   zipper of `X`- and `Y`-laps.  At an `X`-hub entry it suffices that every `X`-state held at
+   that moment lies on `X`'s next lap, and dually for `Y`.
+2. *Multi-rate absorption.*  Rates multiply along levels via alternation, `V(a) = V(twin a) ± 1`.
+   The `±1` slack per lock is what a cheapest run uses to keep lower levels small.  Counting
+   alone cannot distinguish: both the exponential and the small count vectors satisfy all local
+   relations.  Deletion alone cannot decide either (the §34 twisted chains are deletion-free).
+   A proof must show that a realisable count vector with an exactly multiplying chain admits a
+   smaller realisable one, i.e. the geometric criterion with relocation of the slow region's
+   entries outside the deleted interval (postponement).
+
+## 41. Ideas for the two open problems (2026-10-30)
+
+**Correction to §40.**  "Single-rate regimes are excluded by deletion alone" needs a *common*
+moment at which every choice token is parked at a state it revisits only after visiting all its
+other states (for example a state visited once per period).  In a ring of doublers each doubler is
+good only while it is off its hub.  The hub stays of different doublers can cover all time, so a
+common moment need not exist.  This is the twisted case of §34.  Hence:
+* deletion (`no_returning_window`) handles single-rate regimes **with** a common good moment;
+* periodic regimes **without** one need the marked-graph argument.  Roll up every token's period
+  walk; the turn circuits follow the periodic pairing at each lock.  Subtracting one period is then
+  realisable whatever the twist (`MarkedGraph.fires_delFirst`).  This needs two full **common**
+  periods of a closed region.  The Lean gap is the marked graph of period walks with repeated
+  states, generalising `Segment.lean`.
+
+**Idea A: vacancy walks in the token graph.**  §34's vacancy chains have a graph-theoretic form.
+A move that frees lock `e` (a non-last departure) is followed by the other user of `e` entering it
+from its previous lock `e'`, so the vacancy moves from `e` to `e'`.  Locks are edges of the token
+graph `Γ`, and consecutive locks of a chain share the token that moved.  So **a run is at most `M`
+vacancy walks in the line graph of `Γ`**, and a long run is a long vacancy walk.
+* Every top alternation `x ↔ y` is a passage of some vacancy through the edge `(x, y)`.
+* A vacancy going once around a cycle `C` of `Γ` shifts every token of `C` one lock backwards.
+  To pass `C` again the same way, those tokens must be shifted forward by vacancies going the
+  other way.  So long runs need *counter-circulating* vacancy flows.  For two-state tokens on `C`
+  the net winding of the vacancies around `C` is bounded.  For tokens whose own digraph has a cycle
+  through both `C`-locks it is not: they can rotate around their own cycle.  These are exactly the
+  choice tokens of the core.
+* Candidate invariant: a winding number per cycle of `Γ` (the §34 twist).  Shortest runs should
+  have bounded total winding.  This would be the vacancy form of Conjecture LM.
+
+**Idea B: multi-rate growth is amplified boundary slack.**  For a lock `e = (s, s')` let
+`o_e = V(s) − V(s') ∈ {−1, 0, 1}`.  It is fixed by who visits `e` first and who visits last.  Write
+the counts as lap numbers `n` per lobe; flow conservation per token and the lock relations give a
+linear system `M·n = o + b` (`b` = start/target terms).
+* In the ladder of §34/§35, `M` is *injective*.  The only balanced decrement is zero: removing `x_j`
+  laps of `X_j` and `y_j` of `Y_j` forces `x_{j−1} = y_{j−1} = x_j + y_j`, and `x_K = 0` at the
+  bottom.  So `n = M⁻¹(o + b)`, and `M⁻¹` has entries `2^{K−j}`.  **The exponential runs are
+  exactly the offset vectors `o` with non-negative entries amplified through `M⁻¹`.**  In short
+  runs the offsets are negative: the upper token stays out of its lobe while the lower one passes.
+* So for systems without T-invariants there is no "period" to subtract, and marked graphs cannot
+  apply.  The question is which offset vectors are realisable.  Changing one `o_e` changes `n` by
+  a whole column of `M⁻¹`, so it is a global change.
+* *Cascade deletion.*  Deleting one top period forces deleting one lap per level along two paths
+  down the ladder (`X₀`'s e-lap ↔ a lap of `X₁`, …).  Each path stops at the first lock whose
+  offset can still decrease (`o_e ≥ 0`).  Each lock can absorb at most two decrements, so after
+  `O(#locks)` successful cascades every offset is `−1` and the counts are at their minimum, which
+  is `O(1)` for the ladder.  **Conjecture (cascade lemma):** in a run whose counts exceed the
+  all-negative-offset counts, some cascade deletion is schedulable.  Validity is the phase-shift
+  question: the upper token at the stopping lock has to wait one lower period, which is possible
+  iff its other duties shrank by the same cascade.
+* Idle-period absorption is trivial: a period in which only the fast region moves and its
+  configuration repeats is `closed_no_repeat`.  The content is entirely in the cascade.
+
+**Idea C: lazy runs (constructive route).**  A token sitting on its dominating state blocks only its
+top-map parent, so it is "hidden" from the region below.  A lazy run lets each token move only to
+reach its target or to dodge an imminent entry by a lower token.  Each progress move causes a dodge
+cascade of length `≤ k`.  If dodges never deadlock and never need to be undone more than `O(1)`
+times, the total is `O(M·k)`.  The mutual top is where hiding fails: `X` at `x` forces `Y` into a
+lobe, and vice versa.  A proof along this line needs a **dodge lemma**: some cascade of dodges
+always succeeds without deadlock, and the long run is used only as a reachability witness.
+
+## 42. Cuts for the joint parking problem; what the anchor route needs (2026-10-30)
+
+**Lean (`MXCutWindow.lean`, commits f0a29a4, f1d1d28).**
+* `relinearise`: for downsets `A₁ ⊆ A₂` of a cheapest run there is an equally cheap run of three
+  phases (`A₁`, `A₂ \ A₁`, rest, each in the original order) through the configurations after `A₁`
+  and `A₂` at times `L` and `2L`, with owner and validity invariants at all times.  Every time-based
+  lemma therefore holds at cuts.
+* `no_returning_cut`: `no_returning_window` with the window `A₂ \ A₁` between two downsets.  Each
+  token has its own window.
+* `anchor_cut`: `anchor_vis` at a downset `A`.  Visibility is needed only for states held at `A`.
+
+**The anchor route does not see twist.**  The anchor lemma needs visibility (no skips), not a
+covering family of windows.  This is why Theorem E bounds *all* cycle-token instances, twisted or
+not.  So for a mutual top `X ~ Y` (hubs `x ~ y`) over cycle-token components, twist is no obstacle.
+The only obstruction is the **joint visibility of `X` and `Y`**.  §41's twisted doubler rings are
+a different case (more than two choice tokens on a top cycle).
+
+**Single-lobe stretch lemma (paper, proved).**  Mutual top `X ~ Y` with flower-shaped tokens (lobes
+are cycles through the hub).  Let every other token near the top be a cycle token, components of
+diameter `≤ D`.  In a cheapest run, take a window in which `X` uses only lobe `λ` and `Y` only lobe
+`μ`.  Then the window contains `O(D)` trips.
+* Proof: `K = {X, Y} ∪ C(λ) ∪ C(μ)` (the components attached to the two lobes).  `anchor_window`'s
+  visibility condition holds at every `T₀`.
+  * `X` at `x`: the twin is `y`, and `Y` re-enters `y` before returning to its lobe position.
+  * `X` in `λ`: the twin lies in a cycle token, and cycle tokens never skip.
+  * A component token holds a twin of an `X`-state:
+    * if the state is in `λ`, `X` enters all of `λ` before its first return;
+    * if the state is in another lobe, `X` never enters it in the window.
+  * `Y` and the states held for `Y` are symmetric.
+  * Component tokens never twin outside `C ∪ {X, Y}`.
+* So some `z ∈ K` never returns.  By relative Lipschitz (`nEnt_within_rel`, both directions) and
+  twin alternation, every token of `C(λ)`, `C(μ)` enters every state `≥ #trips − O(D)` times.  So
+  `#trips = O(D)`.
+* **Fast/slow refinement.**  In general take `K = {X, Y} ∪ F`, with `F` = the components that make
+  a revolution in the window.  Slow components are not in `K`.  Their held states impose nothing,
+  and their lobes do not count for visibility, provided `X`/`Y` are not parked on a slow lobe.
+  Visibility is needed only w.r.t. lobes attached to `F`.
+
+**Joint visibility is lobe-word combinatorics plus the hub pairing.**
+* For `X` parked in trip `j` (any position in the lobe), visibility ⇔ every fast lobe used after `j`
+  is used before the next use of `w_X[j]`.  For two lobes: **good ⇔ `w_X[j+1] ≠ w_X[j]`** (block
+  ends).
+* Full-visibility parking: for every `p`, the last use before `p` of the lobe with the latest next
+  use is good.
+* Hub pairing: with hub stays `H^X_1 < H^Y_1 < H^X_2 < …`, a cut (or a time) with `X` in trip `j`
+  has `Y` in trip `j − 1` or `j`.  This holds **for linear times and for cuts alike**, because it
+  comes from the single hub lock.  Cuts only add slack in the component-mediated constraints, i.e.
+  they can change which states are held.
+* **Abstract obstruction:** misaligned 3-blocks.  `X: aaabbb…` (good at `j ≡ 2 mod 3`) and `Y: cccddd…`
+  with block ends at `i ≡ 0 mod 3`.  No `j` is good for `X` with `j − 1` or `j` good for `Y`.  This is
+  consistent with all count relations: with components `C(a, c)`, `C(b, d)` the cumulative counts
+  `#a ≈ #c` and `#b ≈ #d` differ by 1.  It is also consistent with the stretch lemma: the windows in
+  which both use one lobe have ≤ 2 trips.  A proof must use the dynamics.
+* **The cut interval.**  For fixed `X`, `Y` frontiers the downsets form an interval `[A_min, A_max]`.
+  * In `A_max` a component token is stuck exactly on a waiting chain (inside its component) that
+    ends at `X`'s or `Y`'s current position or at their next visit in lock order.
+  * In `A_min` it sits where the past of `X`, `Y` needed it.
+  * A state is held at every cut of the interval iff it is **pinned**: the entry was needed for the
+    past of `X`/`Y`, and the departure waits for their future.
+  * In the 3-block regime `C(b, d)` is pinned on `b`-twins: it moved there to let `Y`'s last `d`-trip
+    pass, and it waits for `X`'s next `b`-block.  So `X`'s skip risk survives every cut.
+  * *Open: can pinned 3-block misalignment persist in a cheapest run?*  Any proof of that has to
+    reschedule (reorder `X`'s or `Y`'s trips), because the trace of such a regime admits no
+    anchor-type deletion at any cut.
+
+**Multi-rate (problem 2) through the anchor lens.**  Let `K` = the top plus the components attached
+to its lobes.  These components also attach to slower choice tokens `T ∉ K`.  A component returns
+only after passing its `T`-twins, and by alternation `T` enters the corresponding states inside
+the window.  So the visibility condition for `T`-twins held at `T₀` fails at every window.  This is
+§40's case (a) in anchor form.  Cuts do not change it, since the pin is through `T`'s own lock order.
+
+**§42 addendum: component-restricted anchors.  Joint visibility is only needed per component.**
+* *Lemma (paper; an instance of `anchor_window` / `anchor_cut`).*  Setting: mutual top `X ~ Y`
+  over cycle-token components (each component is closed under twins up to `X`, `Y`).  Take any set
+  `𝒞` of components and `K = {X, Y} ∪ ⋃𝒞`.  Let `T₀` (or a cut) satisfy:
+  * `X` sits on a state twinned into `⋃𝒞`, or on `x` (then `Y` is in a lobe);
+  * `Y` likewise;
+  * `X` is visible only w.r.t. the lobes `Λ_X(𝒞)` attached to `𝒞`, and `Y` w.r.t. `Λ_Y(𝒞)`.
+
+  Then `X`, `Y` and all tokens of `𝒞` do not all return in any window.  The reasons:
+  * states held by tokens outside `K` impose nothing;
+  * `X` entering a lobe attached only to components outside `𝒞` is irrelevant.
+
+  With Lipschitz inside the components, the conclusion becomes: after such a `T₀` the attached
+  lobes are used `O(D)` more times, or `X` never again passes its parking state, or `Y` never does.
+* **Bridge lemma.**  Call a component a *bridge* if it is attached to exactly one `X`-lobe `λ` and
+  one `Y`-lobe `μ`.  Then visibility is automatic.  So after the first *joint presence* (`X` on a
+  `C`-twinned state of `λ`, `Y` on one of `μ`), `λ` and `μ` get only `O(D)` further trips.
+  * For stars (single-state lobes), a joint presence occurs whenever `a` and `c` are adjacent in the
+    merged trip sequence `x₀ y₀ x₁ y₁ …`.  The reason: `X` enters `a` before `Y` leaves its previous
+    leaf, and `Y` enters its next leaf before `X` leaves `a`.
+  * Private components (attached to one lobe only) give `O(D)` trips outright, with `K = {X} ∪ C`.
+* **Two-bridge stars are bounded.**  `X` has leaves `a₁, a₂`, `Y` has `c₁, c₂`, with bridges
+  `C(a₁, c₁)` and `C(a₂, c₂)`.  Before the first same-bridge adjacency, `y_j ∉ {x_j, x_{j+1}}`
+  forces `x_j = x_{j+1}`, so `X` is constant and `Y` uses the other bridge.  Window-Lipschitz in the
+  bridge of `X`'s letter (`|#a − #c| ≤ 2D + 2` in every window) then bounds the phase by `O(D)`.
+  After the first adjacency of a bridge, that bridge allows only `O(D)` more trips.  Total
+  `O(D)` trips.  This dissolves the two-lobe misaligned 3-blocks of the first part of §42, because
+  there `X` and `Y` are jointly present on a bridge at every step.
+* **D = 0 bridges** (2-state cycle tokens `a_i′ ↔ c_i′`): `a_i`- and `c_i`-visits strictly
+  alternate.
+  * `Y` never repeats a leaf across a hub stay: if `y_{j−1} = y_j = k ≠ x_j`, then `K = {Y, β_k}`
+    returns while `X` sits on `a_{x_j}`.  That is pure waste, and `anchor_window` excludes it.
+  * Same-letter gaps in `X`'s word are therefore `≥ 3`.
+  * With three bridges `X` is cyclic, `Y` is forced cyclic, and a visible adjacency exists.  So
+    `p ≤ 3` bridges with `D = 0` are bounded.
+* **What survives: misaligned blocks with ≥ 3 bridges and lag (D ≥ 2).**  Explicit period-9
+  pattern:
+  * `X = 111222333…` and `Y = 233311122…`, which respect `y_j ∉ {x_j, x_{j+1}}`, are balanced
+    (lag 3), and have no same-bridge adjacency;
+  * every adjacency `(i, k)` has `X`'s next `{i, k}`-letter equal to `i` or `Y`'s equal to `k`, so no
+    pair-restricted `𝒞` is visible;
+  * the full `𝒞` needs block ends, and those are misaligned (`X` at `j ≡ 2`, `Y` at `j ≡ 0 mod 3`).
+
+  A bridge can sustain a lag only through its internal length, so `D ≥ lag`.  For `D ≥ 1` a leaf
+  repeat of `Y` is no longer waste: it advances the bridge by one step, so a vacancy moves through
+  it.  **The joint-parking core is now: ≥ 3 components, lag stored inside components, and
+  misaligned block ends.**  Such a regime is periodic, so if it were exactly periodic the shift
+  argument would kill it (`closed_no_repeat_cut` with `K` = everything, `A₂` = `A₁` shifted by one
+  period, a downset because the shift is a trace automorphism).  The open point is approximate
+  periodicity.
+
+**§42 addendum 2: exact periodicity, minimal cuts, and where both problems meet.**
+* **Periodic trace lemma (paper, exact).**  In a cheapest run every lock alternates strictly, so the
+  trace (the `Dep` order) on a stretch is determined by the per-token walks and by which user of
+  each lock comes first.  Suppose the walks of a closed region are periodic over two common periods,
+  with equal per-period visit counts on both sides of every lock (forced by alternation).  Then
+  the shift `σ` (each token's `i`-th move ↦ its `(i + p_z)`-th) preserves the per-token orders and
+  every lock order, so it is a trace automorphism.
+  * For any downset `A₁` inside the regime, `A₂ := A₁ ∪ σ(A₁ ∩ regime)` is a downset with the same
+    configuration, and `closed_no_repeat_cut` applies.
+  * This holds **whatever the twist**: it is §41's marked-graph subtraction in cut language.
+  * In the bridge setting cycle tokens are automatically periodic.  So the lemma says: in a closed
+    mutual top over cycle tokens, the lobe words of `X` and `Y` are never periodic over two common
+    periods.
+  * It does not bound anything by itself.  Pigeonhole over cut configurations is exponential: a
+    component of `c` tokens with phases within `±1` of each other has `3^c` relative states.
+* **Minimal cuts store lag on the near side (heuristic).**  In the misaligned 3-block regime take
+  the cut `A_min = ↓(X in its last 1-trip, Y at its hub)` with `𝒞 = {C₁}`.
+  * `X` is visible w.r.t. `{a₁}`.
+  * `Y` is visible iff `c₁′` is not held in `A_min`, i.e. iff the far-side token's last entry into
+    `c₁′` is outside the causal cone of the frontier.  That entry is in the cone iff its vacancy
+    walk crosses `C₁` and reaches `X`'s trip before the frontier.
+  * When `C₁` stores the lag (it was pumped from the `a`-side during `X`'s block), the far side is
+    *behind* and plausibly not in the cone.  Then the window up to `X`'s next 1-block kills the
+    regime.
+  * Not a proof: it needs a lemma relating cone membership across a component to the lag that the
+    component stores.
+* **Both open problems now meet in rescheduling.**
+  * Problem 1 (misaligned blocks with stored lag) has, in the worst case, no anchor-type deletion
+    at any cut.  The pinned states survive the whole cut interval.  The natural repair is a
+    *length-preserving* reorder of trips that aligns block ends; the anchor then applies to the
+    reordered run, which is also cheapest.
+  * Problem 2 (multi-rate): anchors fail because the slow side owns twins of fast-side held states
+    and does enter them in every window where the fast side revolves.  The bottom anchor is then
+    the only non-returner, and Lipschitz does not survive doubling.  The quantitative anchor
+    ("`q` external entries ⇒ `O(D)(q + 1)` revolutions", from applying the anchor on
+    intervention-free sub-windows) is exactly the doubling recursion `N_j ≤ O(D)·N_{j+1}` and
+    cannot be improved without rescheduling.
+  * The missing foundation in both cases is the **schedule-from-lock-orders lemma**: walks plus a
+    merge of the two users' stays at every lock, with an acyclic event graph, give a valid run
+    (any linear extension).  Lap deletion, lap swaps, the postponement lemma, the geometric
+    criterion and absorption are all applications of it.
+
+**§42 addendum 3: the rescheduling lemma in Lean, clusters, and the aperiodicity requirement.**
+* **Lean (`MXResched.lean`, commit 423f991).**  **`resched_run`**: keep steps `S`, perform kept
+  step `t` at time `r t`.  The result is a run if:
+  * deleted moves form closed walks (`hpos`);
+  * `r` is increasing along `Dep` between kept steps;
+  * every kept move entering the twin of a parked position (a merged stay) has a kept move of the
+    parked token on the other side in the new order.
+
+  Also proved:
+  * `resched_no_delete`: a cheapest run has no such rescheduling that deletes a move;
+  * `exists_order`: topological numbering of an acyclic relation;
+  * `resched_acyclic`: the graph form.
+
+  Special cases are `window_delete` (`r = id`), `run_between` and `sep_shortcut`.  Postponement
+  (§34 (B)) is expressible: add the edge `dep(σ₂) → arr(ρ)`; acyclicity is exactly "no support path
+  (B)".  Preponement (A) is **not** expressible, because it reverses the original lock edge
+  `arr(σ₁) → arr(ρ)`.  It follows from (B) by time reversal, or from a variant with raw validity
+  instead of `Dep`-monotonicity.
+  * Two-phase rescheduled deletion (`r` = pre-events, then post-events): `hdep` only needs *direct*
+    `Dep` edges between kept events.  Dependencies through deleted events disappear.  The
+    merged-stay condition becomes exactly the visibility conditions (V1: no pre-event enters a
+    twin of a parked state after that token's loop started; V2: no post-event before the parked
+    token's return).  On twisted rings it reproduces §34's covering obstruction, so it does not
+    by itself escape twist.  Only cut-shaped (twisted) starts with a period shift do
+    (`closed_no_repeat_cut`).
+* **Clusters.**  In a mutual top over cycle-token components (simple-cycle lobes), all twinned
+  states of one lobe have equal counts.  So lobes and components connected in the attachment
+  graph form **clusters** whose rates agree within `±O(D·size)` in every window.
+  * The component-restricted anchor with `𝒞` = one cluster needs visibility only w.r.t. that
+    cluster's lobes.
+  * A cluster's restricted lobe words are `E`-balanced, so its blocks have length `≤ E`.
+  * Bridges are one-lobe-per-side clusters.
+  * The remaining core: `X` and `Y` are never jointly present on one cluster.  In merged trip
+    order, letters of the same cluster are never adjacent, and multi-cluster `𝒞` fail visibility
+    by misalignment.
+* **The obstruction must be aperiodic.**  Bridge tokens cycle, so if the lobe words of `X` and `Y`
+  are exactly periodic over two common periods, the whole closed trace is periodic.  The periodic
+  trace lemma then kills it (`closed_no_repeat_cut` with `A₂ = A₁ ∪ σ(A₁)`), whatever the twist or
+  misalignment.  The period-9 pattern above is therefore not a long cheapest run.  A genuine
+  obstruction needs aperiodic, `E`-balanced, persistently misaligned lobe words, with bridges
+  storing a varying lag.
+* **Lag needs free states.**  A bridge that is a pipeline of 2-state cycle tokens has zero capacity.
+  Its configurations are `L^m R^{D+1−m}`, so `X`'s use of `a` and `Y`'s use of `c` alternate exactly
+  as for `D = 0`, at cost `2(D + 1)` per switch.  Lag `≥ 1` needs cycle tokens with untwinned (free)
+  states that can hold several vacancies.  This suggests counting vacancies stored in bridges as
+  the potential for the aperiodic case.
+
+**§42 addendum 4: Idea A made precise — vacancy chains are deterministic away from the hubs, and lobe
+counts are invariant under a partial permutation.**
+* Setting: mutual top `X ~ Y`, both flowers (lobes are simple cycles `x → first(λ) → … → last(λ) →
+  x` meeting only at the hub); every other token near the top is a cycle token.
+* Recall (§34) the chain step: a non-last departure `m = (u departs s)` has
+  `cause(m) = (owner(twin s) enters twin s)`, which is the departure of that owner from
+  `pred(twin s)`.
+  * **Forward** the step is deterministic unless `twin s ∈ {x, y}` (the hub has one predecessor per
+    lobe).
+  * **Backward** (the `m″` with `cause(m″) = m`) it is deterministic unless `m` departs `x` or `y`
+    (the hub has one successor per lobe).
+  * So the chains decompose into **segments** between hub crossings.  Each segment is a fixed path
+    in slot space, starting at "`Z` departs `last(μ)` into its hub" (end of a trip in `μ`).  It ends
+    at "`β` departs `twin(first λ)`", whose cause is the start of a trip in `λ` (of `X` or `Y`).
+* **The lobe map** `Φ(μ) = λ` is a **partial injection** on the set of lobes of `X` and `Y`, since
+  segments are deterministic in both directions.  A hub crossing then links the start of a trip of
+  `Z` to the end of the partner's concurrent trip (the merged-sequence adjacencies, cf. addendum 1).
+* **Counting (paper, proved modulo bookkeeping).**  Every trip start in `λ`, except `≤ 1` per port,
+  is the cause of a non-last port departure, hence the end of a segment from `Φ⁻¹(λ)`, except
+  `≤ M` chain starts.  Every trip end in `μ` starts a segment, except `≤ M` cut short by last
+  departures.  Hence **`|n_λ − n_{Φ⁻¹(λ)}| ≤ O(M)`**:
+  * lobes on `Φ`-paths have `O(M · #lobes)` trips;
+  * all lobes on one `Φ`-cycle have equal trip counts up to `O(M · #lobes)`.
+* This is Idea A's "winding" in exact form.  A long run needs `Φ`-cycles, and the hub alternation
+  count is `Σ_{Φ-cycles Z} n_Z · |Z ∩ X-lobes|` (= the same with `Y`).
+* Examples:
+  * a bridge `C(a, c)` with port-to-port segments gives `Φ(a) = c`, `Φ(c) = a`;
+  * the misaligned 3-bridge pattern has three 2-cycles and is consistent with the counting.
+* In general MX the same holds with "merge states" (in-degree `≥ 2`) in place of hubs.  Chains are
+  walks on merge states, with deterministic segments between them and choices at merge states.
+  Fan-out (doubling) happens where one choice token's segment structure feeds another choice
+  token's merge state.  That is Problem 2 in this language: a walk on a graph of merge states with
+  choices, where the counts satisfy flow conservation but the walks can be long.
+* **Held ports in vacancy language.**  After `X` departs `b` the vacancy sits at `lock(b)` until `β_b`
+  enters `b′`.  Then `b′` is held.  It is freed only when a segment from `Φ⁻¹(b)` delivers a vacancy
+  to the `b`-port (`β_b` departs `b′`); that vacancy then waits for `X`'s next `b`-start.  So
+  **`b′` is held ⟺ the vacancy for `X`'s next `b`-trip has not yet arrived at the `b`-port.**
+  * `X` is invisible mid-block in `a` exactly when such an undelivered port lies on a lobe that `X`
+    uses later.
+  * Misalignment is therefore **delay in the `Φ`-transfers**: with bridges, `Φ⁻¹(b) = d`, so `X`'s
+    `b`-starts wait for `Y`'s `d`-returns.
+  * Cuts help only if the delivering segment can be advanced without `X`'s or `Y`'s future moves.
+    In `A_max` this fails exactly when the segment's progress depends, through other chains, on
+    the future of the hub.  A proof for the single shared cluster would have to show that some
+    port delivery is always "ahead".  Equivalently: the total delay stored in the `Φ`-segments
+    cannot stay positive on every lobe that `X` or `Y` will use next.
+
+**§42 addendum 5: buffers decide visibility; the misaligned 3-bridge regime dies; the bridge game.**
+* **Bridge stars, pair anchors at `A_max`.**  Setting:
+  * `X` has leaves `a_1 … a_p`, `Y` has leaves `c_1 … c_p`, with bridges `C_i(a_i, c_i)`, so
+    `Φ(a_i) = c_i` and `Φ(c_i) = a_i`;
+  * at an adjacency, `X` is on `a_i` and `Y` on `c_k` with `i ≠ k` (otherwise the bridge lemma
+    applies);
+  * take `K = {X, Y} ∪ C_i ∪ C_k` and the cut `A_max` for these frontiers.
+
+  `anchor_cut`'s conditions reduce to two:
+  * `a_k′` is not held at the cut, or `X` enters `a_k` before returning to `a_i`;
+  * `c_i′` is not held, or `Y` enters `c_i` before returning to `c_k`.
+
+  All other held states are twinned inside `K`, with cycle tokens (never skip) or with the parked
+  token itself.  In `A_max`, `a_k′` is free ⟺ the **buffer** of `a_k` is positive.  The buffer is the
+  number of vacancies delivered to the `a_k`-port by `Y`'s `c_k`-returns causally before the cut,
+  minus `X`'s `a_k`-starts.  So:
+  > **pair `(i, k)` is visible** ⟺ [`X`'s next `{i,k}`-letter is `a_k`, or `buffer(a_k) ≥ 1`] and
+  > [`Y`'s next `{i,k}`-letter is `c_i`, or `buffer(c_i) ≥ 1`].
+  >
+  > A visible adjacency with `Ω(D)` remaining uses of bridges `i` and `k` contradicts cheapness.
+* **The misaligned 3-bridge regime dies.**  At the adjacency (`X` in its second `a_1`-trip, `Y` in its
+  last `c_2`-trip), `buffer(a_2)` contains the two completed `c_2`-returns.  So `X` is visible
+  w.r.t. `{a_1, a_2}`, and `Y` enters `c_1` before returning to `c_2`.  The earlier analysis assumed
+  `a_2′` held; `A_max` frees it.  In general **a lag in the delivering direction makes the
+  consumer visible**.  Misalignment is harmless unless every relevant buffer is empty exactly
+  when needed.
+* **Turn-starts.**  With zero initial buffers, `buffer(a_k) = 0` while `Y` sits in `c_k` ⟺ `Y`'s
+  current `c_k`-trip is the first since `X`'s last `a_k`-trip (a *turn-start* of bridge `k`).  So
+  every invisible adjacency involves a turn-start whose trip is the "wrong" next letter.  Each
+  trip lies in two adjacencies and each round of a bridge has two turn-starts.  Hence long runs
+  need average block length `≤ 2`.
+* **The strict case** (all trips are turn-starts, e.g. `D = 0`).  Visibility at `(a_i, c_k)` fails
+  ⟺ the next rounds of bridges `i` (`Y_i` then `X_i`) and `k` (`X_k` then `Y_k`) do **not**
+  interleave.  The bridge game:
+  * state: a partition `A` (last used by `X`) / `B` (last used by `Y`);
+  * `X` uses an element of `B ∖ {Y's last}` and `Y` one of `A ∖ {X's last}`;
+  * every adjacency imposes non-interleaving of the two bridges' next rounds.
+
+  A hand search for `p = 4` (start `A = {1,2}`, `B = {3,4}`, all branches) dead-ends within six
+  moves: the forced orders "`Y` must use `j` before `l`" collide with the adjacency rule.
+  **Conjecture (bridge game):** the game has length `O(p)`, and with buffers of capacity `E`,
+  length `O(p·E)`.  This would make mutual tops over bridge stars polynomial.
+
+**§42 addendum 6: the bridge game is infinite; rescheduling (not anchors) kills it.**
+* **Counterexample to the bridge-game conjecture.**  Consider merged positions `0, 1, 2, …` (`X` at
+  even, `Y` at odd positions) and assign:
+  * bridge 1 to positions `≡ 0 (mod 3)`;
+  * three short bridges, cycling with gap 9, to positions `≡ 1 (mod 3)`;
+  * seven long bridges, cycling with gap 21, to positions `≡ 2 (mod 3)`.
+
+  Every constraint holds:
+  * all gaps are odd, so the uses of each bridge alternate between `X` and `Y`;
+  * adjacent positions use different bridges;
+  * at every adjacency one bridge is used twice before the other is used again:
+    * `(1, short)`: bridge 1 at `+3, +6`, before the short bridge's `+9`;
+    * `(short, long)`: the short bridge at `+9, +18`, before the long bridge's `+21`;
+    * `(long, 1)`: bridge 1 at `+1, +4`, before the long bridge's `+21`.
+
+  So 11 bridges allow an **infinite strict regime with no visible pair adjacency**.  No anchor
+  argument (any `K`, any cut) can bound bridge stars.  Gaps grow level by level, so the game
+  probably admits length `exp(p)` in general.  The periodic version dies by the periodic trace
+  lemma.  For `D = 0` the configuration (two leaves plus the parity vector of the bridges) repeats
+  after two periods.  Aperiodic variants only die by pigeonhole, after `≤ p²·2^p` steps.
+* **The run is not cheapest, and rescheduling shows it (`D = 0`, paper).**  Setting: `β_i` has two
+  states `a_i′ ↔ c_i′`.  Delete `X`'s trip `j` (`x → a_i → x`, `i = x_j`), `Y`'s trip `j`
+  (`y → c_k → y`, `k = y_j`), `β_i`'s flip pair `0 → 1 → 0` around `X`'s trip, and `β_k`'s flip pair
+  `1 → 0 → 1` around `Y`'s trip.
+  * `X`'s hub stays `j, j+1` merge, and so do `Y`'s.  The only merged-stay conflict is `Y`'s entry
+    into `y` at the start of hub stay `j`.  Postpone it after `X` leaves `x` for trip `j+1`: `Y`
+    waits on its leaf `c_{y_{j−1}}`.
+  * `resched_run` needs no kept `Dep`-path from that entry to `X`'s departure.  Bridges touch only
+    `X` and `Y`, and `X`, `Y` have no kept events in between.  So the only possible path is
+    `Y` leaves `c_m` → `β_m` flips to `c_m′` → `X` enters `a_m`, which exists iff
+    `y_{j−1} = x_{j+1}` (`= m`).
+  * Symmetrically, the pair (`Y`'s trip `j−1`, `X`'s trip `j`) is blocked iff `y_j = x_{j−1}`.
+  * In a cheapest run both must be blocked at every interior `j`.  That forces `x_{j+1} = x_{j−2}`
+    and `y_j = x_{j−1}`: the cyclic 3-pattern, which has a visible adjacency (anchor).
+  * Hence **`D = 0` bridge stars have `O(p)` trips** (paper; boundary uses of each bridge account
+    for the `O(p)`).  This is the first class where anchors provably fail and the Lean
+    rescheduling lemma suffices.
+* **`D ≥ 1`.**  Deleting a trip removes a vacancy passage, which leaves the bridge tokens one step
+  behind.  So the unit of deletion is a full bridge round (one `a_i`-trip, one `c_i`-trip, and one
+  revolution per bridge token).  Hub merging then forces adjacent trips on other bridges to go
+  too, so deletions come in **balanced blocks**: contiguous stretches in which `X` and `Y` use
+  every bridge equally often.  The absorption question of problem 2 appears here in its simplest
+  form: when is a balanced block deletable with rescheduling?
+* **Lean: `resched_postpone` (commit 06e4370).**  `acyclic_of_no_back`: adding order edges keeps
+  `Dep` acyclic if no kept `Dep`-path leads from an edge target back to an edge source (potential:
+  shift everything reachable from targets by `L`).  `resched_postpone`: the postponement lemma in
+  general form.  The `D = 0` pair deletion above is one application: one edge (`X` leaves `x` →
+  `Y` enters `y`), and the back path exists only via `β_m` with `m = y_{j−1} = x_{j+1}`.
+* **Why `D = 0` needs no cascade, and capacity does.**  `X`'s trip in `a_i` consumes the vacancy
+  delivered at the `a_i`-port and injects one toward the `c_i`-port.
+  * For `D = 0` these two are the *same* bridge state.  `β_i` at `a_i′` frees `c_i`, so deleting the
+    trip together with `β_i`'s flip pair leaves every later `c_i`-start valid.
+  * With capacity they sit at different places in the bridge.  Deleting the trip leaves an extra
+    vacancy at the `a_i`-port and removes one in transit toward `c_i`.  Deliveries are FIFO along
+    the segment, so every later `c_i`-start shifts to the next delivery, and the last one must go.
+  * So one deletion forces a *later* deletion on the other side, which by hub alternation forces
+    an adjacent trip on another bridge, and so on.  This is the **absorption cascade** of
+    problem 2, already present for a single mutual top over bridges with capacity.
+  * It terminates only at a balanced configuration: the run's end, its start, or a state where
+    the removed vacancy content is the same on every bridge.  The bridge tokens additionally need
+    closed sub-walks.  A token of cycle length `ℓ` on both segments moves twice per round, so
+    `ℓ/2` rounds are the natural unit.
+* **Absorption, precise form (bridge stars with capacity).**
+  * Deleting a trip `τ` in lobe `λ` leaves the delivery it would have consumed unused, and removes
+    the delivery its end would have injected at port `Φ(λ)`.  Deleting the consumer `τ′` of that
+    injection, then its consumer, and so on once around the `Φ`-cycle balances all ports: no
+    remaining start loses or shifts its delivery.
+  * But every vacancy passage moves each bridge token on the segment by one step.  A deletion is a
+    family of closed sub-walks only if every bridge token loses a multiple of its cycle length.
+  * So the deletable units are sets of segment traversals that (i) are closed under the
+    consumer/injector pairing along `Φ`, (ii) remove `≡ 0 (mod ℓ_β)` passages from every bridge
+    token `β`, and (iii) are schedulable with postponements (`resched_postpone`).
+  * For `D = 0` one round per bridge satisfies (ii).  In general (ii) is a cycle-space condition
+    on the passage counts.  A naive solution takes `lcm` many traversals, which can be
+    exponential, so the proof must pick the traversal set cleverly.
+  * This is the cleanest statement of the absorption lemma found so far.  The **minimal model for
+    both open problems is the mutual top over bridge stars with capacity**: anchors provably fail
+    there (bridge game), `D = 0` is solved by `resched_postpone`, and `D ≥ 1` needs (i)–(iii).
+
+**§42 addendum 7: Idea D — constructive parking for bridge stars (outline).**
+* Setting: a mutual top over bridge stars with arbitrary capacity.  Bridges `C_1 … C_p` interact
+  only through `X`'s leaf `a_i` and `Y`'s leaf `c_i`.
+* **Projection lemma (proved, trivial).**  The moves of `C_i` in any run form a valid run of `C_i`
+  in isolation (ports `a_i′`, `c_i′` untwinned), because `X` and `Y` only ever *block*.  Hence
+  `G_i` is reachable from `S_i` in isolation.  By Theorem E (cycle-token instances), it is
+  reachable in `B_i = poly` moves.
+* **Construction.**  Fix the bridges one at a time, each by its cheapest isolated run.  While
+  `C_i` is being fixed, park `X` and `Y` away from `a_i` and `c_i`, on a hub or on a leaf whose port
+  is free in the current (start or goal) configuration of that leaf's bridge.  Then move `X` and
+  `Y` to their goals.
+  * Total: `Σ_i B_i + O(p)` moves, polynomial.
+  * `p = 1` is Theorem E outright, since `X` and `Y` are then 2-cycle tokens.
+* **The parking puzzle (open, likely routine).**  For `p ≥ 2` a parking pair may be missing
+  because all other ports are occupied in the current configurations.
+  * Valid start and goal configurations always have a free port under `X` or `Y`.
+  * A bridge that cannot free a port in isolation never frees it in the original run either, so
+    that parking spot is never needed.
+  * It remains to order the bridge fixes, possibly via intermediate configurations, so that a
+    parking pair always exists.  Then **mutual tops over bridge stars are polynomial
+    constructively**, bypassing absorption entirely.
+* **Scope.**  The construction needs every component to be repairable while `X`, `Y` sit elsewhere.
+  It fails when one component is attached to all lobes of a side (the single shared cluster),
+  since then a parked `X` or `Y` always blocks a state of the component under repair.  There the
+  component must be repaired *around* a moving obstacle: a cycle-token system with one or two
+  external tokens of bounded state (Theorem E with obstacles), which looks like the right next
+  lemma.
+* **Per-bridge clocks (resolves most of the parking puzzle).**  Bridges are mutually independent
+  given the positions of `X` and `Y`.  So a new run may keep a separate clock `τ_i` (a time of the
+  original run `ρ`) for every bridge.  A macro-state is (`X`, `Y`, `ρ_1(τ_1), …, ρ_p(τ_p)`); it is
+  valid iff the leaf ports under `X` and `Y` are free in their bridges' current snapshots.
+  * Advancing `τ_i` costs one cheapest isolated run of `C_i` between two snapshots of `ρ_i`, so
+    `≤ B_i`.  It is allowed whenever `X`, `Y` are off `a_i`, `c_i`, i.e. for all but `≤ 2`
+    bridges at any time.
+  * Snapshots from `ρ` stay on a path to `G_i`, so directed-reachability pitfalls (deadlocked
+    intermediate configurations) cannot arise.
+  * A free port for parking is found by advancing some other bridge to a time at which `ρ` itself
+    had `X` or `Y` on its leaf.
+  * If `X` or `Y` never leaves its position in `ρ`, the corresponding port is blocked for the whole
+    run.  Use the isolated instance with that port removed (then the token is effectively a path,
+    and the bound is trivial).
+  * Remaining work: a short case analysis on the start and goal positions of `X`, `Y`.  It gives
+    `Σ_i O(B_i) + O(p)` with a constant number of clock advances per bridge.
+
+## 43. Mutual tops over bridge stars are polynomial (2026-10-30)
+
+**Class (bridge stars).**
+* `X ≠ Y` are bidirectional stars: hubs `x`, `y`, edges exactly hub ↔ leaf, and `twin x = y`.
+* Every other token is a cycle token.
+* A labelling `cmp` of the other tokens puts twinned cycle tokens in the same component.
+* Every leaf of `X` or `Y` is untwinned or twinned into a cycle token (no leaf–leaf locks).
+* Each component is attached to at most one `X`-leaf and at most one `Y`-leaf.
+* Components may be large and have any capacity.
+
+**Theorem.**  If `c₁` is reachable from a valid `c₀`, then it is reachable in `≤ m²·(6E + 9)` moves,
+where `E = m(2k − 1)` (the Theorem E bound).  In particular cheapest runs are polynomial.
+
+**Proof.**  Fix any run `ρ = (conf, o, L)`.  Write `u(t) = (conf t X, conf t Y)`.
+* *Phase lemma* (Theorem E on live states, `theoremE_live'`).  Suppose a run keeps every token in
+  a live set on which it moves cyclically: a singleton (static), `{hub, one leaf}` (a 2-cycle), or
+  all states of a cycle token.  Then its endpoints are joined by a run of `≤ E` moves: take a
+  cheapest run of the instance with edges restricted to live states.
+* *Advance* (projection + phase lemma).  In a mixed configuration (`X`, `Y` on given states,
+  component `d` at clock `κ d`, i.e. at `conf (κ d)`), a set `P` of components with common clock
+  `τ` can be brought to clock `τ′ ≥ τ` in `≤ E` moves.  Condition: no `P`-move of `ρ` in `[τ, τ′)`
+  enters the twin of the current state of `X` or `Y`.  This holds in particular if `X` and `Y` sit
+  on hubs or on leaves not attached to `P`.
+* *Hub moves* (one move each).
+  * `X: leaf → x` needs `Y ≠ y`.
+  * `X: x → ℓ` needs the twin of `ℓ` free.  This holds if the component of `twin ℓ` is at a clock
+    `σ` at which `ρ` had `ℓ` unblocked (e.g. `conf σ X = ℓ`).
+  * `Y` symmetric.
+* *Teleport lemma.*  If `t ≤ t′` and `u(t) = u(t′)`, then `conf t → conf t′` in
+  `≤ 6E + 8` moves.  Below, `D` is the component of `c`.
+  * **A0** (`u = (x, c)`, `X` never leaves `x` on `[t, t′]`): `Y` cannot move either.  Phase lemma.
+  * **A1** (`u = (x, c)`, `X` visits a leaf `a` at a time `s` with `comp(a) ≠ D`):
+    1. bring the other components to `t′` and `comp(a)` to `s`;
+    2. `X → a`, `Y → y`;
+    3. bring `D` to `t′`;
+    4. `Y → c`, `X → x`;
+    5. bring `comp(a)` to `t′`.
+  * **A2** (`u = (x, c)`, `X` visits only `a_D`, and `Y` visits a leaf `c′ ≠ c` at time `s`).  Let
+    `r₀` be `X`'s first move (`x → a_D`) and `r₂` its last return (`a_D → x`).  `Y` sits on `c` during
+    `[t, r₀]` and `[r₂ + 1, t′]`.
+    1. Phase lemma `conf t → conf r₀`.
+    2. Bring `comp(c′)` to `s`.
+    3. `X → a_D` (free at clock `r₀`), `Y → y`, `Y → c′`, `X → x`.
+    4. Bring `D` to `r₂`.
+    5. `X → a_D`, `Y → y`, `Y → c`, `X → x`.  At clock `r₂`, `ρ` had `X` on `a_D` and `Y` on `c`.
+    6. Bring `D` from `r₂ + 1` to `t′`.  `ρ` itself keeps `Y` on `c` during that time.
+    7. Bring `comp(c′)` and the rest to `t′`.
+  * **A3** (`u = (x, c)`, `X` stays in `{x, a_D}` and `Y` in `{y, c}`): phase lemma.
+  * **B** (`u = (a, y)`): A with `X` and `Y` swapped.
+  * **C1** (`u = (a, c)`, `comp(a) ≠ comp(c)`):
+    1. bring the rest to `t′`;
+    2. `X → x`, bring `comp(a)` to `t′`, `X → a`;
+    3. `Y → y`, bring `comp(c)` to `t′`, `Y → c`.
+  * **C2** (`u = (a, c)`, common component `D`).  If `X`, `Y` stay in `{x, a}`, `{y, c}`, use the phase
+    lemma.  If `X` visits `a′ ≠ a` at time `s` (so `comp(a′) ≠ D`):
+    1. bring the rest to `t′` and `comp(a′)` to `s`;
+    2. `X → x`, `X → a′`, `Y → y`;
+    3. bring `D` to `t′`;
+    4. `Y → c`, `X → x`, `X → a`;
+    5. bring `comp(a′)` to `t′`.
+
+    If `Y` visits `c′ ≠ c`: symmetric.
+* *Loop erasure.*  From `a`, let `b` be the last time with `u(b) = u(a)`.
+  * Teleport `a → b`, then take `ρ`'s step `b → b + 1`, which changes `u`.
+  * The set of `u`-values on `[b + 1, L]` misses `u(a)`, so induction on its size (`≤ m²`) gives
+    `≤ m²·(6E + 9)` moves.
+
+**Remarks.**
+* The proof never uses cheapness of `ρ`.  It is constructive: any long run is replaced by
+  `O(m²)` phases, each shortened by Theorem E.
+* It solves the minimal model of §42 for every capacity, so the absorption question does not
+  arise for this class.
+* The ingredients that need the class are three: components are independent and cyclic, every
+  component can be freed by parking `X`/`Y` elsewhere (≤ 1 leaf per side), and `X`, `Y` restricted
+  to one leaf are cycle tokens.
+
+**Lean (commit c82c83c): the result is closed.**
+* `MXPhase.lean`:
+  * `phase_bound` (Theorem E on live states as reachability, via `Inst.restrict` and a cheapest
+    run of the restricted instance);
+  * `proj_isRun`, `advance_bound`, `segment_bound`.
+* `MXBridgeStar.lean`:
+  * the class `BridgeStar` (with `swap`), mixed configurations `mix` with per-component clocks,
+    the step lemmas `moveX_out/in`, `moveY_out/in`, `adv`, `seg`, `Y_stays`;
+  * the teleport cases `tpA1`, `tpA2`, `tpC1`, `tpC2`, assembled into `teleportHubX` and
+    **`teleport`**;
+  * **`erase`** (loop erasure by induction on the number of distinct `(X, Y)` position pairs);
+  * **`bridgeStar_reach`**: every configuration reachable from a valid start is reachable in at most
+    `m²·(6·m(2k−1) + 9)` moves;
+  * **`bridgeStar_shortest`**: cheapest runs have at most that many moves.
+* Standard axioms only.
+
+**What the method gives in general, and where it stops.**
+* The proof only needs three ingredients:
+  1. a *core* (here `X`, `Y`) with few configurations, so loop erasure costs `|core configs|`
+     teleports;
+  2. *components* that interact only with the core and whose isolated runs can be shortened
+     (here by Theorem E);
+  3. a *teleport lemma*: from any core configuration the components can be freed by parking the
+     core elsewhere with `O(1)` moves, using parking positions that the given run itself visits
+     between the two times.
+* Natural extensions of the same template:
+  * flowers instead of stars, provided each component is attached to at most one *state* per
+    side;
+  * cores with more tokens and a bounded number of configurations.
+* **Limit 1: the single shared cluster.**  If one component is attached to several leaves of the
+  same star, no parking position frees it, and the phase lemma does not cover a star using several
+  leaves.  This is §42's remaining joint-parking core, now isolated as the only obstruction in the
+  mutual-top-over-cycle-tokens setting.
+* **Limit 2: depth.**  Components that are not cycle tokens but are themselves shortenable by
+  induction (lower levels of a multi-rate structure) would plug into `advance_bound`.  But each
+  component is advanced `O(m²)` times, so the bound multiplies by `O(m²)` per level, which is
+  exponential in the depth.  An additive version needs each component advanced `O(1)` times in
+  total (sequential repair, the parking puzzle of §42 addendum 7).  That is the form in which
+  problem 2 (multi-rate absorption) reappears in the constructive approach.
+
+## 44. What the bridge-star proof teaches: the hybrid principle and separator cores (2026-10-30)
+
+**1. Constructive beats deletive for cores.**  §43 never inspects a cheapest run.  It rebuilds an
+arbitrary run from three ingredients:
+* a small core with loop erasure over its configurations;
+* components that interact only through the core;
+* a teleport lemma that frees components by parking the core at positions the run itself visits.
+
+**2. Depth is the obstacle of the pure constructive route.**  Each component is advanced `O(m²)`
+times (once per teleport).  If components are shortened recursively, every level multiplies the
+bound by `O(m²)`.  Advancing every component only `O(1)` times (sequential repair) needs waypoints
+whenever the core must park on a port that is occupied in the start or the goal snapshot.  Each
+waypoint splits a component run, again a constant factor per level.
+
+**3. The hybrid principle removes the depth problem.**
+* Do *not* shorten components.  **Replay** them: every component performs exactly its moves of
+  `ρ`, only in pieces at different times (`proj_isRun`; the clocks are monotone, so the pieces of
+  one component partition its moves).
+* Then the rebuilt run `ρ′` has the same component moves as `ρ` and only `O(1)` core moves per
+  teleport.
+* If `ρ` is cheapest (segments of cheapest runs are cheapest), the core moves of `ρ` on the
+  teleport interval are at most those of `ρ′`.
+* Consequence for bridge-star tops over **arbitrary** components (no cycle-token assumption):
+  * between two times with equal core positions, the core makes `≤ 8` moves;
+  * the only exception is a **gear interval**: `X` and `Y` cycle on the two leaves `a_D`, `c_D` of
+    one common component `D` the whole time;
+  * by loop erasure the core makes `≤ 9m²` moves outside gear intervals, so its leaf switches
+    are `O(m²)`.
+* Counts become **additive**.  In a gear interval `I`, `V_I(x) ≤ V_I(a_D) + 1 ≤ V_I(twin a_D) + 2`.
+  Gear intervals are disjoint, so `V(x) ≤ O(m²) + Σ_D V(port token of D)`.
+  * Doubling would need `X` to serve two lobes during the *same* lap of a lower token, which only
+    happens outside gear intervals.
+  * When a port token is tied by cycle-token Lipschitz to a lower core, the lower core's count
+    enters additively.  A hierarchy of such cores gives `V(top) ≤ #cores · poly`, with no product
+    over levels.
+  * The base case (components of cycle tokens) is Theorem E on the gear subsystem: replace `ρ`'s
+    projection onto (`X`, `Y`, `D`) by a cheapest subsystem run and replay the rest.
+
+**4. Separator cores.**
+* The ingredient that makes parking possible is that the core is a **two-sided separator**: every
+  component of `Γ − core` can be freed by some core configuration that `ρ` itself witnesses.
+* Examples:
+  * cut vertices: `|core| = 1`, the separating-arc case of §35;
+  * bridge-star tops;
+  * plausibly ladder levels `{X_j, Y_j}`, when their hub-side states are not twinned with each
+    other.
+* Such cores make `O(m^{|core|+1})` choice changes in a cheapest run.  Inside gear intervals they
+  are cycle-like, so they cannot double.
+* **Refined core of the whole problem:** choice tokens that lie on top-map cycles and belong to
+  no small two-sided separator core.  Two forms:
+  * (i) the single shared cluster: all leaves of `X` and `Y` attached to one component, so the core
+    always blocks a port;
+  * (ii) doubling across separators of unbounded width (wide ladders).
+* An exponential cheapest run would have to use one of these.  A polynomial proof needs either
+  dynamic parking for them or a different argument.
+
+**5. Paging view of what remains.**  With the other tokens replayed, the core faces a timeline of
+occupied ports and must always hold a free one.  A cheapest run's core walk is an optimal
+offline solution of this paging problem.  Belady's rule (hold the port with the latest next
+request) beats `ρ`'s two moves per request only if `≥ 4` ports are free at switching times.  So
+in shared clusters the gain must come from rescheduling the component as well.  This matches
+§34's evidence that rescheduled single-token lap deletions collapse every tested family.
+
+**6. Roadmap update (constructive route).**
+1. Lean: the hybrid theorem for bridge-star tops over arbitrary components (generic teleports
+   with a replay advance).  This is the formal base of the principle.
+2. Paper, then Lean: separator cores in general (the case analysis of §43 with core
+   configurations in place of `(X, Y)` positions).  Additive counting over a separator hierarchy.
+3. Open: the single shared cluster and unbounded-width doubling.
+
+**§44 Lean (commit ab3eaae): the hybrid principle is formal.**
+* `MXBridgeStar.lean` now splits the class.  `BridgeTop` holds the star, hub-twin and attachment
+  conditions, with no assumption on the components.  `BridgeStar` extends it by the cycle-token
+  condition.  The hub moves, `swap`, `det_*` and `Y_stays` are stated for `BridgeTop`.
+* `MXBridgeTop.lean`:
+  * move counts over intervals (`ccnt` per component predicate, `coreMoves`, `segMoves`) with
+    interval and predicate additivity;
+  * **`segMoves_le_of_reach`**: segments of cheapest runs are cheapest;
+  * **`radv`**: the replay advance, which costs exactly the components' own moves (`nMoves_proj`);
+  * the replay teleports `rtpA1`, `rtpA2`, `rtpC1`, `rtpC2`, generated from §43's proofs, whose
+    cost is the component moves of the run plus at most 8 core moves;
+  * **`BridgeTop.core_moves_le`**: in a cheapest run of a bridge-star top over arbitrary
+    components, if `X`, `Y` are in the same places at `t ≤ t′`, then `coreMoves t t′ ≤ 8`, unless
+    `Gear` holds (`X`, `Y` cycle on the two leaves of one common component during `[t, t′]`).
+* Standard axioms only.  This is the first Lean statement that bounds the choice behaviour of a
+  top-map cycle with arbitrary structure below it.
+
+**§44 Lean (commit c057972): star tops reduce to shared gears.**
+* Layers `StarTop ⊂ BridgeTop ⊂ BridgeStar` (`MXBridgeStar.lean`).  `StarTop` has only the star,
+  hub-twin and attachment conditions, so a component may be attached to any number of leaves.
+* Generalised replay cases (`MXBridgeTop.lean`):
+  * `sA2`: `X` may enter different leaves of `D` at the clocks `r₀` and `r₂`;
+  * `sC2`: the parking leaf only needs to be attached to another component.
+* **`StarTop.core_moves_le`**: take a cheapest run of a star top over arbitrary components and
+  times `t ≤ t′` with the same positions of `X`, `Y`.  Then the core makes at most 8 moves on
+  `[t, t′)`, unless `SharedGear` holds: during `[t, t′]`, `X` and `Y` use only their hubs and leaves
+  attached to one common component `D`.
+
+**Consequences.**
+* For mutual tops of stars, the entire difficulty is concentrated in shared gear intervals.  By
+  loop erasure there are `≤ m²` of them, and the core makes `≤ 9m²` moves outside them, whatever
+  lies below.
+* In a shared gear interval the subsystem (`X`, `Y`, `D`) is closed.  By the hybrid principle its
+  projection is a cheapest run of the subsystem: replace it by a cheapest subsystem run and replay
+  the rest.  So the remaining core is a statement about one closed system.
+
+**The remaining core, stated precisely.**
+> **Shared-gear lemma (open).**  Let `X`, `Y` be bidirectional stars with `twin x = y`, all of whose
+> leaves are twinned into one connected component `D`.  Cheapest runs of the system `{X, Y} ∪ D`
+> are polynomial.  It is open even for `D` of cycle tokens; the case with lower cores inside `D`
+> is the general one.
+* Known facts about this system:
+  * all leaf counts agree up to `O(diam D)`, by Lipschitz in `D` and twin alternation;
+  * the hub counts are `p·v` and `q·v` (`p`, `q` = numbers of leaves), so `p = q` in long runs;
+  * the lobe words are `O(diam D)`-balanced;
+  * misaligned block ends defeat anchors (§42);
+  * exactly periodic regimes die (§42 periodic trace lemma);
+  * no parking position frees `D`.
+* Promising directions:
+  * (a) unfold `X` into a cycle token on `x₁ a₁ x₂ a₂ …` when its leaf word is cyclic, and show
+    by rescheduling that some cheapest run has cyclic words;
+  * (b) use `D`'s internal separators: a cut token or small separator of `D` reduces the shared
+    gear to bridge-like gears inside `D`;
+  * (c) paging/Belady with rescheduled `D` (§44.5).
+
+## 45. Virtual tokens, single choice tokens and private components (2026-10-30)
+
+**Summary.**
+* Lean results of this section:
+  * `choice_bound`: one choice token, any digraph, over a connected set of cycle tokens;
+  * `sharedGear_bound` and `starCycle_bound`: mutual stars via the virtual token;
+  * **`component_bound`**: a cycle component attached to a single token is polynomial in every
+    context;
+  * `oneChoice_bound`: at most one non-cycle token;
+  * `privateDom_bound`: a token whose cycles pass private ports;
+  * `private_oneChoice_plan`: STRIPS-1-1, private tracks with at most one non-cyclic goal
+    component.
+* The core of MX is now joint visibility for (S) cycle components shared by ≥ 2 tokens and for
+  (N) cycles of non-cycle tokens that avoid private ports.  A proposed route is anchors at cuts.
+
+
+**The virtual token (paper, proved).**  Take a star top (`X`, `Y` stars, `twin x = y`, leaves
+untwinned or twinned into components).  Define `W` as a single MX token whose states are the
+leaves of `X` and `Y` (the *ports*), with arcs between every `X`-leaf `a` and every `Y`-leaf `c` in
+both directions **unless `twin a = c`**, and the same twins as the leaves.  (The exception is
+needed: with `twin a = c` the real core cannot get from `(a, y)` to `(x, c)` at all, since `Y` is
+blocked from `c` and `X` from `x`.  Every `W`-move generated by a real run avoids twinned pairs,
+because the real configuration `(a, c)` it passes through is valid.)
+* *Real → W.*  Map core configurations as follows:
+  * `(a, y)` ↦ `a`;
+  * `(x, c)` ↦ `c`;
+  * `(a, c)` ↦ the leaf entered last.
+
+  Every real core move changes `W`'s position at most once, by a legal `W`-move, because the
+  newly grabbed port is free.  The component moves stay legal, since `W` blocks a subset of what
+  the real core blocks.
+* *W → real.*  `W: a → c` becomes `Y: y → c`, then `X: a → x`.  `W: c → a` becomes `X: x → a`, then
+  `Y: c → y`.  No component moves between the two halves.  So `|real| ≤ 2·|W-run| + O(1)`,
+  where the `O(1)` normalises double-held starts and ends.
+* Hence cheapest runs of a star-top instance and of its `W`-instance agree up to a factor 2 and an
+  additive constant.  **The mutual top disappears**: `W` is a single choice token, without a hub and
+  without a top-map cycle through the core.
+* This is specific to single-state leaves.  With multi-state lobes (flowers) the real core can be
+  mid-lobe on both sides and interleave the two lobes, which one token cannot represent.
+
+**Single choice token over a cycle-token component (paper, proved; generalises
+`one_choice_bound`, no dominating state needed).**  Let `W` have an arbitrary digraph with all
+states twinned into a connected component `D` of cycle tokens (diameter `≤ δ`).  `D`'s twins lie in
+`D ∪ W`.  Then a cheapest run has at most `n_W · m(2δ + 4) + E` moves, where `n_W` is the number of
+`W`-states it uses.
+* Proof by induction on `n_W`.
+* `n_W = 1`: `W` rests, and Theorem E on live states applies.
+* `T₁` = the time of the last first visit of a `W`-state, entering `u_last`.  Before `T₁`, `W` uses
+  `n_W − 1` states.
+* *Full-visibility parking.*  Let `u*` be the state whose first visit after `T₁` is latest, and
+  `T₀` its last visit at or before `T₁`.  At `T₀`, every state `W` enters later is entered before
+  `W` returns to `u*`.
+* `anchor_vis` with `K` = all tokens (closed): cycle tokens never skip and `W` is fully visible.
+  So some token never returns after `T₀`.
+  * If it is in `D`, Lipschitz inside `D` gives `≤ 2δ + 1` entries per state after `T₀`.
+  * If it is `W`, then `owner(twin u*)` enters `twin u*` at most once more (twin alternation), and
+    Lipschitz from that token gives `≤ 2δ + 3`.
+  * Twin alternation then bounds `W`'s entries per state by `2δ + 4`.  So the suffix has
+    `≤ m(2δ + 4)` moves.
+* The prefix `[0, T₀)` is a cheapest run of the instance with `W` restricted to `n_W − 1` states,
+  so induction applies.
+* With several components the anchor bounds only one of them, and the induction becomes
+  multiplicative.  The shared-gear application needs only one component.
+
+**Consequence: shared gears over cycle tokens are polynomial.**  In a shared gear interval the
+subsystem (`X`, `Y`, `D`) is closed.  Its `W`-instance is a single choice token over the connected
+cycle component `D`.  So the subsystem's cheapest runs, and hence (hybrid principle) the
+interval's moves in a cheapest run, are polynomial.
+
+**Corollary (paper): mutual tops of stars over cycle-token components, with arbitrary
+attachments, are polynomial.**  Rebuild constructively as in §43 (loop erasure over core
+positions):
+* non-shared-gear teleports park as in `sA2`/`sC2`, with Theorem E shortening;
+* shared-gear teleports are replaced by a short subsystem run, shortened via `W`;
+* the components that are free during the interval are shortened by Theorem E.
+
+This closes §42's joint-parking core for stars at one level.
+
+**Where this leaves the main problem.**
+* Mutual tops of *stars* are reduced to single choice tokens.  Single choice tokens over one cycle
+  component are solved.
+* What remains in MX:
+  * (i) choice tokens over *several* components or over lower cores (additivity across components
+    and levels);
+  * (ii) mutual tops of tokens with multi-state lobes (flowers), where the virtual-token trick
+    fails;
+  * (iii) top-map cycles of length `≥ 3`.
+* The hybrid principle handles separable structure additively.  The single-choice argument
+  handles one connected cycle component.  The natural next lemma combines them: a single choice
+  token over several components, with the anchor component frozen afterwards and the remaining
+  components handled by replay.
+
+**§45 Lean (commits 7022325, b21c96d).**
+* `MXChoice.lean`, **`choice_bound`** / **`choice_bound'`**.
+  * Setting: `W` with an arbitrary digraph; `B ∌ W` a set of cycle tokens joined inside `B` within
+    distance `D`; all other tokens rest; the twins of `W`'s states are unrestricted.
+  * Result: a cheapest run has at most `m(m(2D + 2) + 1)` moves.
+  * The proof is the paper proof above, with two refinements:
+    * the anchor is never `W`, because `W` re-enters `u*` at its first visit after `T₁`;
+    * `W`-states not twinned into `B` are entered at most once (`nEnt_le_one_of`, through
+      `blocked_of_shortest`).
+
+    So no condition on `W`'s twins is needed.
+  * Generalises `one_choice_bound`: no dominating state, and the twins of `W` are arbitrary.
+* `MXSharedGear.lean`, **`sharedGear_bound`**: the shared-gear lemma of §44, closed for cycle
+  components.
+  * Setting: two stars with twinned hubs (`MutualStars`) over a connected set `D` of cycle tokens;
+    all other tokens rest; leaves twinned arbitrarily.
+  * Result: a cheapest run has at most `2·m(m(2δ + 2) + 1) + 2` moves.
+  * Proof: virtual instance `Inst.virt` (the arc between twinned ports is removed, as corrected
+    above), projection `vproj_run`, lift `lift_rb` (two real moves per virtual move), and
+    `choice_bound'` on a cheapest virtual run.
+* Standard axioms only.
+
+**§45 Lean (commit a24ab4f): mutual stars over cycle-token components are closed.**
+`MXStarCycle.lean`, **`starCycle_bound`**.
+* Setting:
+  * a star top (`StarTop`), in which a component may be attached to any number of leaves;
+  * all other tokens are cycle tokens;
+  * every component (`Dset X Y cmp d`) is connected within `δ`.
+* Result: a cheapest run has at most `(m²(P + 9) + 1)(m(2k − 1) + 1)` moves, where
+  `P = 2m(m(2δ + 2) + 1) + 2`.
+* This removes the one-leaf-per-component condition of `bridgeStar_shortest`, i.e. Limit 1 of §43
+  (the single shared cluster) for cycle components.
+* Proof:
+  * `qMoves_le_of_splice` (general).  Let a token set `S` not interact with the rest on `[t, t′]`.
+    Then its moves there are at most the length of *any* run from `conf t` to "`S` at its time-`t′`
+    states, rest at time `t`".  Proof: run that run first, then replay the rest (`proj_isRun`), and
+    use `segMoves_le_of_reach`.
+  * `sharedGear_interval`.  Take `S = {X, Y} ∪ D_d`.  The projection of `ρ` gives a run of
+    `I.only S` (only `S` has arcs).  A cheapest such run is bounded by `sharedGear_bound` and is a
+    run of `I`, so splicing bounds the core moves of the interval by `P`.
+  * `core_loop_le`: between equal core positions the core makes `≤ 8 + P` moves.
+    * Outside shared gears this is `StarTop.core_moves_le`.
+    * Inside them it is the bound above.
+  * `loop_erase_count` (an abstract loop erasure for additive costs) bounds the core moves by
+    `m²(P + 9)`.
+  * `seg_le_of_core_free` and `segMoves_le_of_core`: between core moves, Theorem E on live states
+    bounds each segment.
+* Standard axioms only.
+
+**What remains, by the lessons of §43–§45.**
+* *Depth.*  `starCycle_bound` multiplies the core moves by a per-segment component bound.  With
+  lower cores inside the components this becomes multiplicative per level.
+  * The additive route is through counts.  `dom_bound` / `nEnt_dom_le` already bound every
+    dominated token by its top cycle's counts plus `2·depth`.
+  * So it suffices to bound the counts of every *top cycle* with arbitrary structure below.
+  * For a mutual top of stars, `StarTop.core_moves_le` does this outside shared gears.  Inside
+    them the virtual token gives a single choice token `W` over an arbitrary component `D`.
+* *The crux.*  `choice_bound` needs `B` rigid: cycle tokens, so that one anchor bounds all of `B`
+  by Lipschitz, and all of `B` sees everything before it returns.  Flowers in `B` (dominated
+  tokens with several lobes) and a second choice token (flower mutual tops) both need
+  *simultaneous visibility*:
+  * a time `T₀` at which every choice token in the closed set enters each watched state before
+    returning to its time-`T₀` state;
+  * the `u*` choice gives this for one token only.
+* Window variants analysed (all on paper) and why they fail:
+  * `r`-th-return windows need "the current state is least frequent in the window", which balance
+    (`±C`) does not give, because cycle tokens have exact lap counts;
+  * joint windows for a pair fail because twin alternation counts single-token returns;
+  * staggered starts create blocks before a token's window opens.
+
+**§45 Lean (commit 5a696fb): cycle components attached to one token are polynomial, whatever
+the rest is.**  `MXComponent.lean`.
+* **`component_bound`.**
+  * Setting: `C` is a set of cycle tokens joined inside `C` within `δ`, and every twin of a
+    `C`-state is a `C`-state or a state of a single token `W ∉ C` (the *ports* of `C`).
+    **Nothing is assumed about `W` or about the other tokens.**
+  * Result: in a cheapest run, the entries into `C`-states and into ports are at most
+    `(n + 1)(m(2δ + 3) + 1)`, where `n` is the number of ports `W` visits.
+  * Proof: `choice_bound`'s induction, run on the ports only.
+    * `T₁` is the last first visit *of a port*, `u*` the port whose first visit after `T₁` comes
+      last, and `T₀` its last visit up to `T₁`.
+    * `K = C ∪ {W}` is closed, and `W` sees every port before it returns to `u*`, so
+      `anchor_vis` applies.
+    * Deleting `W`'s window only *frees* the other tokens: MX positions only block.  So no
+      condition on them is needed.
+    * The anchor is in `C`, or `W` never returns to `u*` (then the twin of `u*` is entered at most
+      once more).  In both cases Lipschitz in `C` bounds the rest of the run by `m(2δ + 3)`.
+* **`oneChoice_bound`.**  If every token but one is a cycle token, a cheapest run has at most
+  `m(m + 1)(m(2k + 1) + 1)` moves.  The components of the twin graph without `W` (`compSt` with
+  `St W = ∅`) are bounded one at a time, and the other states of `W` are entered at most once.
+  This extends Theorem E and `choice_bound`.  Since a star top is one virtual token, it also
+  re-explains `starCycle_bound`.
+* **Why the bridge game does not contradict this.**  §42's bridge game showed that anchors fail
+  in the *real* `(X, Y)` system, where visibility needs a joint presence of `X` and `Y`.  In the
+  virtual instance a single token `W` holds the ports, and visibility per component comes from the
+  induction on ports.  So for star tops the obstruction was an artefact of keeping `X` and `Y`
+  apart.
+
+**The core, sharpened.**  Call a cycle component *private* if its external twins belong to at most
+one token.  Private components are polynomial in every context (`component_bound`), additively
+over components.  What remains in MX:
+* (S) **shared cycle components**: external twins at two or more tokens that no virtual token
+  merges, e.g. a component attached to both tokens of a flower mutual top, or to a top token and
+  a slower choice token (the multi-rate problem 2).  Per component, the anchor needs *port*
+  visibility of all attached tokens at a common time.  The induction on visited ports gives it
+  for one attached token.
+* (N) **direct twins between non-cycle tokens** (hubs `x ~ y`, lobe-to-lobe locks).  Counts
+  through them are only bounded relative to each other (twin alternation, dominating states), so
+  they need an anchor among the non-cycle tokens themselves.
+* Everything that hangs below private components is bounded additively.  Depth inside a private
+  component is not covered yet, because `component_bound` needs `C` to consist of cycle tokens.
+
+**Next direction for (S): anchors at cuts instead of times (paper, idea).**
+* Every remaining case needs a *joint* condition at the anchor time:
+  * (S): all attached tokens on ports of the shared component and port-visible;
+  * a choice token `V` with private components below: `V` on its hub (then `V` is unwatched and
+    needs no visibility) while the top token is port-visible.
+* With times, the good intervals of two tokens (each the last stay of its `u*` before `T₁`) need
+  not overlap.
+* `anchor_cut` and `relinearise` (`MXCutWindow.lean`) allow the anchor at a *downset* `A` of the
+  trace instead of a time.
+  * `X` is at its good position in `A` iff `A ∋ a_X` (its last entry into `u*_X` before `T₁^X`)
+    and `A ∌ a_X⁺` (its next event).
+  * `Y` likewise.
+* A cut with both exists iff `a_X⁺ ≰ a_Y` and `a_Y⁺ ≰ a_X` in the causal order.
+  * At most one of the two can fail, since both together give `a_X < a_X`.
+  * The prefix measure holds automatically: `A ∌ a_X⁺` implies `A ∌ T₁^X`.
+* If `a_X⁺ ≤ a_Y`, the compatible `X`-positions are the `X`-events in the window
+  `[last X-event in ↓a_Y, first X-event in ↑a_Y⁺)`, i.e. those concurrent with `Y`'s stay on
+  `u*_Y`.  The question becomes whether some reference `R ≤ T₁^X` puts the `u*`-position of `X`
+  into that window.
+* This is a purely combinatorial question about two port words and the causal order between them.
+  It is the precise form of joint visibility once rescheduling (trace equivalence) is allowed.
+
+**Why flowers resist the virtual token: sequentialization fails (paper, counterexample).**
+* For star tops the virtual token needs only *reachability* in the virtual instance.  A cheapest
+  virtual run is then bounded by `choice_bound` / `component_bound` and lifts with factor 2.  So
+  for flowers it would suffice that every real run between sequential configurations can be
+  replaced by a *sequential* one.  "Sequential" means that at most one of `X`, `Y` is strictly
+  inside a lobe, apart from the transient handoffs (lobe end, lobe start).  The length of the
+  replacement would not matter.
+* That fails.
+  * Setting: `X` at `x`, `Y` at the end state `c_e` of its lobe, and the `C`-token `d` on
+    `twin(a₁)` (`a₁` is the start of `X`'s next lobe), with `d`'s next state `twin(c_e)`.
+  * `Y` needs `x` free to enter `y`, `X` needs `twin(a₁)` free to leave `x`, and `d` needs `Y` to
+    leave `c_e`.  That is a deadlock.
+  * The real run avoids it only by `X` entering `a₁` *earlier*, while `Y` is still mid-lobe and
+    before `d` arrives.  So both-mid-lobe configurations are genuinely needed.
+* Hence flower mutual tops over a shared component are a two-token problem.  This confirms (S) as
+  the core.
+
+**§45 Lean (commit 1b344e5): `privateDom_bound`.**
+* Statement: if a feedback set `D` of `X` (`OnAllCyclesSet`) consists of ports of cycle components
+  private to `X`, then `X` enters every state at most `|D|·(m + 1)(m(2δ + 3) + 1) + 1` times,
+  whatever else `X` is twinned to.  Proof: `component_bound` per port, plus `nEnt_le_domset`.
+* So a top cycle of any length (mutual top or ring) whose tokens carry a private port on every
+  cycle is polynomial.  What is left of (N) is top-cycle tokens with a cycle that avoids every
+  private port.  Such a cycle only meets twins of non-cycle tokens, untwinned states (entered at
+  most once), or shared components, which is (S).
+
+**§45 Lean (commit b7233d7): a STRIPS-1-1 corollary.**  `PrivateOneChoice.lean`,
+**`private_oneChoice_plan`**.
+* Statement: a solvable private-track task whose goal components are simple directed cycles,
+  except the component of one goal literal `g₁` (an arbitrary digraph), has a plan of length at
+  most `m(m + 1)(m(2|G| + 1) + 1)`, where `m = 2n`.
+* Proof: `MX.oneChoice_bound` through Theorem C′.  The encoding `mxInst T hg₁` sends dead literals
+  to `g₁`'s token, so every other token is a cycle token on exactly its own component
+  (`tok_live`).
+* It extends `private_cycle_plan` (Theorem E, all components cycles).
+
+**Almost-cyclic instances are polynomial (paper, proved).**
+* *Bounded states.*  Call a state of `z` *bounded* if its entries in a cheapest run are
+  polynomially bounded a priori.  Examples:
+  * ports of cycle components private to `z` (`component_bound`);
+  * untwinned states, and states whose twin belongs to `z` itself (at most 1, `nEnt_le_one_of`).
+* *Almost cyclic.*  A token `z` is almost cyclic with respect to a simple cycle `Γ_z` of its
+  digraph (or `Γ_z = ∅`) and a set `Bd_z` of bounded states off `Γ_z` if every closed walk of `z`
+  that leaves `Γ_z` passes `Bd_z`.
+  * Rank form: `ρ` is constant on `Γ_z` and increases strictly along every arc between states
+    outside `Bd_z` that are not both on `Γ_z`.
+  * Cycle tokens are almost cyclic with `Γ_z` = their cycle.
+* **Theorem.**  If every token is almost cyclic, cheapest runs are polynomial.
+* *Proof.*
+  * An *excursion* of `z` runs from a move off `Γ_z` to the next move back onto it.  Excursion plus
+    a `Γ_z`-path is a closed walk leaving `Γ_z`, so every completed excursion enters `Bd_z`.  Hence
+    there are `≤ |Bd_z|·B + 1` excursions.
+  * Inside one excursion, two entries into the same state close a walk off `Γ_z`, which enters
+    `Bd_z`.  So each off-`Γ` state is entered `≤ 2|Bd_z|B + 2` times in total.
+  * Hence the *special moves* (into, out of, or between off-`Γ` states) number `S = poly`.
+  * Between special moves, every token is on its live cycle `Γ_z` or stands still (live set = its
+    position).  Theorem E on live states (`segment_bound`) bounds each segment by `m(2k − 1)`,
+    because segments of cheapest runs are cheapest.
+  * Total `≤ (S + 1)(m(2k − 1) + 1)`.
+* *What it covers.*
+  * Theorem E, `oneChoice_bound` and `privateDom_bound` (with `Γ = ∅`).
+  * Rings of stars or flowers of any length in which every token has one non-private cycle, the
+    other cycles passing private ports.  The special cycles may then be twinned to each other and
+    to shared components, since inside segments they are cycle tokens.
+  * Flower mutual tops in which each flower has at most one lobe without private ports.
+* **The core, sharpest form.**  A token with *two distinct cycles that both avoid all bounded
+  states*.  These are genuine choices that nothing private pays for, e.g. two lobes of a flower
+  attached only to shared components or to other non-cycle tokens.  Every exponential behaviour
+  in MX would have to come from such tokens.
+
+**§45 Lean (commit 06a29ac): almost-cyclic instances.**  `MXAlmostCyclic.lean`.
+* **`nMoves_le_of_special`** (Theorem E with exceptions): give each token a live cycle `St z`;
+  then a cheapest run has at most `(S + 1)(m(2k − 1) + 1)` moves, where `S` counts the moves that
+  leave or enter non-live states.
+* **`nEnt_le_bd`**: the excursion bound in rank form.
+* **`almostCyclic_bound`**: if every token has a live cycle `St z`, a set `Bd z` of states with at
+  most `B` entries, and a rank `ρ z` that is constant on `St z` and strict along all other arcs
+  outside `Bd z`, then a cheapest run has at most `(k(2m(mB + 1) + 1) + 1)(m(2k − 1) + 1)` moves.
+* The bound `B` is meant to come from `component_bound` (ports of private cycle components) and
+  `nEnt_le_one_of` (untwinned states).  Assembling these into a class theorem needs the bounded
+  states of different tokens to be bounded independently.  That holds for private components,
+  whose bound needs nothing from the rest.
+* So the paper theorem above is formal modulo this glue.  The **sharpest core: tokens with two
+  distinct cycles avoiding all bounded states.**
+
+**One doubly-cyclic token is harmless (paper).**
+* Call a token *doubly cyclic* if two distinct cycles of its digraph avoid all of its bounded
+  states.
+* *Claim:* if at most one token `X` is doubly cyclic and all others are almost cyclic, cheapest
+  runs are polynomial.
+* *Proof:*
+  * Segment the run at the special moves of the almost-cyclic tokens.  There are polynomially
+    many, because their bounded states (private ports, untwinned states) are bounded
+    independently of everything else.
+  * Inside a segment every other token is a cycle token on its live cycle or stands still.  So the
+    segment is a cheapest run of "one choice token `X` over cycle tokens", bounded by
+    `oneChoice_bound`, applied on live states.
+* Lean needs `oneChoice_bound` / `component_bound` on live states, like `theoremE_live'`:
+  * a watched dead state of a cycle token is never entered inside the segment, so the "never
+    entered" branch of `anchor_vis` applies.
+* Independent doubly-cyclic tokens are harmless too: those in different connected live systems
+  of a segment, bounded separately.
+* **Final form of the core: two or more doubly-cyclic tokens in one connected live system**, i.e.
+  joint visibility for (S)/(N).
+
+**Next steps recorded at the end of §45 (for continuation).**
+1. Lean:
+   * `component_bound` / `oneChoice_bound` on live states, following `theoremE_live'`;
+   * then "one doubly-cyclic token + almost-cyclic others" via `nMoves_le_of_special`-style
+     segmentation, with the choice token exempt from specialness.
+2. Lean glue: a class theorem feeding `component_bound` (private ports) and `nEnt_le_one_of`
+   (untwinned states) into `almostCyclic_bound`.  Then a STRIPS-1-1 corollary through Theorem C′,
+   generalising `private_oneChoice_plan`: every goal component has at most one cycle avoiding
+   private ports, plus one arbitrary component.
+3. Paper, the core: joint visibility for two doubly-cyclic tokens in one connected live system.
+   * Candidates: anchors at cuts (`anchor_cut`) with causally compatible `u*` positions; or
+     rescheduling that aligns the good intervals.
+   * Simplest test case: two flowers with two lobes each, all lobe states twinned into one shared
+     cycle component.
+
+**§45 Lean (commit 0e2aa78): `almostCyclic_private`.**  Step 2 of the list above, without the
+STRIPS corollary.  Its bounded states are untwinned states and ports of cycle components private
+to their token.  Bounds come from `nEnt_untwinned` and `component_bound`, so the class theorem is
+self-contained: every token has a live cycle without chords plus a rank condition relative to
+such states ⇒ polynomial cheapest runs.
+
+**§45 Lean (commit c4743e9): step 1 done.**  `MXLive.lean`.
+* `component_bound_st` / `oneChoice_bound_st`: live-state versions, in which dead states of the
+  cycle tokens may be twinned arbitrarily.
+* `nMoves_le_of_seg`: segmentation with any per-segment bound.
+* **`doublyCyclic_bound`**: one arbitrary token `X`, all other tokens almost cyclic ⇒ polynomial.
+* MX exponentiality, if it exists at all, therefore needs **two or more doubly-cyclic tokens in one
+  live system**.  This is the open core (step 3).
+
+**The core as a choice-change problem (paper, reformulation).**
+* Let `W₁, …, W_r` be the doubly-cyclic tokens of a live system.  Cut the run at the *choice
+  changes* of `W₂, …, W_r`, i.e. their departures from a state toward a different successor than
+  their previous departure from it (§21).
+  * Between such cuts, every `W_j` with `j ≥ 2` follows one fixed successor function.  So
+    (§21 step 1–2) its walk is a tail plus laps of one cycle.  Cutting further at its tail moves
+    (`≤ m` per piece), it is a cycle token or stands still.
+  * Inside the resulting segments only `W₁` is a choice token, and `oneChoice_bound_st` bounds each
+    segment.
+* Hence `|ρ| ≤ (C₂(W₂, …, W_r) + 1)·(m + 1)·poly`.  **It suffices to bound the choice changes of
+  all but one doubly-cyclic token.**  This strengthens Theorem F, which needs all choice changes
+  bounded.
+* For `r = 2` this is one token's choice changes in the presence of one arbitrary other choice
+  token.  §24's empirically confirmed **local choice-change lemma** would give it.  That lemma says:
+  between consecutive new moves of `(t, q)`, `t` or the partner of `q` makes a first departure.
+  So it is now the precise target for the core.
+
+**§45 Lean (commit 51399f0): rigid flowers.**  `MXRigid.lean`, `rigid_flower_bound` /
+`rigid_flower_states`.
+* Statement: let a flower (dominating state `x`) have two states `a`, `b` in different lobes, and
+  let `x`, `a`, `b` all be twinned into one set of cycle tokens joined within `δ`.  Then `x` is
+  entered at most `4δ + 7` times and every state at most `4δ + 8` times, in any context.
+* Proof:
+  * each lap enters at most one of `a`, `b`, so `V(a) + V(b) ≤ V(x) + 1`;
+  * twin alternation and relative Lipschitz through the rigid component give
+    `V(x) ≤ V(a) + 2δ + 3` and `V(x) ≤ V(b) + 2δ + 3`.
+* Lesson (rigidity): locking all of a token's states to one rigid component forces near-uniform
+  visit counts on every interval.  A digraph that admits no closed walk with uniform vertex
+  counts, such as a flower with ≥ 2 lobes, then has bounded activity.
+
+**Minimal open core after §45.**
+* *Setting:* two doubly-cyclic tokens whose recurrent states lie on a shared rigid component, while
+  their hubs (dominating states) are twinned *outside* it.  Canonical form: a mutual top of flowers
+  `X`, `Y`:
+  * `x ~ y`;
+  * each has ≥ 2 lobes, all lobe states twinned into one connected cycle component `C`.
+* *What the solved neighbours rule out:*
+  * hubs twinned into `C`: rigid flowers;
+  * lobes on components private to one flower: `component_bound` / `privateDom_bound`;
+  * single-state lobes: the virtual token;
+  * one lobe per flower without private ports: `doublyCyclic_bound` / `almostCyclic`.
+* *Rigidity:* per lap of `C`, each lobe of `X` and of `Y` is traversed once (±`D`), and the hubs
+  alternate.  So `X` and `Y` each make two laps per `C`-lap.
+* *Obstruction:* misaligned block words (§42, problem 1), e.g. `X = 111222…`,
+  `Y = 1111222111…`.
+  * The lag is stored inside `C`.
+  * No common anchor time exists, even at cuts: the hub sandwich pins `Y`'s hub visit causally
+    inside every `X`-lap.
+  * Exactly periodic regimes die (periodic trace lemma).
+* *Precise target:* an **alignment lemma**.  Some cheapest run, obtained by length-preserving
+  rescheduling (`MXResched`), has a time before the last first visit at which both flowers are
+  `u*`-good.  This is equivalent to deleting one round consistently via the lock-order
+  (S-component) closure of §20.
+
+**The minimal core as a removal-matching problem (paper, precise formulation).**
+* *Deletion criterion (§20 + `MXResched`).*  Removing a family of closed sub-walks (some per
+  token) from a cheapest run yields a valid shorter run if at every lock `(p, τ(p))` the removed
+  stays form adjacent pairs in the alternation sequence.  This is sufficient, not necessary;
+  rescheduling can do more.  The remaining events, with the original
+  lock orders, are then a sub-order of the original order (the schedule-from-lock-orders lemma).
+  So a cheapest run admits no such family.
+* *Flower mutual top over a rigid component `C`.*  One round is:
+  * one lap of every `C`-token;
+  * one traversal of each lobe of `X` and of `Y`;
+  * for each flower, the hub entries that close its removed traversals.
+* *Constraints:*
+  * (L) For a lobe state `a` with `τ(a)` on `c_a`, the removed `a`-visit is adjacent to `c_a`'s
+    removed `τ(a)`-visit.  So the `C`-removal forces *which* traversal of each lobe is removed: an
+    index `i_λ` per lobe.
+  * (C) `C`-internal locks: the `C`-removal must be a consistent cut of `C`'s trace.  There is
+    freedom in its position.
+  * (H) Hubs: in the merged sequence `x₁ y₁ x₂ y₂ …` the removed hub entries must form adjacent
+    pairs.  The `X`-lap carrying `λ`'s removed traversal must neighbour a `Y`-lap carrying a
+    removed `μ`-traversal.
+* The anchor lemma is the special choice "first laps / first returns after a common time".
+  Misaligned blocks violate (H) for it.
+* The general question: **in a long run, is there a position of the `C`-cut for which the forced
+  indices `i_{λ₁}, i_{λ₂}, i_{μ₁}, i_{μ₂}` satisfy (H)?**
+  * The forced indices depend only on the lags of the lobes relative to `C`, which are bounded
+    by `D`.
+  * Moving the cut by one `C`-lap shifts all indices by one.
+  * So (H) is a condition on a bounded *offset pattern*.  A proof would show that some cut
+    position in every window of `poly` length has a matchable pattern, or that an unmatchable
+    pattern cannot persist in a cheapest run.
+* This is the sharpest form of problem 1.
+
+**Alignment, step 1: which visibility is really needed (paper).**
+* `anchor_vis` places conditions only on tokens `z ∈ K`, and only on the twin `s'` of `z`'s time-`T₀`
+  state.
+* Take `K` = the *forward closure* of a token under `z ↦ owner(τ(conf T₀ z))`.  This set is closed,
+  and the pointer graph is functional, so the closure is one chain ending in a cycle or at an
+  untwinned state.
+* Visibility is then needed only where the chain enters a choice token, i.e. at the
+  **chain-end states**: at most one per chain.
+  * Cycle tokens see everything.
+  * Flowers see their hub before returning.
+  * A chain end in the owner's *current* lobe is seen automatically.
+* For the flower mutual top: at `X`'s `u*`-time, `X` is fully visible.  If `X`'s chain avoids `Y`,
+  the anchor lies in `C` and the suffix is bounded (Lipschitz in `C`, then lobes, then hubs).
+  Otherwise one condition remains: `Y` enters the chain-end state `t` before returning to its
+  time-`T₀` state.
+* This is §42's component-restricted anchor in sharper form.  The bridge game (§42) shows that
+  conditions of exactly this kind can fail forever when the chain runs through bridges.  For
+  stars the virtual token sidestepped this.  So step 1 alone does not settle the minimal core.
+
+**Alignment, step 2: what a proof must break (paper).**
+* In the misaligned regime the lobes `λ₁`, `λ₂` of `X` are locked, by strict alternation at every
+  lobe lock, to `C`-tokens `c₁`, `c₂` with *fixed* pairing offsets.
+* The block lag therefore lives entirely in the relative phase of `c₁` and `c₂`.
+  * `C`-internal locks bound it by `O(δ)` but do not fix it.
+  * A single `C`-token twinned into both lobes allows at most short repeats: it passes `τ(b)`
+    during a long `λ₁`-block, which forces a `b`-visit.
+* So misalignment needs lobes locked to *different* `C`-tokens with internal slack between them.
+* A proof can go either way:
+  * (a) *Lag elimination*: among the cheapest runs with the same endpoints, one with bounded
+    relative phase between the lobe-carrying `C`-tokens exists and has nearly alternating lobe
+    words, which are visible at most cuts.  This is a rescheduling statement about the marked
+    graph `C`, constrained by the lobe locks.
+  * (b) *Non-adjacent removal*: remove one round with non-first traversals, so that the hub
+    pairing (H) holds while the `C`-cut absorbs the lag through internal slack (`±1` per lock).
+* Both reduce to one question: can the phase slack of `C` always absorb the offset that (H)
+  demands?
+
+**Alignment, step 3: windows instead of lock orders; the core is a twist (paper).**
+* *Correction.*  The removal-matching formulation above (hub condition (H): removed hub entries in
+  adjacent pairs) belongs to the *lock-order-preserving* criterion, which keeps alternation at
+  every lock.  `window_delete` (per-token windows `[T₀(z), R(z))`) is weaker:
+  * it only requires that no token outside its own window enters the twin of a stalled state;
+  * alternation need not survive: with `Y` stalled in a lobe, `X` may make several laps.
+* *Shape forced by the hub.*  `X` and `Y` cannot both be stalled at their hubs (`x ~ y`).  So the
+  natural round removal is:
+  * `X` stalled at `x` over an exactly balanced block of `2n` laps;
+  * `Y` stalled at a lobe state `q`, covering the `y`-entries inside `X`'s window;
+  * `C`-windows along the forward chain `Y → d₁ → … → d_k`, where `d_k` is twinned to an `X`-lobe
+    state.
+* *Constraints:* every window must cover its successor's relevant entries,
+  `W_X ≳ W_{d_k} ≳ … ≳ W_{d₁} ≳ W_Y ≳ W_X`.  Each `≳` can lose up to one lap of boundary slack.
+  So a valid choice exists only if the phase offsets around this cycle sum to zero, i.e.
+  **the twist of the cycle `X → Y → C-chain → X` vanishes** (§34).
+* Theorem E avoids the twist problem by *realizability* of count vectors in marked graphs, not by
+  deletion.  For flowers that needs a fold.
+
+**Alignment, step 4: fold and realize (paper, framework).**
+* (FR1) *Marked-graph realizability* (Theorem E, step 2): a count vector satisfying the state
+  equation with no token-free circuit in its support is realizable.
+* *Fold.*  Choose cyclic lobe patterns `π` for `X`, `σ` for `Y`, and an interleaving of their hub
+  events.  Split each hub into one place per pattern position.  The net `N_{π,σ}` is then a marked
+  graph:
+  * `C` is a marked graph already;
+  * lobes are paths;
+  * twin pairs are turn circuits.
+* Subtracting one round of the original count vector satisfies its state equation (window ends
+  chosen at exactly balanced positions).  If `N_{π,σ}` has no token-free circuit at the window
+  start, the shorter count vector is realizable, which contradicts cheapness.
+* (FR2) *Token-free paths give count dominance.*  Take a path from transition `b` to transition `a`
+  through places with one input and one output, avoiding the hubs, and carrying no token at `M₀`.
+  Then every run from `M₀` satisfies `#a ≤ #b` at all times.
+* (FR3) *Choice of fold.*  Suppose a circuit `Γ` of `N_{π,σ}` is token-free.  Cut it at its fold
+  arcs `A → π(A)`.  It yields count inequalities `#(A_{j+1}-end) ≤ #(π(A_j)-start)` that the
+  original run must satisfy throughout.  So if the original run violates one of them anywhere,
+  `Γ` is not token-free.
+  * Single-fold circuits are excluded as soon as the original run shows lead changes in both
+    directions (e.g. `λ₁λ₁` and `λ₂λ₂` both occur).
+* *Where it can fail.*
+  * Multi-fold circuits, through `X`'s and `Y`'s folds, give chains of inequalities that a
+    balanced run may satisfy throughout.
+  * The periodic fold then genuinely deadlocks, and the original run avoids the deadlock only by
+    its aperiodic choices.
+  * For two lobes per flower the fold is unique up to rotation, so there is no freedom left.
+* **Sharpest question:** can a cheapest run sustain a regime in which the alternating fold
+  deadlocks through such a multi-fold circuit?  A negative answer, i.e. the deadlock circuit
+  itself giving a shortcut in the original run, would close the minimal core.  It would also
+  close problem 1 of §42.
+
+**Alignment, step 5: the sharpest question as "a live cut exists" (paper).**
+* For two lobes per flower the fold is unique up to two choices:
+  * the rotation of each flower's alternation;
+  * the relative phase of the hub interleaving.
+* Every cut `A` of the original run defines a *folded marking* `M(A)`:
+  * the positions of `X`, `Y` in their fold cycles;
+  * the hub-turn token;
+  * the lock states.
+* As `A` advances, ordinary moves keep every circuit's token count, while a *deviation* (a
+  repeated lobe, i.e. a block) moves a flower's fold token back by one lobe.  So deviations change
+  the token counts of circuits through that fold.
+* *Deviations can be forced locally.*  Example:
+  * `X` has just finished `λ₂`, the `C`-token `c₂` waits for `X`'s next `b`-exit (`b ∈ λ₂`), and a
+    token-free `C`-path runs from `c₂` to `c₁`, which must pass `τ(a)` before `X` can enter
+    `a ∈ λ₁`;
+  * then the alternating fold deadlocks, and the original run escapes only by repeating `λ₂`.
+
+  So fold-and-realize must choose its cut.
+* **Target lemma (live cut):** in every long stretch of a cheapest run of the flower mutual top
+  there is a cut `A`, before the last first visit, at which `M(A)` is live, i.e. every circuit of
+  the folded marked graph carries a token.
+* Then FR1 realizes the count vector minus one round, which contradicts cheapness and gives the
+  same induction on visited states as `choice_bound`.
+* *Plausible mechanism:*
+  * a token-free circuit at `A` forces a deviation soon, which adds a token to that circuit;
+  * the goal would be a potential (e.g. the number of token-free circuits, weighted by length)
+    that deviations cannot keep positive forever without repeating a configuration of the
+    `(X, Y, lock)` part.
+* Unproved.  This is where the next attempt should start.
+
+**§45 Lean (commits 428c6ea, f5a0566, f9ae4ac, b2fa883, bd8907c, 1bb57b7): paper results of §45 formalised.**
+* `MXChain.lean`: `fwd` (forward chain of the pointer map `z ↦ owner(twin(conf T₀ z))`), **`anchor_fwd`** /
+  **`anchor_chain`**: alignment step 1 (visibility is needed only where the chain enters a non-cycle token).
+* `MXLobeCount.lean`:
+  * **`lobe_count_bound`**: in a flower mutual top over a rigid component, `|A| ≠ |B|` (lobe counts)
+    bounds the hub of `X` by `m(2m(2δ+3)+3) + m(2δ+3) + 1`.  So the minimal core has `p = q`.
+  * **`nEnt_rigid_win`**: rigidity holds on *every window* (`nEnt_within_win`), so lobe blocks have
+    length `O(δ)`.
+  * **`lock_win_le`** / `block_le`: alignment step 2's "a single `C`-token twinned into two lobes
+    allows only short repeats" (`#a ≤ #b + 3` on every window; a block avoiding `b` enters `a` ≤ 3
+    times).
+* `MarkedGraphRealize.lean` (subagent): FR1 **`realizable`** / **`realizable_iff`** (a count vector is
+  realizable from `M₀` iff the final marking is nonnegative and every circuit inside its support
+  carries a token), FR2 **`count_dominance`** / `count_le_of_tokenFree`, circuit token invariance.
+* `MXTheoremF.lean` (subagent): **`functional_bound`**, **`theoremF`** (`nMoves ≤ (newMoves + 1)·poly`),
+  `polyBound_of_newMoveBound`.
+* `MXChoiceChange.lean` (subagent): **`theoremF_except`**: the core as a choice-change problem, i.e.
+  it suffices to bound the new moves of all tokens but one (`polyBound_of_newMoveBoundExcept`).
+* `MXClosedWindow.lean` (subagent): **`closed_window_bound`**, the single-lobe stretch lemma of §42 in
+  strong form: a token set that stays on live cycles twinned only into itself makes `≤ m(2k − 1)`
+  moves in the window (no `D` needed).
+* All with standard axioms only.  In progress (subagents): the periodic-MX bridge (fold and realize:
+  a periodic pattern of positions with lock orbits is a marked graph; `pmx_no_round` is the periodic
+  trace lemma in fold form) and the vacancy-chain partition of §34.
+
+## 46. Fold liveness depends only on the deviation vector (2026-10-30, paper)
+
+**Setting.**  This is the minimal core of §45: a flower mutual top `X ~ Y` with `p = q = 2` lobes
+(`lobe_count_bound` forces `p = q`), all lobe states twinned into a connected set `C` of cycle
+tokens.  `N` is the alternating fold of §45 step 4.
+* `X`'s positions are `x¹, λ₁, x², λ₂` and `Y`'s are `y¹, μ₁, y², μ₂`.
+* The hub lock is one orbit `x¹ y^{σ1} x² y^{σ2}`.
+* `C` and the lobe locks are as in `P`, the unfolded net, which has a choice at each hub.
+
+Every move of the original run is a unique transition of `N`, because each lobe occurs once in the
+pattern and the hub arcs determine the copies.  So `F_A(t)`, the number of firings of `t` before a
+cut `A`, is well defined even when the run does not follow `N`.
+
+**Two markings at a cut.**
+* `M(A)` is the *recomputed* marking.  Tokens sit at the actual positions; a hub token sits at the
+  copy of the next lobe; the hub-orbit token sits after the last hub stay.  It is a valid 0/1
+  marking.
+* `M*(A) := M(0) + C_N·F_A` is the *state-equation* marking.  It may be negative on hub copies.
+* On every place of `P` (lobe states, `C`-states, lobe locks, `C`-locks) the two agree, by the state
+  equation of `P`.
+* They differ only on hub copies and hub-orbit places.  For `X`, with `d_X = #λ₁ − #λ₂` (lobe
+  starts) and `e_X := d_X − [X's fold position lies in λ₁ ∪ {x²}]`:
+  `M(A) − M*(A) = e_X·(1_{x¹} − 1_{x²})` on `X`'s places.  The same holds for `Y`.  The hub-orbit
+  corrections are linear in `e_X + e_Y` (or `e_X − e_Y`, depending on `σ`) plus position terms
+  that cancel along circuits.
+* `e_X` changes only at *deviations* (a repeated lobe), by `±1`.  It is bounded by rigidity:
+  `|d_X| ≤ 2δ + O(1)` on every window (`nEnt_rigid_win`).
+
+**Consequences.**
+* (L1) *Circuit counts.*  For every circuit `Γ` of `N`, `tok_Γ(M*(A))` is the same at every cut
+  (telescoping).  Hence `tok_Γ(M(A)) = κ_Γ + α_Γ·e_X(A) + β_Γ·e_Y(A)`, where `κ_Γ` depends on the
+  run but not on `A`.  **Liveness of `M(A)` depends only on `e(A) = (e_X, e_Y)`**; `C`'s
+  configuration enters only through the constants `κ_Γ`.  The liveness region
+  `𝓛 = ∩_Γ {κ_Γ + α_Γ e_X + β_Γ e_Y ≥ 1}` is a lattice polygon.
+* (L2) *Balance is automatic for equal deviation vectors.*  Since `M(A) − M*(A)` depends only on
+  `e(A)`, `M(A) + C_N·(F_B − F_A) = M(B)` whenever `e(A) = e(B)`, whatever the positions at `A`
+  and `B`.
+* (L3) *Fold shortcut.*  Suppose cuts `A < B` satisfy `e(A) = e(B) ∈ 𝓛` and every transition fires
+  at least twice in `(A, B]`.  Then `F_B − F_A − 𝟙` satisfies the state equation from `M(A)` to
+  `M(B)` (`𝟙` is a T-invariant of every marked graph), and every circuit carries a token at
+  `M(A)`.  So `realizable` gives a shorter run from `config(A)` to `config(B)`, contradicting
+  cheapness.  This is `pmx_round` (in progress) instantiated to the flower fold.
+* (L4) *Dead states force deviations.*  Between deviations the run is an `N`-run from the last
+  recomputed marking, so every `tok_Γ` is constant.  If `e ∉ 𝓛`, some circuit `Γ` is token-free and
+  none of its transitions fires until a deviation.  `X` and `Y` follow the fold and `C` is rigidly
+  coupled to the lobes, so a deviation must occur within `O(δ)` rounds.
+* (L5) *Pigeonhole.*  `e` takes at most `(4δ + O(1))²` values.  Cut the run into epochs of two
+  rounds.  If no value recurs in non-adjacent epochs, there are at most `2·#values` epochs.  So in
+  a cheapest run longer than that, every value that recurs is dead.
+
+**The live-cut lemma is now a walk problem.**  The run induces a lattice walk `e(t)` with unit
+steps (one deviation at a time) in a box of side `O(δ)`.
+* It must visit every half-plane `H_Γ = {tok_Γ ≥ 1}` at least once per `O(1)` rounds, because every
+  transition fires.
+* A cheapest run needs: **no live value recurs two rounds apart.**
+* In one dimension (only `X` deviates) this is impossible.  A unit-step walk that visits
+  `{e ≥ max ℓ_Γ}` and `{e ≤ min u_Γ}` repeatedly passes through the interval `𝓛` between them
+  repeatedly; it then recurs at a live value, and (L3) applies.
+* In two dimensions a unit-step walk can visit every half-plane without entering `𝓛`.  This is
+  exactly the misalignment obstruction: `X`'s live interval and `Y`'s live interval are visited
+  at different times.
+* What remains is to use the dynamics.  Which deviation does a dead circuit force, and in which
+  direction does it move `e`?  The other freedoms are the choice of `σ`, of the fold phase, and of
+  longer-period folds (patterns of period `r` rounds, with `C` unrolled `r` laps).
+
+**Next steps.**
+1. Lean: instantiate `MXPeriodic` (in progress) to the flower fold.  Define `e_X`, `e_Y` and prove
+   (L2): the recomputed markings at two cuts with equal `e` satisfy the state equation.  Then
+   (L3) is a formal theorem, and the minimal core (`p = 2`) reduces formally to the walk statement.
+2. Paper: classify the circuits of `N` by `(α_Γ, β_Γ)`.  Single-fold circuits through `X` only
+   have `β = 0` and `α ∈ {−1, 0, 1}`.  Hub-orbit and two-fold circuits are the 2D constraints.
+   Then determine the direction of forced deviations (L4).
+
+**§46 Lean (commit d3f0d1d).**
+* `MXPeriodic.lean` (subagent): periodic MX as a marked graph.
+  * `PMX` (positions with successor and lock permutations, one orbit per lock), `pmx_step`,
+    `pmx_reach`, `pmx_realize`.
+  * **`pmx_shortcut`**, **`pmx_round`** (subtract one round and realize: `segMoves A B + |ι| ≤ ∑ x`).
+  * **`pmx_no_round`**: the periodic trace lemma in fold form.
+  * Spliced versions for runs in which other tokens move.
+  * This is FR1 in MX; (L3) is its instance.
+* `MXVacancy.lean` (subagent): §34's vacancy chains.
+  * Every non-last departure of a cheapest run has a unique cause (`cause_exists_unique`, via
+    `blocked_of_shortest`), and `cause` is injective (`cause_inj`).
+  * There are at most `m` last departures, and the moves split into at most `m` chains
+    (**`vacancy_partition`**).
+* In progress (subagent): `MXFlowerFold.lean`, (L2)+(L3) for the two-lobe flower fold over cycle
+  tokens.
+
+**§46 addendum: forced deviations and what the walk can and cannot do (paper, analysis).**
+* *Single-fold circuits are walls (1D, proved on paper from count dominance in `P`).*
+  * An `X`-only circuit `Γ` consists of an `X`-stretch `S` from `u` to `v` and a `P`-path `π` back
+    through `C`.  Then `tok_Γ = k_π(A) + [X ∈ S]`.
+  * For `S ∋ x²` (`u ∈ λ₁`, `v ∈ λ₂`) we have `α = −1`, and `Γ` is dead iff `e_X` is at the top
+    value `κ_Γ`.
+  * Count dominance along `π`, which holds in the real run, then gives `#enter u ≤ #leave v` from
+    `A` on.  So `X` cannot be in `λ₁` before `u`: it would be stuck for ever.
+  * `X`'s next lobe must therefore be `λ₂`.  The deviation is forced, and it moves `e_X` back
+    (`−1`).
+  * `S ∋ x¹` is symmetric.  So `e_X` stays in `[ℓ_X − 1, u_X + 1]`.  The two endpoints are dead,
+    and from each of them the next deviation is forced inwards.
+* *Two-fold circuits (`X`-stretch, `C`, `Y`-stretch, `C`) are resolved by whichever flower reaches
+  its hub first.*  `X` must repeat a lobe (moving `e_X` by the sign of `α`), or `Y` must (sign of
+  `β`).  Who does it depends on `C`'s configuration, not on `e`.
+* *Abstract 2D obstruction.*
+  * Take constraints `e_Y ≥ 0` (`Y`-only) and `e_X + e_Y ≤ 0` (two-fold).  With `e_X = 1` fixed,
+    `Y` oscillates between two dead values while `X` alternates perfectly.
+  * Then `Y`'s word is `…22(12)^a11(21)^b22…` with `a, b ∈ {0, 1}`.  The values are forced, because
+    dead dwell times are below one round (L4).
+  * If the sequence `a, b, …` is periodic, a period-2 fold makes the stretch an exact fold run, and
+    `pmx_no_round` kills it.
+  * If it is aperiodic, it is chosen by `C`'s configuration.
+* **Possible route to a lower bound.**
+  * In such a regime every deviation is forced: the other choice deadlocks.  So the run is
+    determined by the initial configuration.
+  * A cheapest run is then the unique run.  Its length is the transient of a deterministic system
+    on `C`'s configuration space, which is exponential, `(2δ+1)^{|C|}` relative phases.
+  * The polynomial conjecture for the minimal core therefore needs: *forced-deviation dynamics
+    cannot implement a counter in `C`*.  Conversely, a gadget in which they do would give
+    exponential cheapest runs in MX.
+  * Constraint from §46: dead/live depends only on `e`.  A counter would have to store its state in
+    `C`'s phases while `e` cycles through a few dead values.
+* *Lattice view, same content.*  Count vectors of runs form `Q`.
+  * On `C`, the lobes and the locks, `Q` is cut out by difference constraints, so it is closed under
+    componentwise `max`; that is Theorem E's realizability.
+  * At the hubs `Q` has sum constraints: at most one lobe in progress, and `x`, `y` exclusive.
+  * `G(t) = max(F_A, F(t) − 𝟙)` is the canonical "subtract one round" path.  It is valid iff
+    `X`'s and `Y`'s per-lobe maxima are consistent.  This is a local condition on the next ≤ 3 trips
+    of each flower after `A` (anchor/visibility in lattice form).
+  * The fold realization of (L3) allows non-max paths.
+
+**Open paper items (to be formalised; rule of 2026-10-30).**
+* §46: (L1) liveness depends only on `e`; (L2)+(L3) (subagent in progress, `MXFlowerFold.lean`);
+  (L4) dead states force a deviation within `O(δ)` rounds; (L5) the pigeonhole on `e`; the 1D walk
+  lemma; single-fold circuits are walls (direction of forced deviations).
+* §45: the sequentialization counterexample (subagent in progress, `MXSeqCounter.lean`); the twist
+  claim of alignment step 3; FR3 (single-fold circuits are excluded by lead changes; now a special
+  case of "single-fold circuits are walls").
+* §34: the twist lemma for rings, the postponement lemma (partly expressible in `MXResched`), and
+  the cut-vertex lemma.
+* §42: the bridge lemma.  Two-bridge stars are covered by `starCycle_bound`.
+* Older: Theorem D (§14) and Theorem H (TG isolation, WP5c).  Theorem E and Theorem C′ are already
+  in Lean.
+
+**§46 correction to (L1): the hub pairing is the parity of `e_X + e_Y`.**
+* The phase table below uses `σ = id`.  The eight phases of perfect alternation are:
+  * `X` at `x¹`;
+  * `X` in `λ₁` with the token on `h(x¹)`;
+  * `Y` at `y¹`;
+  * `Y` in `μ₁`, `h(y¹)`;
+  * `X` at `x²`;
+  * `X` in `λ₂`, `h(x²)`;
+  * `Y` at `y²`;
+  * `Y` in `μ₂`, `h(y²)`.
+* Along these phases, `corr(h(x¹)) = −(e_X + e_Y)/2 + g` with `g` constant.
+* A single deviation of `X` flips the pairing of `X`'s and `Y`'s trips from `σ` to `σ'`.  `g` then
+  shifts by `1/2`; in the computed case `corr(h(x¹))` stays the same while `e_X` grows by 1.
+* Each deviation of either flower flips the pairing.  So the pairing is
+  `(e_X + e_Y) mod 2`, and the hub-orbit corrections are **piecewise linear in `e`**: linear on each
+  parity class, with floors/ceilings of `(e_X ± e_Y)/2`.
+* Hub copies (`±e_X`, `±e_Y`) are exactly linear.
+* (L1) and the walk picture stand with this refinement.  The robust form of (L1) is the one that
+  (L2) gives: two cuts with equal positions and balanced lobe counts satisfy
+  `M(B) = M(A) + C_N·(F_B − F_A)`.  So every circuit has the same token count at both cuts, and
+  liveness is the same.  This is what `MXFlowerFold.lean` formalises.
+* "Liveness depends only on `e`" for arbitrary positions also needs path independence of the
+  corrections: deviations of `X` and `Y` must commute in their effect.  This is not yet checked in
+  general; the walk argument should use the robust form.
+
+**Box case of the walk (paper sketch, uses only single-fold circuits).**
+* Suppose every constraint comes from an `X`-only or a `Y`-only circuit.  Then
+  `𝓛 = [ℓ_X, u_X] × [ℓ_Y, u_Y]` and the reachable region `R` is `𝓛` widened by one; the dead
+  points are `R`'s boundary layer.
+* *Direction flags.*  A deviation of `X` moves `e_X` by `+1` if its last trip was `λ₁`, by `−1` if
+  it was `λ₂`.  At the top wall `X` is necessarily in the `λ₂`-half (shown in the addendum), so its
+  forced deviation points inward.  The bottom wall is symmetric.
+* *Alternation.*  Hub decisions alternate `X, Y, X, Y`.  Each wall forces the *next* decision of
+  its flower inward.
+* So from any dead point the walk is in `𝓛` after at most two decisions.  Together with (L3) and
+  `far_repeat`, a cheapest run then has `O(|𝓛|)` rounds, i.e. `O(δ²)`.
+* If an interval `[ℓ_X, u_X]` is empty, then `R_X` has two values.  `X` is then forced
+  (`λ₁λ₁λ₂λ₂…`, period 4) and is a periodic token.  Refold `X` with that pattern.  The problem
+  becomes 1D in `e_Y`, and `walk_hits_window` (Lean) applies.  If that is empty too, the regime is
+  exactly periodic and `pmx_no_round` applies.
+* Remaining for the general case:
+  * two-fold circuits (`X`-stretch, `C`, `Y`-stretch, `C`) are resolved by whichever flower decides
+    first, and give diagonal edges;
+  * hub-orbit circuits give the parity-dependent edges.
+  * Corners where a forced inward move for one edge is outward for another force the other flower
+    (or deadlock, which a long run excludes).
+  * A proof must show that the boundary layer of a general `R` cannot be circulated under these
+    rules.
+
+**Route to close the two-lobe minimal core (plan; paper status per item).**
+* (W1) *Single-fold walls are never entered in a long run* (paper, proved).
+  * A deviation that makes an `X`-only circuit `Γ` token-free puts `X` at a lobe head before
+    `Γ`'s entry state `u`.
+  * By count dominance `X` can then never enter `u`, so `X` is stuck for good.  This can happen only
+    in the last `O(1)` rounds.
+  * Hence `e_X` stays strictly inside its single-fold walls.
+* (W2) *Two-fold dead circuits are transient* (paper, sketch).
+  * A deviation may make a two-fold circuit token-free.  The other flower's next decision is then
+    forced and resolves it, unless that flower is stuck mid-lobe, which deadlocks.
+  * So such dead states last at most one decision.
+* (W3) *Target:* if `𝓛 ≠ ∅`, the walk enters `𝓛` within `O(1)` decisions after any dead state.
+  * Then `𝓛` is visited every `O(1)` decisions.
+  * `far_repeat` gives a live value recurring two rounds apart after `O(|𝓛|) = O(δ²)` rounds, and
+    (L3) contradicts cheapness.
+  * Open points: corners where two constraints are tight; voluntary moves of the undeciding
+    flower; parity edges from the hub orbit.
+* (W4) *Target:* if `𝓛 = ∅` (or a flower's interval is empty), refold.
+  * A flower with an empty single-fold interval is forced into `λ₁λ₁λ₂λ₂…` (box case above).
+  * Refolding it with that period-2 pattern reduces the dimension.
+  * When all decisions are forced, the abstract state `(e, last lobes, hub phase)` evolves
+    deterministically on `O(δ²)` states.  The lobe words are then eventually periodic with period
+    `O(δ²)`, and `pmx_no_round` with that period applies.
+* Formal targets after `MXFlowerFold`:
+  * the walls lemma (W1), via count dominance along `P`-paths in MX runs (a directed, exact-token
+    refinement of `nEnt_within_win`);
+  * an abstract walk lemma for (W3) in the style of `walk_hits_window`.
+
+**The two-lobe core as a finite game, independent of `C` (paper, reformulation).**
+* *Abstract state:*
+  * `(e, f_X, f_Y, turn)`, where `f_X ∈ {λ₁, λ₂}` is `X`'s last lobe (it fixes the direction
+    `±1` of `X`'s next deviation), `f_Y` likewise;
+  * `turn` says whose hub decision is next.  Decisions strictly alternate `X, Y, X, Y` (twin
+    alternation at `x ~ y`).
+* *Moves:* the decider continues (fold-next lobe; `e` unchanged, `f` flips) or deviates (repeats `f`;
+  `e` moves by `±1` in its coordinate, `f` unchanged).
+  * It *must* deviate if its fold-next lobe contains a transition of a token-free circuit.
+  * It *may not* make a move after which some token-free circuit can no longer be resolved in time:
+    that deadlocks, which only the last `O(1)` rounds allow.
+* *Independence of `C`:*
+  * the dead circuits depend only on `e` and the parity of `e_X + e_Y` (L1);
+  * the stretches of each circuit are fixed;
+  * the decision order is fixed.
+  * So the game graph depends only on the instance's circuit families and their constants `κ_Γ`,
+    not on `C`'s configuration.  `C` only decides which of the allowed moves the real run takes.
+* *Reduction:* a cheapest run induces a path in this finite graph (`O(δ²)` states).
+  * Live values never recur two rounds apart (L3).
+  * An eventually periodic path gives periodic lobe words; a fold with that period makes the
+    stretch an exact fold run, and `pmx_no_round` kills it.
+  * Hence: **the two-lobe minimal core is polynomial if every strongly connected set of dead states
+    of the game is a single cycle**, i.e. there are no two different dead cycles through one state.
+    Then long dead paths are eventually periodic.
+* *Where branching can occur:* at a dead state whose decider is in no token-free circuit, both
+  continuing and deviating may be allowed.  The next step is to show that such a state is left for
+  a live state, or that its two branches cannot both return to it without passing `𝓛`.
+* For `p > 2` lobes, `e ∈ ℤ^{2(p−1)}` and the state count is exponential in `p`.  So this route needs
+  an additional idea for many lobes, e.g. folds that group lobes.
+
+**Dead states are created by deviations and live briefly (paper, refined sketch for (W2)/(W3)).**
+* *Only deviations change circuit counts.*  Real `C`-moves and fold-following moves of `X`, `Y` are
+  `N`-transitions, and those keep every `tok_Γ` fixed.  So a circuit becomes token-free only at a
+  deviation that lowers its count from 1 to 0.
+* *The deviating flower ends up off its stretch.*
+  * Say `X` deviates (it re-enters the head `h` of the lobe it just did) and makes `Γ` token-free.
+  * `X` is not on `S_X`, since otherwise `tok_Γ ≥ 1`.  So `Γ`'s `X`-entry `u_X` lies ahead of `X`,
+    at most one fold round ahead.
+  * `X`'s next deviation would point the same way, because its flag is unchanged.  So `X` cannot
+    undo the damage at its next decision.  If the entry is in `X`'s next lobe or ahead in the
+    current one, `X` is blocked.
+  * Hence `Γ` is resolved by `Y`'s next decision (or after one continuation of `X`, within `O(1)`
+    decisions), unless `Γ` is `X`-only.  An `X`-only `Γ` is a permanent deadlock, which is (W1).
+* *Chains are monotone.*  Suppose each resolving deviation creates the next dead circuit, so that
+  `X` and `Y` deviate at consecutive decisions.  Their flags never flip, so every step of `X` has
+  sign `d_X` and every step of `Y` has sign `d_Y`.  The walk is then a monotone staircase in
+  direction `(d_X, d_Y)`, and has length at most the diameter of `R`, `O(δ)`.
+* *Expected conclusion (W3′):* the walk visits `𝓛` at least once every `O(δ)` decisions.
+  * With `far_repeat`, a live value then recurs two rounds apart within `O(δ·|𝓛|) = O(δ³)`
+    decisions.  (L3) shortcuts it, so cheapest runs of the two-lobe minimal core have `O(δ³)`
+    rounds.
+  * **Gap:** stretches in which a dead circuit waits one continuation before it is resolved, and
+    interleavings with voluntary deviations, are not yet controlled; the chain argument covers only
+    strictly forced chains.
+  * `𝓛 = ∅` must lead to fully forced, hence periodic, words (then `pmx_no_round`).  This needs the
+    same control.
+* Formal prerequisites:
+  * `MXFlowerFold` (L2/L3, in progress);
+  * `MXDominance` (count dominance and walls, in progress);
+  * then a Lean model of the abstract walk with the moves above, and the walk lemma.
+
+**Theorem (paper, full sketch): the two-lobe minimal core is polynomial.**
+*Setting:* flowers `X ~ Y` with two lobes each.  Every lobe state is twinned into a connected set `C`
+of cycle tokens (joined within `δ`) or untwinned.  `C` is twinned only into itself and the lobes.
+*Claim:* cheapest runs have `O(δ³)` rounds, hence polynomially many moves.
+
+*Proof.*
+1. *Only deviations change circuit counts* (fold `N`, recomputed marking `M(A)`).  Between
+   deviations the real run is an `N`-run, so every `tok_Γ` is constant.
+2. *A deviation that empties a circuit blocks the deviating flower before its next decision.*
+   * Say `X` repeats `λ₁` (flag `+`).  An emptied `Γ` has `α_Γ = −1`, so `S_X ∋ x²` and
+     `S_X ∌ x¹`.
+   * `X` now sits at the head `a₁` of `λ₁`, off `S_X` (else `tok_Γ ≥ 1`).  So `Γ`'s `X`-entry lies
+     strictly ahead in `λ₁`, or is "enter `x²`".
+   * Real moves of `X` inside the lobe are `N`-transitions, so `X` cannot fire that entry.  `X`
+     stops before its next hub stay.
+   * The other cases are symmetric.  `X`-only emptied circuits are permanent deadlocks (W1), so
+     every emptied `Γ` has `β_Γ ≠ 0`.
+3. *While `X` is blocked, `Y` gets exactly one decision.*  Twin alternation at `x ~ y`: `Y` cannot
+   enter `y` twice without `X` entering `x` in between.
+   * That decision must resolve every circuit emptied in step 2: `Y` deviates with `β_Γ·f_Y = +1`
+     for all of them.
+   * Otherwise the run deadlocks, which only its last `O(1)` rounds allow.
+   * So dead states occur only right after a deviation, and the next decision is a *forced*
+     deviation.  Continuations and voluntary deviations happen only at live states.
+4. *Forced chains are monotone.*  In a chain of forced deviations both flowers deviate at every
+   decision, so their flags never flip.
+   * Every step of `X` moves `e_X` by the same `d_X`, and every step of `Y` moves `e_Y` by the same
+     `d_Y`.
+   * `e` is bounded: `|d_X| ≤ 2δ + 4` by `nEnt_rigid_win` on `[0, t)`, likewise `d_Y`.  So a chain
+     has `O(δ)` decisions.
+   * It ends with a deviation that empties nothing, and there the state is live.
+5. *Live states recur.*  Every `O(δ)` decisions the run is at a live state.
+   * Choose cuts right after `X`'s hub departures at live states.  Their key
+     `(e, positions, flags, hub phase)` takes `O(δ²·m)` values.
+   * Windows of `O(δ)` trips contain every lobe at least twice: blocks are `O(δ)` by
+     `nEnt_rigid_win`.
+   * `far_repeat` gives two cuts `A < B` with equal key at least one window apart, within
+     `O(δ³·m)` trips.
+   * Equal `e` and positions mean balanced lobe counts.  Then (L2)/(L3) (`MXFlowerFold`) give a
+     shorter run.  ∎
+
+*Status of the pieces:*
+* (L2)/(L3): `MXFlowerFold.lean` (subagent in progress).
+* Walls (W1): `MXDominance.lean` (subagent in progress).
+* `far_repeat`: in Lean (`MXWalk`).
+* Rigidity bounds: in Lean (`nEnt_rigid_win`).
+* Steps 1–4 need a Lean model of the recomputed marking at *every* cut (not only at balanced
+  pairs), `tok_fire` along `N`-segments, and the hub-alternation count.  This is the next
+  formalisation target.
+
+*Limits:*
+* `p > 2` lobes: `e ∈ ℤ^{2(p−1)}`, and the key space is exponential in `p`.  Forced chains are no
+  longer obviously monotone either, since a deviation can choose among `p − 1` lobes.  Open.
+* Components with non-cycle tokens (depth), several flowers, and top cycles of length `≥ 3`: open,
+  as before.
+
+**§46 Lean (commits c999cb3, 53447ee, ff1ae98, 065bc27, eb0172f).**
+* `MXWalk.lean`: `far_repeat` (L5), `walk_ivt`, `walk_hits_window` (1D walk lemma).
+* `MXSeqCounter.lean` (subagent): the §45 sequentialization counterexample, `ex_seq_fails` and
+  the strict variant `ex2_seq_fails`, checked by `decide`.
+* `TheoremD.lean` (subagent): Theorem D of §14 (`theoremD`, `wlog_independent`).
+* `MXDominance.lean` (subagent): count dominance along place paths in *real* cheapest runs
+  (`path_dom`), with token places, lock places (`lockMark`) and successor steps; **`walls`**: a
+  token-free path from `X`'s departure from `v` to its entry into `u` freezes `X` before `u`
+  (the formal core of (W1)).
+
+**Formalisation plan for the two-lobe theorem (steps 1–5 above).**
+* F1, real → fold simulation: the recomputed fold marking `M_t` at every time.  A fold-following
+  move is an enabled `N`-transition with `M_{t+1} = fire M_t`.  Lock places use the turn of
+  `MXDominance.lockMark`; hub copies use the next lobe.
+* F2, deviation effect: `tok_Γ(M_{t+1}) = tok_Γ(M_t) + α_Γ·d` at a deviation.
+* F3, blocking: an emptied circuit freezes the deviating flower before its next hub stay
+  (`count_eq_zero_of_tok_eq_zero` on the `N`-segment).  Twin alternation then leaves the other
+  flower exactly one decision.
+* F4, chains: the flags are constant along forced chains, `e` is bounded by `nEnt_rigid_win`, so
+  chains are short.
+* F5, assembly: frequent live cuts, the key pigeonhole (`far_repeat`), and `flower_fold_shortcut`.
+
+**Simplification for F2/F4 (no circuit coefficients needed).**
+* *Regular and irregular moves.*  Call a move *regular* if it is an enabled `N`-transition at the
+  recomputed marking and `M_{t+1} = fire M_t`.
+  * `C`-moves, moves inside a lobe, and hub departures are always regular, because the hub copy is
+    defined by the next lobe.
+  * Irregular moves are hub entries: a repeated lobe, or a mismatch of the hub pairing.
+* *Chains are blocks.*  In a forced chain every decision of `X` repeats the same lobe, because its
+  flag never flips; the same holds for `Y`.  So a chain of length `2r` is a block of `r` equal lobes
+  of `X` and a block of `r` equal lobes of `Y`.
+  * `nEnt_rigid_win` bounds blocks by `2δ + O(1)`.
+  * So F4 needs neither `e` nor the coefficients `α_Γ, β_Γ`: only "irregular hub entries are the
+    only events that change `tok_Γ`" (F1) and the blocking argument (F3).
+* *F3 in real-run terms.*  Freezing `X` before `u_X` follows from `MXDominance.path_dom` along the
+  pieces of `Γ` outside `Y`'s hub.  Through `Y`'s hub, dominance holds only while `Y`'s hub
+  passages are regular.  So the formal statement is: "`X` does not enter `u_X` before `Y`'s next
+  irregular hub entry".
+* *Deadlock means a short rest.*  If neither flower resolves, `X` is frozen for good.  Then
+  `walls_moves` and rigidity bound all remaining moves polynomially.  "Long run" is therefore
+  formalised as "more than that many moves remain".
+
+**§46 Lean (commits 9863f06, 32bc413).**
+* `MXFlowerFold.lean` (subagent, 1310 lines): **(L2)+(L3) are formal.**
+  * `FlowerFold` describes two two-lobe flowers `X ~ Y`.  Every other token follows a permutation
+    `nxt`; twins are otherwise arbitrary.
+  * `fold tw` is the alternating fold, for both hub pairings.  `mark` is the fold marking at an
+    off-hub cut, and `nextLk` gives the lock turns from the next event.
+  * **`fold_stateEq`**: equal flower positions plus balanced lobe starts give the state equation.
+  * **`flower_fold_shortcut_next`**: if moreover every fold transition fires in `[A, B)` and every
+    circuit of its support carries a token at `A`, the run is not cheapest.
+* `TheoremH.lean` (subagent): **Theorem H** (§24).
+  * `clear_path_simple`, `isolated_of_old` (a token with `≥ 2n` moves since its birth is isolated),
+    `young_moves_le` (`≤ 4n²` young moves).
+  * `theoremH`: all but `4n²` moves of a shortest TG run are made by isolated tokens.
+
+**Open paper items, updated.**
+* §46 steps 1–5 (F1–F5) of the two-lobe theorem: subagent in progress (`MXFlowerWalk.lean`).
+* §46 (L1) in full generality, i.e. path independence of the corrections for arbitrary positions.
+  This is needed only through F1/T1.
+* §45 alignment step 3 (the twist claim) and §34's twist lemma for rings, postponement and
+  cut-vertex lemmas.
+* §42's bridge lemma.
+* Done since the last list: the sequentialization counterexample, Theorem D, Theorem H, the walls
+  lemma, and (L2)/(L3).
+
+**§34 in Lean (commit after 32bc413): `MXPostpone.lean` (subagent).**
+* Postponement (B) as a theorem on cheapest runs:
+  * **`postpone_lap`**: no lap whose partner stay `ρ` has no kept trace path to `X`'s next
+    departure;
+  * `lap_support` / `lap_support_stays`: the support path exists;
+  * `lap_partner`: `ρ` is unique.
+* **`lap_connects_of_shortest`**: the support path runs through the token graph minus `X`.
+* **`cut_vertex_once`** / `cut_vertex_depart`: a token that separates the twins of `h` from those
+  of its exits enters `h` at most once, apart from a final stay.  `cut_vertex_enter`: the (A) side,
+  via `sep_no_return`.
+* Preponement (A) is not expressible with `resched_run`, since it reverses a lock edge.  It would
+  be (B) for the reversed run, which needs a translation of trace paths under reversal (open, small).
+
+**Why `p > 2` lobes is genuinely harder (paper, analysis).**
+* *Blocking fails.*  A deviation into `λ_j` that empties `Γ` leaves `Γ`'s `X`-entry somewhere on the
+  fold path from `head(λ_j)` to `x^{i+1}`.  With `p > 2` that entry can lie in a later lobe.  `X`
+  can then avoid it for a while by choosing other lobes, which rigidity allows for `O(δ)` trips.
+  So dead circuits can persist, and the partner need not resolve them at once.
+* *The pigeonhole is exponential.*  Balanced pairs `A < B` need equal lobe-difference vectors
+  `d ∈ [−D', D']^{p−1}`.  A unit-step walk in a box can avoid repeats for `(2D'+1)^{p−1}` steps, as
+  a Gray code does.  So polynomiality for `p > 2` needs a structural reason why the `d`-walk cannot
+  be long and self-avoiding.
+* *Candidate lower-bound mechanism.*  `C`'s lags store a `(p−1)`-dimensional imbalance, and forced
+  lobe choices of `X` and `Y` drive it through a Gray-code-like sequence.
+  * A single flower cannot do this: `choice_bound` gives polynomial runs for one choice token over
+    a rigid `C`.
+  * So the mechanism needs the `X`–`Y` hub interplay.  The two-lobe theorem shows it cannot work
+    with one bit (`p = 2`).
+  * Deciding between a lower-bound construction and a proof for `p > 2` is the next research
+    question on the main line.
+* *Possible proof idea.*  Combine the `u*`-induction of `choice_bound` (which handles each flower's
+  own lobe choices) with the fold walk (which handles the hub coupling).  For example, fold only
+  the hub orbit and treat each flower's lobe choice as a choice token over `C ∪ {other flower}`.
+
+**§46 Lean (after 14df34e): F1–F3 and the bridge lemma.**
+* `MXFlowerWalk.lean` (1169 lines):
+  * regular windows `Reg` (no repeated lobe, no pairing mismatch);
+  * **`dom_place`**: marked-graph dominance for every fold place in regular windows;
+  * **`blocked`**: a token-free circuit at an off-hub cut fires nothing in a regular window;
+    `irregular_of_fires`: a dead circuit fires only after an irregular hub event;
+  * **`transport`** / `tok_transport` / **`live_transport`**: an exact state equation between any
+    off-hub cuts of a regular window; circuit counts and liveness are preserved;
+  * `hub_alternation`.
+* **Remaining for the two-lobe theorem:**
+  * the deviation step (an emptying deviation leaves a `Γ`-transition ahead of the deviating
+    flower before its next hub entry);
+  * the partner's single hub entry (`hub_alternation` plus `walls_moves`/rigidity when it is
+    regular);
+  * chains are blocks (`nEnt_rigid_win`);
+  * the assembly (`far_repeat` plus `flower_fold_shortcut` with `transport`).
+* `MXBridge.lean`: **§42's bridge lemma** (`bridge_anchor`, `bridge_bound`, `lobe_vis`,
+  `bridge_lobe_moves`/`bridge_lobe_sum`): after a joint presence on a bridge, each lobe gets `O(δ)`
+  further trips.
+
+**§46 Lean (68f9956): `MXFlowerTheorem.lean`, the deviation step.**
+* `Dev` is a lobe repeat after a pairing-regular hub entry.
+* **`Dev.dev_eq`**: the state equation across the deviation.  `X`'s token moves from copy `x^c` to
+  `x^{!c}`.
+* **`Dev.kills`**: a circuit emptied by the deviation contains the flower's next regular hub entry.
+* **`Dev.freeze`**: in every regular window after the deviation, the deviating flower makes no hub
+  entry and the partner makes at most one.
+* **Still open (precise targets, from the subagent's report):**
+  * (2b) move bound in the frozen case: `nMoves` after `t+1 ≤ m(2δ+O(1))`, from `chain_dom`,
+    `freeze`, `nEnt_within_win` and `nEnt_twin_le`;
+  * (1′) the analogue of `dev_eq` for pairing-mismatch hub events;
+  * (3) chains are blocks, which needs "dead" defined as dead for every admissible
+    `(tw, h₀, lk)`;
+  * (4) assembly: `far_repeat` on `(conf X, conf Y, d_X, d_Y)` at live cuts, then `transport` and
+    `flower_fold_shortcut`.
+
+**§46 Lean: `MXFlowerFinal.lean`, step (2b) is formal.**
+* `flower_ent_le` and **`frozen_bound`**.
+* **`Dev.frozen_tail`**: after a killing deviation, either a later hub event is irregular or the
+  rest of the run has at most `m(len X + len Y + 2δ + 5)` moves.
+* **Remaining for the two-lobe theorem:**
+  * (1′) the pairing-mismatch analogue of `dev_eq`/`kills`, through the orbit places
+    `inr (lnext⁻¹ (cp b c))` and `inr h₀`;
+  * (3) chains are blocks: define `Dead A` over all admissible `(tw, h₀, lk)`; a regular
+    continuation keeps a cut dead (`tok_transport`) and forces the frozen case;
+  * (4) assembly: `far_repeat` on `(conf X, conf Y, d_X, d_Y)`, then `flower_fold_shortcut`.
+
+**§46 Lean: `MXFlowerAssembly.lean`, step (1′) is formal.**
+* `MDev`, **`MDev.mdev_eq`**: at a mismatched hub entry, the orbit token jumps from the place of
+  `h₀` to that of `lnext⁻¹(cp b c)`.
+* **`MDev.kills`**: an emptied circuit passes the orbit place of `h₀`.
+* **Remaining for the two-lobe theorem (exact targets):**
+  * (1″) `MDev.freeze` / `MDev.frozen_tail`, under the hypothesis that the flower `b'` owning
+    `lnext h₀` sits in the lobe before copy `a'` at `t+1`;
+  * (3) `Dead A` over all admissible `(tw, h₀, lk)`.  At a dead cut choose `(tw, h₀)` so that the
+    next two hub entries are regular.  A regular continuation keeps the cut dead
+    (`tok_transport`).  Induct on the first dead cut after a live one to get the `kills`
+    hypotheses.  Then chains are blocks, bounded by `nEnt_rigid_win`;
+  * (4) assembly: `far_repeat` on `(conf X, conf Y, d_X, d_Y)`, then `flower_fold_shortcut`.
+
+**§46 Lean: `MXFlowerBound.lean`, step (1″) in the self case.**
+* `MDev.freeze` and `MDev.frozen_tail` are proved when `lnext h₀ = cp b (!c)`.
+* **Partner case open, with a possible gap in the paper argument.**  The case is
+  `lnext h₀ = cp (!b) a'`.  The partner `!b` may sit in the lobe *after* copy `a'`; it can then
+  enter its hub once through `!a'` before it is blocked.
+  * So "the partner gets exactly one decision" must be re-checked when the emptied circuit belongs
+    to the partner's entry.  The partner may get one extra (regular) decision.
+  * The chain argument (3) then needs an extra case: the dead circuit is resolved two decisions
+    later, not one.  Blocks stay bounded, but the bookkeeping changes.
+  * Needed: a `lobe_iter` variant for disjoint index ranges, and a case split on the partner's
+    lobe at `t+1`.
+* (3) and (4) are not started; the exact targets are as in the previous entry.
+
+**§46 Lean: `MXFlowerChain.lean`, (1″) complete.**
+* `MDev.partner_freeze` and `MDev.partner_frozen_tail` close the partner case.  The partner is
+  bounded by one hub entry wherever it sits, so the possible gap noted above closes: the bound is
+  one extra decision, with the constant `2δ + 6`.
+* **All killing irregular events** (`Dev`, self-`MDev`, partner-`MDev`) now formally give: a later
+  irregular event, or a tail of `≤ m(len X + len Y + 2δ + 6)` moves.
+* **Remaining (exact):**
+  * (3.1) the first irregular event after a live cut is `Dev` or `MDev`, or a third combined type
+    (an irregular entry followed by a lobe repeat) with its own `dev_eq`/`kills`/`frozen_tail`;
+  * (3.3) at a dead cut no continuation occurs, so flags never flip in a chain;
+  * (3.4) blocks are bounded by `nEnt_rigid_win`;
+  * (4) assembly via `far_repeat` and `flower_fold_shortcut`.
+
+**§46: exact remaining statements for the two-lobe theorem** (namespace `MX.FlowerFold`; from the
+fold subagent, whose context is exhausted).
+* (3.1) **The combined event `CDev`.**  Fields as in `MDev`, but with a repeat departure
+  `o t = some (tk b, head b (!c))`.
+  * `CDev.cdev_eq`, with `M' := mark tw (conf (t+1)) (lkT …) (cp b (!c))` and
+    `q := (lnext tw).symm (cp b c)`:
+    `M' p + cnt(outT p) + [p = inl (cp b c)] + [p = inr h₀] = M_A p + cnt(inT p) + [p = inl (cp b (!c))] + [p = inr q]`.
+    The counts come from `MDev.cnt_cp` and `Dev.cnt_head`.
+  * `CDev.kills`: an emptied circuit passes `inl (cp b c)` or `inr h₀`.  The freezes then give at
+    most 2 hub entries per flower, and `frozen_boundK 2` bounds the tail.
+  * **Classification:** the first irregular event after an off-hub cut is a `Dev`, an `MDev` or a
+    `CDev`.
+    * Irregular departure: the entry time is `b`'s last hub entry (via `pc`).
+    * Irregular entry: the entry time is `r`.
+* (3.3) Let `Dead A := ∀ tw h₀ lk, Hub h₀ → hlk → hnext → ∃ circuit with tok 0`.  If `A` is dead
+  and the previous off-hub cut is live, a regular next departure forces a tail of
+  `≤ m(len X + len Y + 2δ + 6)` moves.  Ingredients: `tok_transport`, the classification, and the
+  `frozen_tail` lemmas.
+* (3.4) If `b` starts `λ₂` zero times in a window, it starts `λ₁` at most `2δ + 5` times, and
+  symmetrically.  Ingredients: `nEnt_rigid_win`, lobe flow.
+* (4) `IsShortest ⇒ nMoves ≤ poly(m, δ, len X, len Y)`, under `hcyc`, `hS`, `hconn`, `hC` and
+  every lobe twinned into `C`.  Route: `far_repeat` on `(conf X, conf Y, d_X, d_Y)` at live cuts,
+  then `transport` and `flower_fold_shortcut`.
+
+**§46 Lean: `MXFlowerBlocks.lean`, steps (3.1) and (3.4) are formal.**
+* `CDev` with `cdev_eq`, `kills` and `frozen_tail`.
+* `lobe_block` / `lobe_block_zero`: a block has `≤ 2δ + 5` starts.
+* **`classify`**: the first irregular hub event is a `Dev`, an `MDev`, a `CDev`, or a final hub
+  stay.
+* **Remaining:**
+  * the final-stay case as a short-tail lemma;
+  * (3.3) the `Dead` chain argument from `tok_transport`, `classify` and the three `frozen_tail`
+    lemmas;
+  * (4) the assembly.
+
+**§46 Lean: `MXFlowerDead.lean`.**
+* **`hub_boundK`**: with `≤ K` hub entries per flower in any window, the window is short; no
+  regularity needed.
+* `final_stay_tail`.
+* `Irr.dead_tail`.
+* **`first_event`**: from a live admissible cut, the next irregular event ends the run soon, or
+  yields a live cut, or kills a circuit with a short regular tail.
+* `next_event`: adds the outcome "a dead circuit persists".
+* **Remaining for the two-lobe theorem:**
+  * (i) the chain case: a persisting dead circuit forces deviations that repeat one lobe, bounded
+    by `lobe_block`.  This needs Lean bookkeeping of the flags (last lobe), i.e. that the forced
+    deviation direction cannot flip inside a dead stretch;
+  * (ii) the iteration lemma (from `first_event` to the next admissible live cut);
+  * (iii) the assembly (4).
+
+**§46 Lean: `MXFlowerStretch.lean` (0b04ac6), and a gap in the paper proof of the two-lobe
+theorem.**
+* Lean results:
+  * `Core` bundles the hypotheses;
+  * **`Core.one_bound`**: one rarely entered state bounds the window;
+  * **`Core.switch_free`**: a window without lobe switches has `≤ m(4δ+10)` moves;
+  * **`Core.dead_regular`**: a *regular* window starting at a cut with a token-free circuit has
+    `≤ m(6δ+17)` moves, whatever the circuit;
+  * `Core.next_live_or_short`.
+* **Gap: steps 2–4 of the paper sketch are wrong as stated.**
+  * Step 2 claims that a flower whose next regular hub entry lies on a token-free circuit is
+    blocked.  That is false when the circuit is token-free only through a *hub-orbit place*.
+  * The hub orbit (pairing `σ`) is an artificial fold constraint: the real run can enter the hub
+    anyway, as a pairing-mismatch event.
+  * Scenario found by the subagent:
+    1. `b` repeats a lobe and kills `Γ`.
+    2. The partner makes one regular stay, which is a lobe switch; `Γ` stays dead.
+    3. `b` then enters through `cp b c` as a mismatch, and the chain continues.
+  * So chains of irregular events need not be blocks of repeated lobes.  Mismatch events change
+    the pairing parity, not the lobes.
+* **Repair idea.**  Liveness for the shortcut only has to hold for *some* admissible `(tw, h₀, lk)`.
+  * A mismatch for `σ` is regular for the other pairing `σ'`.
+  * Call a cut *dead* if it is dead for every admissible `(tw, h₀, lk)`; this is `Dead` in Lean.
+  * Target lemma: **stretches of `Dead` cuts are short.**  One would show that at a `Dead` cut,
+    the fold for the pairing matching the next hub entries has a token-free circuit not passing
+    hub-orbit places.  Such a circuit physically blocks a flower: `blocked` plus
+    `Core.one_bound`.  Or one finds a counterexample.
+* Status: the two-lobe theorem is again **open at this point**.  The formal pieces (L2/L3,
+  transport, blocking, all event types, block and window bounds) stand.
+
+## 47. Round deletion closes the two-lobe minimal core (2026-11-03, Lean)
+
+**Result (Lean, commit d1617c8).** `MX.FlowerFold.Core.poly`: under the `Core` hypotheses of §46
+(two two-lobe flowers `X ~ Y` with twinned hubs, all other tokens cycle tokens of a set `C` joined
+within `δ`, each lobe twinned into `C`) and validity of the configurations, a cheapest run has at
+most `m · (8δ + 3N + 26)` moves with `N = m²(4δ + 11)²(8δ + 21)`.  Standard axioms only.  The
+proof does **not** use fold liveness; the §46 walk analysis and its gap are bypassed.
+
+**The tool: round deletion** (`MXRoundDelete.lean`, general MX).
+* Fix `t₁` and `r ≥ 1`.  Park every token `z` on `p_z := conf t₁ z` from `t₁` to `R z`, where it is
+  back on `p_z` (`blocked_of_shortest` with `K = univ`).
+* *Stay*: once `z` has re-entered `p_z` `r` times after `t₁`, it stays on `p_z` until `R z`.  (With
+  `R z` the time right after the `r`-th re-entry this is vacuous.)
+* *Cover*: every state that `z` enters at or after `R z` was entered at least `r` times in
+  `[t₁, R z)`.
+* **`round_delete`**: in a cheapest run stay + cover are impossible (as soon as some token moves
+  inside its window).  Proof: a blocked remaining move of `i` into `s = twin p_z` at `t ≥ R i` is
+  `i`'s `(r+1)`-th entry into `s` after `t₁`; `nEnt_twin_le` gives `r` re-entries of `p_z` by `z`
+  before `t`, so `z` sits on `p_z` (stay) and the real move at `t` was illegal.
+* `r = 1` with first returns is `anchor_vis`.  The gain is the free parameter `r`: windows of many
+  rounds align the returns of different tokens.
+* **`cyc_cover`**: cycle tokens satisfy cover for every `r` (each state of the cycle is entered as
+  often as the token returns).  `exists_rth_entry` builds the window ends.
+
+**Proof of `Core.poly`** (`MXFlowerCore.lean`).
+* *Key* at the cut right after a departure of `X`: positions of `X` and `Y`, lobe-start differences
+  `d_X`, `d_Y`, and the difference of the departure counts of `X` and `Y`.  Ranges:
+  `|d_b| ≤ 2δ + 5` (`lobe_block`), departure difference `≤ 4δ + 10` (`Core.heads_close`, rigidity).
+* Two cuts `t₁ < t₂` with the same key: on `[t₁, t₂)` each flower starts each lobe exactly `r ≥ 1`
+  times, and both flowers are off their hubs at both cuts (`dep_from` plus validity).
+* *Flowers* (window `[t₁, t₂)`): exact lobe flow (`lobe_eq`, `lobe_state_eq`) gives exactly `r`
+  entries of every lobe state and at least `r` of the hub (`Core.flower_cover`); the parked state
+  is entered exactly `r` times, so the flower does not leave it after its `r`-th return
+  (`Core.flower_stay`).
+* *Cycle tokens*: window to the `r`-th return; cover by `cyc_cover`.  If a cycle token returns
+  fewer than `r` times after `t₁`, `Core.one_bound` bounds the rest of the run by
+  `m(6δ + 2r + 17)`.
+* Among the first `N + 1` departures of `X` two share a key (`card_keySet`); the prefix before
+  them is short by `Core.hub_bound`.
+
+**What this says about the remaining cores.**
+* Round deletion turns "simultaneous visibility at a common anchor" (§45, open) into
+  *simultaneous cover with a common number of rounds*.  For tokens without choices cover is free;
+  for a choice token cover at `(t₁, r)` says: the parked state `p_z` is the least-visited of the
+  states it uses later, over its window.
+* Per-token `r` (not yet in Lean, easy): the conflict argument only needs, for a parked `z` and the
+  owner `i` of `twin p_z`, that `i` enters `twin p_z` at least `r_z` times before `R i`.  So `r` may
+  vary along the *parked-twin graph* `z ↦ owner (twin p_z)` (a functional graph): `r` must not
+  decrease along its edges and is constant on its cycles.  Tokens off the forward orbits of the
+  choice tokens need not be parked at all.
+* *Many two-lobe flowers*: the same key argument works for any bounded number `F` of two-lobe
+  flowers with arbitrary twins among them (keys `≤ (m · poly δ)^F`).  A polynomial bound for
+  unbounded `F` needs the per-token `r`: two flowers need a common good `r` only when they lie on
+  one cycle of the parked-twin graph at `t₁`.
+* *`p > 2` lobes*: cover for a flower parked in lobe `a` asks for two `a`-arrivals `i < j` with
+  `v(j) ≤ v(i)` componentwise, `v = (A_a − A_c)_{c ≠ a}` (cumulative lobe counts).  Rigidity bounds
+  `v` in a box of side `O(δ)` but bad sequences (no such pair) can have length `O(δ)^{p−1}`, and the
+  unit-step dynamics do not obviously prevent them.  So for `p > 2` either cheapness excludes such
+  lobe words by another shortcut, or this is where a lower bound would live.
+
+**§47 addendum: cycle-restricted round deletion (paper; Lean in progress).**
+* *Parked-twin graph* `G(T)`: each token points to the owner of the twin of its time-`T` state
+  (`ptw`; untwinned states point to themselves).  It is a functional graph.
+* `round_delete_set` (Lean, commit 6d2bb58) parks only a set `K` closed under `G(T)`.  Conflicts
+  arise only along the edges of `K`: the owner `u = G(T) z` must enter `twin p_z` at least `r_z`
+  times in its own window.  Take `K` = one cycle of `G(T)`.
+  * Cycle tokens on `K` cover automatically (`cyc_cover`).
+  * A choice token `F` on `K` has exactly one predecessor on `K`, so it needs cover for **one**
+    state `s_F = twin p_pred`: `F` enters `s_F` at least as often as it re-enters `p_F` in its
+    window.  This is a 1D condition, however many lobes `F` has.
+  * If `K` has no choice token (all cycle tokens), deletion with `r = 1` is the pure anchor lemma:
+    some token on `K` never returns.  In a long run of a rigid system this cannot happen, so
+    **every cycle of `G(T)` contains a choice token**.
+* *Two choice tokens* `X`, `Y` (any digraphs) over cycle tokens, with all relevant states rigid:
+  key at a cut = positions, the case (which of `X`, `Y` lie on the chosen cycle), the cover states
+  `s_X`, `s_Y`, the differences `N(p_F) − N(s_F)`, and `N(p_X) − N(p_Y)`.  Polynomially many keys;
+  equal keys give stay and cover.  Lean: `two_choice_bound` (`MXTwoChoice.lean`, subagent) and the
+  `p`-lobe instantiation (`MXPFlower.lean`, subagent).  This removes the `p > 2` obstruction
+  recorded above: cover never needs more than one state per choice token.
+* *Many flowers over a rigid `C`.*  A flower whose hub is twinned into `C`, or to a rigid lobe
+  state of another flower, is inactive: its hub is entered once per lobe trip, about `p` times
+  per lap of `C`, but its twin only about once per lap (generalised `rigid_flower_bound`).  So the
+  active flowers come in **hub-twinned pairs** `X_i ~ Y_i`, coupled to each other only through
+  `C` (and lobe–lobe twins).
+  * The key argument stays polynomial as long as some cycle of `G(T)` carries at most two choice
+    tokens (the key only records the choice tokens on the chosen cycle, `≤ k²` identities).
+  * A cycle through `q` choice tokens needs a joint cover: windows with `E_i ≥ P_{i−1}` around the
+    cycle (`P_i` = re-entries of `p_i`, `E_i` = entries of `s_i`).  With common round counts this
+    asks for a joint record in `q` dimensions, and bad sequences of length `κ^q` exist
+    combinatorially.  **Open: whether cheapest runs can keep every cycle of `G(T)` loaded with
+    many choice tokens at every time, or whether some cycle with `≤ 2` (or with a joint cover)
+    always recurs.**  This is the next frontier of the MX core (several doubly-cyclic tokens in one
+    live system, §45).
+
+**§47 Lean (commit 97be1cd): `MXTwoChoice.lean`, `two_choice_bound` (subagent).**
+* Parks *all periodic points* of the parked-twin map `ptw I (conf T)` (closed under the map, which
+  is injective on them), so every choice token on it needs cover for exactly one state
+  (`sTw`, the twin of its cycle predecessor's state).  No case split on the cycle shapes.
+* Key: positions of `X`, `Y`, the cover states, `N(p_F) − N(s_F)`, `N(p_X) − N(p_Y)`; at most
+  `m⁴(2κ+1)³` values.  `eqKey_tail`: equal keys at two cuts ⇒ short tail.
+* Hypotheses are abstract (rigid states with window bound `κ`, cut times, prefix bound from few
+  cuts, tail bound from one rare state), so any pair of choice tokens over cycle tokens whose
+  relevant states are rigid is covered.  The `p`-lobe flower instantiation is in progress.
+* Generalises verbatim to any bounded number `q` of choice tokens (keys `≤ (m²(2κ+1)²)^q`).
+
+**Second frontier: several shared components (drift).**  `two_choice_bound` needs *one* rigidity
+class.  With two shared components `C₁`, `C₂` (e.g. `λ₁, μ₁` twinned into `C₁` and `λ₂, μ₂` into
+`C₂`), the lap counts of `C₁` and `C₂` may drift apart (lobe words like `λ₁λ₁λ₂ …` with blocks
+bounded but imbalance growing).  Then `N(p_F) − N(s_F)` is unbounded when `p_F` and `s_F` lie in
+different classes.  Partial: cuts at which the parked cycles through `X`, `Y` stay inside one class
+(e.g. both flowers in lobes twinned into `C₁`) are polynomially many by the same key argument; the
+mixed cuts (one cycle of `G(T)` through `X`, `C₁`, `Y`, `C₂`) remain.  Open whether cheapest runs
+bound the drift.
+* *Refinement (paper):* use per-token round counts (`round_delete_set` allows them).  On a cycle
+  of `G(T)`, a maximal path of cycle tokens `F → z₁ → … → z_j → G` between choice tokens lies in
+  one component, and the constraints reduce to `entries(s_G) ≥ entries(p_F)` on the windows
+  (all `z_i` take `r = entries(p_F)`).  Here `p_F` and `s_G` are both twinned into that component,
+  so the comparison is *within one rigidity class* and the key difference `N(s_G) − N(p_F)` stays
+  bounded even under drift.  What breaks is the **tail bound**: "one rarely entered state ⇒ short
+  tail" fails when only one component freezes.  Candidate: induction on the number of active
+  components (a frozen component turns the states twinned into it into bounded states, i.e.
+  almost-cyclic structure, `nMoves_le_of_seg`).
+
+**§47 Lean (commit 02a14ec): `MXPFlower.lean`, the `p`-lobe minimal core (subagent).**
+* `PFlower`: two flowers in successor form along `nxt` with lobe-end sets `ends b` (any number of
+  lobes), hubs twinned to each other; only "at most these arcs" is assumed.  `PCore`: cheapest
+  run, validity, other tokens cycle tokens of a set `C` joined within `δ`, every lobe twinned
+  into `C`.
+* Rigidity: lobe states and `C` states are entered equally often up to `κ = 2δ + 5` on every
+  window (`PCore.rig`; exact flow along paths, `path_flow`, `sameLobe_flow`).  Prefix bound
+  `m(n + 2δ + 7)` from `n` departures of `X`; tail bound `m(m(K + 2δ + 6) + 1)` from one state with
+  `≤ K` entries (the factor `m` sums a hub over its lobe heads).
+* **`PCore.poly`**: `nMoves ≤ m(m⁴(4δ+11)³ + 2δ + 8) + m(m(4δ+11) + 1)`, independent of the numbers
+  of lobes.  So the `p > 2` obstruction of §46 is gone: **the minimal core of §45 is closed for
+  any numbers of lobes.**
+
+**§47 paper: two choice tokens over arbitrary cycle components (to be formalised).**
+* *Setting.*  `X`, `Y` arbitrary tokens; every other token a cycle token (any number of
+  components).  Classes `cls : Fin m → ι` with twins in one class and all states of a cycle token in
+  one class (e.g. the classes generated by these two relations).  Rigidity holds *within* classes
+  (`κ ≤ 2m` automatically, by `nEnt_twin_le` and `nEnt_unif`); classes may drift against each other.
+* *Paths stay in a class.*  In the parked-twin map `f = ptw(conf T)`, a token `z` and `f z` share the
+  class of `twin p_z`, and a cycle token's states share one class.  So the cycle-token stretch of
+  a cycle of `f` from a choice token `F` to the next choice token `G` lies in `cls p_F`, and `G`'s
+  cover state `s_G` (twin of its predecessor's state) is in `cls p_F` as well.
+* *Per-token round counts.*  Park each choice token on a cycle of `f` on `[T, T')` with
+  `r_F = entries(p_F)`, the cycle tokens of the stretch from `F` to their `r_F`-th return, all other
+  tokens not at all (`r = 0`, empty window).  Cover at `G` needs `entries(s_G) ≥ r_F`: a
+  comparison inside `cls p_F`.
+* *Frozen classes.*  Call `cls p_F` frozen after `T` if every state of it has `≤ κ₀ = 2κ` entries in
+  `[T, L)`.  If it is active at `T'`, the stretch tokens re-enter their states at least `r_F` times
+  after `T` (rigidity inside the class).
+* *Sampling.*  Cuts are times right after moves of `X`; *samples* are cuts such that `Y` moves
+  between any two of them (greedy).  Cuts between consecutive samples lie in a `Y`-static window.
+* *Key of a sample:* `p_X, p_Y`; the cover states; for each periodic choice token the next choice
+  token on its cycle (none/`X`/`Y`) and `g_F = N(s_next) − N(p_F)` (inside one class, so in
+  `[−κ, κ]`); for each `F` the flag "`cls p_F` frozen after `T`" and, if frozen,
+  `nEnt(p_F)[T, L) ∈ [0, κ₀]`.  At most `9 m⁴ (2κ+1)² (2κ+2)²` keys; **no dependence on the number
+  of classes**.
+* *Equal keys at samples `T < T'`* ⇒ contradiction.  Both `X` and `Y` move in `[T, T')` and sit on
+  the same states at both ends, so both re-enter them: `r_X, r_Y ≥ 1`.  Hence neither flag can be
+  "frozen" (the remaining-entry counts would differ), so `cls p_X`, `cls p_Y` are active at `T'`.
+  * If `X` or `Y` lies on a cycle of `f`: park as above; `round_delete_set` gives `False`.
+  * Otherwise `X`'s forward orbit ends in a cycle of cycle tokens of class `cls p_X` (or `cls p_Y`
+    if the orbit passes `Y`); both are active, so its tokens return, and `r = 1` deletion gives
+    `False`.
+* *Count:* samples `≤` #keys; cuts `≤` (#samples + 1)·(cuts in a `Y`-static window + 1); then a
+  prefix bound "few cuts of `X` ⇒ short run".
+* *Instance-specific inputs:* (i) few moves of `X` ⇒ short run, (ii) a `Y`-static window contains
+  few moves of `X`.  Both are one-choice-token statements (the other choice token frozen), i.e.
+  window versions of `oneChoice_bound` / `choice_bound`.
+* *Consequence (expected):* **instances with at most two non-cycle tokens have polynomial cheapest
+  runs**, and with the almost-cyclic segmentation of §45, two doubly-cyclic tokens in one live
+  system are harmless.  The open core then needs three or more doubly-cyclic tokens (bounded
+  numbers presumably again by keys, exponent growing with the number).
+
+**§47 Lean (commit 4edcb9b): `MXTwoChoiceClasses.lean`, `two_choice_classes` (subagent).**  The
+multi-class argument above, formalised as stated, with two simplifications:
+* the key stores `min(nEnt(p_F)[T, L), κ)` instead of a frozen flag: equal capped values and
+  `r_F ≥ 1` give `≥ κ` entries after `T'`, which is exactly the activity needed;
+* samples are `yrep` (the last `X`-move before the next `Y`-move), so two samples have a `Y`-move
+  between them and each sample's group lies in a `Y`-static window.
+* `two_choice_classes_card`: `#X-moves ≤ B₃ · 9m⁴(2κ+1)²(κ+1)²`, with `B₃` bounding `X`-moves in
+  `Y`-static windows.
+* Next (subagent running): `twoNonCycle_bound` (`MXTwoNonCycle.lean`): classes as components of
+  the twin/cycle-token graph (`κ = m`), and both inputs from `doublyCyclic_bound` on shifted
+  windows in which one choice token stands still.
+* Then: a live-state version (cycle tokens only on live states, as in `oneChoice_bound_st`) and
+  the segmentation of `doublyCyclic_bound` with two exempt tokens ⇒ **two doubly-cyclic tokens in
+  one live system are harmless**.  Bounded numbers `q ≥ 3` of non-cycle tokens: the same key
+  argument with induction on `q` (a window in which one choice token stands still has `q − 1`),
+  degree growing with `q`.  Unbounded `q` stays the open core.
+
+**§47 Lean (commits e68a9f5, 8cee9f3).**
+* `MXTwoNonCycle.lean` (subagent): **`twoNonCycle_bound`: MX instances in which all tokens but two
+  are cycle tokens have polynomial cheapest runs** (`tncP m k`, about `m¹⁶k⁴`).  Classes: components
+  of the twin/cycle-token state graph (`clsOf`, `κ = m`); `isShortest_shift`; `cyc_window`
+  (a window with one moving non-cycle token is bounded by `doublyCyclic_bound`) gives both inputs.
+* Live-state version: `round_delete_set'` (cover only if the owner enters the twin later),
+  `cyc_cover_st`, `two_choice_classes_st` / `two_choice_classes_card_st` (other tokens follow `nxt`
+  and stay in live sets `St z`); the cycle-token theorems are now corollaries.
+* Remaining for "two doubly-cyclic tokens are harmless": inside segments of `doublyCyclic_bound`,
+  almost-cyclic tokens have *dead* states twinned to live ones, so classes must use same-token
+  edges only between live states and `hcls` holds only for live states.  Fix (subagent running,
+  `MXTwoChoiceLive.lean`): the live parked-twin map `ptwL`, where a twin on a dead state is a sink;
+  cover there is vacuous by `round_delete_set'`.  Then `twoNonCycle` on live states and the
+  segmentation of `doublyCyclic_bound` with two exempt tokens.
+
+**§47 Lean (commit 07097ff): `MXTwoChoiceLive.lean`, `two_choice_live` (subagent).**  `ptwL`: a twin
+on a dead state is a sink of the parked-twin map; classes use same-token edges only between live
+states (`hcls` live).  Same key count `9m⁴(2κ+1)²(κ+1)²`.  Subagent running: `twoDoublyCyclic_bound`
+(`MXTwoDoublyCyclic.lean`), the segmentation of `doublyCyclic_bound` with two exempt tokens.
+
+**The frontier after two choice tokens (paper analysis).**
+* *Bounded numbers.*  For a set `Q` of choice tokens, keys over `Q` (positions, cover states, next
+  tags, class differences `g_F`, capped counts) number `≤ (m²(q+1)(2κ+1)(κ+1))^q`.  Sample greedily
+  so that every token of `Q` moves between samples; the stretch between samples contains a window
+  in which some token of `Q` stands still, bounded by induction on `q` (that token is frozen).  So
+  `q` non-cycle (or doubly-cyclic) tokens give a polynomial of degree growing with `q`.
+* *Unbounded numbers: the obstruction is a joint domination problem.*  On a cycle of the
+  parked-twin map with choice tokens `F₁ → … → F_q → F₁` (stretch `i` in class `c_i`), deletion with
+  a common window `[T, T')` needs equal positions and `g_i(T') ≤ g_i(T)` for all `i`, where
+  `g_i = N(s_{i+1}) − N(p_i)` is a difference inside class `c_i`, so `|g_i| ≤ κ`.  Per-token windows
+  do not decouple this: around the cycle at least one constraint is tight.
+  * A cheapest run must therefore avoid *dominated pairs* of `g`-vectors.  Bad sequences exist
+    combinatorially with length `(κ+1)^q` (any linear extension of the product order on the box).
+  * **Candidate lower-bound mechanism:** a ring of `q` choice tokens coupled through `q` cycle
+    components, in which the `g`-vector runs through a linear extension of `{0,1}^q` like a binary
+    counter.  A real lower bound would also need *every other* shortcut to fail, e.g. via an
+    invariant that forces the counter.
+  * **Candidate proof direction:** show that the dynamics only change one `g_i` at a time and in
+    a direction controlled by the neighbours, so long bad sequences are impossible (as `|g| ≤ κ`
+    in one dimension gives `2κ + 1`).
+  * Deciding between these is the main open problem for MX.
+
+**§47 Lean (commit 1e036d7): `MXTwoDoublyCyclic.lean` (subagent).  The §45 open core (step 3) is
+closed: two doubly-cyclic tokens in one live system are harmless.**
+* `twoDoublyCyclic_bound`: `doublyCyclic_bound` with two exempt tokens `X ≠ Y` (all others almost
+  cyclic: live cycle, bounded states, rank) ⇒ `nMoves ≤ tdcP m k B`.
+* `twoLive_bound`: two arbitrary tokens over tokens confined to live cycles ⇒ `≤ tncP m k`
+  (`two_choice_live` with `liveCls`, `κ = m`; `live_window` for the one-choice windows).
+* **Consequence: exponential cheapest runs in MX, if they exist, need at least three
+  doubly-cyclic tokens in one live system.**  Bounded numbers by the induction sketched above
+  (not yet formal); unbounded numbers are the open core (joint domination of `g`-vectors on cycles
+  of the parked-twin map).
+
+**§47: next analytic route for many choice tokens (paper, not yet developed).**
+* With staggered window starts `T_z`, the constraint along an edge `z → u = owner(twin p_z)` is:
+  `T_u ≤ T_z`, or `u` does not enter `twin p_z` in `[T_z, T_u)`.  Delaying a choice token's start
+  changes its parked state, hence its out-edge in the parked-twin map.
+* A cycle of the (staggered) parked-twin map made only of cycle tokens gives a contradiction
+  directly (`anchor_cycles`-type, `r = 1`); tail tokens need no cover at all.  Cycles with one or
+  two choice tokens are handled by keys (`twoLive_bound` style, with the identities of the choice
+  tokens in the key, `≤ k²` choices).
+* Target: in a long cheapest run there is a consistent staggered cut at which some cycle carries
+  at most two choice tokens.  This is the "anchors at cuts" programme of PLAN, now with the
+  quantitative relaxation that up to two choice tokens per cycle are allowed.
+* Also in progress (subagent): dropping `hnoself` (same-owner twins never block) and the STRIPS-1-1
+  corollary `private_twoChoice_plan` (two non-cyclic goal components).
+
+**§47 Lean (commit 0102b22): STRIPS-1-1 corollary.**
+* `hnoself` dropped from `two_choice_live(_card)`, `twoLive_bound`, `twoDoublyCyclic_bound`: a twin
+  pair owned by one token never blocks (`round_delete_set'` needs cover only for twins with a
+  different owner), such links are sinks of `ptwL`, and `liveGraph` has no same-owner twin edges.
+* **`private_twoChoice_plan`** (`PrivateTwoChoice.lean`): a solvable private-track task in which
+  every goal component except those of two goal literals `g₁`, `g₂` is a simple directed cycle has
+  a plan of length `≤ MX.tncP (2n) |G| = O(m¹⁶k⁴)`.  Generalises `private_oneChoice_plan`.
+
+**§47: a lower-bound attempt that fails (paper).**  Hub-twinned pairs force gear ratios between
+components: a flower `F_i` with `k` lobes all twinned into component `z_i` has `≈ k·L_i` hub
+visits, its hub twin `G_i` (a cycle token through its hub and a state twinned into `z_{i+1}`) then
+forces `L_{i+1} ≈ k L_i` (each step `±(k+3)`, by twin alternation in cheapest runs).  A chain of
+such stages gives exponential gear ratios, but it does **not** force laps: configurations only
+fix positions, i.e. lap counts modulo full laps, so the all-small solution (`L ≈ 0`) stays
+feasible and the cheapest run is short.  A lower bound needs a mechanism that makes the goal
+unreachable without many rounds, not just a ratio between rounds.  This supports the polynomial
+conjecture and suggests that the joint-domination problem for many choice tokens is an
+artefact of the proof method.
+
+**§47 Lean (commit 5e347ea): `MXManyChoice.lean` (subagent).  Any fixed number of non-cycle /
+doubly-cyclic tokens is polynomial.**
+* `many_choice_live`: keys over a `Finset Q` of choice tokens (`mcKey`: position, cover state,
+  next choice token on the `ptwL`-cycle, class difference, capped count), samples at which every
+  token of `Q` has moved; `nMoves ≤ mcN m k κ |Q| · (B₃ + 1)` when windows with a still token of `Q`
+  have `≤ B₃` moves.
+* `manyLive_bound`: induction on `|Q|` (a still token becomes a frozen token with a one-state live
+  set), `≤ mlB m k |Q|`, degree `O(q²)` in `m, k`.
+* `manyDoublyCyclic_bound`: `doublyCyclic_bound` with any finite set `Q` of exempt tokens.
+* **State of MX:** cheapest runs are polynomial for every fixed number of doubly-cyclic tokens per
+  instance (degree `O(q²)`).  The polynomial-plans conjecture for MX is now equivalent to
+  removing the exponential dependence on `q`; the obstruction is the joint domination of class
+  differences on cycles of the parked-twin map that pass many choice tokens (frontier above).
+
+**§47 Lean (commit 42ad042): `private_manyChoice_plan`.**  A solvable private-track STRIPS-1-1
+task in which every goal component except those of a set `G₀` of goal literals is a simple
+directed cycle has a plan of length `≤ MX.mlB (2n) |G| q` with `q ≤ |G₀|` (degree `O(q²)`).  So
+private-track STRIPS-1-1 has polynomial plans for every fixed number of non-cyclic goal
+components.
+
+**Where this leaves the main line (end of §47).**
+* Closed in Lean today: round deletion; the §46 minimal core (any number of lobes); two choice
+  tokens over drifting components; at most two non-cycle tokens; two doubly-cyclic tokens among
+  almost-cyclic ones; any fixed number `q` (degree `O(q²)`); the STRIPS-1-1 corollaries.
+* Open core for MX: an unbounded number of doubly-cyclic tokens.  Every method so far needs a
+  key over all choice tokens on a cycle of the parked-twin map, and the recursion over still
+  windows multiplies a factor per token.  A polynomial proof needs either cycles of the
+  parked-twin map with few choice tokens at suitable (staggered) cuts, or an additive accounting
+  across choice tokens.  The gear-chain attempt at a lower bound fails because lap counts are
+  invisible in configurations.
+* Beyond MX (PLAN): shared tracks / the token game (`TopBound`), depth of components.
+
+**§47 paper note: the class graph of a parked-twin cycle.**  A cycle of `ptwL` with choice tokens
+`F₁ … F_q` traces a closed walk `c₀ – F₁ – c₁ – … – F_q – c₀` in the bipartite *class graph*
+(classes vs. choice tokens, `F` adjacent to the classes of its twinned states): `s_{F_i} ∈ c_{i−1}`,
+`p_{F_i} ∈ c_i`.  Each cover comparison lies inside one class.  If the class graph is a forest,
+every such walk backtracks at some `F_i` with `c_{i−1} = c_i`.  At such a token both comparisons
+use one class, so rigidity gives `|ΔN(s_{F_i}) − ΔN(p_{F_i})| ≤ κ`.  This is not yet a
+decoupling.  Next questions:
+* (a) does backtracking let the joint condition split into two shorter cycles' conditions?
+* (b) instances whose class graph has cycles (rings of components): is there a lower-bound gadget
+  there, with the configuration forcing laps through position constraints?
+
+**§47 research (subagent, commit 9b6dac2): staggered cuts cannot produce light cycles.**
+* Lean (`MXStaggerProbe.lean`): `stagger_delete` (round deletion with per-token start times),
+  `stagger_twin_ne`, `ptw_period_ge_three` (if two tokens share at most one twin pair, parked-twin
+  cycles have length `≥ 3`, also at consistent staggered cuts), `pair_lap_bound'` (additive lap
+  bound for a cycle token twinned to one choice token).
+* *Usable cuts need symmetric consistency* (when a cut serves as both ends of a deletion): the
+  start of `u` must lie between its previous and next entry into `twin p_z`.  For a cycle token
+  this allows any parked state except `twin p_z`; a "stay graph" with a holonomy (monotone shift
+  of stays around the cycle) decides whether a cut realising a given cycle exists.
+* **Theorem A (static obstruction, paper):** every parked-twin cycle is a simple cycle of the token
+  multigraph `Γ` (one edge per twin pair), so it carries at least the minimum number of choice
+  vertices on a cycle of `Γ`.  Every cycle carries `≥ 3` choice tokens iff the cycle-token twin
+  graph is a forest, every choice token has at most one state per class, and the class graph has
+  girth `≥ 6`.  Explicit family: a cubic graph of girth `γ` (prism `C_n × K₂`, Petersen, large
+  girth), each vertex a choice token with one state per incident edge (hub plus lobes), edges as
+  twin pairs (or subdivided by 2-state cycle tokens): every parked-twin cycle carries `≥ γ` choice
+  tokens at every time and cut.  No existing result covers this family.
+* **Theorem B (forest class graphs):** every parked-twin cycle lies in one class; with one cycle
+  token per class all cycles are `{F, C}` (light), but light cycles at all times do not suffice
+  (frozen episodes; moves happen in the trees).
+* **Dynamic obstruction (pattern A):** even a static 2-cycle `{F, C}` can be excluded at every
+  consistent cut by an exact one-round lag (holonomy `±1`).
+* **Cleanest open core:** pure-choice MX on a 2-connected cubic token graph with 3 states per
+  token (the §15 picture: each token claims an incident edge), e.g. prisms.  Known: every
+  parked-twin cycle is a directed `Γ`-cycle, once broken it never re-forms (`closed_no_repeat`).
+  Suggested route: chain `pair_lap_bound` charges along non-backtracking walks; show that a
+  charge chain closing a `Γ`-cycle forces a repeated closed configuration.
+
+**§47 research (subagent, commit fd52a02): the deletion barrier.**
+* Lean (`MXAdditiveProbe.lean`): `DelFree` (every window family with a deleted move has a blocked
+  remaining move), `IsShortest.delFree`, `RetProp` (return property), `req_moves` (a covering family
+  contains a cycle of moving tokens under the staggered parked-twin map), `lockPair_false`,
+  `twistPair_fwd_false` / `twistPair_bwd_false`, **`delFree_of_twisted`**: a run is deletion-free if
+  it has the return property, its token twin graph is a path, and every two-lock pair is twisted.
+* **Theorem (paper; reduction formal): twisted doubling chains `Ch_K` are deletion-free runs with
+  `20·2^K − 6K − 17` moves**, `k = 2K+2` tokens, `m = 8K+6` states, `2K` doubly-cyclic tokens, while
+  the cheapest run between the same configurations has `≤ 6K+3` moves.  Construction: two sides;
+  top `X` (hub `H`, ring states `E₀`, `F₀`), middle tokens `T_j` (`P_j → Q_j → {E_j, F_j} → P_j`),
+  bottom `B` (`h → P_K → Q_K → g`), twins `E_{j−1} ~ P_j`, `F_{j−1} ~ Q_j`, `H^L ~ H^R`; laps nested
+  with doubling, `n_j = 2^{K−j+1} − 1`.  At every time the parked-twin map has no cycles (every
+  orbit ends at a `B`), and every class is a single twin pair (`κ = 1`).
+* **Consequence:** any proof that uses cheapness only through "no window deletion applies"
+  (round deletion with common or staggered starts, keys, potentials increasing unless a deletion
+  applies, local choice-change inequalities derived from deletions) is at least `2^{Ω(q)}`.  The
+  `O(q²)` degree of `manyDoublyCyclic_bound` is forced for deletion-based methods; the obstruction
+  is the time-scale hierarchy (the recursion over still windows), not the key size.  §34's
+  computer observation (`K = 3`) is now a theorem for all `K`.
+* Also: still-token freezing (a still token freezes its adjacent classes), the forest lemma, and
+  exact transmission along `ptwL` cycles (the closing condition is the twist `a ≤ E*₂∘…∘E*₁(a)`).
+* **The remaining freedom is re-interleaving.**  Two runs are *walk-equivalent* if they start
+  alike and each token visits the same sequence of states (same length).  **Conjecture
+  (interleaving–deletion):** there is a polynomial `P` such that every valid MX run with more than
+  `P(m, k)` moves is walk-equivalent to a run that is *not* deletion-free.  It implies PolyBound
+  (cheapest runs are walk-equivalent only to cheapest runs, which are deletion-free); it holds for
+  `Ch_K` (reorder so that `B` enters `P_K` before `T_{K−1}` first enters `E`; deletions then
+  cascade).  Proved reduction: if some interleaving leaves a lock non-alternating, a single-token
+  window deletes, so the open part is exactly the *rigid* walk families, in which every
+  interleaving alternates strictly at every lock.  Tools: `MXResched` (`resched_run`,
+  `relinearise`), marked-graph realizability (`realizable_iff`).
+
+**§47 research (subagent, commit ffa13b5): lower-bound probe.**  No exponential family found.
+* Lean (`MXLowerProbe.lean`): `twin_le_of_end`, `twin_ge_of_start`, `twin_eq_of_anchor` (twin
+  alternation is exact when the owner sits on the state at the window ends); `ClsForest`,
+  `cls_ptw_of_forest`, `cls_iterate_of_forest`, `cls_sTw_of_forest` (forest class graph ⇒ every
+  parked-twin cycle and its cover states lie in one class; all its choice tokens backtrack).
+* *Why gear constructions fail (paper):* lower bounds pass losslessly only through a token's start
+  state (out-port) and goal state (in-port); otherwise they lose 1.  In a gear stage the excess
+  `e = L − 1` satisfies `e_Y ≥ k·e_X`, so `e = 0` (one lap) is a fixed point; amplification needs a
+  positionally forced seed `e ≥ 1`.  Heuristic "parking principle": forcing an extra lap requires
+  blocking every waiting place on the arc, and those twins are already used by the forcing gadget.
+* *Gear chains never reach the frontier:* their class graph is a path, so every parked-twin cycle
+  carries at most one choice token at every time.  The joint-domination bad sequences need a **ring
+  of classes** (cycle in the class graph) or many choice tokens inside one class.
+* Open items: (C1) "one-choice cycles": if every parked-twin cycle at every cut has `≤ 1` choice
+  token, cheapest runs are polynomial (tails remain); (C2) single-class cycles with many choice
+  tokens; (C3) ring-of-classes counters, the only remaining place for a lower bound.
+* Caveat: the MX model fixes the start configuration; a lower bound transfers to STRIPS-1-1 only if
+  it survives start options (§12).
+
+**Synthesis of the three probes.**  Deletion-based arguments are exhausted (the deletion barrier,
+`Ch_K`).  Staggered cuts cannot produce light cycles in the cubic-girth family (Theorem A).  No
+lower bound is known; gear chains are excluded.  The method that remains is **re-interleaving
+plus deletion** (interleaving–deletion conjecture; subagent working on rigid walk families,
+`MXInterleaveProbe.lean`).
+
+**§47 research (subagent, commits 9809d9e, 8d9693f): re-interleaving + deletion; forests solved.**
+* Lean (`MXInterleaveProbe.lean`): walks (`walkOf`, `WalkEq`, `WDelFree`); **`IsShortest.wDelFree`**
+  (cheapest runs: every walk-equivalent run is deletion-free, so the interleaving–deletion
+  conjecture implies PolyBound formally); split runs (`split_run`, `split_of_closed`: replay the
+  moves of a token set `A` in `[p, q)` first, valid if the complement is closed at `p` and `A` at
+  `q`); box lemma (`cut_once`: across a closed cut each interface state is entered at most once in
+  `[p, q)`); `DelFree.closed_repeat`; **`lockBridge_bound`** (traffic across a bridge of the token
+  twin graph `≤ 2r_z r_u + 2r_z + 2r_u + 2`); **`forest_bound`, `forest_shortest`: any MX instance
+  whose token twin graph is a forest has cheapest runs of at most `m + k²(2m² + 4m + 2)` moves —
+  arbitrary token digraphs, any number of choice tokens.**  (`Ch_K` is a path; it is not
+  walk-deletion-free: running everything except `B` first gives a single-token deletion.)
+* Paper (proofs written, not formalised):
+  * *Reduction to 2-edge-connected token graphs:* bridge traffic and free-state entries are
+    bounded; between consecutive entries of a 2-edge-connected component's tokens into bridge or
+    free states (polynomially many epochs), the component's internal moves are independent of the
+    rest and can be re-interleaved and spliced as a block.
+  * *Rings:* the conjecture holds when every 2-edge-connected component is a cycle (walls `RL` are
+    closed pairs, at most `2m²` wall events; between walls, paths and the forest bound; total
+    `O(k⁵m⁶)`).
+  * *Zigzag criterion:* a return of `z` within `[p, q]` to a state twinned to `u` needs `u` reachable
+    from `z` along `G_q`-arcs forward and `G_p`-arcs backward.
+  * *Rigidity* = acyclic event graphs for all merges; local swap criterion via support paths.
+* **Remaining gap:** (1) cut vertices (smallest case: the bowtie, two cycles sharing a token; reduces
+  to bounding the crossings of the shared token), (2) 2-edge-connected components that are not
+  cycles (theta graphs, ladders, the cubic-girth family).
+
+**§47 Lean (commit after 8d9693f): `MXRingInterleave.lean` (subagent).  Rings and cacti.**
+* `ring_bound` / `ring_shortest`: token twin graph a cycle (explicit position map `IsTokRing`,
+  parallel locks allowed) ⇒ `WDelFree` / cheapest runs have `O(k⁴m⁴)` moves.  Quiet intervals have
+  a frozen ring token (free state or wall) and reduce to `forest_bound`; without a frozen token
+  all ring tokens point one way and each state is entered once.
+* `comp_reduction`: with a labelling `cmp` of tokens whose cross-component locks are bridges, a
+  bound `P₂` for runs inside one component (other locks inert, `inertInst`) gives
+  `k·(k²(2m²+4m+2)(P₂+1) + P₂)` for the whole run.
+* **`cactus_shortest`: if every component is a ring or lock-free and the locks between
+  components are bridges, cheapest runs have `O(k⁷m⁶)` moves** — any token digraphs, any number of
+  choice tokens.
+* Tools: `WDelFree.window` (windows of walk-deletion-free runs are walk-deletion-free, by
+  splicing), `WDelFree.of_walkEq`, `WDelFree.inert'`.
+* Limitation: components are given by a labelling with bridge witnesses, not derived from a
+  graph-theoretic notion.
+* **Remaining for MX:** a polynomial `P₂` for single 2-edge-connected components that are not
+  cycles (bowtie — note: a bowtie's two cycles share a *vertex*, so it is one 2-edge-connected
+  component —, theta graphs, ladders, the cubic-girth family).  Subagent working on cut vertices
+  and theta graphs (`MXCutVertexProbe.lean`).
+
+**§47 research (subagent): cut vertices and theta graphs.**
+* Lean (`MXCutVertexProbe.lean`): `CvCut`, `PtsInto`, `cv_engage_fwd/bwd`, **`cv_lock_in`** (a cut
+  vertex `X` that re-enters an `A`-twinned state, unpointed at the first entry, points into `A`
+  for good after the second; the walk-deletion-free substitute for §34's separating-arc lemma),
+  `cv_free_entries`, **`cv_partner_bound`** (if `X`'s block on one side is a multiple edge, `X`'s
+  entries there are polynomial).
+* Paper: (P1) the 2-edge-connected reduction does not remove cut vertices (bowtie is
+  2-edge-connected; §34's block reduction reschedules after deleting, so it is not walk-based).
+  (P2) **Bowtie ⇔ a polynomial bound on relay entries** (`X` enters a state twinned to `x₁` while
+  `x₁` does not point back but `x_b` does); free entries and closed-pair entries are bounded, and
+  phases between crossings are "ring plus hanging path" (silent edges), bounded by the ring
+  theorem.  Solved when one side is a multiple edge.  (P3) decoupling of the two sides.  (P4) wall
+  concurrency: at most one concurrent wall pair per state pair per edge.  (P5) the pendulum regime,
+  solved when every epoch is a single stay.  (P6) **Theta ⇔ a polynomial bound on how often a
+  branch vertex switches the path it points into** (rotation cycles `P_i ∪ P_j` as the analogue of
+  walls).
+* **Remaining gap:** relay/switch entries of a vertex of degree `≥ 3`; the obstruction is free
+  moves inside an epoch (a token moving among states twinned to one neighbour that does not point
+  back), which can act as a counter.
+* **Counterexample candidate:** §34's mutual-top doubling chains (`ro/sec34/mutual.py`): necklaces
+  of 4-cycles with figure-eight doublers as cut vertices; exponential, deletion-free for fixed lock
+  orders (`K = 3`, 130 moves).  Open whether they are *walk*-deletion-free; necessary condition: all
+  but `|S| + 1` lobe entries of each doubler are relay entries.  Deciding `K = 3` is a finite
+  computation (not run, theory-first rule).
+
+**§47 research (subagent, commit 071a197): the §34 necklace candidate is dead.**
+* Lean (`MXNecklaceProbe.lean`): **`nk_switch_inClosed`** — if every twin pair from a side `A` to the
+  outside ends at `p` or `p2` of one token `D`, then at a direct move `D : p → p2` the side `A` is
+  closed (validity + `CanMove`); **`nk_switch_return`** — then `D` visits `{p, p2}` at most 3 times in a
+  walk-deletion-free run (box lemma).  Pair squeeze (`nk_pinched_open`, `nk_squeeze`): two 2-state
+  separator tokens between two pinched cuts are frozen (no validity needed).
+* **Verdict:** §34's mutual-top doubling necklaces are *not* walk-deletion-free.  Explicit
+  re-interleaving: let the top side run ahead while the doubler `T_1^L` waits on a lobe; then its
+  upper lap `p → p2 → lobe → p` is a covering single-token window.  Independently, the top lock is a
+  bridge and `lockBridge_bound` allows only 8 entries.
+* **Necklace bound (paper, core step formal):** every walk-deletion-free (hence cheapest) run of the
+  depth-`K` necklace has `≤ 50K + 36` moves (`m = 1`), `O(K·m²)` in general — consistent with BFS 37
+  at `K = 3` and with §34's empirical collapse under rescheduled lap deletion.
+* Why the relay condition missed it: on the upper side every entry of `T_j` into `p2` is a *free*
+  entry, already bounded by `cv_free_entries`.
+* Remaining places for exponential walk-deletion-free runs: switch-free doublers (no direct arc
+  between interface states) with longer chains, and non-cycle blocks (theta, ladders, cubic
+  girth) — the relay/switch count (bowtie subagent running).
+
+**§47 research (subagent, commit 5d3b96a): relay entries at cut vertices.**
+* Lean (`MXRelayProbe.lean`): **`cut_chase`** — the box lemma without closedness: for any cut `S`
+  and `p ≤ q`, a return across the cut within `[p, q]` forces an `S`-move into the twin of an
+  outside token's time-`p` state, or an outside move into the twin of an `S`-token's time-`q`
+  state (`cut_once` and `cv_engage_fwd/bwd` are special cases); `cv_outClosed`, `cv_inClosed`;
+  **`cv_unpressed_cross` / `cv_pressed`** — if at one single time no `A`-token points at the cut
+  vertex `X`, then `X` crosses into `A` at most `2|S|+1` times; so many crossings force `X` to be
+  pressed from that side at *every* time.
+* Paper: (R2) bowtie reduction — polynomial crossings into one side give the whole run (needs an
+  "unvisited-state" version of `WDelFree.inert'`, not yet formal); so unbounded relay entries need
+  *double pressing* at all times.  (R3) clean windows (no walls, no free tokens): both cycles
+  alternate between uniformly oriented and single-source phases, every crossing is a relay.
+  (R4) fast pendulum: `X` swings back within `r₀ + 1` phases.  (R5) all locks in use at exits are
+  young.  (R6) slow-digit counters and lockstep pendulums with prime periods are excluded; §34's
+  doublers would need double pressing at all times, including start and goal.
+* Theta graphs: `cut_chase` bounds branch-vertex entries into a branch path inside `[f_i, l_i)`;
+  the switch bound before `f_i` is still open.
+* **Exact remaining gap (bowtie):** bound the swings in a clean, doubly pressed bowtie window with
+  *multi-stay epochs* (intermediate states inside an epoch are not constrained by R5).
+* **State of MX after the research round:** polynomial for forests, rings, rings joined by bridges,
+  and every fixed number of doubly-cyclic tokens; no counterexample candidate survives (Ch_K and
+  §34 necklaces are not walk-deletion-free); the open core is the multi-stay clean regime at cut
+  vertices of degree ≥ 3 and the analogous switch count in theta graphs and other non-cycle
+  blocks.
+
+**§47 Lean (commit after 5d3b96a): `MXBowtieReduce.lean`.**  `WDelFree.drop` / `WDelFree.avoid` (locks
+on never-entered or never-occupied states can be dropped); `stay_split` (any state set `S` of a
+token `X`: bound in terms of `X`'s crossings into `S`); `IsBowtie`, **`bowtie_bound` /
+`bowtie_shortest`** (`O(k⁷m⁶·(N+1))`, `N` = crossings of the shared token into one side),
+**`bowtie_unpressed`** (one time at which `X` is not pressed from a side ⇒ `O(k⁷m⁷)`),
+`bowtie_pressed`.  **Remaining for the bowtie:** crossings in the doubly pressed regime (the
+multi-stay clean regime; that research subagent was stopped by the user, no file left).
+
+**§47 research (hardness path, commit after 62602bb): NCL reduction blocked.**
+* OR vertices are simulated exactly (edge = 2-state token, OR vertex = witness token with a
+  complete digraph); OR-NCL alone is not hard (Buys–Kang–Ozeki connectivity).
+* AND fails statically: satisfiable port sets of a gadget are spanning sets of a transversal
+  matroid, so minimal ones are equicardinal (`{b}` vs `{r₁, r₂}` impossible).
+* AND fails dynamically (Lean, `MXHardnessProbe.lean`): what one kept token `w` holds is a prefix
+  of its parked-twin orbit (`held_chain`), and **`coupling`**: if `w` holds two non-stuck tokens,
+  one of them alone holds the other — holds have weight 1, no fan-out.
+* Not excluded: simulations where during the critical phase no token is held and every
+  constraint is a moving confinement (the "soft obstacle / valve" regime of §37); a hard family
+  must sit in 2-connected blocks with unboundedly many ≥3-state tokens (cubic-girth family
+  qualifies).
+* Transfer: `mxInst`'s image contains all symmetric-twin MX instances, but STRIPS-1-1 fixes start
+  sets, so start options (cyclomatic number − 1 per component) are unavoidable; a reversible
+  NCL-style encoding would not survive a free start.  So even MX hardness would not directly
+  refute "STRIPS-1-1 ∈ NP".
+
+**§47 research (upper-bound path, commit after 0e4f55e): ear decomposition, holes.**
+* Lean (`MXEarProbe.lean`): `ear_zigzag` (zigzag criterion formal), `ear_hole_card` (no walls ⇒
+  holes `= |E| − |T|`), `ear_moves_le_confs`, `ear_conf_eq_of_tg` (single locks: targets determine
+  the configuration), `ear_inClosed_card` (box vacuity).
+* Paper: **quiet structure theorem** — events (free entries `≤ m`, wall entries `≤ m²`) are
+  polynomial; in a quiet interval every token points along an adjacency, moves are stays (another
+  parallel lock, same target) or flips into a hole; holes `= β − 1` without frozen tokens (ring 0,
+  bowtie/theta 1, cubic girth ≈ n/2); configurations are bicircular-matroid bases.  B2: zero holes ⇒
+  `≤ m` moves.  B3: for `β ≤ 2` no cut is ever closed in the doubly pressed regime (explains
+  "pressed at every time"; only `cut_chase` with lock identities can help).  **B4: single locks and
+  bounded cyclomatic number `β` ⇒ polynomial (`poly^{O(β)}`); in particular single-lock bowtie and
+  theta are polynomial in every regime.**  B5: no information flows in quiet intervals except via
+  hole positions.
+* **Exact gap:** (i) parallel locks (counters stored in lock choices, once per visit — the `Ch_K`
+  doubling mechanism, killed by bridges but not inside a lobe), even at `β = 2`; (ii) unbounded `β`
+  (ladders, cubic girth) where configuration counts are exponential even with single locks — a
+  "tethered token sliding" system with many holes, the place where an NCL-style gadget would have
+  to sit if hardness holds.
+
+**§47 research round 2 (hardness path, `MXSlideProbe.lean`, namespace `MX.SlideProbe`).**  Shared
+notes of both paths: `ro/sec47/paths.md` (UB-*, HD-*).
+* Lean: `back_move_false` (hole heading: a token re-enters a state only after the twin's owner
+  entered the twin), **`ret_persist`** (under RetProp moves of different tokens never disable each
+  other — only intra-token choices conflict), **`enable_new`** (handoff locality: after `j` moves,
+  newly legal moves are `j`'s or into the twin of the state `j` left), `occ_le_succ`/`occ_succ_le`
+  (weight one), **determinism engine** `LocalDet`/`det_prefix`/`det_lower`/`det_exact` (if every
+  alternative legal move along a reference trajectory is a back-move, the cheapest distance to the
+  step-`T` configuration is `T`): an exponential lower bound = a zero-player deterministic hole
+  system with an exponential transient.
+* Paper: strands-AND needs fan-out; toggle-with-carry dies by retracing; filters can only halt
+  the control; gear/Fibonacci chains have fixed point 1; the Hanoi double call works but leaves a
+  residue on the caller wire — with one router per level it is a path (forest_bound).
+* **Only surviving hardness design:** double call whose residue is absorbed through cycles
+  (ladders / unbounded β, unboundedly many choice routers), certified by `det_exact`.
+
+**§47 research round 2 (upper-bound path, `MXHoleProbe.lean`).**
+* Lean: `fvs_rigid`, `hole_quiet_core` (single-lock quiet window ≤ C(|E|,|T|)·k^|F| moves),
+  `unfrozen_prop`, `frozen_window`, `quiet_assembly`, `bridge_att`; **`bow_bound` / `th_bound`**
+  (any locks: bowtie / theta runs are polynomial once unfrozen quiet windows are);
+  **`sbow_shortest`, `sth_shortest`** (single-lock bowtie and theta: cheapest runs polynomial);
+  **`hbow_bound`** (single locks on `insert X A` suffice; side `B` may have parallel locks);
+  `hole_next_filler` (holes are walkers, exit = previous entry); `stay_once`.
+* Paper: exchange theorem (cheapest runs, quiet pointer regime: tokens are independent automata
+  reading their arrival words; Chrobak for degree-2 tokens) ⇒ parallel-lock bowtie/theta
+  polynomial (constructive, outside WDelFree).  Ownership game (single locks, no free states):
+  complete `D_u` = matching reconfiguration, rotor `D_u` = marked graph ⇒ polynomial; a hard
+  family needs unboundedly many choice routers.
+* Next: persistent single-lock traces (no intra-token choice): router arrival words periodic
+  after a polynomial transient ⇒ uniform-shift marked-graph argument; formal exchange lemma for
+  one unfrozen bowtie window.
+
+**§47 research round 2 (hardness path, `MXLadderProbe.lean`, namespace `MX.LadderProbe`).**
+* Lean: **`flow_conservation`** (entries + [start] = exits + [end] per state: visit counts of a
+  router's walk form a flow), `hub_exit` / **`star_count`** (a star router is an adder),
+  **`swap_moves`** (moves of different tokens commute unless one enters the other's twin; with
+  `ret_persist`, a choice-free hole system is a single trace).
+* Paper: the pipelined doubling ladder (star + 3-cycle rotor per level) gives calls(e_i) =
+  2·calls(h_i) but needs intra-token choices, and fails anyway: **visibility principle** — with no
+  intra-token choices a cheapest run to `C` is the least order ideal of the trace with
+  configuration `C`; pending work (a hole heading a router) is invisible in `C` unless the router's
+  rest state records it, so the all-rest target is reached in `O(n)`.  **Gain = slack**: a petal
+  router of gain `a` closes `a−1` cycles, i.e. `a−1` holes; recursion `x = a·x' − (a−1)` has fixed
+  point 1 (choice-router version of D4).
+* Remaining HD candidate: nested slow levels in UB-5's island picture; dual UB target: slow levels
+  cannot nest (a potential on pointer graph and cycle orientations).
+
+**§47 research round 2 (upper-bound path, `MXZeroPlayer.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: `SeqAt` (zero-player), `seqAt_of_localDet`; **`seq_step`** (after a move of `j`: bounce = `j`
+  again, or continuation into the twin of the state `j` left); **`bounce_gap`** (a bounce needs an
+  intransitive triple σ→a→s, no σ→s), `cont_of_trans`; **`fresh_partner`**; **`epoch_bound`** (an
+  epoch of consecutive continuations ≤ (|T|+1)·k^|F|); **`zp_length`** (zero-player run ≤
+  (B+1)·M, B = bounces).  Paper: |F| ≤ 2 for the travelling hole's component ⇒ zero-player
+  cheapest runs ≤ (B+1)(k+1)k².
+* Paper (UB-5..UB-7): island picture (pointer graph = unicyclic islands; between bounces the hole
+  ping-pongs in a β=2 arena and blocks within one period; a bounce re-points one router, pulls an
+  island in, pushes a part out; parked holes are slow walkers, one slow hop per bounce); HD's
+  star/3-cycle ladder passes a call down at most once; spine refinement (trees off the arena spine
+  are frozen; diode toggles carry once and never reset).
+* **The exponential question is now exactly: can B be exponential (nested slow levels)?**
+  Candidate potential: lex(#islands, spine distance of parked holes, cycle orientations); key
+  lemma: a cycle-orientation flip cannot re-enable a parked hole off the spine.
+
+**§47 research round 3 (upper-bound path, `MXBounceBound.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: **`mirror`** (after a bounce the hole retraces the previous epoch move by move, the
+  bouncing router's new pointer being the only difference), **`mirror_pickup`** (a bounce inside a
+  mirror picks up exactly the hole parked by the bounce that started it), **`pickup_not_full`**
+  (single locks: no two pick-ups at the end of complete mirrors in a row), **`bounce_irrev`**,
+  **`return_triangle`** (passing back through an unmoved reflection router `q→a→z` needs the arc
+  `z→q`: a directed triangle with chord `q→z` missing), **`zp_repeat`** (zero-player traces are
+  chains: once a configuration repeats nothing new appears; no order-ideal pruning possible),
+  `jump_commute` / **`switch_length`** (any run ≤ (S+1)·M, S = bounces + jumps).
+* Paper: M-bounces (inside the mirror) vs F-bounces (breakouts): **B ≤ (F+1)(ℓ+k+1)**,
+  ℓ ≤ (k+1)k²; every breakout is a lineage pass (re-entering a router from its parked side; needs a
+  rotor triangle if the router has not moved since); mirrors never cross a bounce, so a counter
+  cannot be a reflected-Gray-code recursion; the UB-7 island potential is not monotone (bridge
+  case).  General case reduces to counting switch steps (bounces + back-tracking jumps).
+* **Open: bound F (breakouts).** Conjecture: no induced directed triangle on bounce triples ⇒ F
+  polynomial; a counter needs choice routers with induced directed triangles.
+
+**§47 research round 3 (hardness path, `MXNestProbe.lean`, namespace `MX.NestProbe`).**
+* Lean: `PtrClosed`; **`closed_run` / `frozen_outside`** (a pointer-closed set containing both ends
+  of the travelling hole stays closed while bounces re-point inside it; outside routers frozen —
+  a cycle flip never re-enables an off-spine parked hole); **`pull_in`** (an outside router moves
+  only after a bounce re-pointing outside); **`handle_old`** (that bounce consumes an old *handle*
+  hole {y,z}); **`parked_by_bounce`** (a hole consumed late was released by the first move of a
+  bounce); **`no_handle_frozen`** (no handles ⇒ the outside never moves again; kills the diode
+  toggle bit); `star_bounce`.
+* Paper: the double call re-runs the mirror, not a fresh callee (R_n = R_{n−1}XR_{n−1} impossible
+  by re-calling); star-only systems have no triangles; intra-token choices only shorten cheapest
+  runs.  **Blocking invariant:** every revival of a frozen region consumes a handle whose tail
+  bounced (refused) while the region was active, and the following lineage pass needs a rotor
+  triangle with missing chord — agrees with UB-9's breakout condition.
+* Surviving narrow form: each bit creates a fresh handle (triangle-router tail) in every active
+  phase; hand check suggests the pull-in router must move off its accepting state in between.
+  Dual UB target: each handle router regenerates at most once per pull-in of its handle chain ⇒ F
+  polynomial.
+
+**§47 research round 4 (upper-bound path, `MXBreakout.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: **`bounce_chain`** (#bounces ≤ #F·(M+k+1)), **`zp_length_fb`** (L ≤ (#F·(M+k+1)+1)·M),
+  `mirror_oneway` (a mid-mirror bounce needs the next router to be undone to have left by a one-way
+  arc), **`gap_drop`** (an epoch is shorter than the previous one only at a revisit or a one-way
+  arc), symmetric digraphs: `sym_drop`, `sym_mb_complete`, **`sym_bounce_chain`** (#bounces ≤
+  #revisits·(2k+2)·M), **`sym_refusal_moved`** (the router refusing a hole released by a bounce
+  has moved since it left that hole — formal core of HD's "second refusal needs a move").
+* Paper (UB-10): a revisit in the symmetric case is a transit (hole goes round v's island cycle,
+  mirror back, v transits back, then forced step into the handle tail, which must have moved) —
+  the same as HD-5's pull-in through a handle.  #F ≤ (R+W+1)·M, R = revisits, W = one-way stops.
+* **Open: bound R (symmetric) and R+W (general) polynomially;** charge each revisit-transit to the
+  handle tail's post-refusal move; potential = #(router, refused hole) pairs with the router moved.
+
+**§47 research round 4 (hardness path, `MXHandleProbe.lean`, namespace `MX.HandleProbe`).**
+* Lean: `ready_taken`; **`parked_unready`** (parked holes are never ready: while a hole released by
+  `z` waits at `y`, `y` never sits on a state of `D_y⁻¹(s)`; no symmetry needed);
+  **`consume_bounce`** (a parked hole not taken at once is consumed only by the second move of a
+  bounce; dual of `parked_by_bounce`); `fresh_handle` / **`fresh_handle_bounce`** (a pull-in bounce
+  σ→a→s: `y` was not on `a` since the release; if it rested on `a` at `t₀`, the handle was released
+  after `t₀` by a bounce of its tail); `reexec` (mirrors of breakout epochs replay forwards).
+* Paper: the cycle-toggle bit (diode + carry by bouncing the router in front of the diode) carries
+  at most once (its middle state is its other rest state, so `fresh_handle_bounce` needs the next
+  bit active while it is frozen); resets undo carries via `mirror`; holes inside a region
+  alternate between two counts (ordering, not fuel, is the obstruction).  Zero-player visibility is
+  automatic (`zp_repeat` + `det_exact`): the question is only the length of the injective prefix.
+* Next: HD — a bit whose pull-in router has ≥ 4 states with the carry's middle state never a rest
+  state; UB — charge each pull-in at `y` to `y`'s first entry into `D_y⁻¹(s)` after the release.
+
+**§47 research round 5 (upper-bound path, `MXRevisit.lean`, namespace `MX.ZeroPlayer`).
+Zero-player symmetric and SCC-symmetric cases closed (modulo the window bound `M`).**
+* Lean: **`revisit_repeat`** (any digraphs: a revisit makes the configuration repeat exactly,
+  `conf(2t₀−τ+2) = conf τ`; the "double release" only changes headings, which configurations do
+  not record), `rv_card_le_two`; **`sym_zp_length` / `sym_zp_reach`** (symmetric `D_y`, zero-player,
+  single locks, RetProp, no free states, bounce-free windows ≤ M: all configurations reached within
+  (2(2k+2)M+1)·M; with `det_exact` cheapest distances are polynomial); general:
+  **`drop_oneway`** (every epoch drop in an injective run is a one-way stop), `zp_length_drop`
+  (L ≤ ((W+2)(2k+2)M+1)·M); **SCC-symmetric** `D_y` (arcs inside strongly connected parts are
+  two-way; covers symmetric and acyclic): `oneway_once`, `drop_card_scc` (W ≤ m+1),
+  **`scc_zp_length` / `scc_zp_reach`** (≤ ((m+3)(2k+2)M+1)·M).
+* Paper (UB-13): at a drop the parked hole hops two steps along the pointer chain `v→x→w` and
+  stops in front of `w`'s one-way arc; re-arming a drop at `(w,σ)` needs a pull-in bounce of `w`
+  into `σ`, i.e. `w` goes round a cycle of length ≥ 3 of `D_w` through the one-way arc.
+* **Open (zero-player):** drops at one-way arcs inside strongly connected parts (rotor triangles
+  with missing chords); discharge the window hypothesis `M` (single-walker period, `O(k)`).
+  Then: intra-token choices (switch steps) and the non-quiet events, and parallel locks.
+
+**§47 research round 5 (hardness path, `MXBitProbe.lean`, namespace `MX.BitProbe`).**
+* Lean: **`drop_flip`** (closed form of a drop: the loop entry `p` takes the hole `v` released;
+  `conf(t+3+2n) = conf(t+1)[p ↦ ρ]`, control swapped for `v`'s handle), `DropAt`, `drop_arcs` (at a
+  drop `D_p` has σ→π, not σ→ρ), **`drop_one_orientation`** (a lollipop drops in one loop
+  orientation only), **`drop_handle_fresh`** (after a drop the pull-in router rests on its carry
+  middle state: HD-8's requirement is impossible for drop-driven carries); explicit instance `exI`
+  (6 routers, 16 states) with `ex_localDet`, `ex_flip`, **`ex_exact`** by `decide` — the drop
+  macro is realisable and hand designs of a few dozen states can be certified this way.
+* Paper (HD-9/HD-10): lollipop normal form of drops; 2-bit chain carries once (ripple), a second
+  carry is a revisit (repeat), or a mirror un-executing the last drop; bits have period one.
+* Surviving candidate: **two-entry loop** (entries `p`, `p₂`, stick router `w` with one-way stick
+  states σ₁, σ₂) as a T flip-flop; open: switching `w` between σ₁ and σ₂ without a mirror that
+  un-executes the last drop.
+
+**§47 research round 6 (upper-bound path, `MXDrop.lean`, namespace `MX.ZeroPlayer`).
+Zero-player SCC-symmetric runs: hypothesis-free polynomial bound.**
+* Lean: **`cont_window`** (injective single-lock runs: every continuation window ≤ (k+1)k² moves;
+  via `wF_card` (≤ 2 closing tokens), `wcert` (discovery-time feedback certificate), `cw_nowall`,
+  `fvs_rigid`); `hep_of_inj`; `zp_length_inj` (any digraphs: L ≤ ((W+2)(2k+2)M+1)·M, M = (k+1)k²);
+  `sym_zp_reach'`, `scc_zp_reach'`; **`scc_zp_dist`** (SCC-symmetric zero-player trajectory: every
+  configuration reachable within `sccP k m = ((m+3)(2k+2)(k+1)k²+1)(k+1)k²` moves);
+  `drop_hole`, `rearm_bounce`, **`drop_rearm`** (after a drop, the stick's first re-entry is a
+  pull-in bounce consuming exactly the parked hole).
+* Paper (UB-15): drops and pull-ins match injectively (W ≤ m+1+#pull-ins); HD-10's lemma holds
+  only without a bounce in between (a mirror reaches back only to the previous bounce): a flip-flop
+  needs a shielding bounce between every drop and its re-arm (another drop, a breakout ≤ M per
+  drop, or an M-bounce).  Two-entry loop: switching `w` from σ₁ to σ₂ needs a far refusal plus a
+  lineage pass back to `w` — open on both sides.
+* Next: a pull-in shielded only by breakouts restores its drop's loop orientation (`reexec` +
+  lineage restoration) ⇒ the next drop is a revisit ⇒ W polynomial.
+
+**§47 research round 6 (hardness path, `MXFlipFlop.lean`, namespace `MX.FlipFlop`).**
+* Lean: `live_tail`, **`live_tail_bounce`** (every live drop output is paid for by an earlier
+  refusal: the handle tail's last departure from the twin is the first move of a bounce),
+  **`first_drop_dead`** (without an earlier bounce only the loop entry itself can take the
+  re-released handle), `ex2I` / **`ex2_exact`** (certified by `decide`, cheapest distance 11).
+* Paper (HD-11): no clean start hosts two alternating drops of one loop (handle timing; holes
+  free since time 0 are refused forever by unmoved routers).  **Domino relay:** in a pure drop
+  economy a drop shielded by a drop only relays the pulse (both loops and the stick router end
+  unchanged, one stick used up), it never divides it; the stick router contains the rotor
+  triangle with reversed chord predicted by UB.  Conjecture: each loop relays at most once
+  between non-drop O1→O2 changes, drops form one chain without fan-in ⇒ W polynomial if
+  breakouts / M-bounces restore O2 only polynomially often.  (Note: the agent used a small
+  deterministic hand-trace tool in the scratchpad, not a search; the domino trace is not
+  certified.)
+* Last loophole: fan-in — a router that bounces for two loops both feeding one stick.
+
+**§47 research round 7 (upper-bound path, `MXShield.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: `drop_conf` (conf(t+1) = conf(s+1)[v ↦ Z]); `drop_stick_gt`, `drop_stick_adv`, `Rearms`,
+  `drop_rearm_between`, **`drop_card_rearm`** (#drops ≤ m + #pull-ins, injective matching);
+  `unexec`, `unexec_rearm`, **`rearm_halt`** (unshielded re-arm with bounce-free mirror ends the
+  run); `post_drop`, `chain_halt`, **`drop_next_bounce`** (the bounce after a drop is its own
+  re-arm or a breakout, never another drop); **`breakout_return`** (a breakout with complete
+  mirror then continuation restores the loop orientation: conf = conf(s+1)[mv b ↦ ·]),
+  `breakout_door` (that continuation is one-way), `oneway_cut` (a one-way move inside an epoch
+  forces the next bounce to be a drop), `relay_release`; **`zp_dist_of_drops`** (arbitrary
+  digraphs: a bound W₀ on drops in injective prefixes gives polynomial reach for every
+  zero-player trajectory — generalises `scc_zp_dist`).
+* Paper (UB-16/17): the post-drop epochs form a path through the core; x-end cases (b1) snap
+  back + one-way door ⇒ drop within two bounces, (b2) x picks up the breakout's parked hole.
+  HD's pure drop economy cannot have back-to-back drops; a relay is X, breakouts, R_X = t₀_Y, Y.
+* Next: orientation per drop (x_X on γ_X = O2 vs α_X = O1); show x_X returns from α to γ only by a
+  drop through σ_X or a mirror re-crossing X's core, cut within O(1) bounces ⇒ W polynomial.
+
+**§47 research round 7 (hardness path, `MXFanIn.lean`, namespace `MX.FanIn`).  Fan-in blocked.**
+* Lean: `two_forward_false`; **`reentry_forced`** (forced recall: a router that left σ by a
+  two-way arc and stayed idle re-enters σ as soon as the other owner vacates its twin);
+  **`no_absorb`**, **`handle_blocked`** (while `p` sits on β nobody else enters σ), `release_reentry`,
+  **`relay_forced_rearm`** (after a relay whose bounce re-armed X, every departure of x_X from β_X is
+  followed at once by w_X re-entering σ_X); `ex3I`, **`ex3_conflict`** (`decide`: the absorb attempt
+  breaks zero-player at step 7).
+* Paper (HD-12/13): every step after the relay transit is a forced recall, the fan-in partner is
+  never consulted; relay bookkeeping is rigid (target O2→O2, source O1→O1, chain interior ends in
+  O1); with Φ = #loops in post-drop orientation, #relay drops ≤ Φ₀ + 2·#pulses + #(non-relay O1→O2
+  changes), fan-in absent.  **Only remaining loophole: (b) x-end pick-ups.**
+
+**§47 research round 8 (hardness path, `MXPickup.lean`, namespace `MX.Pickup`).  Loophole (b)
+closed.**
+* Lean: `twin_excl`, `stay_back`; `xend_door`, **`xend_static`** (branch (b1)/(b2) decided by the
+  fixed arc Z→X of `D_v`); `xpick_hole` (x takes exactly the breakout's refused hole),
+  `xpick_replay`, **`xpick_conf`** (conf(3b−2t+1) = conf(b+1)[x ↦ δ]), `xpick_lineage` (control then
+  passes into the breakout's handle tail); `pullin_first`, `return_needs_pullin`,
+  **`xpick_sealed`** (after (b2), x regains γ only after v re-enters X by a bounce of its own);
+  **`lineage_back` / `lineage_dead`** (a lineage pass into a handle uses up an earlier refusal; the
+  first bounce's handle is dead); `pkI` with `pk_flip`, `pk_end`, **`pk_exact`** (`decide`).
+* Invariant: (b2) changes only x (to δ ∉ {α, γ}); (b1) returns to O1 behind the one-way door; so
+  (b) contributes no non-relay O1→O2 change and no new pulse.
+* **Last open pattern:** pulses = drops whose stick was re-armed by a non-relay pull-in (preceded
+  by a breakout); every forward epoch starts with a lineage pass consuming an earlier refusal.
+  Potential on live handles ((router, handle) pairs: sat on the handle state, since left);
+  show they regenerate only polynomially often, or find the nested refusal pattern.
+
+**§47 research round 8 (upper-bound path, `MXOrient.lean`, namespace `MX.ZeroPlayer`).
+Zero-player reduced to switches.**
+* Lean: `drop_orient`, `orient_reset`, **`reentry_cases`** (every re-entry is a recall right after
+  the twin's owner leaves, or the second move of a bounce), `gamma_reentry`, `oneway_drop`,
+  `door_drop`, `rearm_shielded`, `rearm_cases`; `fvs_count`; **`import_window`** (B4 formal: a
+  wall-free injective window whose moves enter released adjacencies or a set `Hs` has length
+  ≤ (k+|Hs|)^|Hs|·k^(|Hs|+|U|)); `Sw` (**switch**: a bounce whose pick-up is not the hole released
+  by the previous bounce's first move), `wall_back`, **`srun_window`** (windows between switches
+  ≤ (k+2)²k⁴), `drop_not_switch`, **`zp_length_switch`**, **`zp_dist_of_switches`** (arbitrary
+  digraphs, wall-free start: reach ≤ (S₀+1)(k+2)²k⁴).
+* Not switches: M-bounces, drops, x-end pick-ups, relay re-arms ⇒ relays, fan-in, M-chains, drop
+  economies all polynomial without orientation bookkeeping.  Switches: shielded re-arms and
+  breakouts picking up older parked holes (= HD's pulses / lineage passes into live handles).
+* **Open (zero-player): polynomial bound on switches.**  Target: two switches consuming the same
+  (adjacency, heading) are separated by a switch on a "lower" adjacency (nesting depth ≤ #holes),
+  non-branching.  Minor: drop the wall-free-start hypothesis.
+
+**§47 research round 9 (hardness path, `MXLiveHandle.lean`, namespace `MX.LiveHandle`).**
+* Lean: `live_birth` (a live handle surviving one step was created by the first move of a bounce:
+  the live-handle potential just counts bounces, circular); **`sw_sigma` / `sw_sigma_inj`**
+  (switches form disjoint non-branching chains b₀ < b₁ < … with σ(b_{i+1}) = b_i, each starting
+  with the pick-up of an initial hole: ≤ #holes chains; a chain = one frozen slot re-activated
+  repeatedly); **`replay_legal`** (replay principle: if conf T = conf τ off a router set D, legal
+  moves at T outside D are the historical move or back-moves — new behaviour only via modified
+  routers or live handles); `restart_legal`, `first_breakout`; `swI` with `sw_switch`, `sw_end`,
+  **`sw_exact`** (first certified switch; the run then halts).
+* So a counter = one switch chain of exponential length; a lower slot must be re-activated twice
+  between re-activations of a higher one; on a clean start with a completely mirrored first epoch
+  the run dies after one switch.  No chain of length 2 certified.
+* Next: HD — certify a length-2 chain (history via an S-run with a drop / M-bounce passing a
+  rotor-triangle router); UB — the head of a frozen slot is reachable only through the router
+  modified by the switch that froze it ⇒ chain length ≤ 2 ⇒ zero-player polynomial.
+
+**§47 research round 9 (upper-bound path, `MXSwitch.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: `card_cofinite_le`, `wall_step` / `wall_mono` (walls only disappear); **`import_window_w`**
+  (no wall hypothesis); `srun_window_w`, **`zp_length_switch_w`**, **`zp_dist_of_switches_w`**
+  (arbitrary digraphs, ANY start: reach ≤ (S₀+1)(k+3)²k⁴); `impMoves`, **`old_import_window`**
+  (any injective single-lock run: q − p ≤ (k+J+2)^(J+1)·k^(2J+2), J = old pick-ups),
+  `imp_is_pickup`, **`pickup_window`** (zero-player windows are exponential only in old pick-ups).
+* Paper (UB-19): inside a window only the first member of each switch chain is an old pick-up,
+  so a window touching j chains is poly^(j+O(1)); long single chains are harmless.  **An
+  exponential run needs the ruler pattern** (between re-activations of slot j, slot j−1 is
+  re-activated twice: unbounded LRU depth).  Restart after a switch: replay diverges only via
+  the switching router, routers it unblocked, or live handles.
+* **Open (zero-player):** depth lemma — when switch e re-activates slot A (frozen at σ_A), every
+  slot re-activated in (σ_A, e) was frozen inside that interval or is A's LRU predecessor ⇒
+  poly^O(1).  HD test: a `decide`-certified 2-slot ruler.
+
+**§47 research round 10 (hardness path, `MXSwChain.lean`, namespace `MX.Chain`).**
+* Lean: **`fresh_step_rel`** (a router's first move after τ re-takes a live handle of τ, or comes
+  right after the first post-τ move of its blocker); `fresh_step`, `fresh_prefix`,
+  **`frozen_forever`** (clean start: first moves form an initial segment; a router that has not
+  moved when some router first moves twice never moves — the moving routers are the initial
+  pointer path from the first mover); **`untouched_new` / `untouched_bounce`** (entering an
+  adjacency free since time 0 is the second move of a bounce from a never-held state entered just
+  before); `pcI` (5 routers, 14 states) with `pc_switches` (only the first of four bounces is a
+  switch), `pc_lineage`, `pc_rejoin` (the lineage pass rejoins step 4 and the run repeats),
+  **`pc_exact`** (cheapest distance 19).
+* Paper (HD-19): #parked holes = #untouched pick-ups so far; any chain of length 2 or ruler needs
+  ≥ 2 untouched pick-ups; after the first bounce the never-held states come from ≤ 3 inherited
+  one-sided adjacencies, and every traced branch hands the needed edge back by a mirror undo or a
+  replay, so the router accepts.
+* **Conjecture (closes zero-player with `zp_dist_of_switches_w`):** a clean-start zero-player
+  single-lock run makes exactly one untouched pick-up in its injective prefix (⇒ ≤ 1 parked hole,
+  ≤ O(k) switches).  Refutation must come from one-way forward moves replayed but never undone
+  (stick routers of drops).
+
+**§47 research round 10 (upper-bound path, `MXDepth.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: `ent_twice`, `Pend` / `pend_card`, `DepthLE` (LRU depth ≤ d), `depth_window`, `virgin_card`
+  (≤ k² first-ever entries); **`zp_length_depth` / `zp_dist_of_depth`** (bounded LRU depth ⇒
+  polynomial reach, any start, arbitrary digraphs), `depth_nonswitch` (only switches can be deep),
+  `fire_link`; `untouched`, `zp_length_untouched`, **`zp_dist_of_untouched`** (reach ≤
+  (k+V+2)^(V+1)·k^(2V+2), V = untouched entries after time 0).
+* So HD's conjecture (V = O(1) per injective prefix) closes the zero-player case directly.
+* Paper (UB-21): freshness chains — untouched entries form ≤ 3 non-branching chains (roots: the
+  time-0 hole, the first refused hole X₁, earlier untouched entries), V ≤ 3ℓ+1; depth of a door =
+  #doors whose lifetimes cross it; "recursive time travel" is the only conceivable deep pattern and
+  is bounded by freshness chains.
+* Next: formalise the freshness forest (`untouched_source`); show one chain link is impossible (the
+  release toward c is a mirror undo / replay, so the receiver accepts) ⇒ ℓ ≤ 1 ⇒ zero-player closed.
+
+**§47 research round 11 (upper-bound path, `MXFresh.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: `untouched_free`, `untouched_prev` (an untouched entry follows the same router's entry
+  into a never-held state), `untouched_card_le` (V ≤ m), `fresh_entry_blocked`, `fresh_unready`,
+  `fresh_refused`, `untouched_streak`, **`streak_exit`** (a streak hands on only via a hole parked
+  towards it earlier), `untouched_cases`, `untouched_src_inj`, `untouched_rel_fibre` (freshness
+  forest has fan-out 2), `link_prepared`; certified **`stI` / `st_untouched`** (one router on a path
+  digraph makes two untouched pick-ups: **HD-19's one-pick-up conjecture is false**; V = n−2
+  possible) and `lkI` / `lk_link` (a root link made of plain forward moves); `IsFresh`,
+  `fresh_card` (≤ m); **`zp_length_fresh` / `zp_dist_of_fresh`** (if every fresh-free window
+  enters ≤ C holes free at its start, reach ≤ (m+1)·impB k C; arbitrary digraphs, any start).
+* The V-route is closed (V can be Θ(k), impB is exponential in V); the fresh-entry route replaces it.
+* **Open (zero-player):** constant C for fresh-free windows (every router only re-enters states it
+  held before; every import re-takes a hole parked towards the taker).  Target: C = 2 (first old
+  pick-up + one switch) via `replay_legal` + `sw_sigma` ⇒ reach ≤ (m+1)(k+4)³k⁶.
+
+**§47 MILESTONE (hardness path round 11, `MXUntouched.lean`, namespace `MX.Untouched`):
+zero-player single-lock MX without free states is polynomial — formal.**
+* **`zp_dist_poly`**: for `I.SymmTwin`, `EarSingleLock I`, a run with RetProp, `SeqAt` at every
+  step (zero-player), owners respected, every step a move, no free states — arbitrary token
+  digraphs, any start — every configuration `conf j` is reachable from `conf 0` within
+  `(m+1)·impB k 13 = (m+1)(k+15)^14·k^28` moves, and every cheapest run to it is that short.
+  Hypotheses are jointly satisfiable (`stI` certifies all of them).
+* Proof: confinement — `first_fresh` (after the first bounce b, the first fresh move of a router
+  u ≠ v₁ enters the far side of h₀ or of X₁), `confined` (routers outside the trio {v₁, p₀, x₁}
+  only re-hold states held before b), `ptr_nontrio` (they point into E1 = initial pointer
+  adjacencies + h₀ forever), `entA_nonfresh`, `imp_inj`, `img_mono`, `trio_card` ⇒
+  **`fresh_window_13`** (fresh-free windows import ≤ 4 + 9 = 13 holes) ⇒ `zp_dist_of_fresh` with
+  C = 13.  Also `sw_two_untouched` (`swI` already had two untouched pick-ups).
+* Consequence: the `det_exact` route to hardness (zero-player exponential transients) is closed
+  for single locks without free states.  Hardness / the remaining upper-bound work can only come
+  from (1) intra-token choices (cheapest runs that are not zero-player), (2) parallel locks,
+  (3) free states / non-quiet events.  UB-24's "re-streak" contradicts `fresh_window_13` (HD-22).
+
+**§47 research round 12 (upper-bound path, `MXFreshFree.lean`, namespace `MX.ZeroPlayer`).**
+* Cross-check of `zp_dist_poly`: statement and proof (`first_fresh`, `confined`,
+  `fresh_window_13`) checked, no gap; UB-24's re-streak is ruled out by HD-22's hole conservation.
+* Lean: `streak_switch`, `imp_switch` / `imp_card_le_switch`, `imp_door`, `door_unready`;
+  `restrictI` / `usedArc` / `usedI`, `restrict_dist_poly`, **`shortest_poly_of_usedZP`** (a cheapest
+  run that is zero-player on its own used arcs has ≤ (m+1)·impB k 13 moves); exchange lemmas
+  **`shortcut`** (returning to σ to move σ→s needs twin s occupied meanwhile, else a shorter run
+  exists), **`no_postpone`** (a router never returns to σ to take a door that was open when it left),
+  `fresh_postpone_virgin` (cheapest-run form of `unready_of_fresh`).
+* Paper (UB-25): non-zero-player alternatives in cheapest runs are (a) delayed (concurrency),
+  (b) abandoned (`no_postpone`), (c) virgin races (≤ k²).  HD's sequential proof does not lift
+  directly (sketched uncertified concurrent family importing n holes in a fresh-free window).
+* Next: confinement for cheapest runs with several active holes — walk-equivalent reordering
+  re-taking open doors early (`ret_persist`, `swap_moves`), single-walker segments, `first_fresh`
+  per segment with the trio enlarged by virgin-race routers.
+
+**§47 MILESTONE 2 (hardness path round 12, `MXParallel.lean`, namespace `MX.Parallel`):
+zero-player MX is polynomial for EVERY instance — formal.**
+* **`zp_dist_general`**: SymmTwin, RetProp, SeqAt everywhere, owners, every step a move — any
+  locks (parallel allowed), free states, walls, any start — every configuration of the trajectory
+  is reachable within `zpB k m = (k+1)(k+2)^5(m+1)^6` moves, and every cheapest run to it is that
+  short.  Non-vacuous: `pfI` (parallel locks + free state) certifies all hypotheses (`pf_covered`).
+* Proof: `confined` (MXUntouched) never used single locks or no-free-states; replace window
+  counting by one global configuration count on locks: `lock_rigid` (lock-based feedback
+  certificate, handles 2-cycles of parallel locks), `lk_count`, `wall_frozen` (a router in a wall
+  never moved), **`inj_count`** (abstract: injective run, continuation first epoch, ≤ r unconfined
+  routers ⇒ L+1 ≤ (k+1)(k+2)^(r+2)(m+1)^(r+3)), `zp_len` (r = 3).  Ch_K's "doubling by stays"
+  cannot run zero-player; free states outside the trio are frozen pockets.
+* **Consequence:** `det_exact` cannot give hardness for any MX instance.  Any long cheapest run
+  must come from genuine intra-token choices (UB-25 cases: delayed, abandoned, virgin race), or
+  stretches that are zero-player only through stale back-moves.  **The remaining open problem of
+  the whole MX programme: cheapest runs with choices.**  `inj_count` is reusable: any confinement
+  with r unconfined routers and a continuation first epoch gives poly^r.
+
+**§47 research round 13 (upper-bound path, `MXConcurrent.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: segments (`shC`/`shO`, `SegZP`, `seg_reach`, `shortest_le_segs`, `segZP_cut`);
+  `walkEq_isShortest` (walk-equivalent reorderings of cheapest runs are cheapest), `swap_shortest`;
+  functional walks `FunList` (`fl_per`, `fl_iter`, `fl_lap`), `ent_le_final`, `final_le_twin`,
+  `fun_threshold`; **`fun_shortest`** (any MX instance with symmetric twins: a cheapest run in which
+  every token's walk is functional — never re-makes a choice — has ≤ m(2k+3) moves; any
+  concurrency, locks, free states); `shift_isShortest`, `remade_shortest`; **`mixed_shortest`**
+  (a cheapest run cut into r segments, each zero-player from its own start on its arcs or
+  functional, has ≤ r·(zpB k m + m(2k+3)) moves); `closed_frozen`.
+* Paper (UB-27): making cheapest runs zero-player on their used arcs is impossible in general
+  (two disjoint walkers); greedy cutting before every re-made choice gives L ≤ (R+1)·m(2k+3),
+  R = #re-made choices; re-offering abandoned choices is possible only after a full lock cycle
+  (HD `reoffer_cycle`).
+* **Open (whole MX programme): cheapest runs whose stretches combine concurrency and re-made
+  choices.**  Next: extend lap deletion (`fun_threshold`) to non-functional walks — windows ending
+  at final states are deletable once each token's final partner's window starts no later than its
+  first twin entry after the token's window starts; target: such windows exist once some final-
+  state entry count exceeds poly(k).
+
+**§47 research round 13 (hardness path, `MXReoffer.lean`, namespace `MX.Choice`).**
+* Lean: BFS balls `fball` / `bball`, `run_fball` / `run_bball`, **`run_gt` / `run_pin`** (lower
+  bounds valid for every run; with `decide` on tiny instances: exact cheapest distances and every
+  cheapest run pinned, no determinism needed); **`reoffer_cycle`** (a door passed up at τ and taken
+  from the same state at e needs a full lock cycle in between); **`remade_witness`** (a re-made
+  choice of z at p needs, inside its loop, another token entering twin p and the owner of x = twin s
+  sitting on x and leaving it); certified `roI` (2 tokens, 10 states): `ro_len` (distance 9),
+  **`ro_decline`** (every cheapest run declines a re-offered legal, non-back, non-virgin choice),
+  `ro_not_usedZP` (no cheapest run is zero-player on its used arcs; cause: intra-token choice).
+* Paper (HD-26): hardness needs a relay with gain > 1 (one far-end re-made choice feeding two
+  re-made choices of z); lock alternation rules out the lock-level version, `coupling` the
+  single-token fan-out; every traced gadget has gain ≤ 1.
+* Next: formal "gain ≤ 1": charge each re-made choice injectively (via `remade_witness`) to a
+  re-made choice / first departure of the owner of twin p or twin s inside the loop, charge graph a
+  forest of depth ≤ k ⇒ R ≤ poly ⇒ with `remade_shortest` the final bound.
+
+**§47 research round 14 (upper-bound path, `MXLapDelete.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: partner orbits (`nextP`: owner of the twin of j's state; `OrbLe`, `orbSet`, `orbSeq`,
+  `orbSet_closed`, `orbSeq_iter`), **`orbSeq_ne`** (orbit state sequences never recur after a move
+  of z in a cheapest run, by `closed_no_repeat`), `orbit_moves`, **`orbit_shortest`** (any instance:
+  if every move is by a token whose partner orbit has length ≤ r, cheapest runs have ≤ k·m^r moves
+  — a super-polynomial run needs partner chains longer than log_m(L/k)); **`final_delete`**,
+  `snap_delete` (window-family deletion criteria); `Recur` / `LastLap`, `lap_threshold`,
+  **`lap_shortest`** (recurrent walks with the last-lap property: ≤ m(2k+3); strictly contains
+  `fun_shortest`, re-made choices allowed), `rec_final_le`.
+* Paper (UB-28/29): lockstep algebra (winding number κ of a final-partner cycle; κ = 0 iff a
+  final-anchored family exists; κ changes only at skips); obstruction pattern with κ = −1 kills
+  final anchors (but is not cheapest: anchors must be snapshots); under `Recur` the skips on the
+  forward orbit of a max-N token are ≤ 2k; HD's move-by-move charge does not exist (witnesses are
+  single moves), must go through window families.
+* Next: nested windows along orbit tails (moves(z) ≤ poly · #partner-cycle state sequences), skip-
+  free cycle stretches of ≥ c+2 laps deletable at snapshots (κ = 0) ⇒ L ≤ poly·#skips; charge
+  skips to re-made choices along partner chains.
+
+**§47 research round 14 (hardness path, `MXGain.lean`, namespace `MX.Gain`).**
+* Lean (cheapest runs, symmetric twins, no owner hypothesis): `Dep`, `Remade`, `Repeat`;
+  **`remade_charge`** (a re-made choice of z at p, loop [d′,d): p has a twin p′ owned by w ≠ z, and w
+  departs p′ exactly once inside the loop), `charge_cases` (that departure is w's first from p′, or
+  forms a re-made choice or a REPEAT of w with its previous one), `remade_card`, `dep_card`
+  (departures ≤ 1 + re-made + repeats), **`remade_gain`** (R(z,p) ≤ 1 + R(w,p′) + Rep(w,p′)),
+  `remade_balance`; certified `gnI` with **`gn_relay`** (every cheapest run: z re-chooses twice per
+  one re-choice of w — exactly the additive +1, on a partner orbit of length 2, so covered by
+  `orbit_shortest`).
+* Verdict: multiplicative gain can only come from repeats (identical laps) of the far end along
+  long partner chains; a hardness family must FORCE those laps (visibility: forcing "w is ON T" is
+  a positive condition, each excluded state costs a twin).
+* Next: UB — charge each repeat used by `remade_charge` to the lap of w it closes (interlacing
+  loops give a common window anchored at (p, p′)) ⇒ R ≤ poly + #charged laps, bound those by nested
+  orbit windows; HD — certify a forced repeat on a partner chain of length ≥ 3.
+
+**§47 research round 15 (upper-bound path, `MXOrbitWindow.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: **`cover_delete`** (general window criterion), `nest_delete`; `winE`, `winE_sub`,
+  **`twin_count_le`** (the twin owner enters twin a at most as often as u enters a, up to a time u
+  sits on a), **`lock_interlace`** (HD's interlacing, formal); `count_delete`, `lap_count_delete`,
+  **`snap_skip`** (in a cheapest run, at any snapshot, if anything moves then some member's partner
+  skips), `lastLap_skip`; `closed_const`, `frozen_tail`; `orbit_split_moves`,
+  **`orbit_split_shortest`** (L ≤ k·m^a·G, a = tail length, G = #partner-cycle configurations).
+* Paper (UB-30): the planned "moves ≤ poly·#cycle configurations" cannot come from windows — a
+  "ping-pong odometer" satisfies all window / closed-set / lock-alternation constraints with m^(a+1)
+  tail moves per cycle configuration (method-level obstruction; whether it is a genuine cheapest run
+  IS the MX question).  At snapshots one skip-free last lap per closed-set member is already
+  deletable.  Charged repeats give skips via `snap_skip`, not yet injectively.
+* Next: canonical skip (first member along z's orbit whose partner skips), injectivity of charged
+  lap ↦ skip, skips per token bounded through `twin_count_le` ⇒ L ≤ poly·#skips on long orbits.
+  HD: certify a forced repeat on a chain ≥ 3, or the ping-pong odometer as a genuine cheapest run.
+
+**§47 research round 15 (hardness path, `MXRepeat.lean`, namespace `MX.Repeat`).**
+* Certified `frI` (3 tokens, 13 states, `decide +kernel`): `fr_len` (every cheapest run has 13
+  moves), **`fr_forced`** (in every cheapest run z re-chooses at P, w repeats at P′ with τ′ < d′ ≤ τ
+  < d, `charge_cases` lands in its repeat branch, partner map z ↦ w ↦ v: chain of length 3).
+  Forced repeats exist (even in every run), so "repeats are deletable" is false.
+* General (any instance, RetProp): **`ent_pay`** (between two entries of w into y the twin owner
+  departs twin y), **`reent_card`**, `reent_none` / `ent_none` (untwinned states entered once),
+  **`rep_card`** (repeats towards y ≤ departures of owner(twin y) from twin y — each repeat lap is
+  paid by a visit of the next partner), `remade_chain`.
+* Iteration: gain 2 needs "figure-eight gears"; with push + block each upper event forces one
+  lower lap; a second push needs the lower token held, and holds have weight 1 (`coupling`).
+* **Open, shared by both paths ("bite" lemma ⇔ ping-pong odometer):** if the lower token is not
+  held, the second push in an upper lap can be avoided by deleting its lap ⇒ N_i ≤ N_{i+1} +
+  O(#branch states) ⇒ R ≤ poly; or certify a 2-level gear (one event of v forces two laps of w).
+
+**§47 research round 16 (upper-bound path, `MXSkipCharge.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: **`lock_exact`** (u on a at T and q ⇒ the twin owner enters twin a in [T,q) exactly as often
+  as u enters a), canonical windows `lapT`, `Skip`, **`first_skip`** (canonical skip on the partner
+  orbit), `skip_paid_before`, `snapshot_partial`, **`skip_of_still`**, **`charge_inj`** (re-made
+  choice ↦ charged departure is injective), **`charge_back`** (charge chains run back along one
+  lock: `remade_gain` summed is circular), `charge_skip` (classification), **`pair_delete`** (gears
+  whose laps are full cycles through the coupled states are never cheapest; only partial,
+  figure-eight laps survive).
+* Paper (UB-32/33): "charged lap ↦ skip" injectivity likely false; skip bounds by lock counting are
+  impossible (`lock_exact` pays every lap exactly once; figure-eight makes every lap a skip); the
+  bite lemma is about the TIMING of pushes, not counts — windows and `swap_shortest` cannot prove
+  it.
+* **Next (shared open problem): a lap-permutation exchange** — swap two consecutive laps of w at
+  P′ through different branches (same moves, same cost), re-time the other tokens, keep cheapness,
+  then delete the second eviction ⇒ N_w ≤ N_v + O(#branch states) ⇒ with `rep_card`,
+  `remade_chain`, `remade_shortest`: R ≤ poly.  If re-timing can fail, the obstruction is a hold
+  pattern = HD's gain-2 gear target.
+
+**§47 research round 17 (upper-bound path, `MXLapSwap.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: single-token rescheduling `Resched` (other tokens' moves fixed; w's new trajectory g agrees
+  outside a window, stays when others move, moves along arcs, respects exclusion):
+  `resched_run`, `resched_moves`, **`resched_ge`** (in a cheapest run every token's segment is a
+  cheapest time-path against the others' fixed moves), `resched_shortest`, **`resched_block`**
+  (exact obstruction: holds); `rotG` / `RotOK`, **`lap_swap`** (legal swap ⇒ cheapest),
+  **`rot_fail`** (failure ⇒ a token crossing the lap boundary on a twin); `park_resched`,
+  **`delay_cut`**, **`branch_hold`** (bite lemma, local form: an excursion P → … → P of ≥ 3 moves in a
+  cheapest run has every two-way neighbour of P held throughout, else it collapses), `free_branch`,
+  **`eight_holds`** (a surviving figure-eight needs anti-phase holds on twin b / twin a and one centre
+  push per lap).
+* Paper (UB-34/35): all single-token exchanges are reschedulings blocked exactly by holds; the bite
+  lemma N_w ≤ N_v + O(#branch) cannot be proved by single-token exchanges (the figure-eight is
+  single-token optimal under the hold pattern; joint holds are fan-in, not excluded by `coupling`).
+  Counts allow gain ≤ 2·lap length per level along a chain of holders.
+* HD blueprint: each level a pair locked on P′ ~ P; the pair one level up holds the four branches in
+  anti-phase; top pair O(1) laps.
+* Next: UB — multi-token rescheduling (set K jointly), joint collapse for a locked pair; HD —
+  certify the 2-level pair blueprint (4–6 tokens) or show it deadlocks.
+
+**§47 research round 18 (upper-bound path, `MXJointResched.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: joint rescheduling of a token set K (`JResched`, dynamic exclusion): `jresched_run`,
+  `jresched_moves`, **`jresched_ge`** (every group's part of a cheapest run is a cheapest time-path
+  against the rest), `jresched_shortest`, `jresched_block`, `resched_joint`; `group_ret`, `lock_ret`,
+  **`eight_pair`** (any excursion of w at its centre with partner z on the same state y before and
+  after needs an OUTSIDE entry into twin y), `eight_partner_only`, **`partner_shortcut`** (first
+  genuinely joint exchange); **`lock_reent_card`**, **`lock_ent_card`** (#entries(w,P′) ≤ m + Σ_y
+  #outside entries into twin y — laps paid one level up, non-circular), `outEnt_empty`,
+  **`lock_once`**.
+* Paper (UB-36/37): gain of a level = #distinct partner parking states whose twins one upper lap
+  enters ("teeth").  **Switch gear** (exact resisting pattern): w: P′ ↔ x; z: y₁ ↔ P ↔ y₂; holder v on
+  X; toothed u: Q → Y₁ → Y₂ → Q; locks P~P′, x~X, y_i~Y_i; pair configuration graph is a path, v pins
+  it to an end, each tooth alternation of u forces a full traversal: N_w = N_z = N_v = 2·N_u;
+  satisfies every proved constraint.  Stacking needs v forced onto X twice per u-lap and u driven at
+  half frequency (lock pairs per level); counting allows gain 2 per level.
+* Next: HD — certify the 1-level switch gear (~12 states) and the 2-level stack; UB — joint
+  rescheduling of {w, z, v} against the fixed u (v's second X-visit deletable unless v is evicted
+  itself ⇒ gain ≤ 1 ⇒ final assembly).
+
+**§47 research round 19 (upper-bound path, `MXSwitchGear.lean`, namespace `MX.ZeroPlayer`).**
+* Lean: **`exposed_ret`** (group K in the same configuration at a and b, all members but g₀ on states
+  twinned inside K ⇒ an outside entry into twin of g₀'s state), **`group_visit_card`**,
+  `exposed_ent_card`, **`group_moves_card`** (moves of K ≤ m^|K|·(1 + outside entries into twins of
+  visited states): any gain sits inside one group cycle), **`middle_card`** (the switch-gear pair
+  returns to its middle only after evictions of the holder v), `end_card`, **`gear_charges`**.
+* Paper (UB-38/39): the repaired gear (hub holder v on X̄ – X – X̄′, evictors t, t′, 7 driver moves per
+  u-lap) passes all exchange and count constraints: gain 1 per group cycle, 2 per lock, ½ per tooth
+  entry.  Drivers need drivers (re-entered states are twinned and paid upward); stacking needs
+  teeth inserted into the walks of w, z or v — a pure scheduling question, not excluded by counts.
+* Next: HD — certify the 1-level hub gear (~16 states) and a 2-level stack with teeth on w's walk;
+  UB — an exchange that RE-TIMES DRIVERS (a driver holding a tooth across two pins can leave earlier
+  unless pinned itself) ⇒ potential on overlap lengths shrinking across levels.
+
+**§47 research round 20 (upper-bound path, `MXRetime.lean`, namespace `MX.ZeroPlayer`).**
+* Lean (moving moves in time, cheapness kept): **`adv_shortest`**, **`del_shortest`**,
+  **`pair_shortest`**, `advC_old` / `delC_old`; `stay_entry_once`, **`mirror_window`** (in a driver
+  stay R → T → R the twin owner sits on twin R for exactly one interval, inside the stay);
+  **`retime_off` / `retime_group`** (holds are instantaneous: whenever nobody sits on twin R during a
+  2-state stay, another cheapest run has the driver at rest there), `retime_gen`, `lap_retime`
+  (deferral only for path drivers), **`lap3_off`** (triangle laps: instantaneous holds);
+  **`cert_transfer`**, `both_rest`, **`cover`** (two 2-state drivers never both at rest on a class Q in
+  any cheapest run ⇒ their upper twins are occupied at every Q-moment); `hub_pin`.
+* Paper (UB-40/41): no overlap potential (`cert_transfer` copies hold windows upward exactly);
+  lap principle (a driver in a lap is held only by tokens on twins of the rest of its lap — formal for
+  2-state stays and triangles); **stack obstruction: stacks of bare hub gears with 2-state (or
+  triangle) evictor relays driven from above cannot be cheapest** (by `cover`, the upper twins must be
+  covered at every pin, but at a pin of a bare upper hub gear every member sits on an internally
+  locked state).
+* Escapes left: (a) self-locking from below (an evictor's lap state twinned to a lower-group state
+  occupied at the upper pins), (b) an upper gear pinned with a member on a downward tooth, (c) path
+  drivers (≤ m moves).  Next: UB — r-move train advance / general lap principle; hold-graph
+  argument (a lower group cannot both hold its evictor and be pinned by it in one cycle); HD —
+  certify or kill the self-locking stack (a).

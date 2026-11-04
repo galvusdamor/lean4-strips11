@@ -1,0 +1,1 @@
+5 3 {'runs': 13, 'violating local optima': 0, 'local optima longer than shortest': 0}

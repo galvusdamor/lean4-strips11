@@ -1,0 +1,4 @@
+best 340.0  (largest violating fraction 0.140)
+best 460.0  (largest violating fraction 0.260)
+best 470.0  (largest violating fraction 0.270)
+best 480.0  (largest violating fraction 0.280)

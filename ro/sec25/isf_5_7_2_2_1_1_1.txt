@@ -1,0 +1,3 @@
+R=5 L=7 k=2,2,1,1,1 isofull  best ecc=44  laps/token=0.90  (iterations 29038)
+  twins: A1-C0 A2-E3 A3-B4 A4-B6 A5-B0 A6-B1 B2-D3 B5-C1 C2-E5 C6-E4
+  start: A1 A3 B3 B6 C1 D3 E3
