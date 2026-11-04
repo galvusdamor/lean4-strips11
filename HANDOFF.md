@@ -8392,3 +8392,25 @@ from `T1`); measured `D₁ ≥ 4n−3` on the twisted cycle, hill-climbing caps 
 **Four normal forms are now refuted** (contiguous walk; one route per token; walk-once-then-park;
 shelling), all on the same two families — the extremal instances are exactly those where every
 "fix it once" strategy fails, which is why the quadratic term survives.
+
+### §48 addendum 31: P2 — repeat arrivals ≤ fresh arrivals + c per phase (m1, accepted)
+
+* **Visit identity, for EVERY run** (not just shortest): `|ρ| = Σ_v D_v + laps − |P₀|`, by counting
+  arrivals two ways (`D_v` = tokens that ever occupy `v`; laps = repeat arrivals).  So
+  `L ≤ n|G| + (min laps)`: any `O(n²)` lap bound closes the question.
+* The acyclic class re-derives in this language (walks are paths ⇒ `laps ≤ |G|` ⇒ `L ≤ n|G|+|G|`),
+  consistent with the machine-checked version.  **Sink elimination**: a variable outside `G` that is
+  never read can be deleted without changing `L`.
+* **New weakest target, phase-local (P2).**  In some shortest run, every split-free phase has
+
+      #repeat arrivals  ≤  #fresh arrivals + c        (c absolute;  fresh = first occupancy of a variable by a token)
+
+  Summing over the `≤ |G|+1` phases: `laps ≤ Σ_v D_v + c(|G|+1)`, hence
+  `L ≤ 2n|G| + c|G| + c ≤ 12n²` for `c = 5` (`≤ 3n²` for `n ≥ 7`).  **P2 closes the gap.**
+* Evidence (exact BFS): engine `n = 6..13` every phase `R−F ≤ 4`; 300 random tasks `n ≤ 8` `≤ 3`;
+  local search over tasks `n = 6..9` max 4; 140 single-cycle/cycle-cover tasks `≤ 1`; and the global
+  `laps − ΣD − |G|` is `−10..−29` on the engine.
+* Refuted with witnesses: the goal-restriction reduction (a helper variable defeats it), the per-SCC
+  lap charge (a token walks 31 arcs inside a 3-literal SCC with one split and zero crossings, engine
+  `n = 8..12`), "an excursion needs a split or a crossing", and the interval witness for laps
+  (77 of 131 laps unwitnessed).
