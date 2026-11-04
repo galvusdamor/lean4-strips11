@@ -7537,3 +7537,74 @@ zero-player MX is polynomial for EVERY instance — formal.**
   drivers (≤ m moves).  Next: UB — r-move train advance / general lap principle; hold-graph
   argument (a lower group cannot both hold its evictor and be pinned by it in one cycle); HD —
   certify or kill the self-locking stack (a).
+
+## 48. Rebuilding the Lean development; what is now machine-checked (2026-11-04, session 2)
+
+**State on entry.**  The Lean work described in §27–§47 is **not** in this repository: `.gitignore`
+excludes `/lean4-strips/`, and the GitHub repository of that name
+(`AmosNico/lean4-strips`) is an unrelated public library.  Only `wip/lean4-strips/{MXGear,
+MXHoldGraph}.lean` were committed, and they import a base project (`MXRepeat`, `MXRetime`, ...)
+that is absent.  So no §27–§47 Lean claim could be checked at the start of this session.
+
+**What was done.**  A fresh, self-contained development on the prebuilt Mathlib, branch
+`strips11-lean-answer`, directory `lean/` (build with `lean/check.sh`; no `sorry`; the main
+theorems depend only on `propext`, `Classical.choice`, `Quot.sound`).
+
+| file | content |
+|---|---|
+| `Strips11/Basic.lean` | literals, total states, actions `(p,e)`, tasks `(init, goal, acts)`, plan validity, `Solvable`, goal consistency |
+| `Strips11/TG.lean` | the token game (partial assignments, MOVE/SPLIT), regression `regress`/`regressAll`, **Theorem A**: `tgRun_regressAll`, `exists_tgRun_of_solves`, `solves_of_tgRun`, `solvable_iff_tgRun`, and the quantitative `exists_plan_le_iff_exists_run_le` (a plan of length ≤ m exists iff a TG run of length ≤ m exists) |
+| `Strips11/Cost.lean` | `IsPoly`, `PolyPlans`, `polyPlans_iff_polyRuns`; the verifier `verify` with `verify_spec` (accepts exactly the plans) and `verify_cost` (work ≤ (|π|+1)(2n+2)); `InNP`; **`inNP_of_polyPlans`** (poly plan length ⇒ NP membership) |
+| `Strips11/Acyclic.lean` | **unconditional poly class**: a rank that strictly decreases along every action and stays below `2n` gives plans of length ≤ 2n² (`pot`, `pot_update`, `pot_set_eq`, `pot_clear_eq`, `pot_tgStep`, `tgRun_length_le_pot`, `exists_plan_length_le_for_rank`, `exists_plan_length_le_two_n_sq`) |
+| `Strips11/Main.lean` | summary, trichotomy, `not_polyPlans_of_not_inNP`, axiom check |
+
+Note on Theorem A as formalised here: the plan→run direction keeps only the *relevant* actions
+(those whose effect is in the current regression set), so `regressAll` returns a subsequence;
+this is why the length statement is "≤ m" in the run direction and "m" in the plan direction,
+and why the quantitative equivalence still holds.  The TG step relation carries the equation for
+its end configuration (`TGStep.move`/`TGStep.split` have an explicit `hP'`), which makes the
+regression steps transportable.
+
+**Swarm results (smw20fps6, 8 members, 5 h).**
+
+* *Acyclic literal digraphs* (m6, now machine-checked above): plans ≤ 2n².
+* *SLP certificates* (m6; the notes' Lemma B): a plan given as a straight-line program of size
+  `s` is verified in `O(s·n)` time by the summary monoid `(ok, R, W)`, so plan existence is in NP
+  as soon as every solvable task has a poly-size SLP plan — strictly weaker than the
+  small-solution hypothesis.  This is the second, genuinely different sufficient condition.
+* *Flip compression* (m3, accepted): in any TG run with `m` non-flip steps, the flips can be
+  compressed to at most `n + 2m` (keep only the last flip of each odd stretch of a block), giving
+  a run of length ≤ n + 3m with the same endpoints and the same non-flip steps.  Hence
+
+      shortest plan ≤ n + 3·μ(T),      μ(T) = least number of non-flip steps of a solving run,
+
+  and a super-polynomial shortest plan needs super-polynomially many **relocations** (non-flip
+  moves onto another variable); flips, spawns and back-and-forth flipping cannot be the mechanism.
+  Also (m3): a TG MOVE vacates `var(pre)` and occupies `var(eff)`, so the occupied *set* is not
+  monotone — only the token count is (`#spawns = |G| − |P₀| ≤ n`).  Any argument assuming
+  monotonicity of the occupied set is wrong.
+* *Theorem A re-verified independently* (m3) by concatenating `Basic`+`TG` into one file; also
+  checked exhaustively against BFS for `n ≤ 3` and on `P_n`.
+
+**The residual statement, in one line.**  Write `length = first visits + revisits`; first visits
+are ≤ 2n² (and ≤ n + 3m after compression: relocations).  So
+
+    STRIPS-1-1 ∈ NP  ⟸  (∃ poly p) (every solvable n-variable task has a shortest TG run with
+                          ≤ p(n) revisits, equivalently ≤ p(n) relocations),
+
+and nothing in the repository proves or refutes this.  `Witness.PolyPlans` is the exact open
+proposition in the Lean development; `not_polyPlans_of_not_inNP` records that a proof of
+non-membership in NP would refute it.
+
+**Unresolved question from the user, carried forward.**  The claim in arXiv:2602.08708 that the
+paper's appendix proves (`O(n³)` plan length) is stated to be false, and this repository is
+supposed to contain the counterexample.  The search of this session found **no** supercubic or
+exponential shortest-plan family: `P_n` is `n²/2 + O(n)`; the engine family is
+`n²/2 + 5.5n − 25` (the saved `ro/sec25/adv/lcE_9`, `lcE_11`, `ro/sec28/lc_E18` are exactly that
+curve: 150, 191, 236 at `n = 14, 16, 18`); the STRIPS vernier is short (17/21/25 at `k = 2`,
+25/33/45 at `L = 10`); the doubling chains reach 4–10 moves; the `Ch_K` and §34 necklace families
+are exponential only as *deletion-free* runs and collapse under lap deletion; and the paper's own
+optima (15/29/39 at `n = 4/5/6`) agree with the numbers recorded in §14.  Independently, the
+paper's Lemma 2 count is vacuous (from "average degree ≥ n/4" with degrees ≤ n one gets |S| ≥ 0),
+so its Theorem 1 has no proof.  If a counterexample exists it is not among the saved families and
+has to be supplied.
