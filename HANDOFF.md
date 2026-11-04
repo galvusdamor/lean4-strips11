@@ -7987,3 +7987,21 @@ machine-checked in `lean/Strips11/`.
   reproduce as 26/44/66/92/122 for `|P₀| = n−1` starts, consistent with addendum 15's qualifier.
 * **Residual (unchanged in form, now sharpest):** prove `(W≤)` — an *isolated* token never needs a
   detour longer than a simple path.  The obstruction is scheduling, not causality.
+
+### §48 addendum 17: the block normal form is dead; a rooted-goal class; the last step of a full goal (m5, accepted)
+
+* **"Walk once, then park for ever" is dead** (third independent refutation).  The block normal form
+  (one simple route per goal variable, then the token is frozen) is optimal on 187 random solvable
+  tasks (`n ≤ 5`) and on every `P_6` goal with `L ≤ 15`, but has **no solution at any length** on the
+  engine family (`n = 6, 7, 8` with `L = 16, 38, 41`) nor on every chorded-`P_6` goal with `L ≥ 17`.
+  Walks must be **resumed**: in the engine at `n = 9` the leading tokens alternate runs of 22 and 15
+  moves.  Together with m1's contiguity result this settles that no quadratic proof may assume one
+  uninterrupted route per token.
+* **Rooted-goal class (new, proved).**  If a single walker visits producers of every goal by a walk
+  of length `m` that never enters the variable of an already produced goal, then
+  `L ≤ m + |G| − 1`; corollary: `L ≤ 3n − 2` whenever the goal digraph has a root reachable from `s₀`
+  that reaches all goals (about a quarter of random total-goal instances; the engine family has no
+  such root, which is exactly why it escapes the bound).
+* **Last step of a full-goal run (proved).**  If `|G| = n` and `s₀ ≠ G`, the last step of every
+  solving run is a **split whose parent is a goal literal**, or a **self-flip at a goal literal**
+  (deleting steps of those shapes makes 619 instances unsolvable).
