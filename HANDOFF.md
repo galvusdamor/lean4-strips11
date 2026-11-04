@@ -8414,3 +8414,23 @@ shelling), all on the same two families — the extremal instances are exactly t
   lap charge (a token walks 31 arcs inside a 3-literal SCC with one split and zero crossings, engine
   `n = 8..12`), "an excursion needs a split or a crossing", and the interval witness for laps
   (77 of 131 laps unwitnessed).
+
+### §48 addendum 32: the extend frame is impossible; GR_C needs C ≥ 6.125; new record L = 49 at n = 8 (m7, accepted)
+
+* **GR_4 is FALSE** (three independent implementations agree): `n = 8`, `s₀ = 0⁸`, goal = all zeros
+  except `var3 = 1`, 23 actions; `λ = (3,1) ∈ G` and `s₀` already satisfies `G∖{λ}`, so
+  `L(T−λ) = 0` and `L(T) = 49 > 4n = 32` — increment **49**.  Hence `GR_C` needs `C ≥ 6.125` and
+  universally `D₁ ≥ 6.125n`.  The earlier claims "GR_4 holds on every computed chain" and
+  "`D₁ = 4n−1`" were artefacts of never searching the **one-literal-away regime** (goal = `s₀` except
+  one literal), where the increment equals `L(T)` itself.  *Systematic blind spot of every search set
+  up in this session, including mine.*  The same instance gives **`L = 49` at `n = 8`, a new record**
+  (previous annealed best 43), i.e. `0.77n²` rather than `0.6n²`.
+* **The extend/routing frame (addenda 25–26) is IMPOSSIBLE, not just unproved.**  In the engine, every
+  `λ` with increment `≥ 3` (up to `2n+9`) admits **no** token-game run from `G∖{λ}` to `G`
+  (exhaustive); the extendable ones have increment `≤ 1`.  So no argument of the form "extend a run of
+  `T−λ`" can prove anything beyond trivial increments — which explains why three successive proposals
+  in that frame were refuted within a round each.  **A proof must compare two genuinely different
+  runs.**
+* Proved phase-local lemmas (first real ones): the witness lemma (a token's return to a literal forces
+  another token onto that variable in between); a 0-hole phase is at most `n` flips (flips are
+  independent); a 1-hole phase with a simple hole walk has at most `3n` moves.
