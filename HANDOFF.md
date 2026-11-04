@@ -8219,3 +8219,40 @@ goal literal whose producers all read `¬G(u)`.
 **Convergence of the four reductions.**  Φ-calculus ⇒ single defect (`D₁ = O(n)`); increment
 (`inc ≤ Cn`); per-phase laps (`≤ 2n` each); deletion chain (`GR_C`, `C ≈ 4`).  All four are the same
 local, marginal statement, and all four are supported by the exact data with a factor-2-to-3 slack.
+
+### §48 addendum 25: the routing lemma, stated and half proved (TG view)
+
+Work in the token game.  Let `T = (s₀, G, A)`, `λ = (v,b) ∈ G`, and let `ρ` be a run of `T−λ` from
+some `P₀ ⊆ s₀` to `G∖{λ}` (exists whenever `T−λ` is solvable).  To solve `T` we must add a token
+whose final literal is `λ`.  The addition has three parts: a **birth** (one split, cost 1), a
+**walk** of the new token to `λ`, and whatever **delay** its presence causes to the other tokens.
+
+**Claim R1 (clean case, proved modulo bookkeeping).**  If the new token can be routed along a *simple
+path* of the literal digraph whose inner variables are not permanently occupied (i.e. not the home of
+a token that never moves again), then `ρ` can be extended to a run of `T` with at most `2n + 1` extra
+steps.
+
+*Argument.*  Birth the token on the first literal of the path (one split from a token whose position
+is the path's in-neighbour).  Then move it along the path, one step at a time, **waiting whenever the
+next variable is momentarily occupied** (waiting costs nothing).  Occupancy of the path's inner
+variables by the new token is *transient*, so every other token that needs such a variable can
+eventually step into it; delays never invalidate a step, because applicability depends only on the
+current state and the run's own preconditions are re-established after the transient passage.  The
+walk has at most `2n−1` steps (simple path through `2n` literals) and the birth one, giving `2n`.
+The two side conditions are exactly what the argument uses: *simplicity* (else the walk could be
+long) and *no permanently occupied inner variable* (a token that never moves blocks its variable for
+ever).
+
+**Claim R2 (the gap).**  If every simple path to `λ` meets a permanently occupied variable `w`, the
+new token must **displace** the token on `w`, which repairs by a *cascade*: the displaced token's goal
+literal `G(w)` needs a producer, whose precondition may again be a wrong-value literal of a third
+variable, and so on.  By the last-write order (§48 add. 19) the cascade follows the **negative
+dependency** digraph, and each variable in it is broken once and repaired once — so the cascade is a
+*walk* in the literal digraph, and its cost is its length plus the breaks/repairs, i.e. again
+`O(n)` if that walk is simple.  This is the only unproved step: **the cascade walk does not revisit a
+variable.**  (Revisiting would mean breaking the same variable twice, which the Φ-calculus charges
+twice and which no extremal family exhibits: the engine's `D₁ = 2n+9` is exactly a *single* traversal
+of its hub cycle plus the emissions.)
+
+**So GR_C follows from: (R1) + (R2's non-revisiting cascade), with `C = 4`.**  The remaining
+obligation is a *simple-walk* statement about the cascade, not a global counting argument.
