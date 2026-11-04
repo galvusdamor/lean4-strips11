@@ -8297,3 +8297,35 @@ literal digraph: inside a component a backward walk visits each literal once; be
 order is acyclic);  (ii) that a relocation into a held variable is legal, i.e. that a hole is
 available — every deletion creates one, and there are `|G| − |P₀|` deletions if the peel is run in the
 right order.  These two are the remaining technical steps.
+
+### §48 addendum 27: GR_2/GR_4 are FALSE; the increment is linear with constant ≈10 (m2, accepted)
+
+**Correction of addendum 26 (and of addendum 24's GR_4).**  The deletion increment is *not* bounded
+by `2n+1`.  On the engine arc set with `s₀ = 0`, the maximum over **all** total goals of
+`inc = L(T) − L(T−λ)` is exactly
+
+      10n − 39      (n = 6..16),
+
+and the twisted cycle has exact maximum increment `4n − 3`.  Certified witness (`n = 7`, goal `0x4F`,
+`λ = var1`): `L(T) = 37`, `L(T−λ) = 6`, increment **31** `> 4n = 28 > 2n+1 = 15` (two independent
+BFS).  Why my backward-walk argument failed: deleting a **bad** goal literal can make the task
+dramatically easier (`37 → 6`), so the increment measures how much work *one literal can save*, not
+the cost of adding it; a "saving" literal can shift the entire schedule, and the backward-walk bound
+describes only the cheap `λ`.
+
+**What survives.**  The increments are still **linear** (`10n−39` exactly on the engine, `4n−3` on the
+twisted cycle; hill-climbing finds nothing above), so
+
+      (T1)  GR_C holds with C = 11 on all computed data   ⟹   L ≤ 11 n^2   ⟹   NP.
+
+The route is alive; the constant is ≈10, not 2.
+
+**A weaker sufficient condition (m2, proved).**  `L ≤ 2|G| + 2ρ`, where `ρ` is the minimum number of
+**relocations** over solving runs (a token's literal changes only by its own steps, and flips are
+invisible to other tokens because preconditions are self-supplied and flips preserve occupancy, so
+each sitting interval's flip parity can be normalised away).  So the last gap is exactly
+
+      ρ = O(n²)      (a TOTAL hole-step count; strictly weaker than bounding every walk by C·n).
+
+**Cost comparison.**  `T2` is the cheaper currency: `D₁ ≤ 5n` would give `L ≤ 5n²` (against `10n²`
+from `T1`); measured `D₁ ≥ 4n−3` on the twisted cycle, hill-climbing caps at `3.89n`.
