@@ -7679,3 +7679,24 @@ on revisits/relocations in some shortest run.  Two sufficient conditions for NP 
   (`n ≤ 21`), so any per-variable bound needs constant at least 4.
 * Refuted: `L ≤ n|G|` (an `n = 8`, `|G| = 2` task has `L = 36`).
 * Theorem D (source-SCC goal reduction) re-proved and checked on 1113 random instances.
+
+### §48 addendum 4: the support forest, and a second new class (m7, accepted)
+
+* **Support forest** (m7).  Every step of a no-op-free plan writes one variable; call the write
+  *terminal* if it is the last write to its variable, that variable is a goal variable and the
+  write sets the goal value (at most `|G|` of them), and otherwise note that the write is **used**
+  as the exact precondition of a later step of its epoch.  Parenting each non-terminal write to the
+  last earlier write to its precondition's variable gives a forest whose leaves are the terminals
+  and whose root-paths are the "chains"; hence
+
+      L  ≤  |G| · D,      D = maximal chain length,   and always D ≤ L,
+
+  so **plan length and maximal-chain length agree within a factor of `n`: the small-solution
+  hypothesis is equivalent to the chains of shortest plans being polynomially long.**  Chains are
+  walks in the literal digraph with pairwise distinct *states*.
+* **New class** (m7, T6): if no strongly connected component of the literal digraph contains both
+  literals of one variable, then no chain repeats a literal, so `D ≤ 2n` and `L ≤ 2n|G| ≤ 2n²`.
+  (Least-checked item of this report: the step "a repeated literal in a chain forces both twins
+  into one SCC".  Treat as needing independent verification.)
+* In `P_n` the maximal chain has length `2n+3` (`n ≤ 11`), so the quadratic term there is the `|G|`
+  factor, not laps; matches m1's per-variable counts.
