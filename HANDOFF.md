@@ -7907,3 +7907,40 @@ that way.  The residual is now exactly:
 * Unverified in that report: "the maximum over goals is realised by a single-literal goal".  It
   contradicts `ro/sec48` (for fixed action set and start the maximum over goals is attained at large
   token counts) and the `O(n^c)` bound for fixed `|G| = c`; treat as open.
+
+### §48 addendum 14: Conjecture S is false; the quantitative target is r(T) ≤ C·n (m7, accepted)
+
+* **Conjecture S (`r ≤ 2`) is definitively false**, with a witness small enough to check by hand:
+  `n = 5`, `s₀ = 0`, goal = all five variables true, 12 actions (the engine with an `L = 1` hub);
+  shortest plan **15** (two independent BFS), and an exhaustive search shows that **no** solving run
+  has every `(token, literal)` visited at most twice — `r(T₅) = 3` exactly (an explicit 22-step run
+  attains max visit 3).  With m8's engine numbers (`r = 7` at `n = 7`) this kills every
+  constant-revisit route to a quadratic bound.
+* **Corrected, quantitative target.**  With `C` an absolute constant,
+
+      r(T) ≤ C·n     ⟹     L ≤ 2 r n |G| + |G| ≤ 2C n³     ⟹     NP membership,
+
+  and since `r ≤ poly ⟺ L ≤ poly`, only a quantitative revisit bound can help.  Evidence for
+  `r = O(n)`: `r = 3` at `n = 5`, about `2n` on the engine, `1` on `P_n`, at most `2` on random tasks.
+* Confirmed again: a total goal leaves `n − |P₀|` holes (`P₀` may be any partial configuration
+  agreeing with `s₀`), so `|G| = n` is the maximum-cloning regime (engine(8): `n = 13`, `L = 131`).
+* Obstruction (no lap-charging lemma): the rotor + conveyor ceiling is `c·m·t + t²/2` with `c = 1`
+  giving `n²/2` (the known families) and `c ≥ 2` requiring eviction of the rotor token by
+  non-omittable blockers, which the omission and clone cheats defeat.  Also: `P_n` as a *task* needs
+  the farthest-state goal, giving `n²/2 + 2.5n` rather than the bare eccentricity.
+
+### §48 status after two swarms (16 + 8 reports, all judged)
+
+Nothing produced a polynomial bound or a super-polynomial family.  What the two swarms did produce:
+the pebble-motion reading (preconditions self-supplied; only congestion matters), the peel
+formulation, the write-count calculus, the split-budget and amortisation obstructions, the
+refutation of every constant-revisit conjecture, the exact extremal laws (`2n²−6` single-hole
+twisted cycle; `n²/2 + n/2 − 3 − 3(k−1)` clone-proof vernier; `2k²−2k+2L+1` partial vernier), the
+refutation of fixed-start lower bounds (no-split distance 98 vs plan 3), and the elimination of
+~8 certification routes.  The single open input is now, in the sharpest form:
+
+    ∃ absolute C :  r(T) ≤ C·n   (each token visits each literal at most C·n times in some
+                                   shortest run)      ⟹  L = O(n³)  ⟹  STRIPS-1-1 is NP-complete.
+
+Everything else — Theorem A, the verifier, `PolyPlans ⇒ InNP`, and the acyclic class — is
+machine-checked in `lean/Strips11/`.
