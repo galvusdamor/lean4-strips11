@@ -7608,3 +7608,33 @@ optima (15/29/39 at `n = 4/5/6`) agree with the numbers recorded in §14.  Indep
 paper's Lemma 2 count is vacuous (from "average degree ≥ n/4" with degrees ≤ n one gets |S| ≥ 0),
 so its Theorem 1 has no proof.  If a counterexample exists it is not among the saved families and
 has to be supplied.
+
+### §48 addendum (same session): further swarm results
+
+* **Fixed goal size is polynomial** (m8, accepted): if `|G| = c` then every configuration of a
+  solving run holds ≤ c tokens (the count is non-decreasing and ends at `c`), a shortest run
+  repeats no configuration (the repeated stretch is deletable), and the number of configurations
+  with ≤ c tokens is `Σ_{j≤c} C(n,j)2^j = O(n^c)`.  So for every fixed `c` plans are polynomial of
+  degree `c` and solvability is in P.  (For `c = 1` this gives `2n+1`; it is independent of the
+  acyclic class of §48.)  It does **not** touch the case `c = |G|` growing with `n`.
+  Lean status: not yet formalised; the missing ingredient is the no-repeated-configuration lemma,
+  which needs a *sequence-carrying* run structure (splicing is trivial there; `TGRun` is
+  Prop-valued and does not allow it), plus the injection of ≤ c-token configurations into
+  `Fin c → Option (Fin n × Bool)` (size `(2n+1)^c`).
+* **Normal forms fail** (m8): "every shortest plan has repetition-free token walks" is false
+  (explicit `n = 3, 4` tasks with `d = 3` and shortest repetition-free length 4; the mechanism is a
+  token leaving its own goal literal to spawn a child and returning); "at most `k` tokens ever
+  move" is false for `k = 1, 2, 3`.  Conversely, if some plan is NF (each token's walk splits into
+  at most `c_t + 1` repetition-free blocks, `c_t` = number of its children) then `d ≤ 4n² + n`;
+  Conjecture NF (every solvable task has a shortest NF plan) would therefore give NP, and holds on
+  1372 random tasks (`n = 4, 5, 6`) and on `P_n`, `n ≤ 11`.
+* **Also accepted** (m3): flip compression, `d ≤ n + 3μ` with `μ` = least number of non-flip
+  steps (see §48).  **Correction to the record**: the occupied *set* of a TG configuration is not
+  monotone under moves; only the token count is.  Directions registered on monotonicity of the set
+  are refuted.
+
+**Net effect on the programme.**  Three independent unconditional polynomial classes are now
+machine-checked or proved on paper (acyclic literal digraphs: `2n²`; fixed goal size: `O(n^c)`;
+plus `|G| = 1`: `2n+1` as the case `c = 1`), and the open question is exactly a polynomial bound
+on revisits/relocations in some shortest run.  Two sufficient conditions for NP are on the table:
+`PolyPlans` (formalised) and poly-size SLP certificates (Lemma B; formalisation not yet done).
