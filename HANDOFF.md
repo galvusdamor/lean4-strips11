@@ -7965,3 +7965,25 @@ machine-checked in `lean/Strips11/`.
   Verified on `P_n` (`n ≤ 8`) and 52 random tasks: some shortest run has all walks `≤ 2n`, with at
   most one token re-visiting its own goal literal.  Consistent with m8's engine measurement (walks
   attaining exactly `2n` at `n = 7`).  **Conjecture W is now the single statement to attack.**
+
+### §48 addendum 16: the target with the right constant; two induction routes refuted (m6, accepted)
+
+* **Walk dictionary and the sharp target.**  `L = #splits + Σ_tokens |walk_t|`, `#splits ≤ |G|`, so
+
+      (W≤)  some solving run has every token walk of length ≤ 2n  ⟹  L ≤ 2n|G| ≤ 2n².
+
+  This is strictly sharper than `r(T) ≤ C·n` (which only gives `O(n³)`).  `2n` is attained (engine,
+  `n = 7`), so the constant cannot be lowered to `2n−1` in general; capped BFS over
+  (configuration, per-variable walk length) confirms room to spare on `P_n` (`n = 4, 5`) and on 24
+  random solvable tasks.  Unproved.
+* **Induction on `|G|` is refuted**: on the twisted cycle the token-game distance between nested
+  consistent `C ⊂ C'` with `|C'| = |C|+1` reaches 27/41/64 at `n = 4/5/6` against `2n = 8/10/12`,
+  i.e. `Θ(n²)` per step, so that route caps at `O(n³)`; optimal runs must keep intermediate
+  configurations non-goal.
+* **The reverse-peel route is refuted**: it needs "no-split distance ≤ `2n·k`", but `P_6`'s diameter
+  is 11, 24, 42, 56, 71 for `k = 1..5` against 12, 24, 36, 48, 60 — the constant is at least 4, and
+  splits are worth more than `2×` in that geometry (task optimum 29 from a single token).
+* Data: `L/(2n|G|) ≤ 0.475` on `P_n` (`n ≤ 10`), `0.2` on random `n ≤ 6`; the fixed-start laws
+  reproduce as 26/44/66/92/122 for `|P₀| = n−1` starts, consistent with addendum 15's qualifier.
+* **Residual (unchanged in form, now sharpest):** prove `(W≤)` — an *isolated* token never needs a
+  detour longer than a simple path.  The obstruction is scheduling, not causality.
