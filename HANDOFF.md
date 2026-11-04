@@ -8329,3 +8329,25 @@ each sitting interval's flip parity can be normalised away).  So the last gap is
 
 **Cost comparison.**  `T2` is the cheaper currency: `D₁ ≤ 5n` would give `L ≤ 5n²` (against `10n²`
 from `T1`); measured `D₁ ≥ 4n−3` on the twisted cycle, hill-climbing caps at `3.89n`.
+
+### §48 addendum 28: R2 refuted; R2K is the target (breaks ≤ K per variable); hardness needs 2 producers (m9, accepted)
+
+* **Counting.**  If `|G| = n` every step writes a goal variable, so a no-op-free repair `Φ=1 → Φ=0` of
+  length `D` has exactly `(D−1)/2` breaks.  Hence "the cascade breaks each variable at most once"
+  would force `D₁ ≤ 2n+1`.
+* **R2 is FALSE.**  Twisted cycle (`s₀ = 0`, `L`-maximising total goal, `n = 6..16`):
+  `D₁ = 4n−1` exactly (23, 27, 31, 35, 39, 43, 47, 51, 55, 59, 63), so `breaks = 2n−1 > n` and
+  **every** optimal repair breaks some variable twice (per-variable minima over all optimal repairs
+  are `2,…,2,1`).  Engine (`n = 8..14`): `D₁ = 2n+9`, i.e. `n+4` breaks, with the hub variable `h4`
+  needing exactly **4** breaks in every optimal repair.  So the repair is a **collective rotation
+  (sweep)**, not a one-token cascade — consistent with the pebble-motion reading.
+* **Replacement (R2_K, the target).**  For an absolute `K`: if some optimal repair breaks each
+  variable at most `K` times, then `D₁ ≤ 2Kn+1` and `L ≤ 2Kn²+n`.  `K = 1` false (both families),
+  `K = 2, 3` false (engine), **`K = 4` never exceeded** (random `n = 8..12`, annealing from both
+  extremal seeds) ⟹ target `L ≤ 8n²+n`.
+* Audit: deletion increments `2n+3` (`P_n`), `2n+9` (engine) — consistent with GR_4 on those
+  families and with m2's universal `10n−39`.
+* **New necessary condition for hardness**: deleting the *chord* (the second producer of one literal)
+  drops the maximum `L` over all goals from `≈0.65n²` to `2n−1`.  So a super-quadratic family needs a
+  literal with **≥ 2 producers** — a sharp new screen (together with: spawn-proof, growing `|G|`,
+  defeating `Θ(|G|)` clones).
