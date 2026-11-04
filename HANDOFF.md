@@ -7821,3 +7821,27 @@ that way.  The residual is now exactly:
   gadgets, exact optima 3, 8, 9 versus designed 5, 10, 11).
 * No counterexample to "no mixed SCC ⇒ no repeated chain literal" in 20 037 instances (worst
   chain length 5 at `n = 6`); the class stays a candidate third unconditional class, unproved.
+
+### §48 addendum 10: write-count calculus, reader classes, and T6 corrected (m6, accepted)
+
+* **Calculus.**  A shortest plan has no no-op step, so consecutive writes of a variable alternate;
+  with `s_L` the final state, `L = 2B + w₀` where `B` counts writes of `v` to a value `≠ s_L(v)` and
+  `w₀ = #{v : s₀(v) ≠ s_L(v)}`.  Every interval of `v` between two writes contains a step whose
+  support is `(v, 1−s_L(v))` (else the two endpoint writes are deletable), and a step has one
+  support variable, hence
+
+      B_v  ≤  Σ_{u ∈ N(v)} φ_u ,      N(v) = effect variables of actions reading v.
+
+  Verified on the engines (`n ≤ 17`), `P_n` (`n ≤ 12`) and 1521 random tasks.  This is the sharpest
+  inequality between per-variable write counts on record.
+* **New conditional classes.**  If every action reading `v` to write another variable uses one fixed
+  value of `v`, then `φ_v ≤ 2`; if every variable has that property, `L ≤ 2n`.  With `S` the set of
+  two-way readers and `d` the depth of the reader digraph, `L = O(n^{d+2})`; `|S| = 1` gives `L ≤ 6n`.
+* **CORRECTION (supersedes §48 addendum 4, T6).**  The step "a repeated literal in a chain forces
+  both literals of that variable into one SCC" is **FALSE**: explicit `n = 6` twin-free task
+  (`t6ce.txt`) with shortest plan length 5 whose chain writes `(v4,1)` twice, and the engine family
+  is twin-free with 60 of 65 chains repeating.  T6's *conclusion* ("twin-free ⇒ `L ≤ 2n²`") is
+  unrefuted (192 509 random twin-free tasks) but **unproved**; downgrade that class to a conjecture.
+  The machine-checked acyclic/ranked class (`Strips11/Acyclic.lean`) is unaffected.
+* Obstructions: no monotone derivation-level potential; no constant per-pair charge (one fixed `u`
+  supports up to `2n−7` writes of `w` in the engines); the use relation is cyclic.
