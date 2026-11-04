@@ -7944,3 +7944,24 @@ refutation of fixed-start lower bounds (no-split distance 98 vs plan 3), and the
 
 Everything else — Theorem A, the verifier, `PolyPlans ⇒ InNP`, and the acyclic class — is
 machine-checked in `lean/Strips11/`.
+
+### §48 addendum 15: the fixing algorithm is refuted; Conjecture W is the target (m1, accepted)
+
+* **The "fix one variable at a time with a contiguous walk" algorithm is dead** (exhaustive
+  Dijkstra over exactly that model): on the twisted cycle `P_n` no such run exists for `n = 4..7`,
+  although `L = 15, 19, 30, 35`.  Cause: **on a ring every variable is a cut vertex**; parking one
+  variable severs the ring and the remaining tokens can only move forward, so their walks must
+  interleave — the interleaving depth of `P_n` is exactly **2**.  Dropping only *contiguity*
+  restores feasibility (16, 19, 31 at `n = 4, 5, 6`) and equals `L` on 18/18 random tasks.  So
+  "park once, never touch again" is nearly free, but a single uninterrupted walk per variable is
+  not: every induction of the form "fix `v_i`, never touch it again, one walk" fails.
+* **Correction: `2n²−6` is a fixed-start distance, not a task optimum.**  Maximising `L` over *all*
+  starts and goals for the `P_n` action set gives 5, 15, 19, 30 at `n = 3..6` (`≈n²/2`), against
+  12, 26, 44, 66 for `2n²−6`.  So `P_n` is **not** extremal for task length, the largest known `L` is
+  about `0.6n²`, and the constant in "`L ≤ 2n²`" has roughly a factor 3 of slack.  (All earlier
+  statements of the exact laws in §48 should carry this qualifier.)
+* **Conjecture W (the target).**  `L = Σ_tokens (literals visited, with multiplicity) − |P₀|`, so if
+  some shortest run has **every token's walk of length ≤ 2n** then `L ≤ 2nk − |P₀| ≤ 2n²−1`.
+  Verified on `P_n` (`n ≤ 8`) and 52 random tasks: some shortest run has all walks `≤ 2n`, with at
+  most one token re-visiting its own goal literal.  Consistent with m8's engine measurement (walks
+  attaining exactly `2n` at `n = 7`).  **Conjecture W is now the single statement to attack.**
