@@ -8573,3 +8573,24 @@ ordered writes, each costing `O(n)`, so
 
 and `C` is the wave constant.  This is the first formulation in which the constant `≈10` has a
 mechanism attached to it (`≈4` waves plus a tail).
+
+### §48 addendum 38: the distance recurrence; GR_C = no cliffs; C > 8.14 (m3, accepted)
+
+* **The recurrence (proved, 0 mismatches on 400 random instances and `P_n`).**  For `t ≠ s₀`,
+
+      Legal(t) = { w : some producer of (w,t_w) has var ≠ w with prerequisite true at t, or a self-flip exists }
+      d(t)     = 1 + min { d(t^w) : w ∈ Legal(t) },
+      inc(t,v) = 1 + min_{Legal} d(t^w) − min_w d(t^w),
+
+  and `v ∈ Legal(t) ⇒ inc ≤ 1`.  Legality depends on `t` **alone**, so this is a genuine DP on the
+  cube and `d` is its least solution.  Hence `inc ≥ 2` forces the **cheapest neighbour to be
+  unwritable**: GR_C says the distance function has no **cliffs** of height `> Cn`, where a cliff at
+  `t` is a far-away neighbour whose flip is illegal.  Extremal shape: engine `n = 13`,
+  `t = 1111001010101`, `d = 130`, `Legal = {2,3,4}` at `129/∞/131`, cheapest neighbour `w = 1` at `39`.
+* **The constant rises again, with exact laws**: engine max increment `10n−37` (`n = 9..19`),
+  total-goal gap `10n−39` (`n = 9..21`), so **`C > 171/21 = 8.143`** (witness `n = 21`: `d(t) = 310`,
+  `min_v d(t^v) = 139`); `P_n` `4n−3`; vernier `4n−4` despite quadratic length.
+* **Two negatives**: amplification by composing quadratic-diameter gadgets **fails** (engine hub + ring
+  track `2.5n`, + vernier track `2.4n`, *worse* than `10n`): the quadratic fill is paid by every state
+  carrying the goal's literals and cancels in the difference.  And **(KE) cannot give GR_C**: on
+  extremal goals `e(G−λ,λ) = ∞` for 8 of 9 literals.
