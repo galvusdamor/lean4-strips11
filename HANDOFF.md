@@ -7656,3 +7656,26 @@ on revisits/relocations in some shortest run.  Two sufficient conditions for NP 
 * The right bookkeeping is per variable: `length = Σ_a N(a)` (`N(a)` = entries into variable `a`),
   and in `P_n` `max_a N(a) = n+1` with no token visiting a literal more than twice.  Laps are
   always witnessed by cross-traffic.
+
+### §48 addendum 3: the paper's key step is circular (m1, accepted)
+
+* **Flip identity** (m1, proved): every action of a no-op-free plan assigns exactly one variable,
+  so if `φ_v` is the number of times `v` is assigned then `L = Σ_v φ_v`, hence
+
+      max_v φ_v  ≤  L  ≤  n · max_v φ_v.
+
+  Two consequences.  (i) The key step of the arXiv:2602.08708 appendix ("each variable flips
+  `O(n)` times") would give `L = O(n²)`, i.e. *more* than the `O(n³)` it is used to prove.
+  (ii) That step is **not an independent lemma**: "some plan has polynomially many flips per
+  variable" is equivalent to "some plan has polynomial length".  So the appendix's proof is
+  circular exactly there, and no local per-variable argument can establish it without settling the
+  problem.  A refutation of polynomial plan length must exhibit tasks in which *every* solving plan
+  has `Σ_v φ_v` super-polynomial.
+* `|G| = 1` gives `L ≤ 2n − 1`, with every variable assigned at most twice (sharper than the
+  `2n` recorded above).
+* Exact laws (m1): the vernier without cloning has length `(2L+1)((k−1)²+1)` (cubic), while the
+  same instances unrestricted have length `2k² − 2k + 2L + 1` — so cloning cuts the strongest known
+  lap mechanism by `Θ(n)` and no more.  The engine family has `max_v φ_v = 4n − 13` exactly
+  (`n ≤ 21`), so any per-variable bound needs constant at least 4.
+* Refuted: `L ≤ n|G|` (an `n = 8`, `|G| = 2` task has `L = 36`).
+* Theorem D (source-SCC goal reduction) re-proved and checked on 1113 random instances.
