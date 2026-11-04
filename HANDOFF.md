@@ -8547,3 +8547,29 @@ Everything else is done: Theorem A, the verifier and `PolyPlans ⇒ InNP` are ma
 reductions (deletion chain, Φ-calculus, visit identity, visit/Hamming-1 bounds, supply-path lemma)
 are proved; the constants are pinned from below; and four normal forms, twelve certification routes
 and the extend-frame are refuted with witnesses.
+
+### §48 addendum 37: at the extremum the repair/extension bounds are VACUOUS; increments are WAVES (m7, accepted)
+
+* **(R) and (KE) are vacuous at the extremal increments.**  Engine family (`s₀ = 0`, two independent
+  exact BFS), `n = 8..13`: max increment over all total goals `= 10n−39` (41, 51, 61, 71, 81, 91),
+  attained at a pair with `dist(t → t^v) = 1` and `dist(t^v → t) = ∞` — a **one-way door** — with
+  both distances quadratic (`50, 64, 79, 95, 112, 130` vs `9, 13, 18, 24, 31, 39`).  So the minimiser
+  `y* = t^v` has `d(y*,G) = ∞` and `e(G−λ,λ) = ∞`: no flip, repair or extension bound gives anything
+  there.  This is why those conditions always looked "linear" — they were never evaluated at the true
+  extremum — and it reconfirms that **only a two-run comparison** can work.
+* Flip-based quantities are capped: `H = 2n+9` exactly on the engine against an increment `10n−39`
+  (`H = 4n−1` vs `4n−3` on `P_n`), so Hamming-1 arguments reach `≈5n` and cannot give `C ≥ 10`.
+* **PROP A (proved).**  If `Y = X^v`, `dist(X→Y) = 1`, `dist(Y→X) = ∞`, then every producer of
+  `(v, X_v)` is false in `X` and in `Y`; hence in any run to `X`, the last write of `v` forces a
+  **tail** writing every producer cell, each repair needing its own enabled producer later.
+* **PROP B (proved, `P_n`).**  Cell 0's last write is the twist and needs `c_{n−1} = 1`, forcing a
+  1-wave of `n` ordered writes (`d(0ⁿ → e_{n−2}) ≥ n+1`); the exact optimum `4n−3` is a **four-wave
+  plan** (`n / n−1 / n−2 / n−3 / tail 3`).
+
+**Consequence — the residual, third form:** the increment is paid by a bounded number of **waves** of
+ordered writes, each costing `O(n)`, so
+
+      GR_C   ⟺   the number of waves is O(1)     (forcing waves 2–4 is the open part),
+
+and `C` is the wave constant.  This is the first formulation in which the constant `≈10` has a
+mechanism attached to it (`≈4` waves plus a tail).
