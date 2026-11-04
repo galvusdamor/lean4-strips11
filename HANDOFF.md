@@ -7870,3 +7870,17 @@ that way.  The residual is now exactly:
   unsolvable at `|P₀| = 1`, has `L = 7` at `|P₀| = 2` and `L = 6` at `|P₀| = 3`), so no single-root
   token tree suffices.  Audits (2·10⁵ random tasks each) find no counterexample to the twin-free
   class or to the machine-checked acyclic class.
+
+### §48 addendum 12: fixed-start distances transfer to nothing; splits beat vacating (m4, accepted)
+
+* `L(T) = min` over `P₀ ⊆ s₀` of the token-game distance, so a large **no-split or fixed-start**
+  distance implies nothing about the plan.  Explicit `n = 8` task: one-hole no-split distance 98,
+  exact shortest plan **3**.  Every lower-bound argument that fixes the start configuration is
+  therefore invalid — this includes several attempts in §19–§47 and in this swarm's directions.
+* A MOVE that vacates a supplier literal can be replaced by a SPLIT at the same cost whenever a free
+  variable exists and `#tokens < |G|`.  Hence revisits are forced only by **split-budget exhaustion
+  or mid-run density**, never by causality, and every no-cloning lap family collapses (the vernier's
+  exact STRIPS optimum `2k²−2k+2L+1`, verified to `L ≤ 12`, versus the cubic pure-move figure).
+* Data (independent solver, 0 mismatches against `tg.py` on 3400 instances): best lengths over
+  annealed instances 15, 29, 39, 43, 50, 62, 71, 88, 99, 116, 116 for `n = 4..14` (≈`n²`); the
+  `n = 6` optimum 39 needs dense action sets, so "`L ≤ n²`" is false already at `n = 6`.
