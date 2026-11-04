@@ -8594,3 +8594,23 @@ mechanism attached to it (`≈4` waves plus a tail).
   track `2.5n`, + vernier track `2.4n`, *worse* than `10n`): the quadratic fill is paid by every state
   carrying the goal's literals and cancels in the difference.  And **(KE) cannot give GR_C**: on
   extremal goals `e(G−λ,λ) = ∞` for 8 of 9 literals.
+
+### §48 addendum 39: (KE) is conditional; the opening calculus (m6, accepted)
+
+* **(KE) as stated (add. 35) is FALSE**: `n = 4`, `s₀ = 1000`, `A = {¬x1→¬x2, ¬x1→¬x3, x3→x1}`,
+  `G = {x1, ¬x2}`: `L(T) = 1` while `e(G−λ,λ) = ∞` for **both** `λ`.  Not a small-instance artefact:
+  engine `n = 14`, 513 of 2912 solvable `|G| = 3` goals stall likewise (max increment 18 inside them
+  against 103 globally).  So the chain needs an "or `L(T) ≤ Cn`" fallback.
+* Reader-charging is dead: the minimum over optimal `t^v`-plans of tail *readers* of `v` is 1 while
+  the increment is 41 (engine `n = 8`) — the mandatory tail touching of `v` is by **writes**
+  (self-flips), not reads.
+* **Split-early lemma (proved; independently found by m8)**: a walk from a held literal to `λ` through
+  **free** literals gives `e ≤ 1 + k ≤ 2(n−|G|)+4`, so the (KE) residual is **reachability**.
+* **Opening calculus (proved)**: `e ≤ 1 + walk + Σ_{u opened}(1 + repark_u)`, and re-parking is itself
+  a walk.  The census at `n = 6`: openings `0` in 31 041 cases, `1` in 3 111, `2` in 201, `3` in 5;
+  `1` suffices for the extremal families.  So **(KE) holds with `C ≤ 5` conditional on a bounded
+  number of openings** — the opening count is now the single free parameter.
+* Exact (KE) landscape to `n = 16/18`: `max min_λ e = 2n+3` (`P_n`, `|G| = 3`), `n+12` (engine), and a
+  new **cycle+tail** family with exactly `2n` at `|G| = 2`; `P_n` is a strict local max under all
+  single-arc toggles.  Laws extended to `n = 16`: engine increment `123 = 10n−37`,
+  `L = 191 = n²/2 + 5.5n − 25`.
