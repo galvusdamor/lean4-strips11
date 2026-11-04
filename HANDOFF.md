@@ -8614,3 +8614,25 @@ mechanism attached to it (`≈4` waves plus a tail).
   new **cycle+tail** family with exactly `2n` at `|G| = 2`; `P_n` is a strict local max under all
   single-arc toggles.  Laws extended to `n = 16`: engine increment `123 = 10n−37`,
   `L = 191 = n²/2 + 5.5n − 25`.
+
+### §48 addendum 40: GR_C is non-trivial only in the trap; mechanism = one closed-trap-SCC circulation (m9, accepted)
+
+* **Localisation (exhaustive, zero violations**: all `s₀` × all total goals × all `v` for `P_3..P_6`,
+  twisted cycle `n ≤ 6`, engines `L = 1..3`, 12 random arc sets).  If the **flip arc for `v` exists**,
+  or a **producer of `λ` is a literal of `t`**, then `inc ≤ 1`.  Hence GR_C is non-trivial **only** when
+  there is no flip arc for `v` *and* every producer of `λ` is false in `t` — exactly the engine trap.
+* **Mechanism**: the increment is **one circulation of a closed trap SCC per source-consuming goal
+  variable**; both natural enlargements of that SCC destroy the trap (increment `51 → 7` and `51 → 3`).
+  So `C` = (number of source-consuming goal variables inside one closed trap SCC) × (circulation
+  length), which is the mechanism behind the observed four-wave and `10n` structures.
+* **(KE) is dead** (again, with more witnesses): `|G| = 1` gives `e(∅,λ) = ∞`; engine `L = 1` at
+  `n = 6`, `G = {(1,1),(4,0),(5,0)}` has `L(T) = 3` with exact `e = ∞,∞,11`; engine `L = 2` at `n = 7`
+  has 24 goals with `min e = ∞` (23 solvable, `L ∈ {1,2,3}`).  And the chain
+  `L(T) ≤ L(T−λ) + e(G−λ,λ)` needs the `(T−λ)`-optimal run to *end at* `G−λ`, whereas it only ends
+  *holding* it (extra tokens only block) — so the frame must be (R).
+* The pair quantity `e` is **not** linear (exact maxima `11, 27, 41, 64, 86, 119` for `P_n` at
+  `n = 3..8`, growing like `n²`); only `min_λ e` can be linear.
+
+**GR_C, final localisation:** `inc ≤ 1` always, except in the trap configuration (no flip arc for `v`,
+all producers of `λ` false in `t`), where it costs one circulation of a closed trap SCC per
+source-consuming goal variable.
