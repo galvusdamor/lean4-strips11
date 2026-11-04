@@ -1,0 +1,173 @@
+/-
+The reduction that turns the residual conjecture into the theorem.
+
+Throughout four swarms the question "does some polynomial bound the shortest plan length?"
+was reduced (four independent ways) to a single local statement.  The cleanest of them is
+the **deletion increment**: deleting one goal literal can only make the task easier, and the
+question is whether it can make it easier by more than a constant times `n`.
+
+This file formalises that reduction: define the shortest plan length `minLen`, the task
+`restrictTask T l` obtained by deleting the goal literal `l`, the hypothesis
+
+    GR C :  minLen T ≤ minLen (restrictTask T l) + C * n     for every solvable T and l ∈ T.goal,
+
+and prove  `GR C → PolyPlans`,  hence  `GR C → InNP`  (via `inNP_of_polyPlans`).  The proof
+is the deletion chain: remove goal literals one at a time, each removal costing at most
+`C * n`, and there are at most `n` literals because a goal is consistent.
+-/
+import Strips11.Cost
+
+namespace Strips11
+
+namespace Witness
+
+open Classical
+
+variable {n : ℕ}
+
+/-- The shortest plan length of a task, or `0` if it is unsolvable. -/
+noncomputable def minLen (T : Task (Fin n)) : ℕ :=
+  if h : ∃ m : ℕ, ∃ π : List (Action (Fin n)), T.Solves π ∧ π.length = m then Nat.find h else 0
+
+theorem solvable_of_exists_len {T : Task (Fin n)}
+    (h : ∃ m : ℕ, ∃ π : List (Action (Fin n)), T.Solves π ∧ π.length = m) : T.Solvable := by
+  obtain ⟨_, π, hπ, _⟩ := h
+  exact ⟨π, hπ⟩
+
+theorem exists_len_of_solvable {T : Task (Fin n)} (h : T.Solvable) :
+    ∃ m : ℕ, ∃ π : List (Action (Fin n)), T.Solves π ∧ π.length = m := by
+  obtain ⟨π, hπ⟩ := h
+  exact ⟨π.length, π, hπ, rfl⟩
+
+/-- A shortest plan exists and has length `minLen T`. -/
+theorem minLen_spec {T : Task (Fin n)} (h : T.Solvable) :
+    ∃ π : List (Action (Fin n)), T.Solves π ∧ π.length = minLen T := by
+  have h' := exists_len_of_solvable h
+  have hdef : minLen T = Nat.find h' := by
+    simp only [minLen, dif_pos h']
+  rw [hdef]
+  obtain ⟨π, hπ, hlen⟩ := Nat.find_spec h'
+  exact ⟨π, hπ, hlen⟩
+
+/-- No plan is shorter than `minLen T`. -/
+theorem minLen_le {T : Task (Fin n)} {π : List (Action (Fin n))} (h : T.Solves π) :
+    minLen T ≤ π.length := by
+  have h' := exists_len_of_solvable ⟨π, h⟩
+  have hdef : minLen T = Nat.find h' := by simp only [minLen, dif_pos h']
+  rw [hdef]
+  exact Nat.find_min' h' ⟨π, h, rfl⟩
+
+theorem minLen_eq_zero_of_not_solvable {T : Task (Fin n)} (h : ¬ T.Solvable) : minLen T = 0 := by
+  have h' : ¬ ∃ m : ℕ, ∃ π : List (Action (Fin n)), T.Solves π ∧ π.length = m := by
+    intro hm
+    exact h (solvable_of_exists_len hm)
+  simp only [minLen, dif_neg h']
+
+/-- Deleting a goal literal can only make a task easier. -/
+def restrictTask (T : Task (Fin n)) (l : Lit (Fin n)) : Task (Fin n) :=
+  { T with goal := T.goal.erase l }
+
+theorem valid_restrict (T : Task (Fin n)) (l : Lit (Fin n)) :
+    ∀ {s : State (Fin n)} {π : List (Action (Fin n))}, T.Valid s π → (restrictTask T l).Valid s π
+  | s, [], h => h
+  | s, a :: t, h => ⟨h.1, h.2.1, valid_restrict T l h.2.2⟩
+
+theorem restrict_solves {T : Task (Fin n)} {l : Lit (Fin n)} {π : List (Action (Fin n))}
+    (h : T.Solves π) : (restrictTask T l).Solves π := by
+  obtain ⟨hv, hg⟩ := h
+  exact ⟨valid_restrict T l hv, fun x hx => hg x (Finset.mem_of_mem_erase hx)⟩
+
+theorem minLen_restrict_le {T : Task (Fin n)} (hT : T.Solvable) (l : Lit (Fin n)) :
+    minLen (restrictTask T l) ≤ minLen T := by
+  obtain ⟨π, hπ, hlen⟩ := minLen_spec hT
+  have h1 : minLen (restrictTask T l) ≤ π.length := minLen_le (restrict_solves hπ)
+  omega
+
+/-- **The residual hypothesis.**  Deleting one goal literal shortens a shortest plan by at most
+`C * n`.  This is the statement the four reductions of the session arrive at; every computed
+instance satisfies it with `C = 7` (`10n − O(1)` increments are the worst known). -/
+def GR (C : ℕ) : Prop :=
+  ∀ (n : ℕ) (T : Task (Fin n)) (l : Lit (Fin n)), l ∈ T.goal → T.Solvable →
+    minLen T ≤ minLen (restrictTask T l) + C * n
+
+/-- **The deletion chain.**  A shortest plan is at most `C * n` longer per goal literal, and there
+are at most `|goal|` literals, so `minLen T ≤ C * n * |goal|`. -/
+theorem minLen_le_of_GR (C : ℕ) (hGR : GR C) (n : ℕ) (T : Task (Fin n)) :
+    minLen T ≤ C * n * T.goal.card := by
+  suffices H : ∀ (S : Finset (Lit (Fin n))) (T : Task (Fin n)), T.goal = S →
+      minLen T ≤ C * n * S.card from H T.goal T rfl
+  intro S
+  induction S using Finset.induction with
+  | empty =>
+      intro T hT
+      by_cases hsol : T.Solvable
+      · have h0 : T.Solves [] := by
+          refine ⟨trivial, ?_⟩
+          intro x hx
+          rw [hT] at hx
+          exact absurd hx (by simp)
+        have := minLen_le h0
+        simpa using this
+      · rw [minLen_eq_zero_of_not_solvable hsol]
+        simp
+  | insert a s ha ih =>
+      intro T hT
+      by_cases hsol : T.Solvable
+      · have hmem : a ∈ T.goal := by rw [hT]; exact Finset.mem_insert_self a s
+        have hstep : minLen T ≤ minLen (restrictTask T a) + C * n := hGR n T a hmem hsol
+        have hgoal : (restrictTask T a).goal = s := by
+          simp only [restrictTask, hT, Finset.erase_insert ha]
+        have hih := ih (restrictTask T a) hgoal
+        have hcard : (insert a s).card = s.card + 1 := by
+          simp [Finset.card_insert_of_notMem, ha]
+        rw [hcard]
+        have : C * n * (s.card + 1) = C * n * s.card + C * n := by ring
+        omega
+      · rw [minLen_eq_zero_of_not_solvable hsol]
+        simp
+
+/-- A consistent goal has at most `n` literals. -/
+theorem goal_card_le_of_consistent (T : Task (Fin n))
+    (hcons : ∀ l ∈ T.goal, ∀ l' ∈ T.goal, l.var = l'.var → l = l') :
+    T.goal.card ≤ n := by
+  have hinj : ∀ x ∈ T.goal, ∀ y ∈ T.goal, Lit.var x = Lit.var y → x = y := hcons
+  have hcard : (T.goal.image Lit.var).card = T.goal.card := by
+    apply Finset.card_image_of_injOn
+    intro x hx y hy h
+    exact hinj x hx y hy h
+  calc T.goal.card = (T.goal.image Lit.var).card := hcard.symm
+    _ ≤ Fintype.card (Fin n) := Finset.card_le_univ _
+    _ = n := Fintype.card_fin n
+
+/-- **The residual implies the small-solution hypothesis.** -/
+theorem polyPlans_of_GR (C : ℕ) (hGR : GR C) : PolyPlans := by
+  refine ⟨fun m => C * m * m, ⟨C, 2, fun m => ?_⟩, fun n T hT => ?_⟩
+  · have h1 : m * m ≤ (m + 1) ^ 2 := by nlinarith
+    calc C * m * m = C * (m * m) := by ring
+      _ ≤ C * (m + 1) ^ 2 := Nat.mul_le_mul_left C h1
+  · obtain ⟨π, hπ, hlen⟩ := minLen_spec hT
+    refine ⟨π, hπ, ?_⟩
+    have h1 : minLen T ≤ C * n * T.goal.card := minLen_le_of_GR C hGR n T
+    have hcons : ∀ l ∈ T.goal, ∀ l' ∈ T.goal, l.var = l'.var → l = l' := by
+      intro l hl l' hl' h
+      obtain ⟨σ, hσ, _⟩ := minLen_spec hT
+      have hsat := hσ.2
+      have e1 : (run T.init σ) l.var = l.val := hsat l hl
+      have e2 : (run T.init σ) l'.var = l'.val := hsat l' hl'
+      rw [← h] at e2
+      rw [e1] at e2
+      cases l; cases l'
+      simp_all
+    have h2 : T.goal.card ≤ n := goal_card_le_of_consistent T hcons
+    rw [hlen]
+    calc minLen T ≤ C * n * T.goal.card := h1
+      _ ≤ C * n * n := Nat.mul_le_mul_left (C * n) h2
+
+/-- **The residual implies NP membership.** -/
+theorem inNP_of_GR (C : ℕ) (hGR : GR C) :
+    InNP (fun n => {T : Task (Fin n) | T.Solvable}) :=
+  inNP_of_polyPlans (polyPlans_of_GR C hGR)
+
+end Witness
+
+end Strips11

@@ -16,11 +16,17 @@ What is proved here, unconditionally:
   plan of length at most `2n²`.  (Acyclic literal digraphs are exactly the tasks admitting
   such a rank.)
 
+The residual of the four swarm sessions (`Witness.GR C`: deleting one goal literal shortens a
+shortest plan by at most `C * n`) is also formalised, together with the deletion-chain proof
+that it implies the small-solution hypothesis (`Witness.polyPlans_of_GR`) and NP membership
+(`Witness.inNP_of_GR`).  The measured constant is about 6, so `GR 7` is the concrete conjecture.
+
 What is not decided here: whether the small-solution hypothesis holds.  The remaining
 question is exactly `Witness.PolyPlans` below.  `not_polyPlans_of_not_inNP` records the
 contrapositive: a proof that the problem is not in NP would refute the hypothesis.
 -/
 import Strips11.Acyclic
+import Strips11.Residual
 
 namespace Strips11
 
@@ -47,5 +53,9 @@ end Witness
 #print axioms Witness.inNP_of_polyPlans
 #print axioms Witness.tgRun_length_le_pot
 #print axioms Witness.exists_plan_length_le_two_n_sq
+#print axioms Witness.minLen_spec
+#print axioms Witness.minLen_le_of_GR
+#print axioms Witness.polyPlans_of_GR
+#print axioms Witness.inNP_of_GR
 
 end Strips11

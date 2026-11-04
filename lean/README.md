@@ -16,6 +16,7 @@ checker accepts.
 | `Strips11/TG.lean` | the token game, regression, and **Theorem A**: `solvable_iff_tgRun`, `exists_plan_le_iff_exists_run_le` (plan lengths = shortest token-game run lengths) |
 | `Strips11/Cost.lean` | polynomial bounds, the plan verifier (`verify_spec`, `verify_cost`), `InNP`, `PolyPlans`, and **`inNP_of_polyPlans`**: a polynomial plan bound implies NP membership; `polyPlans_iff_polyRuns`: the hypothesis transfers to the token game |
 | `Strips11/Acyclic.lean` | **unconditional polynomial class**: a rank that strictly decreases along every action and stays below `2n` bounds plans by `2n²` (`exists_plan_length_le_two_n_sq`, via the potential `pot` and `tgRun_length_le_pot`) |
+| `Strips11/Residual.lean` | **the residual, formalised**: `minLen`, the reduced task `restrictTask`, the hypothesis `GR C` ("deleting one goal literal shortens a shortest plan by at most `C·n`"), the deletion-chain proof `minLen_le_of_GR` (`minLen T ≤ C·n·|goal|`), and hence **`polyPlans_of_GR` : `GR C → PolyPlans`** and **`inNP_of_GR` : `GR C → InNP`** |
 | `Strips11/Main.lean` | summary, trichotomy, contrapositive, axiom check |
 
 **The reduction (Theorem A).**  A token-game configuration is a *partial* assignment: one
@@ -60,6 +61,12 @@ Proved on paper (not yet formalised): fixed goal size `|G| = c` gives plans `O(n
 
 Not decided: whether `PolyPlans` holds, and whether plan existence is NP-complete or
 PSPACE-hard.  `Strips11/Main.lean` records the trichotomy and the contrapositive.
+
+**The residual.** Four swarm sessions reduced the question to: deleting one goal literal shortens
+a shortest plan by at most `C·n` (`Witness.GR C`). Measured constants: the maximum deletion
+increment is `10n−O(1)` on the engine family and `4n−3` on the twisted cycle, so `GR 11` holds on
+all computed data and `GR 1,2,4,6` are false with explicit witnesses. `inNP_of_GR` makes the
+implication machine-checked: **if `GR C` holds for any `C`, then STRIPS-1-1 is NP-complete.**
 
 ## Checking
 
