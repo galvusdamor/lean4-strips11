@@ -8005,3 +8005,11 @@ machine-checked in `lean/Strips11/`.
 * **Last step of a full-goal run (proved).**  If `|G| = n` and `s₀ ≠ G`, the last step of every
   solving run is a **split whose parent is a goal literal**, or a **self-flip at a goal literal**
   (deleting steps of those shapes makes 619 instances unsolvable).
+
+**Correction to addendum 16 (constant, not shape).**  The engine at `n = 9` has leading tokens
+alternating runs of 22 and 15 moves (addendum 17), and `2n = 18`, so `(W≤)` with the constant **2 is
+false**: the correct statement can only be `(W≤C)`: *some* solving run has every token walk of length
+`≤ C·n` for an absolute constant `C ≥ 3`, which still gives `L ≤ C·n|G| ≤ C·n²`.  The shape survives
+(no constant-per-literal bound), the constant does not.  What is measured: average walk
+`L/(#tokens·n) ≈ 0.95` and `L/(2n|G|) ≤ 0.475` on `P_n` (`n ≤ 10`), `0.2` on random instances, so `C`
+is probably between 2 and 3, but no instance proves a lower bound on `C`.
