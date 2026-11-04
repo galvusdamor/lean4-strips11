@@ -8456,3 +8456,31 @@ shelling), all on the same two families — the extremal instances are exactly t
 * Also certified: literal-simple token walks are impossible (engine `n = 6,7`, any length); "at most
   one break per variable" is false (engine `n = 9` has 29 breaks); longer runs do not lower the
   min-max walk (`n ≤ 8`); and `L = Φ + 2(#breaks) + #neutral`.
+
+### §48 addendum 34: T2 corrected to M; T1 = cube sensitivity (m6, accepted)
+
+* **T2 (as stated in addendum 21) is FALSE.**  Minimal witness: `n = 3`, `s₀ = (0,1,1)`, goal
+  `t = (0,0,0)`; all 7 reachable states are live, both live `Φ=1` states repair in one step, so
+  `D₁ = 1` and `Φ(s₀) = 2`, yet `L = 4 > Φ(s₀)·D₁ = 2`.  Sound replacement: with
+
+      M = max over ALL live states with Φ ≥ 1 of the live-to-live repair length,
+
+  `L(x) ≤ Φ(x)·M` for every live `x` (induction on `Φ`), hence `L ≤ n·M`.  And `M = D₁` is **not** a
+  theorem (annealed instances have `D₁ = 1` but `M = 9` at `n = 8`), so `D₁ = O(n)` cannot give
+  `Cn²`: the target is **`M = O(n)`**.
+* **T1 is exactly cube sensitivity** (the sharpest characterisation of the session): for a total goal
+  `t` and `λ = (v,t(v))`,
+
+      L(T−λ) = min( d(t), d(t with v flipped) ),    inc = max(0, d(t) − d(t with v flipped)),
+
+  with zero mismatches on 3000 tasks.  So the deletion increment is the *drop in distance when one
+  coordinate of the target is flipped*, and GR_C says the distance function on the cube has bounded
+  one-coordinate sensitivity.  The **trap dichotomy**: if `t` is reachable from `t`-with-`v`-flipped
+  then `inc ≤ M`; every large increment is a trap case (`130` versus `39` on the engine argmax).
+* GR_4 false, `C ≥ 10` for T1, with a certified `n = 8` partial-goal witness
+  (`L = 51`, `L(T,G−λ) = 8`, `inc = 43 > 4n = 32`).
+* No superlinear increment and no superquadratic `L` anywhere; without *exit branching* the
+  sensitivity stays at 7 with diameter `≤ 4n` (unproved lead).
+
+**The question, final form:**  `M = O(n)` (equivalently, on total goals, bounded one-coordinate
+sensitivity of the hypercube distance) ⟹ `L ≤ n·M = O(n²)` ⟹ NP-complete.
