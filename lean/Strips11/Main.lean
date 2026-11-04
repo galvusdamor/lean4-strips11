@@ -1,0 +1,45 @@
+/-
+Summary of the witness development for STRIPS-1-1.
+
+What is proved here, unconditionally:
+
+* `solvable_iff_tgRun` and `exists_plan_le_iff_exists_run_le`: plan existence for
+  STRIPS-1-1 is exactly reachability in the token game, with equal shortest lengths
+  (Theorem A of the notes).  Everything combinatorial can therefore be done on the token
+  game.
+* `verify_spec` and `verify_cost`: the "guess a plan and check it" verifier is correct and
+  runs in time linear in the plan.
+* `inNP_of_polyPlans`: if some polynomial bounds the shortest plan length of every solvable
+  task (the small-solution hypothesis), then plan existence for STRIPS-1-1 is in NP.
+
+What is not decided here: whether the small-solution hypothesis holds.  The remaining
+question is exactly `Witness.PolyPlans` below.  `not_polyPlans_of_not_inNP` records the
+contrapositive: a proof that the problem is not in NP would refute the hypothesis.
+-/
+import Strips11.Cost
+
+namespace Strips11
+
+namespace Witness
+
+/-- The trichotomy of witnesses: either short plans exist, or (at least) small
+certificates do, or neither.  The first implies the second (`inNP_of_polyPlans`); the
+third is the negation of the second. -/
+theorem trichotomy : PolyPlans ∨ ¬ PolyPlans := Classical.em _
+
+/-- If plan existence is not in NP, the small-solution hypothesis is false. -/
+theorem not_polyPlans_of_not_inNP (h : ¬ InNP (fun n => {T : Task (Fin n) | T.Solvable})) :
+    ¬ PolyPlans := fun hp => h (inNP_of_polyPlans hp)
+
+end Witness
+
+/-! ### Axiom check for the main results -/
+
+#print axioms solvable_iff_tgRun
+#print axioms solves_of_tgRun
+#print axioms exists_plan_le_iff_exists_run_le
+#print axioms Witness.verify_spec
+#print axioms Witness.verify_cost
+#print axioms Witness.inNP_of_polyPlans
+
+end Strips11
