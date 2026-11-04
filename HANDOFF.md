@@ -8167,3 +8167,29 @@ length is linear in n.*  Then `L ≤ n·D₁ = O(n²)` and STRIPS-1-1 is NP-comp
 
 **Open item, now uniquely determined:** `OLE_C` for *negative* producers — the marginal cost of one
 goal literal whose producers all read `¬G(u)`.
+
+### §48 addendum 23: L = Σ_v D_v + laps − |P₀|; a per-PHASE lap bound suffices (m2, accepted)
+
+* **New identity (proved).**  For any shortest run, with `D_v` = the number of *distinct tokens* that ever
+  occupy variable `v` (each step enters its effect variable; split births are steps, initial births
+  are not):
+
+      L  =  Σ_v D_v  +  laps  −  |P₀| ,        laps = Σ over (token, variable) of (visits − 1),
+
+  hence `L ≤ n|G| + laps`.  So `laps = O(n)` gives `L = O(n²)`.
+* **The weakened, surviving target.**  `#phases = #splits + 1`, so the *per-phase* statement
+
+      (P)   every split-free phase contains at most 2n laps (repeat moves)
+
+  already gives `L ≤ nk + 2n(n+1) ≤ 3n²`.  Measured maximum per phase: **11** at `n = 12` (a factor of
+  two of slack).  This is strictly weaker than every earlier target — no constant bound per token,
+  per literal or per pair is needed — and it is local to a stretch with **no splits**, i.e. to pure
+  pebble motion with a *fixed* token set, where the notes' marked-graph machinery (Theorems E, I′)
+  applies and where cloning/omission bookkeeping cannot interfere.
+* **Refutations of my suggested charges**: laps do not inject into (token, variable) pairs via
+  witnesses' first/last visits (max matching covers 19–21 of 35–40 laps on every sampled engine run
+  at `n = 12`); "every lap is paid by a split" is false as an injection — engine laps/splits are
+  14/5, 24/7, 34/9 at `n = 7, 9, 11`, with 4–16 laps per run containing no split, so any such charge
+  is constant-factor with `C ≥ 3.8`.
+* Cross-checks: engine min-max walk `4n−16−2(−1)ⁿ` (`n = 6..14`), so `(W_C)` needs `C ≥ 4`; `P_n` is
+  lap-free on 25 562 sampled instances.
