@@ -11,12 +11,16 @@ What is proved here, unconditionally:
   runs in time linear in the plan.
 * `inNP_of_polyPlans`: if some polynomial bounds the shortest plan length of every solvable
   task (the small-solution hypothesis), then plan existence for STRIPS-1-1 is in NP.
+* `exists_plan_length_le_two_n_sq`: an unconditional polynomial class.  If some rank function
+  strictly decreases along every action and stays below `2n`, then every solvable task has a
+  plan of length at most `2n²`.  (Acyclic literal digraphs are exactly the tasks admitting
+  such a rank.)
 
 What is not decided here: whether the small-solution hypothesis holds.  The remaining
 question is exactly `Witness.PolyPlans` below.  `not_polyPlans_of_not_inNP` records the
 contrapositive: a proof that the problem is not in NP would refute the hypothesis.
 -/
-import Strips11.Cost
+import Strips11.Acyclic
 
 namespace Strips11
 
@@ -41,5 +45,7 @@ end Witness
 #print axioms Witness.verify_spec
 #print axioms Witness.verify_cost
 #print axioms Witness.inNP_of_polyPlans
+#print axioms Witness.tgRun_length_le_pot
+#print axioms Witness.exists_plan_length_le_two_n_sq
 
 end Strips11

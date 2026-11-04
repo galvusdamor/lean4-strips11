@@ -15,6 +15,7 @@ checker accepts.
 | `Strips11/Basic.lean` | literals, states, actions, tasks, plan validity, solvability; goal consistency |
 | `Strips11/TG.lean` | the token game, regression, and **Theorem A**: `solvable_iff_tgRun`, `exists_plan_le_iff_exists_run_le` (plan lengths = shortest token-game run lengths) |
 | `Strips11/Cost.lean` | polynomial bounds, the plan verifier (`verify_spec`, `verify_cost`), `InNP`, `PolyPlans`, and **`inNP_of_polyPlans`**: a polynomial plan bound implies NP membership; `polyPlans_iff_polyRuns`: the hypothesis transfers to the token game |
+| `Strips11/Acyclic.lean` | **unconditional polynomial class**: a rank that strictly decreases along every action and stays below `2n` bounds plans by `2n²` (`exists_plan_length_le_two_n_sq`, via the potential `pot` and `tgRun_length_le_pot`) |
 | `Strips11/Main.lean` | summary, trichotomy, contrapositive, axiom check |
 
 **The reduction (Theorem A).**  A token-game configuration is a *partial* assignment: one
