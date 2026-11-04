@@ -1,5 +1,5 @@
 # Lean formalisation is its own repository (github.com/AmosNico/lean4-strips)
-lean4-strips/
+/lean4-strips/
 __pycache__/
 *.pyc
 *.pkl
