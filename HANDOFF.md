@@ -7884,3 +7884,26 @@ that way.  The residual is now exactly:
 * Data (independent solver, 0 mismatches against `tg.py` on 3400 instances): best lengths over
   annealed instances 15, 29, 39, 43, 50, 62, 71, 88, 99, 116, 116 for `n = 4..14` (≈`n²`); the
   `n = 6` optimum 39 needs dense action sets, so "`L ≤ n²`" is false already at `n = 6`.
+
+### §48 addendum 13: T6 refuted again; the cleanest target is D = O(n) (m5, accepted)
+
+* **T6 is false** (second independent refutation): `n = 3`, `s₀ = 000`, total goal, 8 actions, **no**
+  SCC contains both literals of a variable, yet `L = 6` and both shortest plans contain a chain
+  writing literals `5, 1, 5` (no-op-free, every non-terminal write read later).  The correct
+  replacement lemma: **a chain repeating `l` forces a write of `l̄` in between.**
+* **Sharpest target on the board.**  `L ≤ |G| · D` where `D` is the maximal chain length.  `P_n` has
+  `D = 2n + 3` (`n ≤ 12`) while `L = n²/2`, so its quadratic term is the `|G|` factor, not laps;
+  random tasks have `D ≤ 8`; and `P_n` needs exactly `n−1` splits, so its optimal runs start from a
+  **single** token.  Hence
+
+      D = O(n)   ⟹   L = O(n²)   ⟹   STRIPS-1-1 ∈ NP (and NP-complete).
+
+  This is cleaner than bounding revisits directly: it is a statement about chains (walks in the
+  literal digraph), not about scheduling.
+* Accounting `L = 2S + m` (writes alternate) matches the write-count calculus of addendum 10.
+* Obstruction: **amortisation** — a write of an already-satisfied literal is a no-op, so no transport
+  cost can be charged twice; this kills every lower-bound mechanism tried on the negative side.
+* Judgement of this direction (not a proof): plans are `n²/2 + O(n)`; no superquadratic family.
+* Unverified in that report: "the maximum over goals is realised by a single-literal goal".  It
+  contradicts `ro/sec48` (for fixed action set and start the maximum over goals is attained at large
+  token counts) and the `O(n^c)` bound for fixed `|G| = c`; treat as open.
