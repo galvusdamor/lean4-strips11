@@ -8351,3 +8351,21 @@ from `T1`); measured `D₁ ≥ 4n−3` on the twisted cycle, hill-climbing caps 
   drops the maximum `L` over all goals from `≈0.65n²` to `2n−1`.  So a super-quadratic family needs a
   literal with **≥ 2 producers** — a sharp new screen (together with: spawn-proof, growing `|G|`,
   defeating `Θ(|G|)` clones).
+
+### §48 addendum 29: the universal increment is 10n−37; D₁ is not 2n+9 (m10, accepted)
+
+* **Path labelling (clean residual).**  Link a plan's steps by "first reader of the literal written";
+  the map `ρ` is injective, the components are paths = the token game's zero-split labelling,
+  consecutive literals are joined by arcs, there are at most `n` paths, and `L = Σ` path lengths.
+  So `L ≤ n·D` and `L = O(n²)` follows from bounding the paths — equivalently, from
+  `laps ≤ (n−|G|)·Cn` in the zero-split labelling.
+* **Exact over ALL goals** (BFS plus `O(3^n)` DP over all `3^n` goals, not just each family's own
+  worst goal): `GR_2` and `GR_4` are **false**; engine with `s₀ = 0ⁿ` has worst increment exactly
+  `10n−37` for `n = 8..15` (43, 53, 63, 73, 83, 93, 103, 113), verified twice; explicit `n = 9`
+  witness: `L(T) = 65`, `L(T−λ) = 12`, increment `53 > 4n = 36`.  `P_n`: worst increment `4n−3`
+  exactly (`n = 4..14`), always with `L(T−λ) = 0`.
+* **Correction to addendum 21**: `D₁ = 2n+9` on the engine was the family's *own goal chain*, not the
+  maximum over single-defect configurations; universally **`D₁ ≥ 10n−37`**.
+* **Status of the route**: `GR_C` survives with `C ≥ 10` (not 4), increments are linear on every
+  family tested (slopes 4 and 10), so "`GR_C` fails for every `C`" looks closed; no *simple-walk*
+  proof of `GR_C` can exist.  Largest certified `L` is still the engine's `n²/2 + 5.5n − 25`.
