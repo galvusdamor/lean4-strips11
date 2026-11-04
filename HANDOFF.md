@@ -7700,3 +7700,23 @@ on revisits/relocations in some shortest run.  Two sufficient conditions for NP 
   into one SCC".  Treat as needing independent verification.)
 * In `P_n` the maximal chain has length `2n+3` (`n ≤ 11`), so the quadratic term there is the `|G|`
   factor, not laps; matches m1's per-variable counts.
+
+### §48 addendum 5: two corrections to the notes; the exact remaining statement (m4, accepted)
+
+* **Alternation (convoy) lemma, now fully proved**, including the case and the token bookkeeping
+  the §25 sketch omits: three transformations (park a MOVE as a SPLIT; delete or merge a token's
+  tail at its last split; delete an excursion window), each giving a strictly shorter solving run.
+  This is the load-bearing hypothesis of Theorems I′ and K, so the repair matters.
+* **HANDOFF §19.2 is FALSE.**  The marked-graph realisation lemma ("a vector satisfying the place
+  equations is realisable") has a two-place, two-transition counterexample that meets the
+  hypotheses vacuously and is unrealisable.  The notes use it to transfer marked-graph firing
+  sequences to TG runs in Theorems E and I′, so that derivation was **unsound as stated**.  Use
+  instead m4's **Lemma C** (which yields the subtraction statement actually needed).  This is a
+  correction to §19 and to every later use of Theorem E's transfer.
+* **The literal-level same-token lemma is false**: an explicit shortest run (`n = 7`, engine `L = 2`,
+  length 38, two independent BFS) in which token 1 departs literal `x4 = 1` at steps 17 and 22 with
+  different successors and no novelty in between.
+* **Exact remaining statement (BA)**: some absolute `c` with at most `c` exit changes per literal per
+  novelty-free interval; `c ≥ 2`; `(BA)` together with Theorem K would give `O(n⁶)` plans.  Random
+  instances never show choice changes (`max BA = C₂ˡ = 0` on 900 tasks); 2644 sampled shortest runs
+  and ~10⁶ annealed tasks show no alternation violations.
