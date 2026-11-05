@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 90 modules under `Strips11/`, 1675 theorems.
+* 91 modules under `Strips11/`, 1695 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -707,6 +707,15 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.M11Pump.pairsAll_eq_union` <- `Strips11.M11Pump.pairsAll_subset_pairs_union`, `Strips11.M11Pump.pairs_subset_pairsAll`, `Strips11.M11Pump.stepPairsAux_subset_pairsAll`
 * `Strips11.M11Pump.excess_eq_repCount_sub` <- `Strips11.M11Pump.pairsAll_eq_union`, `Strips11.M11Pump.repCount_add_card`
 * `Strips11.M11Pump.exists_noRepeat` <- `Strips11.M11Pump.pump_splice`
+
+**`QuadWrites2.lean`**
+
+* `Strips11.M5Quad.writes_lower_aux` <- (nothing of this development)
+* `Strips11.M5Quad.T_writes_four_ge` <- `Strips11.M5Quad.rhoW_init`, `Strips11.M5Quad.writes_lower_aux`
+* `Strips11.M5Quad.not_quadWrites_two` <- `Strips11.M5Quad.T_writes_four_ge`, `Strips11.Record52.T_solvable`
+* `Strips11.M5Quad.T_minmax_writes` <- `Strips11.M5Quad.T_forced_nineteen`, `Strips11.M5Quad.plan_writes_le_nineteen`, `Strips11.Record52.plan_solves`
+* `Strips11.M5Quad.quadWrites_const_ge_three` <- `Strips11.M5Quad.T_writes_four_ge`, `Strips11.Record52.T_solvable`
+* `Strips11.M5Quad.totalGoal_refutes_quadWrites_two` <- `Strips11.M5Quad.Ttot_goal_card`, `Strips11.M5Quad.Ttot_solvable`, `Strips11.M5Quad.Ttot_writes_four_ge`
 
 **`Record52.lean`**
 
@@ -10482,6 +10491,157 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/QuadWrites2.lean` (20 theorems)
+
+* `Strips11.M5Quad.rhoW_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rhoW_init : rhoW (enc T.init) = 19
+```
+* `Strips11.M5Quad.rhoW_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rhoW_goal : ∀ s : State (Fin 8), (∀ l ∈ T.goal, s.Sat l) → rhoW (enc s) = 0
+```
+* `Strips11.M5Quad.rhoW_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rhoW_step : ∀ (s : State (Fin 8)) (a : Action (Fin 8)), a ∈ actL → s.Sat a.pre → rhoW (enc s) ≤ (if
+    a.eff.var = 4 then 1 else 0) + rhoW (enc (step s a))
+```
+* `Strips11.M5Quad.writesOf_cons`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    writesOf_cons (a : Action (Fin 8)) (t : List (Action (Fin 8))) : Rounds.writesOf 4 (a :: t) = (if
+    a.eff.var = 4 then 1 else 0) + Rounds.writesOf 4 t
+```
+* *`Strips11.M5Quad.writes_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_lower_aux : ∀ (s : State (Fin 8)) (π : List (Action (Fin 8))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rhoW (enc s) ≤ Rounds.writesOf 4 π | s, [], hv, hg =>
+```
+* *`Strips11.M5Quad.T_writes_four_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_writes_four_ge {π : List (Action (Fin 8))} (hπ : T.Solves π) : 19 ≤ Rounds.writesOf 4 π
+```
+* `Strips11.M5Quad.plan_writes_four`
+  * axioms: propext
+  * statement:
+
+```
+    plan_writes_four : Rounds.writesOf 4 Record52.plan = 19
+```
+* *`Strips11.M5Quad.not_quadWrites_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_quadWrites_two : ¬ Rounds.QuadWrites 2
+```
+* `Strips11.M5Quad.T_forced_nineteen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_forced_nineteen {π : List (Action (Fin 8))} (hπ : T.Solves π) : ∃ v : Fin 8, 19 ≤ Rounds.writesOf
+    v π
+```
+* `Strips11.M5Quad.plan_writes_le_nineteen`
+  * axioms: propext
+  * statement:
+
+```
+    plan_writes_le_nineteen : ∀ v : Fin 8, Rounds.writesOf v Record52.plan ≤ 19
+```
+* *`Strips11.M5Quad.T_minmax_writes`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minmax_writes : (∀ π : List (Action (Fin 8)), T.Solves π → ∃ v : Fin 8, 19 ≤ Rounds.writesOf v π)
+    ∧ (∃ π : List (Action (Fin 8)), T.Solves π ∧ ∀ v : Fin 8, Rounds.writesOf v π ≤ 19)
+```
+* `Strips11.M5Quad.not_quadWrites_of_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_quadWrites_of_le (C : ℕ) (h : C ≤ 2) : ¬ Rounds.QuadWrites C
+```
+* *`Strips11.M5Quad.quadWrites_const_ge_three`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quadWrites_const_ge_three (C : ℕ) (h : Rounds.QuadWrites C) : 3 ≤ C
+```
+* `Strips11.M5Quad.planTot_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    planTot_solves : Ttot.Solves planTot
+```
+* `Strips11.M5Quad.Ttot_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    Ttot_goal_card : Ttot.goal.card = 8
+```
+* `Strips11.M5Quad.Ttot_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    Ttot_solvable : Ttot.Solvable
+```
+* `Strips11.M5Quad.writes_lower_tot_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_lower_tot_aux : ∀ (s : State (Fin 8)) (π : List (Action (Fin 8))), Ttot.Valid s π → (∀ l ∈
+    Ttot.goal, (run s π).Sat l) → rhoW (enc s) ≤ Rounds.writesOf 4 π | s, [], hv, hg =>
+```
+* `Strips11.M5Quad.rhoW_tot_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rhoW_tot_init : rhoW (enc Ttot.init) = 19
+```
+* `Strips11.M5Quad.Ttot_writes_four_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    Ttot_writes_four_ge {π : List (Action (Fin 8))} (hπ : Ttot.Solves π) : 19 ≤ Rounds.writesOf 4 π
+```
+* *`Strips11.M5Quad.totalGoal_refutes_quadWrites_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    totalGoal_refutes_quadWrites_two : ∃ (n : ℕ) (T : Task (Fin n)), T.Solvable ∧ T.goal.card = n ∧ ∀ π
+    : List (Action (Fin n)), T.Solves π → ∃ v : Fin n, 2 * n < Rounds.writesOf v π
+```
+
+
 ### `Strips11/Record52.lean` (14 theorems)
 
 * `Strips11.Record52.encv_lt`
@@ -14098,4 +14258,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1675 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1695 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

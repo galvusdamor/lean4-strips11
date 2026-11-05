@@ -34,6 +34,7 @@ inventory (every theorem, statement, axioms, corollary graph).
 | `GRne 2` | engine `n = 7`, `|G| = 4`: every deletion saves `>= 18 > 14` (`Grne2.lean`) |
 | `Witness.GR`, `Witness.Dichotomy`, `RepairBound`, `(KE)` goal-deletion, `RelocOneHole`, `RelocHoleSq` | unsatisfiable hypotheses (see `lean/STATUS.md` §3/§4); several were advertised as live targets and are now marked refuted. `RepairBound` fails because it demands progress from every *reachable* state, and reachable is not live (3-variable witness `T3`) |
 | `reloc`-currency: every surviving constant form | `n|G|`, `n|G|+n`, `n^2`, `n^2+2`, `n(n-1)`, `(|G|+1)n-3` all refuted by the same 39-relocation instance |
+| `Rounds.QuadWrites 2` (a plan writing each variable `<= 2n` times) | **FALSE** (addendum 132): some variable of the engine is written 15 times at `n=7` against `2n=14`; in fact `QuadWrites C -> 3 <= C`, and the per-variable maximum is `~4n-13` |
 | "the extremal instance is in a known class" | the `n = 6` refuting instance admits no rank at all (`Path6Classes.lean`) |
 
 ## Growth of the maximum (exact BFS; the number to watch)

@@ -1352,6 +1352,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Pump.excess_eq_repCount_sub
 #print axioms Strips11.M11Pump.exists_noRepeat
 
+-- QuadWrites2.lean
+#print axioms Strips11.M5Quad.rhoW_init
+#print axioms Strips11.M5Quad.rhoW_goal
+#print axioms Strips11.M5Quad.rhoW_step
+#print axioms Strips11.M5Quad.writesOf_cons
+#print axioms Strips11.M5Quad.writes_lower_aux
+#print axioms Strips11.M5Quad.T_writes_four_ge
+#print axioms Strips11.M5Quad.plan_writes_four
+#print axioms Strips11.M5Quad.not_quadWrites_two
+#print axioms Strips11.M5Quad.T_forced_nineteen
+#print axioms Strips11.M5Quad.plan_writes_le_nineteen
+#print axioms Strips11.M5Quad.T_minmax_writes
+#print axioms Strips11.M5Quad.not_quadWrites_of_le
+#print axioms Strips11.M5Quad.quadWrites_const_ge_three
+#print axioms Strips11.M5Quad.planTot_solves
+#print axioms Strips11.M5Quad.Ttot_goal_card
+#print axioms Strips11.M5Quad.Ttot_solvable
+#print axioms Strips11.M5Quad.writes_lower_tot_aux
+#print axioms Strips11.M5Quad.rhoW_tot_init
+#print axioms Strips11.M5Quad.Ttot_writes_four_ge
+#print axioms Strips11.M5Quad.totalGoal_refutes_quadWrites_two
+
 -- Record52.lean
 #print axioms Strips11.Record52.encv_lt
 #print axioms Strips11.Record52.rho_init
@@ -2319,6 +2341,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Pump.pairsAll_eq_union
 #check @Strips11.M11Pump.excess_eq_repCount_sub
 #check @Strips11.M11Pump.exists_noRepeat
+
+-- QuadWrites2.lean
+#check @Strips11.M5Quad.writes_lower_aux
+#check @Strips11.M5Quad.T_writes_four_ge
+#check @Strips11.M5Quad.not_quadWrites_two
+#check @Strips11.M5Quad.T_minmax_writes
+#check @Strips11.M5Quad.quadWrites_const_ge_three
+#check @Strips11.M5Quad.totalGoal_refutes_quadWrites_two
 
 -- Record52.lean
 #check @Strips11.Record52.T_minLen
