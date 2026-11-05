@@ -11338,3 +11338,39 @@ it must bound the eccentricity.  The other direction is the copy-ring family: `m
 `35 (n=6), 40 (n=7), 47 (n=8)`, i.e. `6n-1, 6n-2, 6n-1`**.  So `M_good <= 6n` is tight to within ONE and
 never exceeded.  A refutation of the repair route needs a `Path`-type instance with `M_good > 54` at
 `n = 9` -- that is now a sharp, finite target.
+
+### §48 addendum 130: the engine's quadratic term is ENTIRELY acyclic (machine-checked lower bound on the core), and the first certified single-SCC extremum
+
+m2 of swarm `smw41nhmq` (d4), judged; machine-checked in `HubCert.lean` and `SCC8.lean`.
+
+**(1) The exact engine decomposition.**  For `L = 1..7` (`n = L+5`):
+
+    minLen = L(L+1)/2  +  (10*ceil(L/2) + 5)   =  16, 38, 41, 65, 70, 96, 103
+
+so the **quadratic term is exactly the acyclic triangular cap** `L(L+1)/2` (m7's cap, SATURATED) and the
+cyclic core contributes only `Theta(n)`.  **No part of the engine's quadratic growth is cycle traversal.**
+This is the cleanest confirmation of m7's cap and of m10's mechanism.
+
+**(2) A machine-checked LOWER bound on the cyclic core** (`HubCert`, engine `n = 9`):
+
+    hub_forced       :  T.Solves pi  ->  55 <= (pi.map w).sum      (attained by the optimum)
+    track_le_ten     :  length = 65  ->  at most 10 steps outside the core
+
+**Every solving plan writes the 5-variable cyclic core at least `55 = 6.1 n` times.**  This is a new kind
+of statement for the project -- a lower bound on a specific variable SET rather than on the total -- and it
+kills the naive charge `>= 2n = 18` twice over.  Note the tension with the sharpened conjecture's
+"average writes per variable" phrasing: the core is written `11` times per variable at `n = 9`, far above
+`n/2`, so the conjecture `minLen <= n^2/2 + Cn` is about the **TOTAL**, not about every variable.
+
+**(3) The first certified extremal instance in the single-SCC case** (`SCC8`): `n = 8`, total goal,
+
+    T_minLen  :  minLen T = 52 = 0.8125 n^2  >  n^2/2
+
+with the single-SCC property certified **twice** (`scc_closure`: a 16-step literal closure reaches all 16
+literals; `cyc_all`/`cyc_nodup`: an explicit Hamiltonian cycle through all 16).  So the case m13's
+cut-down leaves open is not easy -- it carries the largest known value above `n^2/2` -- and it is still
+quadratic.  That is the datum that makes the single-SCC case the crux rather than an artefact.
+
+**(4) A negative search.**  32 annealing restarts, exact eccentricity over all total goals, engine-seeded
+restarts returning exactly 65 and 80: **nothing above `0.81 n^2`** at `n = 7..10`.  Single-SCC best values
+`36 (n=7)` and `52 (n=8)` are certified; the rest are searched.
