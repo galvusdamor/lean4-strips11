@@ -9696,3 +9696,38 @@ Note also that `Path8`, the densest record (all 256 states reachable), has the S
 (1.50) of any long instance — the dense reachable set makes first entries cheap, which is consistent
 with the pattern that the lap ratio is largest where the reachable set is restrained (`Path7`: 88 of
 128).
+
+### §48 addendum 83: (L) on Path7 holds for ALL 29,760 shortest plans; and the target restated without "laps"
+
+**The question asked:** does (L) hold on `Path7` for every shortest plan, not just the one measured?
+**Answer: yes, and uniformly.**  `Path7` (n = 7, total goal, `minLen = 49`) has exactly **29,760**
+shortest plans (counted in the distance DAG, then all enumerated).  For every one of them:
+
+* the token-game regression keeps **all 49** actions (no drops);
+* the run visits exactly **23** distinct (token, variable) pairs;
+* so `L - sum_v D_v = 26 = 3.71 n` for every plan.
+
+The “laps” histogram is `{28: 29760}` under the accounting used in addenda 75-82 - a single value.
+So the constant is not an artefact of one plan: at n = 7 the ratio is exactly 3.71 everywhere.
+
+**Correction to how the target is stated.**  The visit identity `L = sum_v D_v + laps - |P_0|` is
+from the notes and is **not machine-checked** (`grep laps lean/Strips11/*.lean` is empty), and m5's
+independent enumeration of the 216 optimal `Path6` runs reports revisit counts of 15..19 where my
+reconstruction gives 20 - so the label "laps" is not pinned to a definition.  The target should
+therefore be stated in the definition-light quantity:
+
+> **(L') `L - sum_v D_v <= C n`** for a universal constant `C` (data: `C = 4` covers everything),
+
+where `sum_v D_v` is the number of distinct (token, variable) pairs of the run (tokens are created
+by splits).  `sum_v D_v <= n|G|` is unconditional, so (L') gives `L <= n|G| + C n <= n^2 + C n` -
+HoleBound-1 strength.  No identity is needed for that implication, only the definition of `D_v`.
+
+Data for (L'): `(L - sum_v D_v)/n` = 3.00, 2.86, 0.88, 0.56, 0.60 (ladder n=6..10); 0.33, 2.00,
+1.75, 2.89, 2.60 (engine); 1.20, 0.83, 1.14, 1.00, 1.22 (`P_n`); **3.71 (`Path7`)**; 1.38
+(`Path8`).  Maximum 3.71.
+
+**Caveat on `Path8`.**  It has 9,092,160 shortest plans, and a random sample of 200,000 shows that
+most of them are NOT tight: the regression drops most actions, so the derived run is much shorter
+than 52.  The extremal run (length 52) is special.  So for `Path8` the right question is the value
+on the runs of length `L`, not on all plans, and only `Path7` has the uniformity that makes the
+"all shortest plans" statement meaningful.
