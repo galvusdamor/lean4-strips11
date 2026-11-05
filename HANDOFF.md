@@ -9838,3 +9838,33 @@ table in this file that quoted "max 3.88" was reading a window that stopped befo
 (width of the multiplicity-2 region) x (excess per variable).  Since the width is at most n, a
 counterexample to (L') would need the *excess per variable* to grow with n, not the width.  That is
 the precise shape of what a refutation would have to build.
+
+### §48 addendum 88: the excess depends on the MOVE/SPLIT DECOMPOSITION, not on the plan
+
+`excess8.lean` (m1, judged, integrated) is the tree's first machine-checked excess statement:
+`minLen T = 56`, an explicit labelled run of those 56 steps with `sum_v D_v = 21`, hence
+`L - sum_v D_v = 35 = 4.375 n > 4 n` at n = 8 (goal `{x2=1, x4=0, x6=0, x7=1}`, Cert8b's actions).
+
+But the same task, the same 56 steps and the same two-token start give `sum_v D_v = 26` and
+`E = 30` when the plan is decomposed by the regression (and all 50,000 shortest plans I sampled give
+30).  So **`sum_v D_v` is not a function of the plan**: one state sequence admits several legal
+labelled runs, differing in which steps are MOVES and which are SPLITS, and the count changes.
+
+Consequences for the target, and they are not cosmetic:
+
+1. **(L') must be stated existentially over labelled runs**, exactly as m4's `PolyExc` does
+   ("every solvable task has *a* legal labelled run with length <= incidences + C n").  The universal
+   form is refuted by m1's run and was never the right statement.
+2. **Every constant quoted so far is decomposition-dependent.**  `E = 6n - 28` for the engine and
+   `E = 31` for `Cert8b` are the values of the REGRESSION decomposition, not necessarily the minimum
+   over decompositions.  The true target constant is the minimum over runs, and nothing on record
+   computes it.  So "C >= 6" is a lower bound for the regression runs; the existential constant could
+   be smaller, and (L') with a smaller C might already be true.
+3. This also explains the "plan-invariance" of addendum 86: for a TOTAL goal the regression
+   decomposition is canonical (there is no choice), which is why Path7 and Cert8b looked invariant;
+   for a partial goal the choice appears at once.
+
+**Open definitional question, now the first thing to settle before any further constant work:**
+compute, for a given task, the minimum of `L - sum_v D_v` over all legal labelled runs of a shortest
+plan (a flow/matching problem on the plan's steps), and re-tabulate every constant with that
+definition.  Only after that is the constant in (L') meaningful.
