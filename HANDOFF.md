@@ -9646,3 +9646,35 @@ Why (L) is plausible: a lap is a revisit, and a revisit requires that the variab
 between, i.e. a write by another token; the classical intuition is that each token can be made to
 "wait" only a bounded number of times per variable.  That is the same intuition that made the
 per-token charging dead ends fail, so (L) is a target, not a consequence of anything in the tree.
+
+### §48 addendum 81: CORRECTION — the long-path picture is a SMALL-n ARTEFACT; certified ladder is 39/49/52
+
+m6 (judged; both files build in the tree, standard axioms) certifies two new records, and I
+re-derived both eccentricities independently from their action sets:
+
+* `Path7.lean`: n = 7, *total* goal, 20 actions, `minLen T = 49` (`T_minLen_eq_n_sq`, exactly n²);
+  my BFS: 88/128 states reachable, ecc 49.
+* `Path8.lean`: n = 8, total goal, 17 actions, `minLen T = 52`; my BFS: **256/256** states
+  reachable, ecc 52.
+
+So the **certified** ladder is 39 (n=6), 49 (n=7), 52 (n=8) — my annealer's 44 and 50 were both
+below.  (Uncertified search values remain 62 at n=9 and 72 at n=10.)
+
+**Correction to addenda 66-75.** Those addenda describe the extremal instances as "long-path"
+instances (near-Hamiltonian paths through the cube, almost all distance layers singletons).  That is
+true at n = 5 (29 of 31 states) and n = 6 (39 over 54 of 64 reachable states, layers nearly
+singletons), and it is what I used to argue that the scaling families were "not extremal".  It is
+**false at n = 8**: the record instance has all 256 states reachable and 52 distance layers, i.e.
+about 5 states per layer — not path-like at all.  n = 7 sits in between (88/128 reachable).  So:
+
+* the near-Hamiltonian mechanism is a small-n phenomenon, and any statement of the form "the
+  extremal instance is a long path" is only valid for n <= 6;
+* this also explains why the 2^n-1 (Hamiltonian) regime dies at n = 5 rather than persisting;
+* the "the tree's families are not extremal" conclusion of addendum 62 stands (it rests on the
+  values, not on the path picture), but the *reason* I gave for it does not generalise.
+
+**And m6's induced-path lemma** is the precise obstruction for the amplification route: no vertex of
+an induced path of length >= 2 in a cube has a private literal (0 among the longest induced paths in
+Q_3..Q_7), so a path-doubling construction cannot control its turning points with unary
+preconditions.  Datum: intended 9 vs actual 5 at m = 3.  The scarce resource is the 2n literals, not
+the 4n² actions.
