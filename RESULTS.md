@@ -55,10 +55,20 @@ explored, and every mechanism that could give one is closed:
 
 ## What is left
 
-The upper bound, and only the mirror mechanism with many tokens. The sharpest fact about it: the
-token game **contains** general directed pebble motion, so `PolyPlans` would settle the
-small-solution hypothesis for general diMAPF, which is itself open (only the strongly connected
-case is known, Nebel, ICAPS 2023).
+The upper bound, and only the mirror mechanism with many tokens.
+
+**CORRECTION (addendum 102).**  The old sentence here -- "the token game contains general directed
+pebble motion, so `PolyPlans` would settle the small-solution hypothesis for general diMAPF, which is
+itself open" -- was **false**, on both halves, and m6 supplied the sources.  Nebel, *The Small
+Solution Hypothesis for MAPF on Strongly Connected Directed Graphs Is True* (ICAPS 2023,
+arXiv:2210.04590): Theorem 18 proves the hypothesis for strongly connected digraphs, the passage
+after his Hypothesis 1 carries it to arbitrary digraphs by condensation, and Theorem 19 states that
+diMAPF is NP-complete.  NP membership *is* the small-solution statement, so **every solvable diMAPF
+instance has a polynomial-length plan -- published, not open.**  The implication `PolyPlans ⇒ diMAPF
+poly` is therefore vacuous as evidence, and the converse fails because the token game is diMAPF minus
+the condition "at most one literal per variable is occupied", with a gap of Theta(n) (relaxed optimum
+`|G|` against 39 at `Path6`).  Nothing about this question is inherited from diMAPF, in either
+direction.
 
 **The target, in its sharpest form** (`Strips11/ExcessLocal.lean`, machine-checked):
 `excess = #(returning moves) - #(start tokens)`, where a *returning move* is a token moving into a

@@ -10285,3 +10285,46 @@ prose argument, not machine-checked.
 plan is a shortest plan" is false in general, so a proof of `PolyExc` may use a longer plan; but for
 the engine family m9 shows that nothing longer helps, so the constant 6 is a genuine lower bound for
 that family and not an artefact of restricting to shortest plans.
+
+### §48 addendum 102: CORRECTION — general diMAPF's small-solution hypothesis is a THEOREM, not open
+
+m6 (d4) of swarm `smw3svo6y`, judged and checked at source.  `RESULTS.md` used to say, as the reason
+the question "must be hard":
+
+> the token game **contains** general directed pebble motion, so `PolyPlans` would settle the
+> small-solution hypothesis for general diMAPF, which is itself open (only the strongly connected
+> case is known, Nebel, ICAPS 2023).
+
+That is wrong on both halves.
+
+* Nebel, *The Small Solution Hypothesis for MAPF on Strongly Connected Directed Graphs Is True*,
+  ICAPS 2023, arXiv:2210.04590.  Abstract (verified at the arXiv page): "it has been proved that
+  diMAPF will be in NP if the short solution hypothesis for strongly connected directed graphs is
+  correct.  In this paper, it is shown that this hypothesis is indeed true, even when one allows for
+  synchronous rotations."  **Theorem 18** is the strongly connected case; the passage immediately
+  after his **Hypothesis 1** ("in each movement plan on a digraph, each agent only linearly often
+  enters and leaves strongly connected components ... then the overall plan is polynomially bounded")
+  carries it to arbitrary digraphs; **Theorem 19** states diMAPF is NP-complete.
+* NP membership *is* the small-solution statement.  So **every solvable diMAPF instance has a
+  polynomial-length plan**, published, since 2023.  (Corroborated by Nebel, *The Computational
+  Complexity of Multi-Agent Pathfinding on Directed Graphs*, Artificial Intelligence 2024.)
+
+**What this changes, and what it does not.**
+
+* The sentence "`PolyPlans` would settle an open question" must be deleted from the motivation.  It
+  is not evidence either way about `PolyPlans`.
+* Every route whose only content is "STRIPS-1-1 is at least as hard as diMAPF" is dead *by theorem*.
+  diMAPF compiles into STRIPS-1-1 length-preservingly (so `PolyPlans ⇒` the diMAPF theorem, vacuously
+  as evidence); the converse fails because the token game is diMAPF **minus** the condition "at most
+  one literal per variable is occupied", i.e. the literature bounds only the relaxation.  The gap is
+  `Theta(n)`: the relaxed optimum is `|G|` (5 at `Path6` against 39; 6..11 on the engine family
+  against 16, 38, 41, 65, 70, 96).
+* Nothing else about the question is inherited, in either direction.
+
+**What does transfer** (machine-checked, `lean/Strips11/Condensation.lean`, `Strips11.M6`):
+`run_mono` -- a token's literals form a walk in the literal digraph, so its SCC is monotone in the
+condensation -- and `repeated_literal_confined` -- a token that occupies literal `(v,c)` both before
+and after occupying `(w,c')` gives `Reach (v,c) (w,c')` and `Reach (w,c') (v,c)`, so `v` and `w` lie
+in one SCC.  Hence **every repeat is intra-SCC circulation**: the excess is an intra-SCC quantity.
+This is a localisation, not a reduction -- the reduction to SCCs is the tree's dead route (deadlocks,
+`TwinFrozen.lean`), and it stays dead.

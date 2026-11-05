@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 67 modules under `Strips11/`, 1282 theorems.
+* 68 modules under `Strips11/`, 1298 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -295,6 +295,12 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.chainTask2_isRank` <- (nothing of this development)
 * `Strips11.Witness.chainTask2_effectsDetermined` <- (nothing of this development)
 * `Strips11.Witness.flipTask_minLen` <- `Strips11.Bellman.bd_false_iff`, `Strips11.Witness.flipTask_solves`, `Strips11.Witness.minLen_le`
+
+**`Condensation.lean`**
+
+* `Strips11.M6.run_mono` <- `Strips11.M4Laps.labels_step`, `Strips11.M4Laps.mem_labels`, `Strips11.M6.distinct_nxt`, `Strips11.M6.reach_single`, `Strips11.M6.reach_trans`, `Strips11.M6.step_tok`
+* `Strips11.M6.lfinal_append` <- (nothing of this development)
+* `Strips11.M6.repeated_literal_confined` <- `Strips11.M6.distinct_lfinal`, `Strips11.M6.lfinal_append`, `Strips11.M6.reach_refl`, `Strips11.M6.runOk_append`, `Strips11.M6.run_mono`
 
 **`Cost.lean`**
 
@@ -2373,6 +2379,140 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ```
     flipTask_le_card : minLen flipTask ≤ 1
+```
+
+
+### `Strips11/Condensation.lean` (16 theorems)
+
+* `Strips11.M6.arc_def`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    arc_def {T : Task V} {l l' : Lit V} : Arc T l l' ↔ ∃ a ∈ T.acts, a.pre.var = l.var ∧ a.pre.val =
+    l.val ∧ a.eff.var = l'.var ∧ a.eff.val = l'.val
+```
+* `Strips11.M6.reach_single`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    reach_single {T : Task V} {l l' : Lit V} (h : Arc T l l') : Reach T l l'
+```
+* `Strips11.M6.reach_refl`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    reach_refl {T : Task V} (l : Lit V) : Reach T l l
+```
+* `Strips11.M6.reach_trans`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    reach_trans {T : Task V} {l m l' : Lit V} (h : Reach T l m) (h2 : Reach T m l') : Reach T l l'
+```
+* `Strips11.M6.fresh_notin`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    fresh_notin (L : LConf V) : LConf.fresh L ∉ LConf.labels L
+```
+* `Strips11.M6.nxtMove_cases`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtMove_cases {L : LConf V} {a : Action V} {b : Bool} {t0 : ℕ} (hb : L a.pre.var = some (b, t0)) {v
+    : V} {c : Bool} {t : ℕ} (hv : LConf.nxtMove L a v = some (c, t)) : (v = a.eff.var ∧ a.eff.val = c ∧
+    t0 = t) ∨ (v ≠ a.eff.var ∧ v ≠ a.pre.var ∧ L v = some (c, t))
+```
+* `Strips11.M6.nxtSplit_cases`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtSplit_cases {L : LConf V} {a : Action V} {b : Bool} {t0 : ℕ} (hb : L a.pre.var = some (b, t0)) {v
+    : V} {c : Bool} {t : ℕ} (hv : LConf.nxtSplit L a v = some (c, t)) : (v = a.eff.var ∧ a.eff.val = c ∧
+    LConf.fresh L = t) ∨ (v ≠ a.eff.var ∧ L v = some (c, t))
+```
+* `Strips11.M6.distinct_nxtMove`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    distinct_nxtMove {L : LConf V} {a : Action V} {b : Bool} {t0 : ℕ} (hd : Distinct L) (hb : L
+    a.pre.var = some (b, t0)) : Distinct (LConf.nxtMove L a)
+```
+* `Strips11.M6.distinct_nxtSplit`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    distinct_nxtSplit {L : LConf V} {a : Action V} {b : Bool} {t0 : ℕ} (hd : Distinct L) (hb : L
+    a.pre.var = some (b, t0)) : Distinct (LConf.nxtSplit L a)
+```
+* `Strips11.M6.distinct_nxt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    distinct_nxt {T : Task V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a sp) (hd :
+    Distinct L) : Distinct (LConf.nxt L a sp)
+```
+* `Strips11.M6.distinct_lfinal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    distinct_lfinal (T : Task V) (s : Script V) (L : LConf V) (h : RunOk T L s) (hd : Distinct L) :
+    Distinct (lfinal L s)
+```
+* `Strips11.M6.step_tok`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    step_tok {T : Task V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a sp) (hd : Distinct
+    L) {v w : V} {c c' : Bool} {t : ℕ} (h1 : L v = some (c, t)) (h2 : LConf.nxt L a sp w = some (c', t))
+    : (w = v ∧ c' = c) ∨ Arc T ⟨v, c⟩ ⟨w, c'⟩
+```
+* *`Strips11.M6.run_mono`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    run_mono (T : Task V) : ∀ (s : Script V) (L : LConf V), RunOk T L s → Distinct L → ∀ {v w : V} {c c'
+    : Bool} {t : ℕ}, L v = some (c, t) → lfinal L s w = some (c', t) → (w = v ∧ c' = c) ∨ Reach T ⟨v, c⟩
+    ⟨w, c'⟩
+```
+* *`Strips11.M6.lfinal_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lfinal_append (L : LConf V) (s1 : Script V) : ∀ s2 : Script V, lfinal L (s1 ++ s2) = lfinal (lfinal
+    L s1) s2
+```
+* `Strips11.M6.runOk_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    runOk_append (T : Task V) (s1 s2 : Script V) (L : LConf V) (h : RunOk T L (s1 ++ s2)) : RunOk T L s1
+    ∧ RunOk T (lfinal L s1) s2
+```
+* *`Strips11.M6.repeated_literal_confined`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    repeated_literal_confined (T : Task V) (s1 s2 : Script V) (L : LConf V) (hrun : RunOk T L (s1 ++
+    s2)) (hd : Distinct L) {v w : V} {c c' : Bool} {t : ℕ} (h1 : L v = some (c, t)) (hend : lfinal L (s1
+    ++ s2) v = some (c, t)) (hmid : lfinal L s1 w = some (c', t)) : Reach T ⟨v, c⟩ ⟨w, c'⟩ ∧ Reach T ⟨w,
+    c'⟩ ⟨v, c⟩
 ```
 
 
@@ -10823,4 +10963,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1282 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1298 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

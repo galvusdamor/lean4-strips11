@@ -20,6 +20,7 @@ import Strips11.Cert
 import Strips11.Cert8b
 import Strips11.ChainFamily
 import Strips11.ClassWitness
+import Strips11.Condensation
 import Strips11.Cost
 import Strips11.CountA3
 import Strips11.DetEffect

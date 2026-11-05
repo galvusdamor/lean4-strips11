@@ -242,6 +242,24 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.flipTask_minLen
 #print axioms Strips11.Witness.flipTask_le_card
 
+-- Condensation.lean
+#print axioms Strips11.M6.arc_def
+#print axioms Strips11.M6.reach_single
+#print axioms Strips11.M6.reach_refl
+#print axioms Strips11.M6.reach_trans
+#print axioms Strips11.M6.fresh_notin
+#print axioms Strips11.M6.nxtMove_cases
+#print axioms Strips11.M6.nxtSplit_cases
+#print axioms Strips11.M6.distinct_nxtMove
+#print axioms Strips11.M6.distinct_nxtSplit
+#print axioms Strips11.M6.distinct_nxt
+#print axioms Strips11.M6.distinct_lfinal
+#print axioms Strips11.M6.step_tok
+#print axioms Strips11.M6.run_mono
+#print axioms Strips11.M6.lfinal_append
+#print axioms Strips11.M6.runOk_append
+#print axioms Strips11.M6.repeated_literal_confined
+
 -- Cost.lean
 #print axioms Strips11.Witness.IsPoly.const
 #print axioms Strips11.Witness.IsPoly.add
@@ -1515,6 +1533,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.chainTask2_isRank
 #check @Strips11.Witness.chainTask2_effectsDetermined
 #check @Strips11.Witness.flipTask_minLen
+
+-- Condensation.lean
+#check @Strips11.M6.run_mono
+#check @Strips11.M6.lfinal_append
+#check @Strips11.M6.repeated_literal_confined
 
 -- Cost.lean
 #check @Strips11.Witness.polyPlans_iff_polyRuns
