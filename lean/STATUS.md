@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 52 modules under `Strips11/`, 998 theorems.
+* 53 modules under `Strips11/`, 1012 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -524,6 +524,12 @@ and C directly", i.e. A is a corollary of B and C one step down.
 **`Pn7.lean`**
 
 * `Strips11.Pn7.P7_minLen` <- `Strips11.Pn7.P7_minLen_ge`, `Strips11.Pn7.P7_minLen_le`
+
+**`Record52.lean`**
+
+* `Strips11.Record52.T_minLen` <- `Strips11.Record52.T_minLen_ge`, `Strips11.Record52.T_minLen_le`
+* `Strips11.Record52.exists_minLen_52` <- `Strips11.Record52.T_goal_card`, `Strips11.Record52.T_minLen`, `Strips11.Record52.T_solvable`
+* `Strips11.Record52.holeBound_const_ge_52` <- `Strips11.Record52.T_goal_card`, `Strips11.Record52.T_minLen`, `Strips11.Record52.T_solvable`
 
 **`Refute.lean`**
 
@@ -6384,6 +6390,110 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/Record52.lean` (14 theorems)
+
+* `Strips11.Record52.encv_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    encv_lt (s : State (Fin 8)) : encv s < 256
+```
+* `Strips11.Record52.rho_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_init : rho (enc T.init) = 52
+```
+* `Strips11.Record52.rho_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_goal : ∀ s : State (Fin 8), (∀ l ∈ T.goal, s.Sat l) → rho (enc s) = 0
+```
+* `Strips11.Record52.rho_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_step : ∀ (s : State (Fin 8)) (a : Action (Fin 8)), a ∈ actL → s.Sat a.pre → rho (enc s) ≤ 1 +
+    rho (enc (step s a))
+```
+* `Strips11.Record52.length_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_lower_aux : ∀ (s : State (Fin 8)) (π : List (Action (Fin 8))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rho (enc s) ≤ π.length | s, [], hv, hg =>
+```
+* `Strips11.Record52.plan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solves : T.Solves plan
+```
+* `Strips11.Record52.plan_len`
+  * axioms: propext
+  * statement:
+
+```
+    plan_len : plan.length = 52
+```
+* `Strips11.Record52.T_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solvable : T.Solvable
+```
+* `Strips11.Record52.T_minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_le : minLen T ≤ 52
+```
+* `Strips11.Record52.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : 52 ≤ minLen T
+```
+* *`Strips11.Record52.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 52
+```
+* `Strips11.Record52.T_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_goal_card : T.goal.card = 7
+```
+* *`Strips11.Record52.exists_minLen_52`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_minLen_52 : ∃ (T : Task (Fin 8)), T.Solvable ∧ T.goal.card = 7 ∧ minLen T = 52
+```
+* *`Strips11.Record52.holeBound_const_ge_52`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    holeBound_const_ge_52 (C : ℕ) (h : HoleBound C) : 52 ≤ C * 8 * 8
+```
+
+
 ### `Strips11/Refute.lean` (23 theorems)
 
 * `Strips11.Refute.rho_goal`
@@ -8493,4 +8603,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  998 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1012 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

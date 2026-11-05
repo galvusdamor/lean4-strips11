@@ -818,6 +818,22 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Pn7.P7_goal_card
 #print axioms Strips11.Pn7.P7_sharper_than_add57
 
+-- Record52.lean
+#print axioms Strips11.Record52.encv_lt
+#print axioms Strips11.Record52.rho_init
+#print axioms Strips11.Record52.rho_goal
+#print axioms Strips11.Record52.rho_step
+#print axioms Strips11.Record52.length_lower_aux
+#print axioms Strips11.Record52.plan_solves
+#print axioms Strips11.Record52.plan_len
+#print axioms Strips11.Record52.T_solvable
+#print axioms Strips11.Record52.T_minLen_le
+#print axioms Strips11.Record52.T_minLen_ge
+#print axioms Strips11.Record52.T_minLen
+#print axioms Strips11.Record52.T_goal_card
+#print axioms Strips11.Record52.exists_minLen_52
+#print axioms Strips11.Record52.holeBound_const_ge_52
+
 -- Refute.lean
 #print axioms Strips11.Refute.rho_goal
 #print axioms Strips11.Refute.rho_step
@@ -1408,6 +1424,11 @@ import Lean.Util.FoldConsts
 
 -- Pn7.lean
 #check @Strips11.Pn7.P7_minLen
+
+-- Record52.lean
+#check @Strips11.Record52.T_minLen
+#check @Strips11.Record52.exists_minLen_52
+#check @Strips11.Record52.holeBound_const_ge_52
 
 -- Refute.lean
 #check @Strips11.Refute.minLen_T
