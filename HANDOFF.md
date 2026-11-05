@@ -9355,3 +9355,24 @@ instance is anywhere near the easy search space.
   digraphs.  Only the *strongly connected* case of that is settled (Nebel 2023); the general case is
   open.  So the SCC/condensation route (addendum 66) cannot suffice on its own: it would have to
   handle arbitrary condensations, which is exactly the open case.
+
+### §48 addendum 70: the ladder reaches n = 9 (62), and 2^n is the scale only up to n = 4
+
+* **Ladder (exact BFS, `.scratch/seed{7,8,9}*.txt`).** Seeded action-set search gives
+  n = 6,7,8,9: **39, 44, 50, 62** (n = 9: 29 actions, all 512 states reachable).  `L - n^2/2` is
+  21.0, 19.5, 18.0, 21.5 — effectively constant, so `L ~ n^2/2 + O(n)` with the ratio still falling
+  (1.083, 0.898, 0.781, 0.765).  The n = 9 value is the largest exact value in the project but it is
+  **not Lean-certified**: a 512-entry `rho` table checked by `decide` over 512 x 324 transitions is a
+  multi-hour elaboration at this toolchain's speed (calibration: Hole8, 256 states, ~4 min).
+* **`2^n - 1` is attained exactly for n <= 4** (m2, `Max4.lean`, judged and verified here:
+  `T_minLen = 15` at n = 4 with a plan visiting all 16 states, `four_var_max`,
+  `four_var_window : (exists S, minLen S = 15) and (every solvable 4-variable task has minLen <= 16)`,
+  `four_var_ratio`; standard axioms).  Maxima 3, 7, 15, 29, 39, >= 50 for n = 2..7, so the Hamiltonian
+  regime ends at n = 4 and the fraction of the cube covered collapses afterwards
+  (15/16, 29/31, 39/63, 44/128, 50/256, 62/512).  Any intuition that the extremal plan "covers the
+  cube" is a small-n artefact.
+* Closed with this: the Hamiltonian/`2^n` route as a source of growth, and (m2's item 3) potentials
+  that are 0 off the plan — such a certificate satisfies only 5-step plans at n = 5 and 3-step plans
+  at n = 6, and the Path6 39-plan violates the required condition 85 times.  Recording it as analysis
+  rather than theorem: it is the certificate format every exact-optimum file in this tree uses, so its
+  limits are worth knowing.
