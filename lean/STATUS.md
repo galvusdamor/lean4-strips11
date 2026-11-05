@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 75 modules under `Strips11/`, 1423 theorems.
+* 76 modules under `Strips11/`, 1436 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -414,6 +414,13 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Grne2.not_GRne_two` <- `Strips11.Grne2.E7_every_deletion_expensive`, `Strips11.Grne2.E7_goal_nonempty`, `Strips11.Grne2.E7_solvable`
 * `Strips11.Grne2.not_GRne_two'` <- `Strips11.Grne2.E7_every_deletion_expensive`, `Strips11.Grne2.E7_goal_nonempty`, `Strips11.Grne2.E7_solvable`
 * `Strips11.Grne2.E7_increment_profile` <- `Strips11.Grne2.E7_minLen`, `Strips11.Grne2.E7_sub_le`
+
+**`GuardDet.lean`**
+
+* `Strips11.GuardDet.no_block_of_guard` <- `Strips11.agreeOff_self_step`, `Strips11.agreeOff_symm`, `Strips11.prefix_run`, `Strips11.run_agreeOff`, `Strips11.run_append`, `Strips11.run_apply_of_no_write`, `Strips11.valid_append`, `Strips11.valid_congr`, `Strips11.GuardDet.exists_append_cons_of_mem`, `Strips11.GuardDet.valid_at`, `Strips11.State.set_other`, `Strips11.State.set_same`
+* `Strips11.GuardDet.writes_card_le_two` <- `Strips11.filter_eq_append_cons`, `Strips11.DetEffect.noOpFree_of_shortest`, `Strips11.DetEffect.val_ne_of_block`, `Strips11.GuardDet.exists_three_cons`, `Strips11.GuardDet.guard_unique`, `Strips11.GuardDet.no_block_of_guard`, `Strips11.Witness.minLen_le`
+* `Strips11.GuardDet.length_le_two_mul` <- `Strips11.Bounds.plan_length_eq_sum_writes`, `Strips11.GuardDet.writes_card_le_two`
+* `Strips11.GuardDet.minLen_le_two_mul` <- `Strips11.GuardDet.length_le_two_mul`, `Strips11.Witness.minLen_spec`
 
 **`Hamming.lean`**
 
@@ -4382,6 +4389,113 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ```
     E7_increment_profile : ∀ l ∈ E7.goal, minLen E7 - minLen (restrictTask E7 l) ≥ 18
+```
+
+
+### `Strips11/GuardDet.lean` (13 theorems)
+
+* `Strips11.GuardDet.guard_unique`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    guard_unique {T : Task (Fin n)} (hgd : PreDetermined T) (v : Fin n) : ∃ g : Bool, ∀ c ∈ T.acts,
+    c.pre.var = v → c.pre.val = g
+```
+* `Strips11.GuardDet.valid_at`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_at {T : Task (Fin n)} {s : State (Fin n)} {α β : List (Action (Fin n))} {c : Action (Fin n)}
+    (h : T.Valid s (α ++ (c :: β))) : c ∈ T.acts ∧ (run s α).Sat c.pre
+```
+* `Strips11.GuardDet.exists_append_cons_of_mem`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_append_cons_of_mem {α : Type} : ∀ {l : List α} {c : α}, c ∈ l → ∃ l₁ l₂ : List α, l = l₁ ++
+    (c :: l₂) | [], c, h =>
+```
+* `Strips11.GuardDet.exists_three_cons`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_three_cons {α : Type} : ∀ {l : List α}, 3 ≤ l.length → ∃ (a b c : α) (L₂ : List α), l = a ::
+    b :: c :: L₂ | [], h =>
+```
+* *`Strips11.GuardDet.no_block_of_guard`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    no_block_of_guard {T : Task (Fin n)} {π : List (Action (Fin n))} (hsol : T.Solves π) (hmin : ∀ π' :
+    List (Action (Fin n)), T.Solves π' → π.length ≤ π'.length) {π₁ σ π₂ : List (Action (Fin n))} {a b :
+    Action (Fin n)} {v : Fin n} {g : Bool} (hdec : π = π₁ ++ (a :: (σ ++ (b :: π₂)))) (haW : a.eff.var =
+    v) (hbW : b.eff.var = v) (hσW : ∀ c ∈ σ, c.eff.var ≠ v) (hg : ∀ c ∈ T.acts, c.pre.var = v →
+    c.pre.val = g) (hne : a.eff.val ≠ g) : False
+```
+* *`Strips11.GuardDet.writes_card_le_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_card_le_two {T : Task (Fin n)} (hgd : PreDetermined T) {π : List (Action (Fin n))} (hsol :
+    T.Solves π) (hlen : π.length = Witness.minLen T) (v : Fin n) : (π.filter (fun a => a.eff.var =
+    v)).length ≤ 2
+```
+* *`Strips11.GuardDet.length_le_two_mul`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_le_two_mul {T : Task (Fin n)} (hgd : PreDetermined T) {π : List (Action (Fin n))} (hsol :
+    T.Solves π) (hlen : π.length = Witness.minLen T) : π.length ≤ 2 * n
+```
+* *`Strips11.GuardDet.minLen_le_two_mul`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_two_mul (T : Task (Fin n)) (hgd : PreDetermined T) (hT : T.Solvable) : Witness.minLen T ≤
+    2 * n
+```
+* `Strips11.GuardDet.exTask_mem1`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_mem1 : exA ∈ exTask.acts
+```
+* `Strips11.GuardDet.exTask_preDetermined`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_preDetermined : PreDetermined exTask
+```
+* `Strips11.GuardDet.exTask_not_effectsDetermined`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_not_effectsDetermined : ¬ DetEffect.EffectsDetermined exTask
+```
+* `Strips11.GuardDet.exTask_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_solves : exTask.Solves [exA]
+```
+* `Strips11.GuardDet.exTask_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_minLen : Witness.minLen exTask = 1
 ```
 
 
@@ -12017,4 +12131,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1423 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1436 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

@@ -521,6 +521,21 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Grne2.not_GRne_two'
 #print axioms Strips11.Grne2.E7_increment_profile
 
+-- GuardDet.lean
+#print axioms Strips11.GuardDet.guard_unique
+#print axioms Strips11.GuardDet.valid_at
+#print axioms Strips11.GuardDet.exists_append_cons_of_mem
+#print axioms Strips11.GuardDet.exists_three_cons
+#print axioms Strips11.GuardDet.no_block_of_guard
+#print axioms Strips11.GuardDet.writes_card_le_two
+#print axioms Strips11.GuardDet.length_le_two_mul
+#print axioms Strips11.GuardDet.minLen_le_two_mul
+#print axioms Strips11.GuardDet.exTask_mem1
+#print axioms Strips11.GuardDet.exTask_preDetermined
+#print axioms Strips11.GuardDet.exTask_not_effectsDetermined
+#print axioms Strips11.GuardDet.exTask_solves
+#print axioms Strips11.GuardDet.exTask_minLen
+
 -- Hamming.lean
 #print axioms Strips11.Increment.not_GR
 #print axioms Strips11.Increment.minLen_le_of_GRne
@@ -1775,6 +1790,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.Grne2.not_GRne_two
 #check @Strips11.Grne2.not_GRne_two'
 #check @Strips11.Grne2.E7_increment_profile
+
+-- GuardDet.lean
+#check @Strips11.GuardDet.no_block_of_guard
+#check @Strips11.GuardDet.writes_card_le_two
+#check @Strips11.GuardDet.length_le_two_mul
+#check @Strips11.GuardDet.minLen_le_two_mul
 
 -- Hamming.lean
 #check @Strips11.Increment.not_GR

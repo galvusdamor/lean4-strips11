@@ -10727,3 +10727,37 @@ which neither splits nor other tokens' writes are available as a resource.  That
 as m1's "private excursions" (swarm `smw3svo6y`) and it is now machine-checked with the exact count on
 the record instance.  It is the clearest statement of *where* the counting argument has to live, and it
 rules out the entire family of charges this project has tried.
+
+### §48 addendum 113: a new natural class with a LINEAR bound — `minLen <= 2n` when every variable is read with one sign
+
+m14 of swarm `smw3zfbu4` (d11), judged; machine-checked in `Strips11.GuardDet`
+(`lean/Strips11/GuardDet.lean`).
+
+**The class.**  `PreDetermined T` := every action reading a variable `v` demands the same value of
+`v` -- the exact *guard* dual of the tree's `DetEffect` (deterministic effects).  Then
+
+    minLen_le_two_mul :  minLen T  <=  2 * n        (for every solvable PreDetermined task)
+
+via `writes_card_le_two` (in a shortest plan **every variable is written at most twice**).  The
+structural lemma is `no_block_of_guard`: let `g` be the value every read of `v` demands; a write of
+`v` to a value `≠ g` cannot be followed by any further write of `v`, because nothing between the two
+can read `v` (the value there is the wrong one), so the first write is deletable.  And two
+*consecutive* writes of `v` with the same value are a no-op, so the writes alternate.  Hence at most
+two.  Non-vacuity is machine-checked (`exTask`: solvable, `PreDetermined`, **not**
+`EffectsDetermined`, `|G| = 2`, `minLen = 1`), so the class is genuinely incomparable with the tree's
+`DetEffect` class.
+
+**The parameterised version (paper, in the member's `results.md`).**  With `k` = the number of
+sign-MIXED variables (those read with both signs), `minLen <= 2^k * (2n + 1)`: at most `2(n-k)` useful
+writes (two per unmixed variable, by the argument above) and at most `2^k - 1` "idle" steps between
+them, because a repeated pattern of the `k` mixed values repeats the state and is therefore deletable.
+Trivial at `k = n`, so the open case is untouched -- but it is a legitimate FPT-style bound in a
+natural parameter, and it is the first bound in the tree that is *linear* in `n` on a class containing
+tasks the tree's classes do not (`2n` against the published `2n^2 + n` for conflict-free, and against
+`DetEffect`'s `|G|`).
+
+**The datum that limits its reach.**  All the extremal instances are **maximally mixed**: `Path6` has
+`k_read = n`, the engine `k_read = n - 1` for `L = 1..6`.  So sign profiles do not localise the
+records and this class cannot touch the missing lemma.  Also measured: the maximum `minLen` inside the
+class is `3` at `n = 2` (all `2^16` action sets, start `0^n`, all total goals) and `2n - 2` at
+`n = 3..6` (search) -- consistent with the `2n` bound and attained.
