@@ -16,6 +16,28 @@ import Lean.Util.FoldConsts
 /-! ### Part 1: axioms of every theorem -/
 
 
+-- Abelian.lean
+#print axioms Strips11.L6.not_commuting
+#print axioms Strips11.L6.not_commuting_witness
+#print axioms Strips11.L6.firing_can_disable
+#print axioms Strips11.L6.gapTask_short
+#print axioms Strips11.L6.gapTask_long
+#print axioms Strips11.L6.length_not_determined
+#print axioms Strips11.L6.deadTask_left
+#print axioms Strips11.L6.deadTask_right
+#print axioms Strips11.L6.dead_state_not_unique
+#print axioms Strips11.L6.odTask_left
+#print axioms Strips11.L6.odTask_right
+#print axioms Strips11.L6.odometer_fails
+#print axioms Strips11.L6.sat_step_iff
+#print axioms Strips11.L6.goal_subset_effs
+#print axioms Strips11.L6.card_unsat_le_length
+#print axioms Strips11.L6.path6_relaxation_gap
+#print axioms Strips11.L6.sum_flips
+#print axioms Strips11.L6.odT_A
+#print axioms Strips11.L6.odT_B
+#print axioms Strips11.L6.odometer_fails_total
+
 -- AcycBridge.lean
 #print axioms Strips11.M8Acyc.exists_rank_of_causalOrder
 #print axioms Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder
@@ -231,6 +253,29 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.verifyFrom_cost
 #print axioms Strips11.Witness.verify_cost
 #print axioms Strips11.Witness.inNP_of_polyPlans
+
+-- CountA3.lean
+#print axioms Strips11.A3Count.fresh_gt
+#print axioms Strips11.A3Count.fresh_not_mem_labels
+#print axioms Strips11.A3Count.nsplit_nil
+#print axioms Strips11.A3Count.nsplit_cons_true
+#print axioms Strips11.A3Count.nsplit_cons_false
+#print axioms Strips11.A3Count.nsplit_le_length
+#print axioms Strips11.A3Count.labels_lfinal_card_ge
+#print axioms Strips11.A3Count.pairs_lfinal_subset_pairsAll
+#print axioms Strips11.A3Count.nsplit_add_labels_le_pairsAll
+#print axioms Strips11.A3Count.length_add_labels_le_pairsAll_add_moves
+#print axioms Strips11.A3Count.length_le_pairsAll_of_nsplit
+#print axioms Strips11.A3Count.holds_of_pre
+#print axioms Strips11.A3Count.nxtMove_inj
+#print axioms Strips11.A3Count.nxtSplit_inj
+#print axioms Strips11.A3Count.nxt_inj
+#print axioms Strips11.A3Count.step_determined
+#print axioms Strips11.A3Count.lfinal_determines_start
+#print axioms Strips11.A3Count.pairsAll_unique
+#print axioms Strips11.A3Count.polyPlans_of_excess_poly
+#print axioms Strips11.A3Count.polyPlans_of_polyExc'
+#print axioms Strips11.A3Count.polyPlans_of_poly_moves
 
 -- DetEffect.lean
 #print axioms Strips11.DetEffect.noOpFree_of_shortest
@@ -1020,6 +1065,18 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.holeBoundExists_suffices
 #print axioms Strips11.Witness.partialGoalBound_of_holeBoundExists
 
+-- RegUnique.lean
+#print axioms Strips11.M15.lfinal_append
+#print axioms Strips11.M15.runOk_append
+#print axioms Strips11.M15.runOk_singleton
+#print axioms Strips11.M15.nSplit_nil
+#print axioms Strips11.M15.nSplit_cons_true
+#print axioms Strips11.M15.nSplit_cons_false
+#print axioms Strips11.M15.run_unique
+#print axioms Strips11.M15.no_decomposition_space
+#print axioms Strips11.M15.excess_determined
+#print axioms Strips11.M15.two_runs_same_start
+
 -- Reloc.lean
 #print axioms Strips11.valid_cons
 #print axioms Strips11.run_append
@@ -1336,6 +1393,17 @@ import Lean.Util.FoldConsts
 /-! ### Part 2: exact statements of the headline theorems -/
 
 
+-- Abelian.lean
+#check @Strips11.L6.not_commuting
+#check @Strips11.L6.firing_can_disable
+#check @Strips11.L6.length_not_determined
+#check @Strips11.L6.dead_state_not_unique
+#check @Strips11.L6.odometer_fails
+#check @Strips11.L6.goal_subset_effs
+#check @Strips11.L6.path6_relaxation_gap
+#check @Strips11.L6.sum_flips
+#check @Strips11.L6.odometer_fails_total
+
 -- AcycBridge.lean
 #check @Strips11.M8Acyc.exists_rank_of_causalOrder
 #check @Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder
@@ -1415,6 +1483,15 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.verifyFrom_cost
 #check @Strips11.Witness.verify_cost
 #check @Strips11.Witness.inNP_of_polyPlans
+
+-- CountA3.lean
+#check @Strips11.A3Count.nsplit_add_labels_le_pairsAll
+#check @Strips11.A3Count.length_add_labels_le_pairsAll_add_moves
+#check @Strips11.A3Count.step_determined
+#check @Strips11.A3Count.lfinal_determines_start
+#check @Strips11.A3Count.polyPlans_of_excess_poly
+#check @Strips11.A3Count.polyPlans_of_polyExc'
+#check @Strips11.A3Count.polyPlans_of_poly_moves
 
 -- DetEffect.lean
 #check @Strips11.DetEffect.val_ne_of_block
@@ -1685,6 +1762,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.not_totalGoalBound_sq
 #check @Strips11.Witness.polyPlans_of_holeBoundExists
 #check @Strips11.Witness.inNP_of_holeBoundExists
+
+-- RegUnique.lean
+#check @Strips11.M15.run_unique
+#check @Strips11.M15.no_decomposition_space
 
 -- Reloc.lean
 #check @Strips11.no_irrelevant_block

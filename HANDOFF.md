@@ -10084,3 +10084,158 @@ semigroup word acts on EVERY subset, so it never sees `twin(e) notin A`; the cla
 restriction that no arc-generated-semigroup theorem covers.  Cerny (poly in `q = 2^n`), Vorel's
 careful-subset synchronisation (`2^Omega(q)`), and diMAPF (needs reversibility) each fail on a named
 hypothesis.
+
+### §48 addendum 97: CORRECTION — (Reg-min) is vacuous; the run is unique given (plan, goal config)
+
+This one is an erratum, and it retires the assignment of addenda 92/94/95.  It is machine-checked
+(`lean/Strips11/RegUnique.lean`, `Strips11.M15`, standard axioms, no `sorry`) and was found by
+member m1 of swarm `smw3svo6y` (`step_determined`) and checked independently here.
+
+**Statement.**  For a fixed action list `pi` and a fixed END configuration `G` there is **at most
+one** legal labelled run.  `run_unique`:
+
+    s.map Prod.fst = s'.map Prod.fst -> RunOk T L s -> RunOk T L' s' ->
+      lfinal L s = lfinal L' s' -> s = s' ∧ L = L'.
+
+So the set of competitors in addendum 92 — "all legal labelled runs with action list `pi` ending at
+`G`, over all initial `L0` and all MOVE/SPLIT decompositions" — is a **subsingleton**, and
+"(Reg-min) the regression minimises the number of SPLITs" holds for the trivial reason.  Also
+`no_decomposition_space` (same `nSplit`, same length, same incidence count) and
+`excess_determined` (same excess).  Nothing about `sum_v D_v` needs to be maximised.
+
+**Why (one line).**  `A3Count.step_determined`: a legal step is determined by its action and by its
+*conclusion*, because `StepOk` for a MOVE forces the effect variable free and leaves `pre.var` free,
+while a SPLIT leaves `pre.var` holding `pre` — the flag is read off the conclusion, and then the
+premise is forced.  Peel a run at its last step and induct (`run_unique`).
+
+**What this retires.**
+
+* addendum 88 ("the excess depends on the MOVE/SPLIT decomposition; the regression is the canonical
+  minimiser, 523/523 tasks, all decompositions enumerated");
+* addendum 92's evidence ("200,000 random backward runs, min 6 max 21 incidences");
+* addendum 94's strategy ((Reg-min) + a lifetime count), and addendum 95's "(Reg-min) holds on
+  Path6, 100,000 runs, min splits = 4".
+
+Those searches cannot have been over legal runs.  Re-done here with the legality check the earlier
+scripts dropped (`.scratch/regmin.py`, full `StepOk`, Path6, a 39-step shortest plan, `G` = the five
+goal literals): **exactly one** legal run, 2 start tokens, 3 splits, 15 incidences.  The process that
+undoes a SPLIT without re-checking that the predecessor still satisfies the precondition produces 8
+candidate runs of which 7 are illegal, and it can only ever *lower* the incidence count and *raise*
+the split count — which is exactly the shape of the reported spreads.  Addendum 95's erratum is also
+incomplete: when the precondition's variable holds the **wrong value** neither undo is legal (a MOVE
+needs the effect variable free, a SPLIT needs the precondition to survive), so the "correct
+behaviour" there is not "only a SPLIT".
+
+**Where the freedom actually is — this is the useful part.**  `two_runs_same_start` (machine-checked,
+`Fin 2`, one action, one start): a MOVE and a SPLIT of the same action are *both* legal from the same
+labelling and leave *different* end configurations.  So the uniqueness above is in the END, and the
+freedom `PolyExc` quantifies over is a freedom over **end configurations** `G` (equivalently, over
+flag strings) at a fixed start, plus the choice of plan `pi` and of the initial token set `L0`.
+There is no optimisation over decompositions of a plan to a fixed goal, and no "regression
+extremality" lemma to prove.
+
+**Consequence for the target.**  The excess is now a *function* `exc(pi, G)` (with `L0` determined by
+`(pi, G)`), and `PolyExc C` says: every solvable `n`-variable task admits a plan `pi` and a goal
+configuration `G` with `exc(pi, G) <= C n`.  The question is unchanged in substance — a bound on
+returning MOVE steps (addendum 96) — but the proof obligation is now honest: it must produce a
+`(pi, G)` pair, not an exchange argument.  Combined with addendum 96:
+`excess(pi,G) = #(repeat steps) - #(tokens of L0)`, and `#(tokens of L0)` is itself a function of
+`(pi, G)`.
+
+### §48 addendum 98 (WITHDRAWN — see addendum 99): the goal configuration looked free
+
+**This addendum's framing is wrong and is kept only for the record.**  `Strips11.TG.IsGoal T P` is
+`∀ v b, P v = some b ↔ (⟨v,b⟩ : Lit V) ∈ T.goal`, i.e. `P` is *exactly* `goalCfg T`: the goal
+configuration is pinned by the task, not a free parameter, and `PolyExc` quantifies over the plan
+only.  The measurements below are true statements about the *regression operator* (an arbitrary
+`G` in, the backward run out) and are not statements about `PolyExc`.  See addendum 99.
+
+For the engine family `G` is forced -- its goal is on all `n` variables, so the only goal
+configuration is the total goal state -- so the constant-6 family is unaffected by this.  Recomputed
+here with full legality (`.scratch/engine_excess.py`, backward pass with labels, `G` = the total goal
+state, BFS plan): `excess = 2, 14, 14, 26, 26, 38, 38, 50` for `n = 6..13`, i.e. exactly
+`6n - 28` (odd `n`) / `6n - 34` (even `n`), with 2 start tokens and `n - 2` splits.  And the spread
+over *shortest plans* (`.scratch/engine_spread.py`, 400 sampled plans per `n`, all of them legal
+runs) is `{14,15,16}` at `n = 7,8`, `{26,...,30}` at `n = 9,10`, `{38,...,44}` at `n = 11,12`: the
+BFS plan attains the **minimum** of the spread in every case.  So the engine's `6n - 28` survives
+the legality correction, but it is a minimum over the shortest plans (of the sampled set) and not a
+property of an arbitrary shortest plan.
+
+### §48 addendum 99: CORRECTION — the goal configuration is pinned; the excess is a function of the plan
+
+Addendum 98 was wrong and is withdrawn.  `Strips11.TG.IsGoal`:
+
+    IsGoal T P  :=  ∀ v b, P v = some b ↔ (⟨v,b⟩ : Lit V) ∈ T.goal,
+
+so the goal configuration of a run is **exactly** `goalCfg T` -- the configuration assigning the goal
+literals and nothing else.  There is no freedom to add tokens to it, and `PolyExc` therefore
+quantifies over **the plan only** (up to the naming of the initial tokens, which `pairsAll` does not
+see):
+
+    PolyExc C  ⟺  every solvable n-variable task has a PLAN pi whose regression run from
+                  goalCfg T satisfies  length <= |pairsAll| + C n.
+
+Combined with addendum 97 (the run is determined by `(pi, goalCfg)`, and `goalCfg` is fixed by the
+task), the whole optimisation in `PolyExc` is over plans.  `M15.excess_determined` is the
+machine-checked form; member m4 (`M4Uniq.lean`) has the same result for the *unlabelled* token game
+(`tgStep_pred_eq`, `tgRun_start_unique`) plus `tight_of_minLen` (a shortest plan keeps every action
+in its regression run).
+
+What survives from addendum 98, correctly stated: for a FIXED action list `pi` the regression
+operator `G ↦ run(pi,G)` is monotone in `G` in the sense measured (adding a token to the end
+configuration never increases the excess; 270,893 nested admissible pairs over 3,028 random tasks at
+`n = 4,5`, zero violations; `Path6` exactly one less per added token).  That is a property of the
+regression operator and it does **not** transfer to `PolyExc`, because `IsGoal` pins `G`.  It is
+recorded here so that nobody re-derives it as if it were new, and so that nobody uses it as if it
+were applicable.
+
+Consequences for the numbers, which all stand:
+
+* `E = 6n - 28` (odd n) / `6n - 34` (even n) on the engine family, recomputed with a legal backward
+  pass and with token labels by two independent implementations (mine, `.scratch/engine_excess.py`,
+  n = 6..13; m4's `decomp.py`, n = 6..21).  The engine's goal is total, so `goalCfg` is the total
+  goal state and nothing changes.
+* the spread over *shortest* plans (400 sampled per n) is `{14,15,16}` at n = 7,8 and `{26,...,30}`
+  at n = 9,10; the BFS plan attains the minimum, so `6n - 28` is a min over shortest plans.
+* **Open, and now the sharpest gap in the constant:** whether a *longer* plan can have a smaller
+  excess.  `PolyExc` quantifies over all plans, so `C >= 6` is a lower bound only if no plan of the
+  engine task beats `6n - 28`.  m4 attacked it with Dijkstra over (labelled configuration, per-token
+  visited sets) and exhausted 600k states at `n = 6` without an answer.
+
+### §48 addendum 100: a longer plan CAN have a smaller excess — the excess is not a shortest-plan quantity
+
+This answers (positively) the question addendum 99 left open, at `n = 5`: `PolyExc` quantifies over
+*all* plans, and the plan that minimises the excess need not be a shortest plan.
+
+**Exact computation.**  `.scratch/minexc.py` computes the exact minimum of the excess over **all**
+plans: a Dijkstra whose state is a *tagged* configuration -- a partial assignment in which every
+occupied variable carries the set of variables its token has already visited -- with step cost 0 for
+a SPLIT or a first-visit MOVE and 1 for a RETURN, the label `returns - k0` initialised at `-k0` for
+every start subset of the initial state, and the target configuration equal to `goalCfg` **exactly**
+(no extra tokens: `TG.IsGoal`).  Tokens with equal histories are interchangeable, so the state is
+label-free; the first goal state popped gives the exact minimum.
+
+* random tasks at `n = 4` (35 solvable): minimum over **all** plans = minimum over shortest plans in
+  every case;
+* random tasks at `n = 5` (53 solvable): **3 cases where a longer plan is strictly better**.  One of
+  them (variables `0..4`, start `0^5`, goal `x0=1, x1=1, x2=0`), verified a second time by brute
+  force over *all* action sequences up to length 5 (`.scratch/verify_n5.py`):
+
+      acts = (x0=0 -> x3=1) (x0=1 -> x0=1) (x0=1 -> x3=1) (x1=0 -> x4=0) (x1=1 -> x0=1)
+             (x2=1 -> x2=1) (x2=1 -> x4=1) (x3=1 -> x1=1) (x4=0 -> x3=1)
+
+  `minLen = 3`, best excess over shortest plans `-2`; the plan
+  `(x4=0->x3=1), (x3=1->x1=1), (x0=0->x3=1), (x1=1->x0=1), (x3=1->x1=1)` has length 5, 0 splits,
+  3 start tokens, 8 incidences and excess `-3`.  (The gain is `k0`: the longer run starts with three
+  tokens and has no return at all.)
+* the engine family at `n = 6`: exact minimum over **all** plans = `2 = 6n - 34`, i.e. **equal** to
+  the shortest-plan regression value, with 327,907 states popped.  So on that instance nothing longer
+  helps.  (`n = 6` is a total goal, so `goalCfg` is the total goal state and no extra-token ambiguity
+  arises.)  At `n = 7, 8` the search exhausted a 400,000-state cap without an answer.
+
+**What this means.**  (i) A proof of `PolyExc` may legitimately use a longer plan: only `pairsAll`
+has to grow, and one extra step adds at most one new incidence.  (ii) Any lower-bound argument for
+the constant `C >= 6` must range over all plans, and "the shortest plan is the best" is **false in
+general** (`n = 5` above) and unproved for the engine family -- so `C >= 6` is not established.  (iii)
+`n = 6` of the engine being exactly 2 in both readings is the first positive evidence that its
+`6n - 34` is a genuine lower bound.

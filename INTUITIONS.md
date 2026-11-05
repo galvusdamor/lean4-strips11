@@ -48,6 +48,8 @@ marked "killed by" has a machine-checked or exactly-computed witness; see `HANDO
 | SAT search for the optimum | misses the known n=6, L=39 instance in 5 min (two independent encodings) |
 | (L') with C <= 5 | engine family: E = 6n-c exactly, E/n = 4.13 at n=15, -> 6 |
 | witness GR / Dichotomy / RepairBound / RelocOneHole | unsatisfiable hypotheses (vacuous) |
+| regression extremality ("(Reg-min)") | **vacuous**: a fixed action list + fixed end configuration admits at most ONE legal labelled run (`RegUnique.run_unique`); its split count, length and incidence count are determined (`no_decomposition_space`). Addenda 88/92/95 enumerated runs that were not legal |
+| "the decomposition of the plan is the free parameter" | it is not: fixing (plan, goal config) fixes the run; the free parameter is the goal configuration (a MOVE and a SPLIT of one action from one start leave different ends, `two_runs_same_start`) |
 
 ## 3. What the data say
 

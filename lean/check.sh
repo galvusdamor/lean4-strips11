@@ -75,13 +75,25 @@ if grep -q 'sorryAx\|Lean.ofReduceBool\|Lean.trustCompiler' .check/audit.log; th
   grep 'sorryAx\|Lean.ofReduceBool\|Lean.trustCompiler' .check/audit.log >&2
   exit 1
 fi
+# Lean WRAPS a long axiom list over several lines
+#    'Strips11.SomeVeryLongTheoremName...' depends on axioms: [propext,
+#     Classical.choice,
+#     Quot.sound]
+# so a theorem whose name is long enough would be reported as using a non-standard axiom whatever
+# its real axiom list is.  Flatten the continuations (they begin with a space) first; the count
+# above is unaffected because it only matches the first line of each report.
+awk '{ if ($0 ~ /^ / && prev != "") { prev = prev " " $0 } else { if (prev != "") print prev; prev = $0 } }
+     END { if (prev != "") print prev }' .check/audit.log > .check/audit.flat.log
 awk '/depends on axioms/ {
-       s = $0; sub(/.*\[/, "", s); sub(/\].*/, "", s); n = split(s, a, ", ");
-       for (i = 1; i <= n; i++)
+       s = $0; gsub(/ +/, " ", s);            # the flattening above inserts double spaces
+       sub(/.*\[/, "", s); sub(/\].*/, "", s); n = split(s, a, ", ");
+       for (i = 1; i <= n; i++) {
+         gsub(/^ | $/, "", a[i]);
          if (a[i] != "propext" && a[i] != "Classical.choice" && a[i] != "Quot.sound") {
            print "NON-STANDARD AXIOM: " $0; bad = 1
          }
+       }
      }
-     END { if (bad) exit 1 }' .check/audit.log
+     END { if (bad) exit 1 }' .check/audit.flat.log
 
 echo "all files elaborated"
