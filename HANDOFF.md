@@ -9588,3 +9588,23 @@ from `instance8_52.txt`: 21 actions, 200/256 states reachable, **ecc = 52**.
   `P_8 = 49` or `P_9 = 56` in 470 s; and a sound SAT encoding of "exists A with ecc ≥ L" misses the
   known n = 6, L = 39 instance in 5 min of cadical — the same conclusion I reached independently with
   a plan+potential encoding, so the SAT route is parked, not pending.
+
+### §48 addendum 79: ARITHMETIC CORRECTION — (R') gives 2n|G| + n, not n|G| + n
+
+Addenda 76 and 77 say "(R') gives `L <= n|G| + n`".  That is **wrong**, and the error is worth
+recording because it changes what (R') is worth.
+
+The identity is `L = sum_v D_v + laps - |P_0|`.  (R') is `laps <= sum_v D_v + n`, so
+
+    L <= sum_v D_v + (sum_v D_v + n) - |P_0| <= 2 * n|G| + n <= 2 n^2 + n.
+
+So **(R') is a HoleBound-2-strength statement, not HoleBound-1**.  It still settles the question
+(any constant gives PolyPlans), and it is still the sharpest target on record, but it must not be
+quoted as giving `n|G| + n`.
+
+Independent check that the stronger form is false: `Path6` has `L = 39` against `n|G| + n = 36`.
+So `L <= n|G| + n` is refuted by the same instance that refutes `reloc <= n|G|`
+(`HoleSix.not_reloc_le_n_mul_goalCard`, `M8.not_relocConj`).  What the *data* support is the
+strictly empirical observation of addendum 75 (`L - sum_v D_v` is 18, 20, 7, 5, 6 at n = 6..10, i.e.
+`L <= sum_v D_v + O(1)` on the extremals) — but that is a measurement, not a consequence of (R'),
+and the (R)-counterexample already shows `L - sum_v D_v` can be positive (18 at n = 6).
