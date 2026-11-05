@@ -119,6 +119,23 @@ lemmas are machine-checked (`Strips11/CoreComm.lean`: `Indep`, `step_comm`, `run
 `solves_swap`); the counting and the regrouping are prose, and **the window bound is the one proof
 obligation left** to make the theorem machine-checked.
 
+## The sharpened target: `minLen <= n^2/2 + C n` (addendum 126)
+
+Every exact value known satisfies `minLen <= n^2/2 + 5.5 n`, and **all three known quadratic mechanisms
+have leading constant exactly 1/2**:
+
+| mechanism | exact law | where |
+|---|---|---|
+| one-way track (engine) | `n^2/2 + 5.5n - O(1)` | `n <= 22`, certified at `n = 9` (`EngCert9`) |
+| single SCC (`P_n`, `K=1`, `c*=n`, `B=0`) | `n^2/2 + 2.5n - 3` (even) / `- 7` (odd) | BFS `n <= 16`, certified at `n = 7` |
+| the ladder `seed6..seed10` | `minLen - n^2/2` in `[18,22]` | exact search |
+
+So `minLen <= n(n+1)/2 + O(n)` is the sharp form of the question -- equivalently *the average number of
+writes per variable is at most `n/2 + C`* -- and it implies `PolyPlans` at once.  A counterexample would
+have to break the `1/2` leading constant, which no construction here has approached.  The engine's
+quadratic cost is **entirely boundary** (`B = L(L+1)/2 + O(L)`, `I = O(n)`), so it probes nothing of the
+open case; the single-SCC family is the mechanism that is genuinely intra-SCC, and it is also quadratic.
+
 ## What is left
 
 The upper bound, and only the mirror mechanism with many tokens.
