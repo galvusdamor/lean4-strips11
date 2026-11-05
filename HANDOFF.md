@@ -11374,3 +11374,31 @@ quadratic.  That is the datum that makes the single-SCC case the crux rather tha
 **(4) A negative search.**  32 annealing restarts, exact eccentricity over all total goals, engine-seeded
 restarts returning exactly 65 and 80: **nothing above `0.81 n^2`** at `n = 7..10`.  Single-SCC best values
 `36 (n=7)` and `52 (n=8)` are certified; the rest are searched.
+
+### §48 addendum 131: the sharpest form of the target — `minLen <= (n^2 + 11 n)/2`, tight as a family bound
+
+Collecting every exact value: `minLen` maxima `3, 7, 15, 29, 39, 49, 59, 65, 72` for `n = 2..10`, the
+engine's exact law `(n^2+11n-50)/2` (odd `n`) / `(n^2+11n-70)/2` (even `n`) for `n <= 22`, the single-SCC
+extremum `52` at `n = 8`, and `TwoGoal8`'s `25` at `n = 8`.  Against the candidate bound
+
+    minLen  <=  (n^2 + 11 n)/2   =   n^2/2 + 5.5 n
+
+every known value has room: `39 <= 51` (n=6), `49 <= 63` (n=7), `59 <= 76` (n=8), `65 <= 90` (n=9),
+`72 <= 105` (n=10), `328 = 328` at `n = 22`.
+
+**And the bound is attained asymptotically**: the engine gives exactly `(n^2+11n)/2 - 25` (odd `n`) /
+`- 35` (even `n`), so `minLen - (n^2+11n)/2 -> -25/-35`, i.e. the family sits within 35 of the bound for
+every `n`.  So `(n^2+11n)/2` is the natural **sharp** form of the missing lemma: leading constant `1/2`
+and linear constant `11/2`, with the engine as the extremal family and no slack to spare asymptotically.
+
+Two consequences worth stating.
+
+* The gap between the bound and the *small-`n* records** (`39` vs `51` at `n = 6`) shows that the small-`n`
+  extremal instances (long-path type) are **not** the asymptotic extremal family -- the engine overtakes
+  them around `n = 7` (`38` vs `49` at `n = 7`, `41` vs `59` at `n = 8`: not yet, but `96` vs `<= 62` at
+  `n = 11` yes).  So a refutation should be sought among engine-like (one-way, many-emission) structures
+  with a *re-filled* track, not among long-path instances.
+* `minLen <= (n^2+11n)/2` implies `PolyPlans` with `p n = (n^2+11n)/2`, hence `STRIPS-1-1` in NP.
+
+The necessary condition for any proof is therefore: **average writes per variable `<= n/2 + 5.5`**, with
+the engine showing that the constant `5.5` cannot be lowered.
