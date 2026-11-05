@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 72 modules under `Strips11/`, 1368 theorems.
+* 73 modules under `Strips11/`, 1377 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -337,6 +337,11 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.legal_step` <- `Strips11.Witness.flipAt_other`, `Strips11.Witness.flipAt_same`, `Strips11.Witness.set_of_eq`
 * `Strips11.Witness.dp_le_succ_of_legal` <- `Strips11.run_append_singleton`, `Strips11.valid_append_singleton`, `Strips11.Witness.legal_step`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`
 * `Strips11.Witness.exists_legal_of_dp_pos` <- `Strips11.run_append_singleton`, `Strips11.valid_append_singleton`, `Strips11.State.set_eq_self`, `Strips11.State.set_other`, `Strips11.State.set_same`, `Strips11.Witness.dp_le_succ_of_legal`, `Strips11.Witness.flipAt_other`, `Strips11.Witness.flipAt_same`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`, `Strips11.Witness.solves_padTask`
+
+**`Engine7.lean`**
+
+* `Strips11.M1A3Engine.excess2` <- (nothing of this development)
+* `Strips11.M1A3Engine.E2_polyExc_six` <- `Strips11.M1A3Engine.goal2_reached`, `Strips11.M1A3Engine.run2`, `Strips11.M1A3Engine.start2`
 
 **`ExcLower.lean`**
 
@@ -2939,6 +2944,74 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     exists_legal_of_dp_pos {T : Task (Fin n)} {z : State (Fin n)} (hsol : (padTask T z).Solvable) (hpos
     : 0 < dp T z) : ∃ w : Fin n, Legal T z w ∧ dp T z = 1 + dp T (flipAt z w)
+```
+
+
+### `Strips11/Engine7.lean` (9 theorems)
+
+* `Strips11.M1A3Engine.run2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    run2 : RunOk E2 L0 s2
+```
+* `Strips11.M1A3Engine.start2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    start2 : L0.val.agrees E2.init
+```
+* `Strips11.M1A3Engine.goal2_reached`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    goal2_reached : IsGoal E2 (lfinal L0 s2).val
+```
+* `Strips11.M1A3Engine.len2`
+  * axioms: propext
+  * statement:
+
+```
+    len2 : s2.length = 38
+```
+* `Strips11.M1A3Engine.pairs2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs2 : (pairsAll L0 s2).card = 24
+```
+* *`Strips11.M1A3Engine.excess2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess2 : s2.length - (pairsAll L0 s2).card = 14
+```
+* *`Strips11.M1A3Engine.E2_polyExc_six`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    E2_polyExc_six : ∃ (L : LConf (Fin 7)) (s : Script (Fin 7)), RunOk E2 L s ∧ L.val.agrees E2.init ∧
+    IsGoal E2 (lfinal L s).val ∧ s.length ≤ (pairsAll L s).card + 6 * 7
+```
+* `Strips11.M1A3Engine.E2_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    E2_solves : E2.Solves (s2.map Prod.fst)
+```
+* `Strips11.M1A3Engine.E2_excess_le_six_n`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    E2_excess_le_six_n : s2.length - (pairsAll L0 s2).card ≤ 6 * 7
 ```
 
 
@@ -11572,4 +11645,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1368 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1377 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

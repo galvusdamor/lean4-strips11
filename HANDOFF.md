@@ -10499,3 +10499,43 @@ open step.
 forever) and `full_only_flips` (**a total configuration admits only self-flips**) -- the one-line reason
 why "start with every variable occupied" is useless in this currency, and the cleanest statement of why
 the token game's start configurations must be partial.
+
+### §48 addendum 107: the hub criterion is a theorem — min excess `= rho_H * L + O(1)` — and the first certified attainment
+
+m1 of swarm `smw3vy0hl` (A3), judged.  Two things: `m9`'s criterion becomes a theorem, and the engine's
+`6n - 28` is attained by a **Lean-certified** run.
+
+**Thm 1 (reduction, exact).**  For a hub on `m` variables and a one-way `L`-track with the alternating
+total goal, `min over ALL legal labelled runs of (length - |pairsAll|) = A_H(L) - |P0|`, where `A_H(L)`
+is the labelled hub automaton's minimum with exactly `L` emissions.  The observation that makes it
+exact rather than a relaxation: **no start token can sit on the track** (the lane is one-way and the
+goal alternates ending in 1), so the number of emissions is exactly `L` and `|P0| <= m`.
+
+**Thm 2 (both directions).**  With `rho_H` := the minimum cost per emission over the hub automaton's
+"useful" closed walks, `A_H(L) >= rho_H * L - O(1)` for all `L`, and `A_H(L) <= rho_H * L + O(1)` for
+pumpable hubs.  Hence `min excess = rho_H * L + O(1)` and
+
+    PolyExc C restricted to hub+track tasks  <=>  sup over hubs H of rho_H <= C.
+
+So m9's "the constant is the automaton's min mean cost per emission" is now a theorem modulo the
+`O(1)` and the pumpability hypothesis.  **This is the first statement in the project that converts a
+family computation into a criterion for a whole class.**
+
+**Lemma 3 (search reduction).**  `A_H` and `rho_H` are **antitone in the action set** (more actions =
+more freedom = lower minimum), so a refutation must be **action-minimal**: the supremum of `rho_H` over
+hubs of a given size is attained at an inclusion-minimal solvable action set.  That is what makes the
+6-7 variable search finite rather than hopeless.
+
+**Computations.**  `hubrho.c` reproduces m9 digit for digit: `A_H(L) = 4 + 12*floor(L/2)`, `L <= 28`,
+10.28M states, only `|P0| = 2`, min excess `6n - 28` / `6n - 34`.  All 7 proper restrictions of the
+engine's hub are **unsolvable**, and the "single rebuild cycle" class is unsolvable for every `m`.
+Combined with antonicity: the engine's 12-action hub is inclusion-minimal among solvable 5-variable
+hubs, and with m9's mutation histogram (max slope 12, attained only by the engine) the natural
+conjecture is **the engine is the unique 5-variable hub with `rho_H = 6`**.
+
+**First Lean-certified attainment** (`lean/Strips11/Engine7.lean`, `Strips11.M1A3Engine`): an explicit
+run at `n = 7` (engine `L = 2`, total goal) with `RunOk`, `agrees init`, `IsGoal`, `length = 38`,
+`|pairsAll| = 24` and **excess exactly 14 = 6n - 28**, all by `decide` (`excess2`, `E2_polyExc_six`).
+Note what it does *not* give: it is an upper bound (a run of excess 14), so on its own it does not
+lower-bound `C`; the lower bound is the exhaustive minimum, and the gap between "attained" and
+"optimal" is exactly where m9's and m1's computations sit.

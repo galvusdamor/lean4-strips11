@@ -26,6 +26,7 @@ import Strips11.CountA3
 import Strips11.DetEffect
 import Strips11.Dichotomy
 import Strips11.Distance
+import Strips11.Engine7
 import Strips11.ExcLower
 import Strips11.Excess8
 import Strips11.ExcessLocal
