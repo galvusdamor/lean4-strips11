@@ -8745,3 +8745,25 @@ chain (`GRne`) and the repair chain (`RepairBound` with `M = O(n)`) — plus the
 identifies the residual with one-coordinate sensitivity of the cube distance.  Whatever a future proof
 establishes (`GRne_C`, `M = O(n)`, or the trap dichotomy) converts to NP-completeness through theorems
 that already exist.
+
+### §48 addendum 46: the residual isolated to trapped partial goals, machine-checked (m2, accepted)
+
+`.ultramath/smw36rb2g/m2/TotalGoal.lean` (no `sorry`, standard axioms):
+
+* **`total_goal_increment`**: at a total goal, deleting the literal written by the last action of a
+  shortest plan gives `minLen T = minLen (T−l) + 1`; hence **`GR_at_totalGoal`** — the residual holds
+  at every total goal for every `C ≥ 1`, with no hypothesis on `A`.  `usable_producer_increment`: a
+  goal literal produced from another goal literal costs `≤ 1`.
+* **`GRne_of_trapped_partial` + `inNP_of_trapped_partial`** — *the sharpest machine-checked form of the
+  residual*: the increment bound is needed **only at partial goals all of whose literals are trapped**,
+  and that alone gives InNP.
+* `minLen_restrict_le_pred` (increment `≥ 1` always, so `C ≥ 1` is necessary),
+  `last_action_mem_goal`, `run_append_singleton`, `valid_append_singleton` (addendum 42's blocker,
+  now proved twice by two members), and the repaired `GRne` chain.
+* **Refuted, machine-checked**: `not_GR` (the shared tree's `Witness.GR C` is false for every `C` via the
+  empty-goal task, so `inNP_of_GR` is vacuous — the headline theorem must be the `GRne` version;
+  see their INTEGRATION.md), and `usable_all_not_le_card` ("all goal literals usable ⇒ `L ≤ |goal|`"
+  fails at `n = 3` with `L = 3 > |goal| = 2`).
+
+**Where the open problem now sits, exactly:** partial goals, every goal literal trapped, increment
+`≤ C·n` — with total goals and usable-producer literals both eliminated by machine-checked theorems.
