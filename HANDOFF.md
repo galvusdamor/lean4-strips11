@@ -8906,3 +8906,46 @@ plan length, and must not be used to bound `C`.
   true" and a step raises `k` by at most one; confirmed by exact BFS to `n = 14`.  So the `|G| ≤ 1`
   corner of the theory is pinned exactly, not merely bounded.
 * `valid_append_singleton` / `run_append'` proved a third time independently.
+
+### §48 addendum 54: model facts and the negative results, fully machine-checked (m7, accepted)
+
+* **Token counts**: `tokenCount_tgStep_le`, `tokenCount_le_of_tgRun` (non-decreasing along a run),
+  `tokenCount_goalCfg`, `tokenCount_le_goal_card` (a solving run never carries more than `|G|` tokens),
+  and the **exact split law** `tokenCount_eq_add_splitCount` with `splitCount_eq_goal_card_sub`:
+  `#splits = |G| − |P₀|` exactly.  And the **negative model fact** that caused several wrong turns —
+  `occupied_set_nonincreasing`: the occupied set is *not* monotone, while that same step keeps the
+  token count.
+* **The trap-localisation half and "total goals are free"**, proved from a fourth independent
+  direction: `run_append_singleton`, `valid_append_singleton`,
+  `minLen_le_succ_of_usable_producer`, `exists_increment_le_one_of_total`.
+* **Negative results**: `not_GR_one`/`not_GRne_one` (`n = 4`, 15 actions, `s₀ = 0101`,
+  `G = {x0, ¬x1}`, `minLen = 8`, both deletions 1, increments `7 > 4`) and
+  `not_GR_two`/`not_GRne_two` (`n = 6` engine block, `minLen = 18`, deletions `2, 4, 0`, minimum
+  increment `14 > 12`), witnesses re-derived by two independent BFS.  So `GR_C` needs `C > 2` at
+  `n = 6` and `C > 7/4` at `n = 4`.
+* **A computable solver inside Lean**: `reach`/`solvesWithin` with `reach_spec`/`solvesWithin_spec`,
+  so exact optima are kernel-decidable and no claim needs an external script.
+
+### §48 CLOSE of the formalisation programme (6 swarms, ~90 judged reports, session 2)
+
+**Proved and machine-checked** (branch `strips11-lean-answer`, `lean/`, `./check.sh` green, no `sorry`,
+standard axioms only): Theorem A (plans = token-game runs, equal shortest lengths); the linear-time
+verifier and `PolyPlans ⇒ InNP`; the acyclic/ranked class (`L ≤ 2n²`); the **supply class**
+(`L ≤ |G| ≤ n`, cyclic digraphs); **bounded goal size is polynomial** (`(2n+1)^c`, two independent
+proofs) with `|G| ≤ 1` giving exactly `n` (attained); the Φ-calculus and the **repair chain**
+(`RepairBound ⇒ InNP`); the deletion chain (`GRne ⇒ InNP`); the **hole chain** (`HoleBound ⇒ InNP`,
+constant ≈0.81); the sensitivity law; the trap dichotomy (repaired against vacuity); the
+usable-producer reduction; the **two characterisations** `PolyPlans ⟺ poly relocations` (plan side and
+peel side); the certificate-format metatheory (`blockTask`: closure certificates `≥ 2^n−1` vs a
+one-state barrier); and the negative results (`not_GR_one`, `not_GR_two`, non-monotone occupied set,
+`producible_not_sufficient`).
+
+**The open question, final form — two equivalent statements:**
+
+    (1) PolyPlans:   ∃ poly p, every solvable n-variable task has a plan of length ≤ p(n);
+    (2) PolyReloc:   ∃ poly q, every solvable n-variable task has a solving plan with ≤ q(n)
+                     relocations (steps writing a variable other than the one they read);
+
+machine-checked equivalent, with the quantitative gap `|π| ≤ relocCount π + n`.  Measured: partial
+goals appear to need at most `n²` steps (constant ≈0.81), goals of size `c` need `(2n+1)^c`, `|G| = 1`
+needs exactly `n`.  Constants: `GR_C` needs `C ≥ 2` (machine-checked), measured slope 1–2.
