@@ -26,6 +26,8 @@ question is exactly `Witness.PolyPlans` below.  `not_polyPlans_of_not_inNP` reco
 contrapositive: a proof that the problem is not in NP would refute the hypothesis.
 -/
 import Strips11.Acyclic
+import Strips11.Acyclic
+import Strips11.Dichotomy
 import Strips11.Residual
 
 namespace Strips11
@@ -57,5 +59,6 @@ end Witness
 #print axioms Witness.minLen_le_of_GR
 #print axioms Witness.polyPlans_of_GR
 #print axioms Witness.inNP_of_GR
+#print axioms Witness.dichotomy_product_bound
 
 end Strips11

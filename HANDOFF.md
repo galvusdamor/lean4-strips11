@@ -8682,3 +8682,23 @@ association `a ∈ T.acts ∧ s.Sat a.pre ∧ T.Valid …` and close each case w
 bookkeeping.  The block was reverted to keep `lean/check.sh` green (`all files elaborated`), so the
 development is intact and only this bookkeeping lemma remains before
 `minLen_le_succ_of_producer` (and hence the trap reduction) is machine-checked.
+
+### §48 addendum 43: the trap dichotomy, stated in Lean (lean/Strips11/Dichotomy.lean)
+
+After the withdrawal in addendum 42, the correct form of the trap statement is a **dichotomy**, not a
+bound on either factor: the two extremal families saturate opposite factors of
+
+    increment  ~  κ · σ,      κ = circulation length of the closed trap SCC,
+                              σ = number of source-consuming goal variables inside it,
+
+with `P_n` giving `κ = Θ(n), σ = O(1)` (increment `4n−3`) and the engine `κ = O(1), σ = Θ(n)`
+(increment `10n−37`).  Formalised (`Strips11/Dichotomy.lean`, machine-checked, `propext` only):
+
+* `TrapData` = `(kappa, sigma)`;
+* **`Dichotomy c₁ c₂`** (the open statement, stated as a proposition):
+  `∀ n d, (d.kappa ≤ n ∧ d.sigma ≤ c₁) ∨ (d.kappa ≤ c₂ ∧ d.sigma ≤ n)`;
+* **`dichotomy_product_bound`**: `Dichotomy c₁ c₂ → d.kappa * d.sigma ≤ max c₁ c₂ * n` — the
+  dichotomy makes the product linear, hence (with addendum 42) `GR C` with `C = max c₁ c₂`.
+
+So the remaining obligation is now one *shape* statement about one SCC, with both extremal families
+as the two boundary cases it must interpolate.
