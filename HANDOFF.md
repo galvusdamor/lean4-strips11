@@ -11074,3 +11074,43 @@ that table stand.)  Big picture unaffected: `22 <= 6n`.
 **Already-recorded corrections re-confirmed**: the excess is not invariant across shortest plans (`n = 3`:
 `-2` vs `-1`; `Path6` 18 vs 19; `Grne2.E7` 12 vs 14) -- see addenda 103/104, not addendum 86 (which was
 about tightness, a different property).
+
+### §48 addendum 123: a NEW CERTIFIED RECORD (minLen = 65 at n = 9), and the engine is an exact quadratic family with leading constant 1/2
+
+m7 of swarm `smw3zfbu4` (d6), judged; I re-ran every number below with my own BFS.
+
+**The record.**  `lean/Strips11/EngCert9.lean` (`Strips11.EngCert9`): an explicit 9-variable task (the
+engine at `L = 4`) with a full distance table (`rho_init`, `rho_goal`, `rho_step` by `decide`) and an
+explicit plan, giving
+
+    T_minLen :  minLen T = 65.
+
+That beats the tree's previously certified record **59** (`n = 8`), and it beats the *search* value 62
+recorded for `n = 9` -- so 62 was not the maximum.  Second independent check: my own BFS on both the
+full engine task and m7's 19-action sub-task gives 65.
+
+**The family law (corrected).**  The engine is an exact quadratic family:
+
+    odd n :  minLen = (n^2 + 11 n - 50)/2        even n :  minLen = (n^2 + 11 n - 70)/2
+
+    16, 38, 41, 65, 70, 96, 103, 131, 140, 170, 181, 213, 226  for  n = 6..18
+
+(the parity dependence is the alternating track goal: the last cell's phase shifts the offset by 10).
+m7's report states the odd formula for all `n`, which is **wrong at even `n`** -- it gives 26 at `n = 6`
+where four independent implementations in this project (m4's `decomp.py`, m1's `minexc`, m10's solver,
+my `engine_excess.py`) all give 16.  Consequence: the specific correction "`n = 10`: engine 80 > 72"
+**fails** (the engine gives 70), so the tree's 72 at `n = 10` is not beaten.  The `n = 9` correction
+(65 > 62) stands and is now certified.
+
+**What this means for the record table**: certified maxima are now `3, 7, 15, 29, 39, 49, 59, 65` for
+`n = 2..9`, with 72 at `n = 10` still a search value; and `max minLen >= n^2/2 + 5.5n - 35`, so
+`minLen/n^2 -> 1/2` **from above** on this family.  The older reading "ratio falling, no upward bend" is
+replaced by a proved asymptotic law on one family.
+
+**The mechanism cap (also useful).**  On a set `C` whose read-to-write map is functional and acyclic,
+`sum_{v in C} W(v) <= L(L+1)/2` with `L = |C|`, and the **engine saturates it** (`W(c_i) = L+1-i`, hub
+writes `10L+15`).  So a one-way track contributes at most `n^2/2`, and anything above that requires a
+**cyclic** set written super-linearly often.  That is a clean statement of where a super-quadratic family
+would have to come from -- and it is consistent with the three parameterised bounds (a cyclic set of size
+`omega(log n)` written super-linearly is exactly what a large bipolar / large-SCC-class / mixed-guard
+instance would have to provide).
