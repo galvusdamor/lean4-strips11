@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 51 modules under `Strips11/`, 980 theorems.
+* 52 modules under `Strips11/`, 998 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -134,8 +134,12 @@ here; a reviewer short of memory should read `RefuteGoal.lean`.
 
 ## §3. Reductions: a sufficient condition gives NP membership
 
-Each row is a machine-checked implication from a local statement to (P1)/(NP membership);
-none of the hypotheses is known to hold, and each is a legitimate target.
+Each row is a machine-checked implication from a local statement to (P1)/(NP membership).
+**Some of the hypotheses are now refuted** -- the rows marked *refuted* below are vacuous and
+must not be cited as routes.  The live targets are the rows not so marked, in particular
+`Increment.GRne C`, `Witness.HoleBound C` (with `C >= 2`: `Path6.holeBound_const_ge_two`),
+`RelocCore.RelocGR C`, `Increment.GRpoly f`, `Bounds.RelocBoundSharp`
+(`reloc <= n(|G|+2)`, `RelocRefute.inNP_of_relocBoundSharp`) and `Rounds.QuadWrites 2`.
 
 | hypothesis | Lean theorem | consequence |
 |---|---|---|
@@ -145,11 +149,11 @@ none of the hypotheses is known to hold, and each is a legitimate target.
 | `Witness.PolyReloc` (P2) | `Strips11.Witness.inNP_of_polyReloc` | NP membership |
 | `Bounds` fixed-goal-size transfer | `Strips11.Bounds.inNP_of_goal_card_le` | NP membership |
 | `Increment.DichotomyOn Realises c1 c2` | `Strips11.Increment.dichotomy_product_bound_on` | linear product `kappa*sigma <= max c1 c2 * n` |
-| `Witness.RelocHoleSq` (relocations in the one-hole regime, quadratic) | `Strips11.Witness.inNP_of_relocHoleSq` | NP membership, and `HoleBound 1` (`holeBound_one_of_relocHoleSq`) |
+| `Witness.RelocHoleSq` (relocations in the one-hole regime, quadratic) | `Strips11.Witness.inNP_of_relocHoleSq` | NP membership, and `HoleBound 1` (`holeBound_one_of_relocHoleSq`) -- **refuted**: `Strips11.not_relocHoleSq` (`RefuteHole.lean`), since `Path6` needs 39 > 30 = n(n-1) relocations |
 | `Witness.RelocGoalBound` (relocations `<= n * goal.card`) | `Strips11.Witness.inNP_of_relocGoalBound` | NP membership -- **refuted**, see §2b |
-| `RelocCore.RelocOneHole` (one-hole relocation conjecture) | `Strips11.RelocCore.inNP_of_oneHole` | NP membership; it even gives `HoleBound 2` (`holeBound_two_of_oneHole`) |
+| `RelocCore.RelocOneHole` (one-hole relocation conjecture) | `Strips11.RelocCore.inNP_of_oneHole` | NP membership; it even gives `HoleBound 2` (`holeBound_two_of_oneHole`) -- **refuted**: `Strips11.M8.not_relocOneHole`, `not_relocOneHoleSharp`, `not_relocPartialConj`, `not_relocConj`, `not_relocQuadConj` (`M8RelocRefute.lean`), all from `Path6`'s 39 relocations |
 | `RelocCore.RelocGR C` (relocations per deleted goal literal) | `Strips11.RelocCore.inNP_of_relocGR` | NP membership |
-| no task has every goal literal trapped | `Strips11.RelocCore.inNP_of_no_allTrapped` | NP membership |
+| no task has every goal literal trapped | `Strips11.RelocCore.inNP_of_no_allTrapped` | NP membership -- **false on exact data**: both extremal families sit in the all-trapped region (HANDOFF addendum 61), so this is not a route |
 | `Increment.GRpoly f` with `f` polynomial | `Strips11.Increment.inNP_of_GRpoly` | NP membership |
 
 ## §4. Vacuous statements and their repairs (audit item A3)
@@ -405,6 +409,14 @@ and C directly", i.e. A is a corollary of B and C one step down.
 **`LitPotential.lean`**
 
 * `Strips11.Witness.litPotential_le_length` <- `Strips11.Witness.le_psi`, `Strips11.Witness.psi_init`, `Strips11.Witness.psi_run_le`
+
+**`M8RelocRefute.lean`**
+
+* `Strips11.M8.not_relocConj` <- `Strips11.M8.path6_datum`
+* `Strips11.M8.not_relocQuadConj` <- `Strips11.M8.path6_datum`
+* `Strips11.M8.not_relocOneHole` <- `Strips11.M8.path6_datum`
+* `Strips11.M8.not_relocOneHoleSharp` <- `Strips11.M8.path6_datum`
+* `Strips11.M8.not_relocPartialConj` <- `Strips11.M8.not_relocOneHole`, `Strips11.RelocCore.relocPartialConj_iff_oneHole`
 
 **`Marginal.lean`**
 
@@ -3905,6 +3917,140 @@ the exact statement as written (the kernel form of the headline theorems is Part
     litPotential_le_length (ρ : Lit (Fin n) → ℕ) (T : Task (Fin n)) (hinit : ∀ l : Lit (Fin n),
     T.init.Sat l → ρ l = 0) (hstep : ∀ a ∈ T.acts, ρ a.eff ≤ ρ a.pre + 1) : ∀ (π : List (Action (Fin
     n))), T.Valid T.init π → ∀ l : Lit (Fin n), (run T.init π).Sat l → ρ l ≤ π.length
+```
+
+
+### `Strips11/M8RelocRefute.lean` (18 theorems)
+
+* `Strips11.M8.path6_datum`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    path6_datum : Path6.T.Solvable ∧ Path6.T.goal.card = 6 - 1 ∧ (∀ π : List (Action (Fin 6)),
+    Path6.T.Solves π → 39 ≤ relocCount π) ∧ (∀ π : List (Action (Fin 6)), Path6.T.Solves π → 36 <
+    relocCount π)
+```
+* *`Strips11.M8.not_relocConj`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocConj : ¬ RelocConj
+```
+* *`Strips11.M8.not_relocQuadConj`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocQuadConj : ¬ RelocQuadConj
+```
+* *`Strips11.M8.not_relocOneHole`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocOneHole : ¬ RelocOneHole
+```
+* *`Strips11.M8.not_relocOneHoleSharp`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocOneHoleSharp : ¬ RelocOneHoleSharp
+```
+* *`Strips11.M8.not_relocPartialConj`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocPartialConj : ¬ RelocPartialConj
+```
+* `Strips11.M8.relocOneHoleC_const_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    relocOneHoleC_const_ge (C : ℕ) (h : RelocOneHoleC C) : 13 ≤ 12 * C
+```
+* `Strips11.M8.not_relocOneHoleC_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocOneHoleC_one : ¬ RelocOneHoleC 1
+```
+* `Strips11.M8.holeBound_const_ge_13_12`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    holeBound_const_ge_13_12 (C : ℕ) (h : HoleBound C) : 13 ≤ 12 * C
+```
+* `Strips11.M8.relocBoundSharp_survives_path6`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    relocBoundSharp_survives_path6 : 39 ≤ 6 * (5 + 2)
+```
+* `Strips11.M8.not_reloc_quad_add`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_reloc_quad_add (c : ℕ) (hc : c ≤ 2) : ¬ (∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → HasReloc T
+    (n * n + c))
+```
+* `Strips11.M8.not_reloc_goal_add`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_reloc_goal_add (c : ℕ) (hc : c ≤ 1) : ¬ (∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → HasReloc T
+    (n * (T.goal.card + c)))
+```
+* `Strips11.M8.relocBoundSharp_gap_path6`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    relocBoundSharp_gap_path6 : 39 ≤ 6 * (5 + 2) ∧ ¬ (39 ≤ 6 * (5 + 1))
+```
+* `Strips11.M8.oneHole_hypothesis_unsatisfiable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    oneHole_hypothesis_unsatisfiable (h : RelocOneHole) : False
+```
+* `Strips11.M8.relocConj_hypothesis_unsatisfiable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    relocConj_hypothesis_unsatisfiable (h : RelocConj) : False
+```
+* `Strips11.M8.oneHoleSharp_hypothesis_unsatisfiable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    oneHoleSharp_hypothesis_unsatisfiable (h : RelocOneHoleSharp) : False
+```
+* `Strips11.M8.window_is_empty`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    window_is_empty (C : ℕ) (h : HoleBound C) : 1 < C ∨ 13 ≤ 12 * C
+```
+* `Strips11.M8.relocGoalSharp_allows_path6`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    relocGoalSharp_allows_path6 : 39 ≤ 6 * (5 + 2)
 ```
 
 
@@ -8347,4 +8493,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  980 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  998 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

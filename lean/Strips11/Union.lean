@@ -32,6 +32,7 @@ import Strips11.Hole8
 import Strips11.HoleBound
 import Strips11.LastStep
 import Strips11.LitPotential
+import Strips11.M8RelocRefute
 import Strips11.Main
 import Strips11.Marginal
 import Strips11.Negative

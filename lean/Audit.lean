@@ -476,6 +476,26 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.psi_run_le
 #print axioms Strips11.Witness.litPotential_le_length
 
+-- M8RelocRefute.lean
+#print axioms Strips11.M8.path6_datum
+#print axioms Strips11.M8.not_relocConj
+#print axioms Strips11.M8.not_relocQuadConj
+#print axioms Strips11.M8.not_relocOneHole
+#print axioms Strips11.M8.not_relocOneHoleSharp
+#print axioms Strips11.M8.not_relocPartialConj
+#print axioms Strips11.M8.relocOneHoleC_const_ge
+#print axioms Strips11.M8.not_relocOneHoleC_one
+#print axioms Strips11.M8.holeBound_const_ge_13_12
+#print axioms Strips11.M8.relocBoundSharp_survives_path6
+#print axioms Strips11.M8.not_reloc_quad_add
+#print axioms Strips11.M8.not_reloc_goal_add
+#print axioms Strips11.M8.relocBoundSharp_gap_path6
+#print axioms Strips11.M8.oneHole_hypothesis_unsatisfiable
+#print axioms Strips11.M8.relocConj_hypothesis_unsatisfiable
+#print axioms Strips11.M8.oneHoleSharp_hypothesis_unsatisfiable
+#print axioms Strips11.M8.window_is_empty
+#print axioms Strips11.M8.relocGoalSharp_allows_path6
+
 -- Main.lean
 #print axioms Strips11.Witness.trichotomy
 #print axioms Strips11.Witness.not_polyPlans_of_not_inNP
@@ -1283,6 +1303,13 @@ import Lean.Util.FoldConsts
 
 -- LitPotential.lean
 #check @Strips11.Witness.litPotential_le_length
+
+-- M8RelocRefute.lean
+#check @Strips11.M8.not_relocConj
+#check @Strips11.M8.not_relocQuadConj
+#check @Strips11.M8.not_relocOneHole
+#check @Strips11.M8.not_relocOneHoleSharp
+#check @Strips11.M8.not_relocPartialConj
 
 -- Marginal.lean
 #check @Strips11.Increment.minLen_le_of_GRpoly

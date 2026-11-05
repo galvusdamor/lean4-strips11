@@ -156,8 +156,12 @@ here; a reviewer short of memory should read `RefuteGoal.lean`.
 
 ## §3. Reductions: a sufficient condition gives NP membership
 
-Each row is a machine-checked implication from a local statement to (P1)/(NP membership);
-none of the hypotheses is known to hold, and each is a legitimate target.
+Each row is a machine-checked implication from a local statement to (P1)/(NP membership).
+**Some of the hypotheses are now refuted** -- the rows marked *refuted* below are vacuous and
+must not be cited as routes.  The live targets are the rows not so marked, in particular
+`Increment.GRne C`, `Witness.HoleBound C` (with `C >= 2`: `Path6.holeBound_const_ge_two`),
+`RelocCore.RelocGR C`, `Increment.GRpoly f`, `Bounds.RelocBoundSharp`
+(`reloc <= n(|G|+2)`, `RelocRefute.inNP_of_relocBoundSharp`) and `Rounds.QuadWrites 2`.
 
 | hypothesis | Lean theorem | consequence |
 |---|---|---|
@@ -167,11 +171,11 @@ none of the hypotheses is known to hold, and each is a legitimate target.
 | `Witness.PolyReloc` (P2) | `Strips11.Witness.inNP_of_polyReloc` | NP membership |
 | `Bounds` fixed-goal-size transfer | `Strips11.Bounds.inNP_of_goal_card_le` | NP membership |
 | `Increment.DichotomyOn Realises c1 c2` | `Strips11.Increment.dichotomy_product_bound_on` | linear product `kappa*sigma <= max c1 c2 * n` |
-| `Witness.RelocHoleSq` (relocations in the one-hole regime, quadratic) | `Strips11.Witness.inNP_of_relocHoleSq` | NP membership, and `HoleBound 1` (`holeBound_one_of_relocHoleSq`) |
+| `Witness.RelocHoleSq` (relocations in the one-hole regime, quadratic) | `Strips11.Witness.inNP_of_relocHoleSq` | NP membership, and `HoleBound 1` (`holeBound_one_of_relocHoleSq`) -- **refuted**: `Strips11.not_relocHoleSq` (`RefuteHole.lean`), since `Path6` needs 39 > 30 = n(n-1) relocations |
 | `Witness.RelocGoalBound` (relocations `<= n * goal.card`) | `Strips11.Witness.inNP_of_relocGoalBound` | NP membership -- **refuted**, see §2b |
-| `RelocCore.RelocOneHole` (one-hole relocation conjecture) | `Strips11.RelocCore.inNP_of_oneHole` | NP membership; it even gives `HoleBound 2` (`holeBound_two_of_oneHole`) |
+| `RelocCore.RelocOneHole` (one-hole relocation conjecture) | `Strips11.RelocCore.inNP_of_oneHole` | NP membership; it even gives `HoleBound 2` (`holeBound_two_of_oneHole`) -- **refuted**: `Strips11.M8.not_relocOneHole`, `not_relocOneHoleSharp`, `not_relocPartialConj`, `not_relocConj`, `not_relocQuadConj` (`M8RelocRefute.lean`), all from `Path6`'s 39 relocations |
 | `RelocCore.RelocGR C` (relocations per deleted goal literal) | `Strips11.RelocCore.inNP_of_relocGR` | NP membership |
-| no task has every goal literal trapped | `Strips11.RelocCore.inNP_of_no_allTrapped` | NP membership |
+| no task has every goal literal trapped | `Strips11.RelocCore.inNP_of_no_allTrapped` | NP membership -- **false on exact data**: both extremal families sit in the all-trapped region (HANDOFF addendum 61), so this is not a route |
 | `Increment.GRpoly f` with `f` polynomial | `Strips11.Increment.inNP_of_GRpoly` | NP membership |
 
 ## §4. Vacuous statements and their repairs (audit item A3)
