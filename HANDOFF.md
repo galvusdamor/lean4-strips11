@@ -9051,3 +9051,34 @@ needs exactly `n`.  Constants: `GR_C` needs `C ≥ 2` (machine-checked), measure
 * Dead end recorded: "between two consecutive writes of `v` some variable gets its last write" (which
   would give `L ≤ n(n+1)`) is FALSE on the engine, `n = 6..11`.  Exact datum:
   `minLen_engTotalTask` (`n = 6`, `0⁶ → 1⁶`, exactly 16).
+
+### §48 addendum 60: audit — the base is sound; the union is not; two of my claims were wrong (m9, accepted)
+
+* **Verified**: every landed Lean file and all 20 member modules are standard-axiom only, `sorryAx` 0.
+  `m1/Quad` gives a **non-vacuous quadratic lower bound**: `(n−2)(n−1) ≤ 2|π|` for *every* plan of a
+  solvable task, all `n` — the first machine-checked lower bound of the right order.
+  `polyPlans_iff_oneHole` and `polyPlans_iff_totalGoal` make the residual equivalent both to
+  `|G| = n−1` and to `|G| = n`.  `Engine4.minLen_T = 65` at `n = 9` matches an independent 0-1 BFS.
+* **Integration defects (mine to own)**: `check.sh` builds 13 of 22 files; the **union does not
+  elaborate** — `run_append_singleton`/`valid_append_singleton` are declared in *both*
+  `Negative.lean` and `Reloc.lean` (name clash; fix: one shared file), `m3/Patch.lean` needs
+  `import Strips11.Negative`, `m8/OneHole` redeclares `Phi.cons_of_solvable`, and `m13/eng13` does not
+  build (memory), leaving 21 declarations unverified and not citable.
+* **Correction of MY claim**: "with `|G| = n` the plan costs at most `n`" is **FALSE** — the engine
+  family with a total goal has `minLen = minReloc = 16, 38, 41, 65, 70, 96, 103, 131, 140` for
+  `n = 6..14` (0.70–0.80 `n²`), and `65 > n = 9`.  What was proved is only that at a total goal the
+  *deletion increment* is 1, not that plans are short; several of my summaries conflated the two.
+* Killed with exact data: per-token charging (2 root tokens for 65 steps; deepest chain `23 = 2.5n`
+  over 3 literals), per-goal-literal charging (`65 > 7·9`), and the block-deletion step used by
+  direction d5.  Survivor: **`reloc ≤ n·|G|`**, attained at 0.80.
+
+### §48 CLOSE of swarm 7 (smw3aaksd, 16 members) and of the session
+
+Three canonical shapes of the open question, all machine-checked equivalent: (i) `reloc ≤ poly(n)`
+(addendum 52), (ii) the directed diameter of a unary-STRIPS reachability set from `0^n` is polynomial
+(addendum 59), (iii) one-hole tasks have plans `≤ n²` (addendum 55), with the constant squeezed into
+`[0.797, 1]` (addendum 58).  Necessary condition for a counterexample: a literal-digraph cycle
+through a **copy action** (addendum 59).  Nothing in seven swarms produced a counterexample, and
+nothing produced a proof; the formal base is machine-checked (Theorem A, verifier, `PolyPlans ⇒ InNP`,
+the classes, the chains, the equivalences, the negative results), and the honest residue is one
+inequality that has resisted roughly 120 judged reports.
