@@ -1443,6 +1443,15 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.length_le_relocCount_add
 #print axioms Strips11.exists_solve_length_le
 
+-- RepairGood.lean
+#print axioms Strips11.Witness.good_init
+#print axioms Strips11.Witness.good_after
+#print axioms Strips11.Witness.exists_solve_of_repairGood
+#print axioms Strips11.Witness.minLen_le_of_repairGood
+#print axioms Strips11.Witness.polyPlans_of_repairGood
+#print axioms Strips11.Witness.inNP_of_repairGood
+#print axioms Strips11.Witness.repairBoundGood_of_repairBound
+
 -- Residual.lean
 #print axioms Strips11.Witness.solvable_of_exists_len
 #print axioms Strips11.Witness.exists_len_of_solvable
@@ -2181,6 +2190,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.sum_countP_writesB
 #check @Strips11.sum_countP_relocReadB
 #check @Strips11.length_le_relocCount_add
+
+-- RepairGood.lean
+#check @Strips11.Witness.exists_solve_of_repairGood
+#check @Strips11.Witness.minLen_le_of_repairGood
+#check @Strips11.Witness.polyPlans_of_repairGood
+#check @Strips11.Witness.inNP_of_repairGood
 
 -- Residual.lean
 #check @Strips11.Witness.minLen_le_of_GR

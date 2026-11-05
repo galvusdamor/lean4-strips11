@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 81 modules under `Strips11/`, 1492 theorems.
+* 82 modules under `Strips11/`, 1499 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -778,6 +778,13 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.sum_countP_writesB` <- `Strips11.writesB_eq`
 * `Strips11.sum_countP_relocReadB` <- `Strips11.isRelocB_eq`, `Strips11.relocReadB_eq`
 * `Strips11.length_le_relocCount_add` <- `Strips11.sum_countP_relocReadB`, `Strips11.sum_countP_writesB`, `Strips11.writes_le_reloc_read`
+
+**`RepairGood.lean`**
+
+* `Strips11.Witness.exists_solve_of_repairGood` <- `Strips11.Witness.phi_eq_zero_iff`, `Strips11.Witness.run_append`, `Strips11.Witness.valid_append`
+* `Strips11.Witness.minLen_le_of_repairGood` <- `Strips11.Witness.exists_solve_of_repairGood`, `Strips11.Witness.good_init`, `Strips11.Witness.minLen_le`
+* `Strips11.Witness.polyPlans_of_repairGood` <- `Strips11.Witness.cons_of_solvable`, `Strips11.Witness.goal_card_le_of_consistent`, `Strips11.Witness.minLen_le_of_repairGood`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.phi_le_goal_card`
+* `Strips11.Witness.inNP_of_repairGood` <- `Strips11.Witness.inNP_of_polyPlans`, `Strips11.Witness.polyPlans_of_repairGood`
 
 **`Residual.lean`**
 
@@ -11036,6 +11043,67 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/RepairGood.lean` (7 theorems)
+
+* `Strips11.Witness.good_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    good_init {T : Task (Fin n)} (h : T.Solvable) : Good T T.init
+```
+* `Strips11.Witness.good_after`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    good_after {T : Task (Fin n)} {s : State (Fin n)} (hs : Good T s) {σ : List (Action (Fin n))} (hσ :
+    T.Valid s σ) (hcoreach : CoReach T (run s σ)) : Good T (run s σ)
+```
+* *`Strips11.Witness.exists_solve_of_repairGood`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_solve_of_repairGood (T : Task (Fin n)) {M : ℕ} (hM : RepairBoundGood T M) : ∀ (k : ℕ) (s :
+    State (Fin n)), Good T s → phi T s ≤ k → ∃ π : List (Action (Fin n)), T.Valid s π ∧ (∀ l ∈ T.goal,
+    (run s π).Sat l) ∧ π.length ≤ phi T s * M
+```
+* *`Strips11.Witness.minLen_le_of_repairGood`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_of_repairGood (T : Task (Fin n)) {M : ℕ} (h : T.Solvable) (hM : RepairBoundGood T M) :
+    minLen T ≤ phi T T.init * M
+```
+* *`Strips11.Witness.polyPlans_of_repairGood`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_repairGood (C : ℕ) (h : ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → ∃ M : ℕ, M ≤ C * n ∧
+    RepairBoundGood T M) : PolyPlans
+```
+* *`Strips11.Witness.inNP_of_repairGood`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    inNP_of_repairGood (C : ℕ) (h : ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → ∃ M : ℕ, M ≤ C * n ∧
+    RepairBoundGood T M) : InNP (fun n => {T : Task (Fin n) | T.Solvable})
+```
+* `Strips11.Witness.repairBoundGood_of_repairBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    repairBoundGood_of_repairBound (T : Task (Fin n)) {M : ℕ} (hM : RepairBound T M) (hgood : ∀ s, Reach
+    T s → 0 < phi T s → ∀ σ, T.Valid s σ → phi T (run s σ) < phi T s → CoReach T (run s σ)) :
+    RepairBoundGood T M
+```
+
+
 ### `Strips11/Residual.lean` (12 theorems)
 
 * `Strips11.Witness.solvable_of_exists_len`
@@ -12626,4 +12694,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1492 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1499 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

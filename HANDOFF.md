@@ -10977,3 +10977,39 @@ with `x0 = 1` added to the goal) is a statement about **two different tasks**, b
 literal changes `goalCfg`.  It must not be conflated with addendum 98's withdrawn claim about a fixed
 task and a free end configuration (`IsGoal` forbids that).  It is also consistent with the parity
 theorem of addendum 111: adding `x0 = 1` makes `|D| = 4`, so the new task's shortest length must be even.
+
+### §48 addendum 120: the tree's `RepairBound` route is dead on every record; the REPAIRED (co-reachable) form is a new target with a measured constant
+
+m8 of swarm `smw3zfbu4` (d10), judged; machine-checked in `lean/Strips11/RepairGood.lean`.
+
+**The negative, much stronger than the tree's.**  The tree refuted `RepairBound` (from EVERY reachable
+state with `Phi > 0`, a plan of length `<= M` strictly lowering `Phi`) with one 3-variable witness `T3`.
+It is now shown false **for every `M` on every record and on the whole engine family**, with explicit
+*trapless* reachable states and a closed-set certificate for each:
+
+    Path6 | 0      Path7 | 2      Path8 | 0      Cert8b | 2      Record52 | 3
+    engine | EXACTLY 2 at every n = 6..17
+
+(engine `n = 6`: `s = 45`, `Phi = 2`, `|reach(s)| = 8` and `s = 51`, `Phi = 2`, `|reach(s)| = 2`).  So
+`Phi.lean`'s bridge never applies to the only family that scales -- and "exactly 2 traps at every
+size" on the engine is a precise structural datum, not merely a counterexample.
+
+**The repair.**  `Good T s := Reach T s ∧ CoReach T s` -- the states lying on *some solving plan* -- and
+`RepairBoundGood T M`: from every **Good** state with `Phi > 0`, a plan of length `<= M` that strictly
+lowers `Phi` **and lands on a Good state**.  Machine-checked:
+
+    minLen_le_of_repairGood :  RepairBoundGood T M -> minLen T <= Phi T T.init * M
+    polyPlans_of_repairGood :  (for every solvable T there is M <= C n with RepairBoundGood T M)
+                                 -> PolyPlans        (with p m = C m * m)
+    inNP_of_repairGood      :  the same gives InNP.
+
+**So a LINEAR bound on the good-repair constant suffices for the small-solution hypothesis.**  And the
+constant is *measured*: `M_good = 31, 35, 31, 43, 47` (= 5.17n, 5.00n, 3.88n, 5.38n, 5.88n) on
+`Path6/Path7/Path8/Cert8b/Record52`, and `M_good = 2n + 9` on the engine for `n = 7..17`.  **The engine
+is not the worst for this constant** -- `Record52` is -- which is why it looks like a real constant and
+not a family artefact.  `Phi0 * M_good >= minLen` holds everywhere (a consistency check, not evidence).
+
+**Why this matters for the missing lemma.**  It is the first equivalent form whose hypothesis is
+(a) satisfiable on every instance in the tree, (b) local (a statement about one state and one short
+plan), and (c) *quantitatively measured* on the records.  The natural conjecture is
+`M_good <= C n` for a small `C` (6 would do), giving `minLen <= C n^2` and hence `PolyPlans`.
