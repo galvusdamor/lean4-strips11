@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 62 modules under `Strips11/`, 1195 theorems.
+* 65 modules under `Strips11/`, 1246 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -203,6 +203,18 @@ kernel by `#deps` in Part 4 of `Audit.lean`.  Read "A <- B, C" as "the proof of 
 and C directly", i.e. A is a corollary of B and C one step down.
 
 
+**`Abelian.lean`**
+
+* `Strips11.L6.not_commuting` <- (nothing of this development)
+* `Strips11.L6.firing_can_disable` <- (nothing of this development)
+* `Strips11.L6.length_not_determined` <- `Strips11.L6.gapTask_long`, `Strips11.L6.gapTask_short`
+* `Strips11.L6.dead_state_not_unique` <- `Strips11.L6.deadTask_left`, `Strips11.L6.deadTask_right`
+* `Strips11.L6.odometer_fails` <- `Strips11.L6.odTask_left`, `Strips11.L6.odTask_right`
+* `Strips11.L6.goal_subset_effs` <- `Strips11.L6.sat_step_iff`
+* `Strips11.L6.path6_relaxation_gap` <- `Strips11.Path6.T_minLen`
+* `Strips11.L6.sum_flips` <- (nothing of this development)
+* `Strips11.L6.odometer_fails_total` <- `Strips11.L6.odT_A`, `Strips11.L6.odT_B`
+
 **`AcycBridge.lean`**
 
 * `Strips11.M8Acyc.exists_rank_of_causalOrder` <- (nothing of this development)
@@ -292,6 +304,16 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.verifyFrom_cost` <- `Strips11.Witness.goal_card_le`
 * `Strips11.Witness.verify_cost` <- `Strips11.Witness.verifyFrom_cost`
 * `Strips11.Witness.inNP_of_polyPlans` <- `Strips11.Witness.verify_cost`, `Strips11.Witness.verify_spec`, `Strips11.Witness.IsPoly.mul_linear`
+
+**`CountA3.lean`**
+
+* `Strips11.A3Count.nsplit_add_labels_le_pairsAll` <- `Strips11.A3Count.labels_lfinal_card_ge`, `Strips11.A3Count.pairs_lfinal_subset_pairsAll`
+* `Strips11.A3Count.length_add_labels_le_pairsAll_add_moves` <- `Strips11.A3Count.nsplit_add_labels_le_pairsAll`, `Strips11.A3Count.nsplit_le_length`
+* `Strips11.A3Count.step_determined` <- `Strips11.A3Count.holds_of_pre`, `Strips11.A3Count.nxt_inj`, `Strips11.M4Laps.LConf.nxtMove_apply`, `Strips11.M4Laps.LConf.nxtSplit_apply`
+* `Strips11.A3Count.lfinal_determines_start` <- `Strips11.A3Count.nxt_inj`
+* `Strips11.A3Count.polyPlans_of_excess_poly` <- `Strips11.solves_of_tgRun`, `Strips11.M4Laps.pairsAll_card_le`, `Strips11.M4Laps.runOk_toRun`, `Strips11.Witness.IsPoly.add`
+* `Strips11.A3Count.polyPlans_of_polyExc'` <- `Strips11.A3Count.polyPlans_of_excess_poly`
+* `Strips11.A3Count.polyPlans_of_poly_moves` <- `Strips11.A3Count.nsplit_add_labels_le_pairsAll`, `Strips11.A3Count.nsplit_le_length`, `Strips11.A3Count.polyPlans_of_excess_poly`
 
 **`DetEffect.lean`**
 
@@ -597,6 +619,11 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.polyPlans_of_holeBoundExists` <- `Strips11.Witness.polyPlans_of_holeBound`
 * `Strips11.Witness.inNP_of_holeBoundExists` <- `Strips11.Witness.inNP_of_polyPlans`, `Strips11.Witness.polyPlans_of_holeBoundExists`
 
+**`RegUnique.lean`**
+
+* `Strips11.M15.run_unique` <- `Strips11.A3Count.step_determined`, `Strips11.M15.lfinal_append`, `Strips11.M15.runOk_append`, `Strips11.M15.runOk_singleton`
+* `Strips11.M15.no_decomposition_space` <- `Strips11.M15.run_unique`
+
 **`Reloc.lean`**
 
 * `Strips11.no_irrelevant_block` <- `Strips11.agreeOff_self_step`, `Strips11.agreeOff_symm`, `Strips11.prefix_run`, `Strips11.relocCount_erase_two`, `Strips11.run_agreeOff`, `Strips11.run_append`, `Strips11.run_append_assoc`, `Strips11.run_apply_of_no_write`, `Strips11.valid_append`, `Strips11.valid_congr`, `Strips11.valid_cons`, `Strips11.Bool.eq_of_ne_of_ne`, `Strips11.State.set_other`, `Strips11.State.set_same`
@@ -722,6 +749,164 @@ Starred entries are the headline theorems of §6 (docstring opening with a bold
 sentence).  The statement is the source text of the declaration after its name, i.e.
 the exact statement as written (the kernel form of the headline theorems is Part 2 of
 `Audit.lean`).
+
+
+### `Strips11/Abelian.lean` (20 theorems)
+
+* *`Strips11.L6.not_commuting`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_commuting : ∃ (s : State (Fin 2)) (a b : Action (Fin 2)), s.Sat a.pre ∧ s.Sat b.pre ∧ step (step
+    s a) b ≠ step (step s b) a
+```
+* `Strips11.L6.not_commuting_witness`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_commuting_witness : step (step s00 fA) fB = s00 ∧ step (step s00 fB) fA = fun v => if v = (1 :
+    Fin 2) then true else false
+```
+* *`Strips11.L6.firing_can_disable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    firing_can_disable : ∃ (T : Task (Fin 2)) (s : State (Fin 2)) (π : List (Action (Fin 2))) (a :
+    Action (Fin 2)), a ∈ T.acts ∧ s.Sat a.pre ∧ T.Valid s π ∧ ¬ (run s π).Sat a.pre
+```
+* `Strips11.L6.gapTask_short`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    gapTask_short : gapTask.Solves [fC]
+```
+* `Strips11.L6.gapTask_long`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    gapTask_long : gapTask.Solves [fA, fD]
+```
+* *`Strips11.L6.length_not_determined`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_not_determined : ∃ (T : Task (Fin 2)) (π₁ π₂ : List (Action (Fin 2))), T.Solves π₁ ∧ T.Solves
+    π₂ ∧ π₁.length < π₂.length ∧ run T.init π₁ ≠ run T.init π₂
+```
+* `Strips11.L6.deadTask_left`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    deadTask_left : deadTask.Valid s00 [fC] ∧ run s00 [fC] = s10 ∧ Dead deadTask s10
+```
+* `Strips11.L6.deadTask_right`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    deadTask_right : deadTask.Valid s00 [fA, fD] ∧ run s00 [fA, fD] = s11 ∧ Dead deadTask s11
+```
+* *`Strips11.L6.dead_state_not_unique`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    dead_state_not_unique : ∃ (T : Task (Fin 2)) (t₁ t₂ : State (Fin 2)) (π₁ π₂ : List (Action (Fin
+    2))), T.Valid T.init π₁ ∧ run T.init π₁ = t₁ ∧ Dead T t₁ ∧ T.Valid T.init π₂ ∧ run T.init π₂ = t₂ ∧
+    Dead T t₂ ∧ t₁ ≠ t₂ ∧ π₁.length < π₂.length
+```
+* `Strips11.L6.odTask_left`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    odTask_left : odTask.Solves [g1, g3]
+```
+* `Strips11.L6.odTask_right`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    odTask_right : odTask.Solves [g2, g4]
+```
+* *`Strips11.L6.odometer_fails`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    odometer_fails : ∃ (T : Task (Fin 3)) (π₁ π₂ : List (Action (Fin 3))), T.Solves π₁ ∧ T.Solves π₂ ∧
+    π₁.length = π₂.length ∧ flips π₁ 1 ≠ flips π₂ 1 ∧ flips π₁ 2 ≠ flips π₂ 2
+```
+* `Strips11.L6.sat_step_iff`
+  * axioms: propext
+  * statement:
+
+```
+    sat_step_iff (s : State (Fin n)) (a : Action (Fin n)) (l : Lit (Fin n)) : (step s a).Sat l ↔ (a.eff
+    = l ∨ (a.eff.var ≠ l.var ∧ s.Sat l))
+```
+* *`Strips11.L6.goal_subset_effs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    goal_subset_effs (T : Task (Fin n)) (π : List (Action (Fin n))) : ∀ s : State (Fin n), T.goal.filter
+    (fun l => ¬ s.Sat l) ⊆ (T.goal.filter (fun l => ¬ (run s π).Sat l)) ∪ (π.map Action.eff).toFinset
+```
+* `Strips11.L6.card_unsat_le_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_unsat_le_length {T : Task (Fin n)} {π : List (Action (Fin n))} (h : T.Solves π) :
+    (T.goal.filter (fun l => ¬ T.init.Sat l)).card ≤ π.length
+```
+* *`Strips11.L6.path6_relaxation_gap`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    path6_relaxation_gap : (Path6.T.goal.filter (fun l => ¬ Path6.T.init.Sat l)).card = 3 ∧
+    Witness.minLen Path6.T = 39 ∧ 13 * (Path6.T.goal.filter (fun l => ¬ Path6.T.init.Sat l)).card ≤
+    Witness.minLen Path6.T
+```
+* *`Strips11.L6.sum_flips`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sum_flips {n : ℕ} (π : List (Action (Fin n))) : ∑ v : Fin n, flips π v = π.length
+```
+* `Strips11.L6.odT_A`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    odT_A : odT.Solves [hP, hQ, hR]
+```
+* `Strips11.L6.odT_B`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    odT_B : odT.Solves [hS, hT, hU]
+```
+* *`Strips11.L6.odometer_fails_total`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    odometer_fails_total : ∃ (T : Task (Fin 4)) (π₁ π₂ : List (Action (Fin 4))), T.Solves π₁ ∧ T.Solves
+    π₂ ∧ π₁.length = π₂.length ∧ run T.init π₁ = run T.init π₂ ∧ flips π₁ 3 ≠ flips π₂ 3 ∧ flips π₁ 2 ≠
+    flips π₂ 2
+```
 
 
 ### `Strips11/AcycBridge.lean` (3 theorems)
@@ -2250,6 +2435,175 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ```
     inNP_of_polyPlans (h : PolyPlans) : InNP (fun n => {T : Task (Fin n) | T.Solvable})
+```
+
+
+### `Strips11/CountA3.lean` (21 theorems)
+
+* `Strips11.A3Count.fresh_gt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    fresh_gt [Fintype V] (L : LConf V) {t : ℕ} (ht : t ∈ LConf.labels L) : t < LConf.fresh L
+```
+* `Strips11.A3Count.fresh_not_mem_labels`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    fresh_not_mem_labels [Fintype V] (L : LConf V) : LConf.fresh L ∉ LConf.labels L
+```
+* `Strips11.A3Count.nsplit_nil`
+  * axioms: none
+  * statement:
+
+```
+    nsplit_nil : nsplit ([] : Script V) = 0
+```
+* `Strips11.A3Count.nsplit_cons_true`
+  * axioms: propext
+  * statement:
+
+```
+    nsplit_cons_true (a : Action V) (rest : Script V) : nsplit ((a, true) :: rest) = 1 + nsplit rest
+```
+* `Strips11.A3Count.nsplit_cons_false`
+  * axioms: propext
+  * statement:
+
+```
+    nsplit_cons_false (a : Action V) (rest : Script V) : nsplit ((a, false) :: rest) = nsplit rest
+```
+* `Strips11.A3Count.nsplit_le_length`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    nsplit_le_length (s : Script V) : nsplit s ≤ s.length
+```
+* `Strips11.A3Count.labels_lfinal_card_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    labels_lfinal_card_ge [Fintype V] (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) :
+    (LConf.labels L).card + nsplit s ≤ (LConf.labels (lfinal L s)).card
+```
+* `Strips11.A3Count.pairs_lfinal_subset_pairsAll`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_lfinal_subset_pairsAll [Fintype V] (L : LConf V) (s : Script V) : LConf.pairs (lfinal L s) ⊆
+    pairsAll L s
+```
+* *`Strips11.A3Count.nsplit_add_labels_le_pairsAll`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nsplit_add_labels_le_pairsAll [Fintype V] (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L
+    s) : nsplit s + (LConf.labels L).card ≤ (pairsAll L s).card
+```
+* *`Strips11.A3Count.length_add_labels_le_pairsAll_add_moves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_add_labels_le_pairsAll_add_moves [Fintype V] (T : Task V) (L : LConf V) (s : Script V) (h :
+    RunOk T L s) : s.length + (LConf.labels L).card ≤ (pairsAll L s).card + (s.length - nsplit s)
+```
+* `Strips11.A3Count.length_le_pairsAll_of_nsplit`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_le_pairsAll_of_nsplit [Fintype V] (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s)
+    (hs : nsplit s = s.length) : s.length ≤ (pairsAll L s).card
+```
+* `Strips11.A3Count.holds_of_pre`
+  * axioms: propext
+  * statement:
+
+```
+    holds_of_pre {L : LConf V} {a : Action V} (h : L.holds a.pre) : ∃ t : ℕ, L a.pre.var = some
+    (a.pre.val, t)
+```
+* `Strips11.A3Count.nxtMove_inj`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtMove_inj [Fintype V] {L L' : LConf V} {a : Action V} (h1 : L.holds a.pre) (h2 : L'.holds a.pre)
+    (hf : a.pre.var = a.eff.var ∨ L.val a.eff.var = none) (hf' : a.pre.var = a.eff.var ∨ L'.val
+    a.eff.var = none) (heq : LConf.nxtMove L a = LConf.nxtMove L' a) : L = L'
+```
+* `Strips11.A3Count.nxtSplit_inj`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtSplit_inj [Fintype V] {L L' : LConf V} {a : Action V} (h1 : L.holds a.pre) (h2 : L'.holds a.pre)
+    (hf : L.val a.eff.var = none) (hf' : L'.val a.eff.var = none) (heq : LConf.nxtSplit L a =
+    LConf.nxtSplit L' a) : L = L'
+```
+* `Strips11.A3Count.nxt_inj`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt_inj [Fintype V] {T : Task V} {L L' : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a sp)
+    (h' : StepOk T L' a sp) (heq : LConf.nxt L a sp = LConf.nxt L' a sp) : L = L'
+```
+* *`Strips11.A3Count.step_determined`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    step_determined [Fintype V] {T : Task V} {L L' : LConf V} {a : Action V} {sp sp' : Bool} (h : StepOk
+    T L a sp) (h' : StepOk T L' a sp') (heq : LConf.nxt L a sp = LConf.nxt L' a sp') : sp = sp' ∧ L = L'
+```
+* *`Strips11.A3Count.lfinal_determines_start`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lfinal_determines_start [Fintype V] (T : Task V) : ∀ (s : Script V) (L L' : LConf V), RunOk T L s →
+    RunOk T L' s → lfinal L s = lfinal L' s → L = L'
+```
+* `Strips11.A3Count.pairsAll_unique`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_unique [Fintype V] (T : Task V) (s : Script V) (L L' : LConf V) (h : RunOk T L s) (h' :
+    RunOk T L' s) (heq : lfinal L s = lfinal L' s) : pairsAll L s = pairsAll L' s
+```
+* *`Strips11.A3Count.polyPlans_of_excess_poly`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_excess_poly (q : ℕ → ℕ) (hq : Witness.IsPoly q) (h : ∀ (n : ℕ) (T : Task (Fin n)),
+    T.Solvable → ∃ (s : Script (Fin n)) (L : LConf (Fin n)), RunOk T L s ∧ L.val.agrees T.init ∧ IsGoal
+    T (lfinal L s).val ∧ s.length ≤ (pairsAll L s).card + q n) : Witness.PolyPlans
+```
+* *`Strips11.A3Count.polyPlans_of_polyExc'`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_polyExc' (C : ℕ) (h : M4Laps.PolyExc C) : Witness.PolyPlans
+```
+* *`Strips11.A3Count.polyPlans_of_poly_moves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_poly_moves (q : ℕ → ℕ) (hq : Witness.IsPoly q) (h : ∀ (n : ℕ) (T : Task (Fin n)),
+    T.Solvable → ∃ (s : Script (Fin n)) (L : LConf (Fin n)), RunOk T L s ∧ L.val.agrees T.init ∧ IsGoal
+    T (lfinal L s).val ∧ s.length - nsplit s ≤ q n) : Witness.PolyPlans
 ```
 
 
@@ -7822,6 +8176,89 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/RegUnique.lean` (10 theorems)
+
+* `Strips11.M15.lfinal_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lfinal_append (L : LConf V) (p q : Script V) : lfinal L (p ++ q) = lfinal (lfinal L p) q
+```
+* `Strips11.M15.runOk_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    runOk_append (T : Task V) (L : LConf V) (p q : Script V) : RunOk T L (p ++ q) ↔ RunOk T L p ∧ RunOk
+    T (lfinal L p) q
+```
+* `Strips11.M15.runOk_singleton`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    runOk_singleton (T : Task V) (L : LConf V) (a : Action V) (sp : Bool) : RunOk T L [(a, sp)] ↔ StepOk
+    T L a sp
+```
+* `Strips11.M15.nSplit_nil`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nSplit_nil : nSplit ([] : Script V) = 0
+```
+* `Strips11.M15.nSplit_cons_true`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nSplit_cons_true (a : Action V) (rest : Script V) : nSplit ((a, true) :: rest) = 1 + nSplit rest
+```
+* `Strips11.M15.nSplit_cons_false`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nSplit_cons_false (a : Action V) (rest : Script V) : nSplit ((a, false) :: rest) = nSplit rest
+```
+* *`Strips11.M15.run_unique`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    run_unique (T : Task V) : ∀ (s s' : Script V) (L L' : LConf V), s.map Prod.fst = s'.map Prod.fst →
+    RunOk T L s → RunOk T L' s' → lfinal L s = lfinal L' s' → s = s' ∧ L = L'
+```
+* *`Strips11.M15.no_decomposition_space`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    no_decomposition_space (T : Task V) (s s' : Script V) (L L' : LConf V) (hmap : s.map Prod.fst =
+    s'.map Prod.fst) (hok : RunOk T L s) (hok' : RunOk T L' s') (hend : lfinal L s = lfinal L' s') :
+    nSplit s = nSplit s' ∧ s.length = s'.length ∧ (pairsAll L s).card = (pairsAll L' s').card
+```
+* `Strips11.M15.excess_determined`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_determined (T : Task V) (s s' : Script V) (L L' : LConf V) (hmap : s.map Prod.fst = s'.map
+    Prod.fst) (hok : RunOk T L s) (hok' : RunOk T L' s') (hend : lfinal L s = lfinal L' s') : s.length -
+    (pairsAll L s).card = s'.length - (pairsAll L' s').card
+```
+* `Strips11.M15.two_runs_same_start`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    two_runs_same_start : ∃ (L : LConf (Fin 2)) (a : Action (Fin 2)), LConf.nxt L a false ≠ LConf.nxt L
+    a true ∧ RunOk (⟨fun _ => false, ∅, {a}⟩ : Task (Fin 2)) L [(a, false)] ∧ RunOk (⟨fun _ => false, ∅,
+    {a}⟩ : Task (Fin 2)) L [(a, true)]
+```
+
+
 ### `Strips11/Reloc.lean` (37 theorems)
 
 * `Strips11.valid_cons`
@@ -10075,4 +10512,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1195 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1246 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
