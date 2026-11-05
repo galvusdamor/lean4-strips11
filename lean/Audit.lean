@@ -1536,6 +1536,27 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.Sens.exists_erase_minLen_le_succ_of_total
 #print axioms Strips11.Witness.Sens.exists_restrictTask_le_succ_of_total
 
+-- SignedDep.lean
+#print axioms Strips11.M4.exists_wrong_of_negCycle
+#print axioms Strips11.M4.unsolvable_of_negCycle
+#print axioms Strips11.M4.allWrong_of_posCycle
+#print axioms Strips11.M4.unsolvable_of_posCycle
+#print axioms Strips11.M4.no_fixedFree_fin1
+#print axioms Strips11.M4.swap2_ne
+#print axioms Strips11.M4.T2_negProd
+#print axioms Strips11.M4.T2_init_eq
+#print axioms Strips11.M4.T2_goal
+#print axioms Strips11.M4.T2_unsolvable
+#print axioms Strips11.M4.T2_posDigraph_empty
+#print axioms Strips11.M4.posAcyclic_not_sufficient
+#print axioms Strips11.M4.T2_dimension_minimal
+#print axioms Strips11.M4.T2p_posProd
+#print axioms Strips11.M4.T2p_init_eq
+#print axioms Strips11.M4.T2p_goal
+#print axioms Strips11.M4.T2p_unsolvable
+#print axioms Strips11.M4.Tmix_run
+#print axioms Strips11.M4.Tmix_solvable
+
 -- SingleGoal.lean
 #print axioms Strips11.Witness.reachSet_zero_eq_image
 #print axioms Strips11.Witness.reachSet_zero_card
@@ -1549,6 +1570,23 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.chainTask3_solves
 #print axioms Strips11.Witness.chainTask2_minLen
 #print axioms Strips11.Witness.chainTask3_minLen
+
+-- SingleSCC6.lean
+#print axioms Strips11.SingleSCC6.encv_lt
+#print axioms Strips11.SingleSCC6.rho_init
+#print axioms Strips11.SingleSCC6.rho_goal
+#print axioms Strips11.SingleSCC6.rho_step
+#print axioms Strips11.SingleSCC6.length_lower_aux
+#print axioms Strips11.SingleSCC6.plan_solves
+#print axioms Strips11.SingleSCC6.plan_len
+#print axioms Strips11.SingleSCC6.T_solvable
+#print axioms Strips11.SingleSCC6.T_minLen_le
+#print axioms Strips11.SingleSCC6.T_minLen_ge
+#print axioms Strips11.SingleSCC6.T_minLen
+#print axioms Strips11.SingleSCC6.T_goal_card
+#print axioms Strips11.SingleSCC6.T_litSC
+#print axioms Strips11.SingleSCC6.not_singleSCC_35
+#print axioms Strips11.SingleSCC6.single_scc_gap
 
 -- Sum2.lean
 #print axioms Strips11.SumTask.minLen_spec
@@ -2259,6 +2297,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.Sens.exists_erase_minLen_le_succ_of_total
 #check @Strips11.Witness.Sens.exists_restrictTask_le_succ_of_total
 
+-- SignedDep.lean
+#check @Strips11.M4.exists_wrong_of_negCycle
+#check @Strips11.M4.allWrong_of_posCycle
+#check @Strips11.M4.T2_unsolvable
+#check @Strips11.M4.posAcyclic_not_sufficient
+#check @Strips11.M4.T2p_unsolvable
+
 -- SingleGoal.lean
 #check @Strips11.Witness.reachSet_zero_card
 #check @Strips11.Witness.reachSet_stabilises_card
@@ -2266,6 +2311,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.minLen_le_card_of_goal_card_le_one
 #check @Strips11.Witness.chainTask2_minLen
 #check @Strips11.Witness.chainTask3_minLen
+
+-- SingleSCC6.lean
+#check @Strips11.SingleSCC6.T_minLen
+#check @Strips11.SingleSCC6.not_singleSCC_35
+#check @Strips11.SingleSCC6.single_scc_gap
 
 -- Sum2.lean
 #check @Strips11.SumTask.minLen_sum

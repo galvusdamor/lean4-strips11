@@ -11195,8 +11195,9 @@ digraph that is a **single SCC on all `2n` literals** (checked for `n <= 50`), s
 
     minLen P_n  =  n^2/2 + 2.5 n - 3  (n even)  /  n^2/2 + 2.5 n - 7  (n odd)
 
-(BFS `n = 6..16`; `Pn7b.lean` machine-checks `minLen P_7 = 35` from scratch, `T_reloc_lower` included,
-standard axioms).  So `c* = omega(log n)` is not a source of super-quadratic length: the hardest-looking
+(BFS `n = 6..16`).  `P_7 = 35` was ALREADY certified in the tree (`Strips11/Pn7.lean`,
+`P7_minLen : minLen P7 = 35`, with the same `rho` table and a 35-step plan) -- m3's `Pn7b.lean` is a
+re-derivation, not a new certificate; the new content is the LAW `n^2/2 + 2.5n - O(1)` and the anatomy.  So `c* = omega(log n)` is not a source of super-quadratic length: the hardest-looking
 structural case is *quadratic*, at exactly the same leading constant as everything else.
 
 **m1's negative: "assume one SCC" is not a reduction.**  Merging the records' SCCs into one SCC (adding a

@@ -85,7 +85,9 @@ import Strips11.Rounds
 import Strips11.SegBound
 import Strips11.SelfReturn
 import Strips11.Sens
+import Strips11.SignedDep
 import Strips11.SingleGoal
+import Strips11.SingleSCC6
 import Strips11.Sum2
 import Strips11.TG
 import Strips11.TargetForm
