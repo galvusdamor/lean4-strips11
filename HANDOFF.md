@@ -11426,3 +11426,17 @@ TOTAL, and any per-variable route needs `C >= 3` (from the data, plausibly `C >=
 
 This **prunes the target list**; it does not touch the missing lemma.  Recorded as such: `QuadWrites` is a
 sufficient condition, and its failure at `C = 2` removes a live route rather than advancing the bound.
+
+**Addendum to the same report (extra data worth keeping).**
+
+* `T_minmax_writes`: the exact min-max write count of `Record52.T` is **19 = 4·8 - 13**, attained by its
+  certified 52-step plan -- a second instance (after the engine) whose per-variable forced writes are
+  `~4n`, machine-checked through a 256-entry per-variable write potential and three `decide` checks.
+* The live target is therefore `QuadWrites 3`, predicted to fail at `n = 14` (`4n-13 = 43 > 42`), which
+  needs a `2^14`-state table; the `n = 9` engine table peaked at 13.6 GB and was OOM-killed, so the
+  engine's `23 > 18` is an exact computation only, not kernel-checked.  Recorded as a resource limit.
+* **Census** (`forcedW.py`): `max_v W_v <= 11` on `Path6/Path7/Path8`, `Cert8b`, `Excess8`, `Pn7`,
+  `Grne2.E7`; `19` on `Record52`, `23` on `EngCert9`.  Per-variable write **concentration** happens only
+  where the literal-digraph class is bounded (`c* = 5`, the engine); the single-class long-path records are
+  **spread** (`W/n <= 1.67`).  That is a nice complement to addendum 124: bounded class -> concentrated
+  per-variable cost, unbounded class -> spread, and in both cases the TOTAL obeys `n^2/2 + 5.5n`.
