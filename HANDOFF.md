@@ -9678,3 +9678,21 @@ an induced path of length >= 2 in a cube has a private literal (0 among the long
 Q_3..Q_7), so a path-doubling construction cannot control its turning points with unary
 preconditions.  Datum: intended 9 vs actual 5 at m = 3.  The scarce resource is the 2n literals, not
 the 4n² actions.
+
+### §48 addendum 82: (L) on the two new records — the ratio reaches 4.00, so C must be at least 5
+
+Lap profile of the two certified records (same exact method as addendum 75):
+
+| instance | n | L | reachable | first `sum_v D_v` | laps | laps/n | (L-first)/n |
+|---|---|---|---|---|---|---|---|
+| `Path7` | 7 | 49 | 88/128 | 23 | **28** | **4.00** | 3.71 |
+| `Path8` | 8 | 52 | 256/256 | 41 | 12 | 1.50 | 1.38 |
+
+`Path7` sets a new maximum for the lap ratio: `laps = 28 = 4n` exactly, above the previous worst of
+3.33 (ladder n = 6) and second only to the checkpoint's engine datum at n = 15 (65/15 = 4.33).  So a
+statement of the form **(L) `laps <= C n`** needs `C >= 5`; `C = 6` covers every datum on record.
+
+Note also that `Path8`, the densest record (all 256 states reachable), has the SMALLEST lap ratio
+(1.50) of any long instance — the dense reachable set makes first entries cheap, which is consistent
+with the pattern that the lap ratio is largest where the reachable set is restrained (`Path7`: 88 of
+128).
