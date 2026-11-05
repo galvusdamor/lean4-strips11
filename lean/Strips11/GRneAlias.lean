@@ -10,8 +10,8 @@ and `Increment.GRpoly (fun n => C * n)` (`Strips11/Marginal.lean`) is the same s
 with the linear bound abstracted to an arbitrary function `f`.  They are not merely
 equivalent: the statements are *definitionally equal*, so this file discharges the audit's
 A3 obligation (`Witness.GR` -> its repair) without a new proof, and pins the names together
-so that later work cannot drift.  `GRne_of_GRpoly` records that the polynomial version is
-weaker (it is the version to prove).
+so that later work cannot drift.  `grne_of_grpoly_of_le` records that the polynomial version
+`Increment.GRpoly` is the weaker statement (it is the version to prove).
 -/
 import Strips11.Hamming
 import Strips11.HoleBound

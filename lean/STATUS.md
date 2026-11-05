@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 49 files, 976 theorems.
+* 50 modules under `Strips11/`, 976 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -182,10 +182,14 @@ that motivated this check are fixed in the tree and are checked by `check.sh`:
   now primed (`run_append_singleton'`, `valid_append_singleton'`), and
   `Strips11/Union.lean` would catch a recurrence.
 
-`Strips11/Bellman.lean`, `Strips11/Bounds.lean`, `Strips11/Cert.lean`,
-`Strips11/Negative.lean`, `Strips11/Peel.lean` are the memory-hungry files (their
-`.olean` files are 0.6-1.9 MB); all of them build in the 15 GB of the reference VM, one
-file at a time.
+**Memory.**  A `lean` process on this development holds 2-3 GB of Mathlib before it
+elaborates anything, and the machine is shared, so a build can be killed for memory under
+load -- that is what the audit meant by "files that fail for memory".  `check.sh` therefore
+retries a file up to three times with a pause, and reports a failure only after three
+attempts; `Strips11/Hole6.lean` and `Strips11/Negative.lean` are the two heaviest (a
+`decide` proof over all 256 states of the `T8` action set, and 59 theorems of token-game
+combinatorics).  `Strips11/RefuteGoal.lean` proves the same relocation refutation as
+`Hole6.lean` from a cheap encoding bound and elaborates in seconds.
 
 ## §6. Corollary graph
 
