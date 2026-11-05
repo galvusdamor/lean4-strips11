@@ -1,0 +1,61 @@
+# STRIPS-1-1: where the question stands (2026-11-05)
+
+**The question.** STRIPS-1-1: `n` Boolean variables, every action has exactly one precondition
+literal and one effect literal, both signs free. Is plan existence in NP? Equivalently (all
+machine-checked): does every solvable `n`-variable task have a plan of polynomial length
+(`PolyPlans`), polynomially many relocations (`PolyReloc`), or is the directed diameter of a
+unary-STRIPS reachability set from `0^n` polynomial? It is open; NP-hardness is Bylander 1994, and
+the state of the art (Edelkamp-Fink-Gregor-Jonsson-Nebel, arXiv:2602.08708, Feb 2026) says so
+explicitly.
+
+**Machine-checked base.** `lean/` — 52 modules, `cd lean && ./check.sh` builds all of them, then
+`Union.lean` (all in one file) and `Audit.lean`. Every theorem depends only on
+`propext`, `Classical.choice`, `Quot.sound`; no `sorry`. `lean/STATUS.md` is the generated
+inventory (every theorem, statement, axioms, corollary graph).
+
+## What is proved
+
+* Theorem A: plans = token-game runs, equal shortest lengths. The token game is pebble motion on the
+  *literal digraph*, one pebble per variable, splits add a pebble at a free variable.
+* `PolyPlans` iff `PolyReloc` iff poly diameter from `0^n` iff `PolyWrites` iff "some polynomial
+  bounds the cheapest single goal-literal deletion" (`Marginal.lean`), and `PolyPlans => InNP`
+  (`Cost.lean`), so any proof settles the complexity.
+* Unconditional classes: ranked/acyclic (`2n^2`), copy-rank/acyclic relocation digraph (`4n^2+2n`),
+  supply (`|G|`), same-value effects (`n`), fixed goal size (`(2n+1)^{|G|}`), `|G| <= 1` exactly `n`.
+* Normal form: self-flips are eliminable preserving the exact optimum (`minLen_ext`), so
+  "relocations = length" is available WLOG.
+
+## What is refuted (each with a machine-checked witness)
+
+| statement | why it is false |
+|---|---|
+| `HoleBound 1` (one-hole tasks have plans `<= n^2`) | a 6-variable task with `|G| = 5` has `minLen = 39 > 36` (`Path6.lean`); every integral constant is `>= 2` |
+| `reloc <= n*|G|`, `n*|G|+n`, `n^2+2`, `n(n-1)`, `(|G|+1)n-3` | the same instance needs 39 relocations (`Path6`, `M8RelocRefute`) |
+| `GRne 2` | engine `n = 7`, `|G| = 4`: every deletion saves `>= 18 > 14` (`Grne2.lean`) |
+| `Witness.GR`, `Witness.Dichotomy`, `(KE)` goal-deletion, `RepairBound`, `RelocOneHole`, `RelocHoleSq` | unsatisfiable hypotheses (see `lean/STATUS.md` §3/§4); several were advertised as live targets and are now marked refuted |
+| "the extremal instance is in a known class" | the `n = 6` refuting instance admits no rank at all (`Path6Classes.lean`) |
+
+## Growth of the maximum (exact BFS; the number to watch)
+
+Maximum of `minLen` over **all** `n`-variable tasks: 3, 7, 15, 29, 39, `>= 50`, and, measured here,
+**44 (n=7), 50 (n=8), 62 (n=9)**. `L - n^2/2` is 21.0, 19.5, 18.0, 21.5, i.e. quadratic with a
+linear excess; the ratio `L/n^2` falls 1.08, 0.90, 0.78, 0.77. Coverage of the cube collapses
+100% (n=4), 62%, 34%, 20%, 12%. No super-quadratic instance exists anywhere in the search space
+explored, and every mechanism that could give one is closed:
+
+* alphabet: `k`-ary gives `Kn^2/2`, one-hot compilation gives `N^2/(2K)` — sub-quadratic (m10);
+* doubling by break-and-repair: the repair cost cancels identically, so the plan makes the literal
+  last (HANDOFF addendum 67);
+* per-(literal,variable) / free-witness counting: the extremal plan has FREE = 0 (m10, verified);
+* freezing/peeling: the order-free normal form is false on a 3-step witness, and every solving plan
+  of the `n=6` record has a last-write phase `>= 25 = 4.17n` (m6, verified);
+* functional and 2-regular literal digraphs: 17 and 27 at `n = 6` against the record 39.
+
+## What is left
+
+The upper bound, and only the mirror mechanism with many tokens. The sharpest fact about it: the
+token game **contains** general directed pebble motion, so `PolyPlans` would settle the
+small-solution hypothesis for general diMAPF, which is itself open (only the strongly connected
+case is known, Nebel, ICAPS 2023). The live targets are `HoleBoundExists` (`exists C`,
+`minLen <= C n^2` on one hole), `RelocBoundSharp` (`reloc <= n(|G|+2)`), `QuadWrites 2` (every
+variable written `<= 2n` times), and `GRne C` for a large enough constant.
