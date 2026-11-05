@@ -9010,3 +9010,23 @@ needs exactly `n`.  Constants: `GR_C` needs `C ≥ 2` (machine-checked), measure
 * **Progress lemma** (the one-hole problem in potential form): with `φ(l)` = backward distance to the
   `s₀`-literals and `Φ` = Σ over tokens, a peel of length `≤ n + (2n−1)|G|` exists provided some token
   can always move down (`φ −= 1`) and no token must increase `φ`.  Both extremal families satisfy it.
+
+### §48 addendum 58: relocation lower bounds are decidable; constant ≥ 0.797 certified; reloc ≤ n|G| conjecture (m7, accepted)
+
+* **`reloc_lower_bound`** (machine-checked): a table `ρ` with `ρ = 0` on goal states and
+  `ρ s ≤ w a + ρ (step s a)` (where `w a = 0` for self-flips and `1` otherwise) certifies
+  `relocCount π ≥ ρ T.init` for **every** solving plan, and the method is **complete** (the exact
+  relocation distance is such a `ρ`).  So relocation lower bounds are now `decide`-checkable.
+* **Certified constant `≥ 0.797`**: `T8` (`n = 8`, `|G| = 7 = n−1`) has `T8_minLen = 51`,
+  `T8_reloc_lower` (every solving plan needs ≥51 relocations) and `T8_sharp` (`79·8² ≤ 100·51`), so no
+  constant below `51/64 = 0.797` works at `n = 8` (previous certified optima 18 at `n = 6`, 12 at
+  `n = 5`).  Together with addendum 57's leading term `1/2`, the one-hole constant is squeezed into
+  `[0.797, 1]`.
+* **New linear class**: if all actions with `eff.var = v` write the same value, then `minLen T ≤ n`
+  (via `val_ne_of_block`: consecutive writes of a variable alternate).
+* **Refuted**: "every optimal run has all token walks simple" and "per-token multiplicity ≤ 2" are
+  false (the engine task at `n = 6` needs multiplicity 3) — revisits are unavoidable, so an exchange
+  argument must bound per-token **travel**, not revisits.
+* Extremal data: `max reloc/n² = 0.833` (`n = 6`), `0.797` (`n = 8`, `|G| = n−1`), `0.80` (`n = 11`);
+  the maximum sits at `|G| = n` or `n−1`.  **Conjecture fitting all data: `reloc ≤ n·|G|`**, i.e.
+  `q(n) = n² + n`.
