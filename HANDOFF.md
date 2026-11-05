@@ -11183,3 +11183,51 @@ task is solvable.  Lookahead does not help.  So any proof must land on a state t
 path: **`M_good`'s "Good" requirement is forced, not a convenience.**
 
 **(5)** arXiv API, 2026-11-05: `2602.08708` still leaves the question open.
+
+### §48 addendum 126: THE SINGLE-SCC CASE IS QUADRATIC -- and the sharpened target `minLen <= n^2/2 + C n`
+
+Two reports from swarm `smw41nhmq` (m1 on d5, m3 on d3), judged.  Together they answer the question this
+swarm was created to ask, and they replace addendum 124's targeting with a sharper one.
+
+**The single-SCC case is ATTAINED and is QUADRATIC, not exponential.**  m3: the family `P_n` has a literal
+digraph that is a **single SCC on all `2n` literals** (checked for `n <= 50`), so `K = 1`, `c* = n`,
+`B = 0` -- exactly the case m13's cut-down leaves open -- and its exact optimum is
+
+    minLen P_n  =  n^2/2 + 2.5 n - 3  (n even)  /  n^2/2 + 2.5 n - 7  (n odd)
+
+(BFS `n = 6..16`; `Pn7b.lean` machine-checks `minLen P_7 = 35` from scratch, `T_reloc_lower` included,
+standard axioms).  So `c* = omega(log n)` is not a source of super-quadratic length: the hardest-looking
+structural case is *quadratic*, at exactly the same leading constant as everything else.
+
+**m1's negative: "assume one SCC" is not a reduction.**  Merging the records' SCCs into one SCC (adding a
+minimal arc set, found by exhaustive enumeration of all minimal SC completions over all `3^n`
+start/goal pairs) gives tasks whose literal digraph is one SCC on all `2n` literals with
+
+    minLen = 36 = n^2 at n = 6 (vs 39, the proved maximum), 43 at n = 7 (vs 49), 51 at n = 8 (vs 59)
+
+-- 92%, 88%, 86% of the best known optimum.  Machine-checked (`SingleSCC6/7/8.lean`: `T_litSC` is decided
+-- all 12/14/16 literals reach all -- plus `T_minLen` and `single_scc_gap`).  So a proof that assumes one
+SCC still faces instances within 8-14% of the record, and `(2n^2+n+1)(K 2^c*+1)` at `c* = n` is not
+repairable by `K = 1`.  m1's diagnosis of the obstruction is also worth recording: it is a **forced chain
+in the `2^n` state cube** (at `n = 7`: 44 states, `rho` dropping 1 per step, 12 states with more than one
+optimal successor), **not** literal-digraph cycles.
+
+**The sharpened target (m3, and it fits every number).**  Decompose `minLen = B + I` (`B` = steps crossing
+SCCs, `I` = internal).  Then:
+
+* the engine's quadratic cost is **entirely boundary**: `B = L(L+1)/2 + 2L + eps = Theta(n^2)`,
+  `I = 8n - 27/35 = Theta(n)`, for every `n <= 19`; its `maxSCC = 4`, `c* = 5`, `K = n - 4` (`n <= 101`).
+  So the engine probes **nothing** of the open case -- it is a one-way-track instance (m7's cap).
+* the ladder `seed6..seed10` (`39, 43, 50, 62, 72`) is `K = 1`, `B <= 1`, and `minLen - n^2/2` in `[18,22]`;
+  the `n <= 8` records are `K = 1` too.
+* **all three quadratic mechanisms have leading constant exactly `1/2`** (= m7's cap `n(n+1)/2`), and **no
+  instance anywhere is known with `minLen > n^2/2 + 5.5 n`**, the engine attaining `n^2/2 + 5.5n - O(1)`.
+
+So the sharpened conjecture, which holds on every exact value known and implies `PolyPlans` at once:
+
+    minLen  <=  n^2/2 + C n          (equivalently: average writes per variable <= n/2 + C)
+
+**This supersedes addendum 124's targeting**: it is not "Path6-like vs track-like", it is that *both* known
+mechanisms -- the one-way track and the single-SCC family -- have the same leading constant `1/2`, and
+nothing anywhere exceeds `n^2/2 + 5.5n`.  A counterexample would have to break the `1/2` leading constant
+itself, which no construction in this project has come close to doing.
