@@ -29,6 +29,7 @@ import Strips11.TG
 import Strips11.Cost
 import Strips11.Residual
 
+namespace Strips11
 namespace M4Laps
 
 open Strips11
@@ -538,3 +539,5 @@ example (n : ℕ) (T : Strips11.Task (Fin n)) (L : LConf (Fin n)) (s : Script (F
   simpa using pairsAll_card_le T L s h
 
 end M4Laps
+
+end Strips11

@@ -9910,3 +9910,20 @@ Extending addendum 87 two steps (own BFS, own accounting):
 `E = 6n - 28` (n odd) / `6n - 34` (n even) now holds on **fourteen consecutive values, n = 6..19**,
 and `E/n` climbs 2.6 -> 4.5 over that range on its way to 6.  So `C >= 6` rests on a law verified
 over the whole accessible window, not an extrapolation, and `PolyExc 6` is the sharp target.
+
+### §48 addendum 91: integration defect caught by the gate — `Laps.lean` escaped the `Strips11` namespace
+
+`./check.sh` failed twice with
+
+    FAIL: 1153 theorems in the sources, 1126 audited
+
+The 27 missing ones were exactly the theorems of `Laps.lean`, and the cause was namespace hygiene:
+the module declared **`namespace M4Laps` at top level** instead of nesting it under `Strips11`, so its
+declarations are `M4Laps.*` while `Audit.lean` (and the gate's counter) expect `Strips11.*`.  The
+theorems *were* audited -- the log has `'M4Laps.LConf.nxt_false' depends on axioms: ...` -- so the
+tree was sound; what was wrong is that the gate could not see them, which is worse than a cosmetic
+issue: a theorem outside the project namespace escapes every name-based check.
+
+Fixed by wrapping the module in `namespace Strips11 ... end Strips11`; every declaration is now
+`Strips11.M4Laps.*`, the module rebuilds clean, and the gate was re-run.  Rule for future modules:
+**everything lives under `Strips11`**, and `check.sh`'s count is the guard.
