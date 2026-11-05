@@ -9927,3 +9927,35 @@ issue: a theorem outside the project namespace escapes every name-based check.
 Fixed by wrapping the module in `namespace Strips11 ... end Strips11`; every declaration is now
 `Strips11.M4Laps.*`, the module rebuilds clean, and the gate was re-run.  Rule for future modules:
 **everything lives under `Strips11`**, and `check.sh`'s count is the guard.
+
+### §48 addendum 92: the regression lemma — statement, and the evidence before the proof
+
+**Statement (the thing to prove in Lean).**  Fix a task `T`, a plan `π` solving it and the goal
+configuration `G` (Theorem A's `goalCfg`).  Among ALL legal labelled runs whose action list is `π` and
+which end at `G` — over all initial configurations `L₀` and all MOVE/SPLIT decompositions — the run
+produced by the REGRESSION maximises `sum_v D_v` (equivalently minimises the excess
+`L - sum_v D_v`).  Primitives already in `lean/Strips11/Laps.lean`: `Script = List (Action × Bool)` is
+exactly a decomposition, `RunOk` is legality, `pairsAll L s` is the incidence set, `lfinal` the end
+configuration.
+
+**Evidence (much stronger than addendum 89).**  I searched the FULL backward tree, not just the
+decompositions of one run: walking the plan backwards from `G`, at each step either drop the effect
+token (SPLIT-undo) or, when the parent variable is free, carry it back (MOVE-undo).
+
+* `Path6` (n = 6, plan 39): regression gives **21** incidences (excess 18); **200,000** random
+  backward runs, all choices, never exceed 21 (minimum seen 6).
+* `Cert8b` (n = 8, plan 59): regression gives **28** incidences; **100,000** random backward runs
+  never exceed 28.
+
+So the regression is extremal on both records even when the initial configuration is allowed to vary,
+which is the version the constant depends on.
+
+**Why the proof is not immediate, and the shape it should take.**  At a step where both MOVE-undo and
+SPLIT-undo are legal, MOVE-undo keeps the token alive and adds `(label, p.var)` to the incidence set,
+while SPLIT-undo kills it; that suggests MOVE-undo dominates, but it is not a local monotonicity,
+because a token parked on `p.var` can BLOCK another token from moving into `p.var` at a later
+(earlier) step.  So the exchange needs a coupling argument: compare the two resulting processes and
+show the blocked case is compensated by the blocker's own incidences.  That is the exact gap, and it
+is where a Lean proof has to do real work.
+
+Computed evidence only; nothing about this is machine-checked yet.
