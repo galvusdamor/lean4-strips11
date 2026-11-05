@@ -16,6 +16,11 @@ import Lean.Util.FoldConsts
 /-! ### Part 1: axioms of every theorem -/
 
 
+-- AcycBridge.lean
+#print axioms Strips11.M8Acyc.exists_rank_of_causalOrder
+#print axioms Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder
+#print axioms Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_injective_order
+
 -- Acyclic.lean
 #print axioms Strips11.Witness.pot_update
 #print axioms Strips11.Witness.pot_set_le
@@ -1311,6 +1316,10 @@ import Lean.Util.FoldConsts
 
 /-! ### Part 2: exact statements of the headline theorems -/
 
+
+-- AcycBridge.lean
+#check @Strips11.M8Acyc.exists_rank_of_causalOrder
+#check @Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder
 
 -- Acyclic.lean
 #check @Strips11.Witness.tgRun_length_le_pot

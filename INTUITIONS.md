@@ -11,7 +11,7 @@ marked "killed by" has a machine-checked or exactly-computed witness; see `HANDO
   is the only representation change that has ever paid.
 * **Exact-optimum certificates.** A `rho` table (exact distance of all `2^n` states to the goal set)
   plus an explicit plan proves `minLen T = L` by `decide`.  This is what turned the record from
-  folklore into numbers (39, 49, 52, 51, 52) and it is cheap: minutes per instance up to `n = 9`.
+  folklore into numbers (39, 49, 59, 51, 52) and it is cheap: minutes per instance up to `n = 9`.
 * **Reductions in the right currency.** `PolyPlans <=> PolyReloc <=> PolyWrites <=> exists poly GRpoly
   <=> poly diameter from 0^n`.  The relocation currency is the one the extremal data actually speak.
 * **Measurements that localise.** The lap/token accounting (`L - sum_v D_v`), the phase caps
@@ -51,7 +51,7 @@ marked "killed by" has a machine-checked or exactly-computed witness; see `HANDO
 
 ## 3. What the data say
 
-* Maxima over ALL n-variable tasks: 3, 7, 15, 29, **39, 49, 52** (certified, n = 2..8), and 62, 72
+* Maxima over ALL n-variable tasks: 3, 7, 15, 29, **39, 49, 59** (certified, n = 2..8), and 62, 72
   (exact search, n = 9,10).  Ratios to n^2: 1.08, 1.00, 0.81 at n = 6,7,8.
 * `L - sum_v D_v` divided by n: **at most 4.35** over the data computed here, and it is **not bounded by
   a small constant**: on the engine family `E = 6n - 28` (n odd) / `6n - 34` (n even) exactly for

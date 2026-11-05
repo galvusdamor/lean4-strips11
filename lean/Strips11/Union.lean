@@ -9,6 +9,7 @@ builds it, so a duplicate declaration between two modules fails the build.
 **Generated** by `tools/gen_audit.py`; do not edit by hand.  It carries no
 mathematics of its own.
 -/
+import Strips11.AcycBridge
 import Strips11.Acyclic
 import Strips11.Basic
 import Strips11.Bellman

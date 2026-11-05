@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 60 modules under `Strips11/`, 1175 theorems.
+* 61 modules under `Strips11/`, 1178 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -202,6 +202,11 @@ development constants its *statement or proof term* mentions directly, taken fro
 kernel by `#deps` in Part 4 of `Audit.lean`.  Read "A <- B, C" as "the proof of A uses B
 and C directly", i.e. A is a corollary of B and C one step down.
 
+
+**`AcycBridge.lean`**
+
+* `Strips11.M8Acyc.exists_rank_of_causalOrder` <- (nothing of this development)
+* `Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder` <- `Strips11.M8Acyc.exists_rank_of_causalOrder`, `Strips11.Witness.exists_plan_length_le_two_n_sq`
 
 **`Acyclic.lean`**
 
@@ -711,6 +716,36 @@ Starred entries are the headline theorems of §6 (docstring opening with a bold
 sentence).  The statement is the source text of the declaration after its name, i.e.
 the exact statement as written (the kernel form of the headline theorems is Part 2 of
 `Audit.lean`).
+
+
+### `Strips11/AcycBridge.lean` (3 theorems)
+
+* *`Strips11.M8Acyc.exists_rank_of_causalOrder`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_rank_of_causalOrder (T : Task (Fin n)) (rho : Fin n → ℕ) (hrho : ∀ v : Fin n, rho v ≤ n) (h :
+    IsCausalOrder T rho) : ∃ rk : Lit (Fin n) → ℕ, Witness.IsRank T rk ∧ ∀ l : Lit (Fin n), rk l < 2 * n
+```
+* *`Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder`
+  * axioms: NOT AUDITED
+  * statement:
+
+```
+    exists_plan_length_le_two_n_sq_of_causalOrder (T : Task (Fin n)) (rho : Fin n → ℕ) (hrho : ∀ v : Fin
+    n, rho v ≤ n) (h : IsCausalOrder T rho) : T.Solvable → ∃ π : List (Action (Fin n)), T.Solves π ∧
+    π.length ≤ 2 * n ^ 2
+```
+* `Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_injective_order`
+  * axioms: NOT AUDITED
+  * statement:
+
+```
+    exists_plan_length_le_two_n_sq_of_injective_order (T : Task (Fin n)) (sigma : Fin n → Fin n) (h : ∀
+    a ∈ T.acts, sigma a.pre.var < sigma a.eff.var) : T.Solvable → ∃ π : List (Action (Fin n)), T.Solves
+    π ∧ π.length ≤ 2 * n ^ 2
+```
 
 
 ### `Strips11/Acyclic.lean` (11 theorems)
@@ -9893,4 +9928,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1175 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1176 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
