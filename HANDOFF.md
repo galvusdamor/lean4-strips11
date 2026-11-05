@@ -8850,3 +8850,26 @@ cube-sensitivity `10n−39` (`n = 6..21`, witness `d = 310`, `min_v d(t^v) = 139
 
 **Correction (again mine to own)**: the "single-hole `2n²−6`" law is a *configuration distance*, not a
 plan length, and must not be used to bound `C`.
+
+### §48 addendum 51: PolyPlans ⟺ polynomial PEEL RELOCATIONS (characterisation); certificate formats separated
+
+* **`Reverse.polyPlans_iff_peelRelocPoly`** (machine-checked, `lean/Strips11/Peel.lean`): the
+  small-solution hypothesis holds **iff** some polynomial bounds, for every solvable task, the
+  **relocations** of a peel from `goalCfg T` down to a configuration agreeing with `s₀` — deletions
+  are free.  Quantitatively `plan_bound_of_peelRelocBound` (≤ `C·n` relocations ⇒ plans ≤ `(C+1)n`),
+  hence `inNP_of_peelRelocBound` and `inNP_of_peelRelocPoly`.  This is a **characterisation**, not
+  another sufficient condition, and it supersedes the earlier one-way chains (GRne, GRrep, HoleBound)
+  as the definitive form: the reverse direction separates the free operations (deletions, which create
+  holes) from the paid ones (relocations).  Supporting lemmas all machine-checked:
+  `tgStep_iff_revStep`, `revRun_reverse`, `tgRun_reverse`,
+  `exists_plan_le_iff_exists_peel_from_goal`, `exists_peel_of_minLen`, the token-count lemmas,
+  `Peel.length_eq`, `peel_length_eq` (`|π| = (|G| − #tokens P₀) + relocations`), `revStep_total`.
+* **Certificate formats separated** (machine-checked, `lean/Strips11/Cert.lean`, parametric in `n`):
+  the reachable set is the *minimal* closed certificate (`closed_contains_reach`); the gadget
+  `blockTask n` (init all-0, total goal all-1) is unsolvable for every `n ≥ 1` by the invariant "some
+  variable is 0", yet every state except the goal is reachable, so **every closure certificate has
+  `≥ 2^n−1` states** while `{allTrue n}` is a **1-state barrier** (`certificate_formats_separated`).
+  Also `producible_not_sufficient`: for every `n ≥ 2` a task in which every goal literal has a ready
+  action yet is unsolvable — the "each goal is producible" heuristic is parametrically refuted.  And
+  the solvable sibling has `minLen = n−1` exactly with the same `2^n−1` reachable states
+  (`plan_shorter_than_reachability`).
