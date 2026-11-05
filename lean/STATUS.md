@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 50 modules under `Strips11/`, 976 theorems.
+* 51 modules under `Strips11/`, 980 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -5240,6 +5240,38 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/Path6Classes.lean` (4 theorems)
+
+* `Strips11.Path6.T_relEdge03`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_relEdge03 : RelocCycle.RelEdge T ⟨0, false⟩ ⟨3, false⟩
+```
+* `Strips11.Path6.T_relEdge30`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_relEdge30 : RelocCycle.RelEdge T ⟨3, false⟩ ⟨0, false⟩
+```
+* `Strips11.Path6.T_hasRelCycle`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_hasRelCycle : RelocCycle.HasRelCycle T
+```
+* `Strips11.Path6.T_not_rankable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_not_rankable : ¬ ∃ rk : Lit (Fin 6) → ℕ, ∀ a ∈ T.acts, a.pre.var ≠ a.eff.var → rk a.eff < rk a.pre
+```
+
+
 ### `Strips11/Peel.lean` (54 theorems)
 
 * `Strips11.Reverse.Cfg.set_eq_self`
@@ -8315,4 +8347,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  976 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  980 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

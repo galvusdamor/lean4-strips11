@@ -8,6 +8,26 @@ whether it is in NP: equivalently, whether every solvable task has a polynomial-
 Nebel, arXiv:2602.08708), or at least a polynomial-size witness that a polynomial-time
 checker accepts.
 
+**Latest (2026-11-05) — read before the table below, which is not complete.**
+The tree has grown to 51 modules; `STATUS.md` is the complete, generated inventory (every
+theorem, its statement, its axioms, and the corollary graph).  Two headline conjectures of the
+programme are now **machine-checked false**:
+
+* `Strips11/Path6.lean`: a 6-variable one-hole task (`|G| = 5`) with shortest plan **39 > 36 = n²**.
+  Hence `not_holeBound_one : ¬ HoleBound 1` and `holeBound_const_ge_two : HoleBound C → 2 ≤ C`;
+  the recorded "constant window `[0.797, 1]`" is wrong at the top end.  The same instance has 39
+  relocations, so `not_hasReloc_33` / `not_hasReloc_30` refute `reloc ≤ (|G|+1)n−3` and
+  `reloc ≤ n|G|`.  `Path6Classes.T_not_rankable` shows the instance is outside the copy-rank and
+  ranked classes, i.e. outside the strongest unconditional class in the tree.
+* `Strips11/Grne2.lean`: `not_GRne_two`, so the deletion chain needs `C ≥ 3`.
+
+The extremal instances at small `n` are *long-path* instances (near-Hamiltonian paths through the
+cube), not the scaling families of HANDOFF §16; the published optima are 29 (n=5, proved), 39
+(n=6, verified), ≥50 (n=7) — Edelkamp–Fink–Gregor–Jonsson–Nebel, arXiv:2602.08708, which also
+states the question is open.  Live targets: `HoleBoundExists` (∃C, `minLen ≤ C n²` on one hole),
+`RelocBoundSharp` (`reloc ≤ n(|G|+2)`), `QuadWrites 2`.  Build: `./check.sh` (import-graph order,
+union check, axiom audit).
+
 **What this development contains** (Lean 4, Mathlib; no `sorry`, standard axioms only):
 
 | file | content |

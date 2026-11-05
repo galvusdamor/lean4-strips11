@@ -9207,3 +9207,17 @@ inequality that has resisted roughly 120 judged reports.
 * Retraction to note: m14's claim that `(|G|+1)n − 3` is refuted *by its own witness* is wrong — at
   `n = 8`, `|G| = 3` that bound is 29 and its `minReloc` is 29 (equality). The bound is false, but the
   witness is `Path6.not_hasReloc_33`.
+
+### §48 addendum 65: the refuting instance is outside the strongest class the tree has (`Path6Classes.lean`)
+
+* `Path6Classes.T_hasRelCycle` : the relocation digraph of the `n = 6` instance has the 2-cycle
+  `x0 = 0 → x3 = 0 → x0 = 0`, and `Path6Classes.T_not_rankable` : **no rank decreases along every
+  relocation**.  That hypothesis is exactly the copy-rank class theorem
+  (`FlipRank.exists_plan_length_le_of_copyRank`, bound `n*B + B*n`) and, since
+  `copyRank_of_isRank`, the ranked class (`2n²`).
+* So the instance that decides `HoleBound 1` is **outside both rank-based classes**, and the
+  remaining unconditional classes are size bounds it also beats (`L = 39 > n = 6 > |G| = 5`, so the
+  supply class `L ≤ |G|` and the same-value-effect class `L ≤ n` are far below it).
+* Consequence for the strategy: no argument of the form "the extremal instance must fall into a
+  known class" can work at `n = 6`; the remaining route is a direct counting argument on the
+  long-path instances, which is where the open problem now sits.

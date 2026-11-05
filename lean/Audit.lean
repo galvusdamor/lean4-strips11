@@ -660,6 +660,12 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Path6.not_hasReloc_33
 #print axioms Strips11.Path6.not_hasReloc_30
 
+-- Path6Classes.lean
+#print axioms Strips11.Path6.T_relEdge03
+#print axioms Strips11.Path6.T_relEdge30
+#print axioms Strips11.Path6.T_hasRelCycle
+#print axioms Strips11.Path6.T_not_rankable
+
 -- Peel.lean
 #print axioms Strips11.Reverse.Cfg.set_eq_self
 #print axioms Strips11.Reverse.Cfg.clear_eq_self
