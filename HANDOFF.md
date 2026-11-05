@@ -9483,3 +9483,36 @@ This matters for the record because the repair route had been carried in the tre
 since addendum 45.  Three of the tree's syntactic residuals (`GR`, `Dichotomy`, `RepairBound`) have
 now turned out to be unsatisfiable, each caught by a small explicit witness; the pattern to watch for
 is a hypothesis that quantifies over *all reachable states* rather than over live ones.
+
+### §48 addendum 75: measured lap profile of the long-path ladder — the extremals are almost entirely first entries
+
+Exact computation on the ladder instances (regress the total goal configuration through a shortest
+plan, as `TG.regressAll` does, then track token identities through splits and moves):
+
+| n | L | `|P_0|` | visits `L+|P_0|` | first entries `sum_v D_v` | laps | (R) |
+|---|---|---|---|---|---|---|
+| 6 | 39 | 2 | 41 | 21 | 20 | holds |
+| 7 | 43 | 2 | 45 | 23 | 22 | holds |
+| 8 | 50 | 1 | 51 | 43 | 8 | holds |
+| 9 | 62 | 1 | 63 | 57 | 6 | holds |
+| 10 | 72 | 1 | 73 | 66 | 7 | holds |
+
+The n = 6 row reproduces m5's independent enumeration of all 216 optimal `Path6` runs (first
+entries 21..25), which is the cross-check that the accounting is right.
+
+**Two consequences.**
+
+* (R) `laps <= sum_v D_v` holds on every extremal instance with a large margin, and at n >= 8 the
+  margin is enormous: 6-8 repeat visits against 43-66 first entries.  So the quadratic length is
+  carried almost entirely by DISTINCT (token, variable) pairs, not by revisits.
+* `L - sum_v D_v = laps - |P_0|` is 18, 20, 7, 5, 6 for n = 6..10.  Since `sum_v D_v <= n|G| <= n^2`,
+  this says the extremals satisfy `L <= n|G| + O(n)`, i.e. the bound `L <= n^2 + n` is the shape the
+  data support — and it is `HoleBound 1`-strength, measured rather than conjectured.
+* The engine family reaches ~n^2 by the OPPOSITE split of the same identity (`sum_v D_v = 107`,
+  laps = 65 at n = 15, m13's data): so both mechanisms are live and (R) covers both (65 <= 107).
+  A proof of (R) must therefore not assume the plan is "simple per token" — it has to be an
+  injection between repeat entries and first entries, valid for both regimes.
+
+The sharpened target is **(R') `laps <= sum_v D_v + n`**, i.e. every solvable task has a plan with
+`L <= n|G| + n`.  It is a statement about token trajectories only: no connectivity, no alphabet, no
+MAPF theory, no freezing.
