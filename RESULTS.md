@@ -57,8 +57,9 @@ explored, and every mechanism that could give one is closed:
 The upper bound, and only the mirror mechanism with many tokens. The sharpest fact about it: the
 token game **contains** general directed pebble motion, so `PolyPlans` would settle the
 small-solution hypothesis for general diMAPF, which is itself open (only the strongly connected
-case is known, Nebel, ICAPS 2023). The live targets, in increasing order of what they assume: **(R)** `laps <= sum_v D_v` (every
-repeat entry charged to a first entry, giving `L <= 2n|G|+n`); **(C)** the capacity-2 to capacity-1
+case is known, Nebel, ICAPS 2023). The live targets, in increasing order of what they assume: **(R')** `laps <= sum_v D_v + n` (every repeat entry charged to a first entry, up to `n` slack,
+giving `L <= n|G|+n`; the stronger form without the slack, `laps <= sum_v D_v`, is **FALSE** --
+n = 6 witness with laps 20 against 19 first entries, `HANDOFF` addendum 76); **(C)** the capacity-2 to capacity-1
 conversion (every relaxed run of length m yields an honest run of length `<= q(n,m)`);
 `HoleBoundExists` (`exists C`, `minLen <= C n^2` on one hole); `RelocBoundSharp`
 (`reloc <= n(|G|+2)`); `QuadWrites 2`; `RepairBoundLive` with any polynomial; and `GRne C` for a
