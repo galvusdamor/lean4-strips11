@@ -10029,3 +10029,23 @@ does this yet; the statement and the two reductions above are the contribution.
 
 Verified computationally on the full backward tree (addendum 92): `Path6` 200,000 random runs, max
 incidences = the regression's 21; `Cert8b` 100,000 runs, max = the regression's 28.
+
+### §48 addendum 95: (Reg-min) holds on Path6, and an erratum about split counts
+
+Testing the sub-lemma that addendum 94's strategy rests on, on the certified `Path6` plan (n = 6,
+39 steps), with 100,000 random backward runs over ALL choices:
+
+* the regression has **4 splits** and **21 incidences** (`sum_v D_v`);
+* **no** sampled run has fewer splits (min found = 4), and **none** has more incidences (max = 21).
+
+So `(Reg-min)` and the lemma hold together on that instance, which is the first direct test of the
+sub-lemma rather than of the lemma itself.
+
+**Erratum.**  My older split/move accounting (the scripts behind addenda 75, 82, 83) had a bug: when
+the parent variable was occupied by a token holding the *wrong* value, it fell through to a "move" and
+silently overwrote that token.  Correct behaviour is that such a step can only be undone as a SPLIT.
+Consequence: the earlier `|P_0|` and split counts are too small (e.g. `Path6` was reported with
+`|P_0| = 2`, the correct value is 1), so any table quoting `|P_0|` or a split count should be recomputed.
+The INCIDENCE totals are unaffected (`Path6` 21, `Cert8b` 28, `Excess8` 30/35, engine `6n - 28` /
+`6n - 34`): both implementations agree on those, which is the quantity the target uses, so `PolyExc 6`
+and the constant `C >= 6` stand.
