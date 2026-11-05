@@ -8967,3 +8967,25 @@ needs exactly `n`.  Constants: `GR_C` needs `C ≥ 2` (machine-checked), measure
   (Basic TG Cost Residual Acyclic Dichotomy Bellman Hamming Refute Phi Sens Bounds HoleBound Peel
   Reloc RelocSum RelocNP Cert Negative Main) and `./check.sh` prints *all files elaborated*.  The
   earlier "all files elaborated" line certified a subset — my integration lapse, now fixed.
+
+### §48 addendum 56: PolyPlans ⟺ its TOTAL-GOAL case; the last-step dichotomy (m5, accepted)
+
+* **`exists_sibling_of_card`** (machine-checked): every solvable `T` has, for every `k ∈ [|G|, n]`, a
+  sibling with the same init and the same actions, a goal of size exactly `k` containing `G`, and the
+  **same `minLen`**.  Hence
+
+      **`polyPlans_iff_totalGoal`:  PolyPlans  ⟺  its total-goal case**,
+
+  and `holeBound_of_goalCard_pred`: `HoleBound` follows from its `|G| = n−1` instance.  So the question
+  lives exactly at the **top** of the allowed goal-size range — the opposite end from where the extremal
+  *plan lengths* sit ($0.77$–$0.80\,n^2$ at intermediate sizes).  That separation is exploitable in both
+  directions: a bound at total goals proves PolyPlans, a counterexample at a total goal refutes it.
+* **Last-step dichotomy** (`last_eff_mem_goal`, `last_pre_trichotomy`): the last action of a shortest
+  plan writes a goal literal, and its precondition is either a goal literal, its own twin, or on a
+  variable carrying no goal literal (the fourth case is impossible).  With the flip-arc and
+  usable-producer lemmas this gives **`increment_le_one_or_helper`**: for every solvable `T` with
+  nonempty goal, *either* some goal literal has increment `≤ 1` *or* some shortest plan **ends by
+  reading a non-goal variable**.  So `GRne` is exactly that helper corner, and it is inhabited
+  (smallest instances need increment 2).  Tightest localisation of the residual so far, agreeing with
+  the one-hole reduction (add. 55) and with the goal-profile data (increments `0` at `|G| = n−1, n`;
+  worst existential increment exactly `n+11` on the engine).
