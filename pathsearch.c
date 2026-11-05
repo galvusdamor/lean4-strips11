@@ -8,7 +8,14 @@
 // at n = 5, 39 verified optimal at n = 6, >= 50 at n = 7.
 //
 // Compile:  gcc -O2 -DNN=6 -o pathsearch pathsearch.c -lm
-// Run:      ./pathsearch <seconds> <T0> [seed]          (writes best<N>.txt: |A| then one action per line)
+// Run:      ./pathsearch <seconds> <T0> [seed]
+//
+// NEIGHBOURHOOD NOTE (m3, swarm smw3hl9r2).  Plain toggling is right from a cold start, where
+// the search must also SHRINK |A|.  To refine a good seed, REWIRING is much better: replace one
+// included action by an excluded one (keeping |A| fixed) instead of toggling.  That took the
+// one-hole record at n=8 from T8's 51 to 52 in 200 s and reached 54 at n=9, where toggling stalls.
+// A 0.5 rewiring mix in THIS cold-start loop was tried and regresses badly (ecc 10 vs 50 at n=8),
+// because fixing |A| prevents the shrink; use it in a seeded refinement loop instead.          (writes best<N>.txt: |A| then one action per line)
 // A line "pv pb ev eb" is the action  (x_pv = pb) -> (x_ev = eb).
 // Score maximised:  sum_s dist(s) + 300 * ecc(0^n)   (dist = BFS from 0^n over the 2^n cube).
 // For n = 5 the search reaches ecc = 25 (24 at |G| = 4) in about a minute, against the tree's
