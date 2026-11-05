@@ -9432,3 +9432,26 @@ relaxed game implies `PolyPlans` (compose with Theorem A).  Neither direction is
 better statement of the residual than any in the tree, because it localises the difficulty in a
 single, checkable place: the *capacity* constraint, not connectivity, not plan length, not the
 alphabet.  Every refuted route in addenda 62-71 is a special case of "assume (C) for free".
+
+### §48 addendum 73: the cleanest surviving target — laps <= first entries
+
+The visit identity (addendum 23) is `L = sum_v D_v + laps - |P_0|`, where `D_v` is the number of
+distinct tokens that ever visit variable v and `laps` counts repeat visits.  Since
+`sum_v D_v <= n|G| <= n^2` unconditionally, the whole question reduces to the number of repeat
+visits, and the sharpest target on record is:
+
+> **(R) `laps <= sum_v D_v`** — every repeat entry can be charged to a first entry.  (R) gives
+> `L <= 2n|G| + n <= 2n^2 + n`, i.e. `HoleBound 2` and PolyPlans.
+
+Evidence (m5, judged; exact enumeration): the certified `Path6` instance has exactly **216
+optimal runs**, and in every one of them the number of first entries is 21..25 while the number of
+revisits is 15..19, so (R) holds there with room to spare.  Two ingredient lemmas are
+machine-checked in `Return.lean` (`Pump.traj_holds`: the literal a tracked token carries is occupied
+at every time; `Pump.pre_eq_of_pre_var_eq`: a holding precondition on the tracked variable *is* the
+tracked literal, so trajectories are canonical).  **The pinning induction is not proved** — (R) is a
+conjecture with data, not a result.
+
+Why (R) is the right shape: it is a *per-variable* injection statement, so it does not need the
+tokens to be distinguishable, does not need the plan to be short, and does not assume anything about
+the literal digraph's connectivity — unlike every route refuted in addenda 62-71.  It is also exactly
+the "revisits <= first entries" statement that the lap decomposition of the notes pointed at.
