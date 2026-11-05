@@ -317,6 +317,13 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.dp_le_succ_of_legal
 #print axioms Strips11.Witness.exists_legal_of_dp_pos
 
+-- ExcLower.lean
+#print axioms Strips11.M1Exc.pairs_fun
+#print axioms Strips11.M1Exc.pairs_card_le_goal
+#print axioms Strips11.M1Exc.pairsAll_card_le_mul_goal_card
+#print axioms Strips11.M1Exc.minLen_le_mul_goal_card_add_excess
+#print axioms Strips11.M1Exc.Path6_excess_ge_nine
+
 -- Excess8.lean
 #print axioms Strips11.Excess8.encv_lt
 #print axioms Strips11.Excess8.rho_init
@@ -1585,6 +1592,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.legal_step
 #check @Strips11.Witness.dp_le_succ_of_legal
 #check @Strips11.Witness.exists_legal_of_dp_pos
+
+-- ExcLower.lean
+#check @Strips11.M1Exc.minLen_le_mul_goal_card_add_excess
+#check @Strips11.M1Exc.Path6_excess_ge_nine
 
 -- Excess8.lean
 #check @Strips11.Excess8.T_minLen

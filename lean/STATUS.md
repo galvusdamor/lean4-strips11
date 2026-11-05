@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 69 modules under `Strips11/`, 1312 theorems.
+* 70 modules under `Strips11/`, 1317 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -337,6 +337,11 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.legal_step` <- `Strips11.Witness.flipAt_other`, `Strips11.Witness.flipAt_same`, `Strips11.Witness.set_of_eq`
 * `Strips11.Witness.dp_le_succ_of_legal` <- `Strips11.run_append_singleton`, `Strips11.valid_append_singleton`, `Strips11.Witness.legal_step`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`
 * `Strips11.Witness.exists_legal_of_dp_pos` <- `Strips11.run_append_singleton`, `Strips11.valid_append_singleton`, `Strips11.State.set_eq_self`, `Strips11.State.set_other`, `Strips11.State.set_same`, `Strips11.Witness.dp_le_succ_of_legal`, `Strips11.Witness.flipAt_other`, `Strips11.Witness.flipAt_same`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`, `Strips11.Witness.solves_padTask`
+
+**`ExcLower.lean`**
+
+* `Strips11.M1Exc.minLen_le_mul_goal_card_add_excess` <- `Strips11.solves_of_tgRun`, `Strips11.M1Exc.pairsAll_card_le_mul_goal_card`, `Strips11.M4Laps.runOk_toRun`, `Strips11.Witness.minLen_le`
+* `Strips11.M1Exc.Path6_excess_ge_nine` <- `Strips11.M1Exc.minLen_le_mul_goal_card_add_excess`, `Strips11.Path6.T_goal_card`, `Strips11.Path6.T_minLen`
 
 **`Excess8.lean`**
 
@@ -2913,6 +2918,52 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     exists_legal_of_dp_pos {T : Task (Fin n)} {z : State (Fin n)} (hsol : (padTask T z).Solvable) (hpos
     : 0 < dp T z) : ∃ w : Fin n, Legal T z w ∧ dp T z = 1 + dp T (flipAt z w)
+```
+
+
+### `Strips11/ExcLower.lean` (5 theorems)
+
+* `Strips11.M1Exc.pairs_fun`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_fun {L : LConf V} {p q : ℕ × V} (hp : p ∈ LConf.pairs L) (hq : q ∈ LConf.pairs L) (h : p.2 =
+    q.2) : p = q
+```
+* `Strips11.M1Exc.pairs_card_le_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_card_le_goal (T : Task V) {L : LConf V} (h : IsGoal T L.val) : (LConf.pairs L).card ≤
+    T.goal.card
+```
+* `Strips11.M1Exc.pairsAll_card_le_mul_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_card_le_mul_goal_card (T : Task V) (L : LConf V) (s : Script V) (hok : RunOk T L s) (hgoal
+    : IsGoal T (lfinal L s).val) : (pairsAll L s).card ≤ Fintype.card V * T.goal.card
+```
+* *`Strips11.M1Exc.minLen_le_mul_goal_card_add_excess`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_mul_goal_card_add_excess {n : ℕ} (T : Task (Fin n)) (L : LConf (Fin n)) (s : Script (Fin
+    n)) (hok : RunOk T L s) (hstart : L.val.agrees T.init) (hgoal : IsGoal T (lfinal L s).val) : minLen
+    T ≤ n * T.goal.card + (s.length - (pairsAll L s).card)
+```
+* *`Strips11.M1Exc.Path6_excess_ge_nine`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    Path6_excess_ge_nine (L : LConf (Fin 6)) (s : Script (Fin 6)) (hok : RunOk Path6.T L s) (hstart :
+    L.val.agrees Path6.T.init) (hgoal : IsGoal Path6.T (lfinal L s).val) : 9 ≤ s.length - (pairsAll L
+    s).card
 ```
 
 
@@ -11086,4 +11137,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1312 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1317 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

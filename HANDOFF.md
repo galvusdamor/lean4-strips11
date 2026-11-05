@@ -10376,3 +10376,46 @@ shortest plan.  Both are legal; the excess ranges over `{18, 19}` across Path6's
 (m1 measured the same spread).  And at `n = 6` the excess record in the tree is Path6 with 19, not
 the engine with 2: **the engine is the excess extremal only asymptotically** (`6n - 28` overtakes the
 small-`n` long-path records around `n = 7`).
+
+### §48 addendum 104: the exact all-plans minimum excess for the records, and `excess >= minLen - n|goal|`
+
+m1 of swarm `smw3u181o`, judged; I rebuilt the C search and reproduced every value below.
+
+**Method.**  0-1 BFS over *tagged configurations* (per variable: empty, or (value, visited-set of its
+token)), cost 0 for a SPLIT or a first-visit MOVE, 1 for a RETURN or a flip, multi-source over all
+start subsets of `init` with label `-k0`, target `goalCfg` exactly.  Complete: no state cap, 26.9M
+states at `n = 8`.
+
+| task | exact min excess over ALL plans | states |
+|---|---|---|
+| engine `n = 6` | **2** (= `6n - 34`) | 340,453 |
+| engine `n = 7` | **14** (= `6n - 28`) | 5.7M |
+| engine `n = 8` | **14** (= `6n - 34`) | 26.9M |
+| `Path6` (`n = 6`, `minLen` 39) | **18** | 10.3M |
+| `Path7` (`n = 7`, `minLen` 49) | 26 (computed, not re-run here) | -- |
+| `Record52` (`n = 8`, `minLen` 52) | 21 (computed, not re-run here) | -- |
+
+The engine column **confirms m9's hub automaton independently** (m9's reduction gave the minimum over
+all runs for `k <= 28`; this is the raw token game, no reduction).  So `C >= 6` now has two
+independent exhaustive confirmations at `n = 6,7,8`.
+
+**`Path6`'s true value is 18, and the run that attains it is not the BFS plan.**  It is a 39-step run
+(`path6_witness_run.txt`) with **21 incidences and `k0 = 1`** (ONE start token, 4 splits), whereas the
+BFS shortest plan's run has 20 incidences and `k0 = 2` (excess 19).  So:
+
+* the tree's older `18`/`21` was right after all -- for a different shortest plan (addendum 103's
+  correction stands: the *BFS* plan gives 19/20, and the value ranges over shortest plans);
+* and the better run has **fewer** start tokens *and* fewer returns.  The intuition "more start tokens
+  is better" (which addendum 98 was built on, and which `excess = returns - k0` invites) is **false**
+  in the only currency that matters.  The excess is a competition between `returns` and `k0`, and the
+  minimum can buy returns with tokens.
+
+**Machine-checked (`Strips11.M1Exc`).**
+
+* `pairsAll_card_le_mul_goal_card : |pairsAll| <= n * |goal|` -- an improvement on the tree's `n * n`
+  whenever the goal is partial.  So `L <= n|goal| + excess`, and (with the Lean-certified `minLen`
+  values) **`excess >= minLen - n|goal|`** for every plan (`minLen_le_mul_goal_card_add_excess`).
+  That is the first *general* lower bound on the excess in the tree: `Path6` gives `>= 9`, `Path7`
+  gives `49 - 7|goal|`, `Cert8b` gives `59 - 8|goal|`.
+* `Path6_excess_ge_nine` is the `Path6` instance.  The true value is 18, so the general bound is a
+  factor 2 off at the record -- it is a tool, not a sharp estimate.

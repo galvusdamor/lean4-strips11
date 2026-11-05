@@ -77,7 +77,9 @@ variable it has already occupied (splits never repeat, so every repeat step is a
 `#(start tokens) + C n`" (`polyExc_iff_repeat`) -- a per-step counting question.  The original form,
 `PolyExc C` (`Strips11/Laps.lean`): every solvable `n`-variable task has a legal
 labelled token-game run with `length <= (distinct (token,variable) incidences) + 6n`.  Machine-checked:
-`polyPlans_of_polyExc` (giving `p n = n^2 + 6n`) and `inNP_of_polyExc`.  The constant is **sharp**:
+`polyPlans_of_polyExc` (giving `p n = n^2 + 6n`) and `inNP_of_polyExc`.  The constant is **sharp**
+(the engine family's excess is `6n-28`/`6n-34` as a minimum over *all* plans, exhaustively at
+n = 6,7,8 by two independent implementations):
 the engine family has `excess = 6n - 28` (n odd) / `6n - 34` (n even), exact for n = 6..17, so
 `excess/n -> 6` and no smaller constant works.
 
