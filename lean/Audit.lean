@@ -1135,6 +1135,22 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M15.excess_determined
 #print axioms Strips11.M15.two_runs_same_start
 
+-- Relax.lean
+#print axioms Strips11.M4Relax.solves_of_tgRun_holds
+#print axioms Strips11.M4Relax.polyExcSup_of_polyExc
+#print axioms Strips11.M4Relax.polyPlans_of_polyExcSup
+#print axioms Strips11.M4Relax.polyPlans_of_excessPolySup
+#print axioms Strips11.M4Relax.excessPoly_of_polyExc
+#print axioms Strips11.M4Relax.excessPoly_of_polyPlans
+#print axioms Strips11.M4Relax.polyPlans_iff_excessPoly
+#print axioms Strips11.M4Relax.excessPolySup_of_excessPoly
+#print axioms Strips11.M4Relax.polyPlans_iff_excessPolySup
+#print axioms Strips11.M4Relax.inNP_of_polyExcSup
+#print axioms Strips11.M4Relax.isGoal_of_holds_of_total
+#print axioms Strips11.M4Relax.polyExc_of_polyExcSup_total
+#print axioms Strips11.M4Relax.polyExc_iff_polyExcSup_total
+#print axioms Strips11.M4Relax.length_le_pairsAll_of_no_repeat
+
 -- Reloc.lean
 #print axioms Strips11.valid_cons
 #print axioms Strips11.run_append
@@ -1845,6 +1861,17 @@ import Lean.Util.FoldConsts
 -- RegUnique.lean
 #check @Strips11.M15.run_unique
 #check @Strips11.M15.no_decomposition_space
+
+-- Relax.lean
+#check @Strips11.M4Relax.solves_of_tgRun_holds
+#check @Strips11.M4Relax.polyPlans_of_polyExcSup
+#check @Strips11.M4Relax.excessPoly_of_polyPlans
+#check @Strips11.M4Relax.polyPlans_iff_excessPoly
+#check @Strips11.M4Relax.polyPlans_iff_excessPolySup
+#check @Strips11.M4Relax.inNP_of_polyExcSup
+#check @Strips11.M4Relax.isGoal_of_holds_of_total
+#check @Strips11.M4Relax.polyExc_of_polyExcSup_total
+#check @Strips11.M4Relax.polyExc_iff_polyExcSup_total
 
 -- Reloc.lean
 #check @Strips11.no_irrelevant_block

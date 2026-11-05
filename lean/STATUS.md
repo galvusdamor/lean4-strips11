@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 68 modules under `Strips11/`, 1298 theorems.
+* 69 modules under `Strips11/`, 1312 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -647,6 +647,18 @@ and C directly", i.e. A is a corollary of B and C one step down.
 
 * `Strips11.M15.run_unique` <- `Strips11.A3Count.step_determined`, `Strips11.M15.lfinal_append`, `Strips11.M15.runOk_append`, `Strips11.M15.runOk_singleton`
 * `Strips11.M15.no_decomposition_space` <- `Strips11.M15.run_unique`
+
+**`Relax.lean`**
+
+* `Strips11.M4Relax.solves_of_tgRun_holds` <- `Strips11.Cfg.agrees_clear_set`, `Strips11.Cfg.agrees_set`
+* `Strips11.M4Relax.polyPlans_of_polyExcSup` <- `Strips11.M4Laps.pairsAll_card_le`, `Strips11.M4Laps.runOk_toRun`, `Strips11.M4Relax.solves_of_tgRun_holds`
+* `Strips11.M4Relax.excessPoly_of_polyPlans` <- `Strips11.exists_tgRun_of_solves`, `Strips11.isGoal_goalCfg`, `Strips11.M4Laps.exists_labelled_run`, `Strips11.M4Laps.ofCfg_val`, `Strips11.Task.goal_consistent`
+* `Strips11.M4Relax.polyPlans_iff_excessPoly` <- `Strips11.A3Count.polyPlans_of_excess_poly`, `Strips11.M4Relax.excessPoly_of_polyPlans`
+* `Strips11.M4Relax.polyPlans_iff_excessPolySup` <- `Strips11.M4Relax.excessPolySup_of_excessPoly`, `Strips11.M4Relax.excessPoly_of_polyPlans`, `Strips11.M4Relax.polyPlans_of_excessPolySup`
+* `Strips11.M4Relax.inNP_of_polyExcSup` <- `Strips11.M4Relax.polyPlans_of_polyExcSup`, `Strips11.Witness.inNP_of_polyPlans`
+* `Strips11.M4Relax.isGoal_of_holds_of_total` <- (nothing of this development)
+* `Strips11.M4Relax.polyExc_of_polyExcSup_total` <- `Strips11.M4Relax.isGoal_of_holds_of_total`
+* `Strips11.M4Relax.polyExc_iff_polyExcSup_total` <- `Strips11.M4Relax.polyExc_of_polyExcSup_total`
 
 **`Reloc.lean`**
 
@@ -8710,6 +8722,117 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/Relax.lean` (14 theorems)
+
+* *`Strips11.M4Relax.solves_of_tgRun_holds`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solves_of_tgRun_holds {T : Task V} {P Pf : Cfg V} {π : List (Action V)} (hstart : P.agrees T.init)
+    (hrun : TGRun T P π Pf) (hgoal : ∀ l ∈ T.goal, Pf.holds l) : T.Solves π
+```
+* `Strips11.M4Relax.polyExcSup_of_polyExc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyExcSup_of_polyExc (C : ℕ) (h : M4Laps.PolyExc C) : PolyExcSup C
+```
+* *`Strips11.M4Relax.polyPlans_of_polyExcSup`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_polyExcSup (C : ℕ) (h : PolyExcSup C) : Witness.PolyPlans
+```
+* `Strips11.M4Relax.polyPlans_of_excessPolySup`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_excessPolySup (h : ExcessPolySup) : Witness.PolyPlans
+```
+* `Strips11.M4Relax.excessPoly_of_polyExc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excessPoly_of_polyExc (C : ℕ) (h : M4Laps.PolyExc C) : ExcessPoly
+```
+* *`Strips11.M4Relax.excessPoly_of_polyPlans`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excessPoly_of_polyPlans (h : Witness.PolyPlans) : ExcessPoly
+```
+* *`Strips11.M4Relax.polyPlans_iff_excessPoly`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_iff_excessPoly : Witness.PolyPlans ↔ ExcessPoly
+```
+* `Strips11.M4Relax.excessPolySup_of_excessPoly`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excessPolySup_of_excessPoly (h : ExcessPoly) : ExcessPolySup
+```
+* *`Strips11.M4Relax.polyPlans_iff_excessPolySup`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_iff_excessPolySup : Witness.PolyPlans ↔ ExcessPolySup
+```
+* *`Strips11.M4Relax.inNP_of_polyExcSup`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    inNP_of_polyExcSup (C : ℕ) (h : PolyExcSup C) : Witness.InNP (fun n => {T : Task (Fin n) |
+    T.Solvable})
+```
+* *`Strips11.M4Relax.isGoal_of_holds_of_total`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    isGoal_of_holds_of_total {T : Task V} (htot : ∀ v : V, ∃ b : Bool, (⟨v, b⟩ : Lit V) ∈ T.goal) {Pf :
+    Cfg V} (h : ∀ l ∈ T.goal, Pf.holds l) : IsGoal T Pf
+```
+* *`Strips11.M4Relax.polyExc_of_polyExcSup_total`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyExc_of_polyExcSup_total (C : ℕ) (h : ∀ (n : ℕ) (T : Task (Fin n)), (∀ v : Fin n, ∃ b : Bool,
+    (⟨v, b⟩ : Lit (Fin n)) ∈ T.goal) → T.Solvable → ∃ (s : Script (Fin n)) (L : LConf (Fin n)), RunOk T
+    L s ∧ L.val.agrees T.init ∧ (∀ l ∈ T.goal, (lfinal L s).val.holds l) ∧ s.length ≤ (pairsAll L
+    s).card + C * n) : ∀ (n : ℕ) (T : Task (Fin n)), (∀ v : Fin n, ∃ b : Bool, (⟨v, b⟩ : Lit (Fin n)) ∈
+    T.goal) → T.Solvable → ∃ (s : Script (Fin n)) (L : LConf (Fin n)), RunOk T L s ∧ L.val.agrees T.init
+    ∧ IsGoal T (lfinal L s).val ∧ s.length ≤ (pairsAll L s).card + C * n
+```
+* *`Strips11.M4Relax.polyExc_iff_polyExcSup_total`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyExc_iff_polyExcSup_total (C : ℕ) : PolyExcTot C ↔ PolyExcSupTot C
+```
+* `Strips11.M4Relax.length_le_pairsAll_of_no_repeat`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_le_pairsAll_of_no_repeat (T : Task V) (L : LConf V) (s : Script V) (hok : RunOk T L s) (h :
+    (M13.acc L (LConf.pairs L) 0 s).2.2 = 0) : s.length ≤ (pairsAll L s).card
+```
+
+
 ### `Strips11/Reloc.lean` (37 theorems)
 
 * `Strips11.valid_cons`
@@ -10963,4 +11086,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1298 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1312 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

@@ -62,6 +62,7 @@ import Strips11.Refute
 import Strips11.RefuteGoal
 import Strips11.RefuteHole
 import Strips11.RegUnique
+import Strips11.Relax
 import Strips11.Reloc
 import Strips11.RelocCore
 import Strips11.RelocCycle

@@ -10328,3 +10328,51 @@ and after occupying `(w,c')` gives `Reach (v,c) (w,c')` and `Reach (w,c') (v,c)`
 in one SCC.  Hence **every repeat is intra-SCC circulation**: the excess is an intra-SCC quantity.
 This is a localisation, not a reduction -- the reduction to SCCs is the tree's dead route (deadlocks,
 `TwinFrozen.lean`), and it stays dead.
+
+### §48 addendum 103: `PolyExc` has no slack — and the goal-configuration relaxation is vacuous on total goals
+
+m4 of swarm `smw3u181o`, judged; machine-checked in `lean/Strips11/Relax.lean` (`Strips11.M4Relax`).
+
+**(1) The excess reformulation is not a weakening.**  `polyPlans_iff_excessPoly`:
+
+    Witness.PolyPlans  <->  (exists polynomial q, every solvable T has a run with
+                             length <= |pairsAll| + q n).
+
+The tree only had `=>`.  The other direction is trivial -- excess `<=` length -- and it matters: **a
+polynomial plan-length bound and a polynomial excess bound are the same statement.**  So no
+structural accident can make the excess programme easier than `PolyPlans`; it is a localisation (a
+per-step currency), not a relaxation.  Same for the sup version below.
+
+**(2) Relaxing the goal configuration buys nothing.**  `PolyExcSup C` replaces `IsGoal T (lfinal ...)`
+by "the end configuration *holds* every goal literal" (a sub-configuration of `goalCfg` is not
+allowed, a super-configuration is).  `polyExcSup_of_polyExc`, `polyPlans_of_polyExcSup`,
+`inNP_of_polyExcSup` are machine-checked, so the relaxation would still give NP membership -- but
+`isGoal_of_holds_of_total`: on a **total** goal, "holds every goal literal" already forces `IsGoal`,
+hence `polyExc_iff_polyExcSup_total`.  Since the total-goal regime is WLOG
+(`polyPlans_iff_totalGoalBound`, `LastStep.lean`) and every extremal family in the tree has
+`|goal| = n`, **no relaxation of the goal configuration can lower the constant.**  This is the
+machine-checked death of the "goal configuration as slack" idea, including my own withdrawn addendum
+98.
+
+**(3) The skipping regression is NOT monotone in the end configuration.**  Certified witness (m4,
+`final.py`; both runs legal, both starts agree with `0^6`, task = Path6's 24 actions, plan = a
+39-step shortest plan, goal `{1:1, 2:0, 3:0}`):
+
+    end config {1:1, 2:0, 3:0}          excess 15
+    end config {1:1, 2:0, 3:0, 4:1}     excess 19        <-- adding a token RAISES the excess
+
+**But note exactly what this refutes.**  `relax.run_from` undoes a plan with `backstep`, which
+*skips* an action whose effect is absent (`kind = 'skip'`; the run has `steps < 39`).  So the two
+witnesses are runs of two **different (shorter) action lists**, and they do not compete in addendum
+99's fixed-action-list statement ("for a fixed action list, `G ⊆ G'`, both runs undoing every action
+=> `excess(G') <= excess(G)`"), which therefore stands unrefuted and, more importantly, is
+irrelevant either way.  What is refuted is monotonicity of the *skipping* regression over `(plan,
+end configuration)` pairs -- which is the statement that mattered for `PolyExcSup`, and by (2) that
+relaxation is vacuous on the case that counts.  Recorded so that neither version is used again.
+
+**(4) A number correction.**  Path6's excess at `n = 6` is **19** (20 incidences, 3 splits, 2 start
+tokens) for a BFS shortest plan; the tree's older `18`/`21` (addendum 92) belongs to a *different*
+shortest plan.  Both are legal; the excess ranges over `{18, 19}` across Path6's shortest plans
+(m1 measured the same spread).  And at `n = 6` the excess record in the tree is Path6 with 19, not
+the engine with 2: **the engine is the excess extremal only asymptotically** (`6n - 28` overtakes the
+small-`n` long-path records around `n = 7`).
