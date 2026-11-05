@@ -26,6 +26,12 @@ precondition of a later action, then the list is a valid plan of length at most 
 not contained in the acyclic class (`exTask_spawnCert`, `exTask_solves`, `exTask_not_rankable`: two
 opposite actions defeat every rank while a one-step spawn plan exists).
 
+**Part 5 — the supply class** (`applyW`, `PreOk`, `SupplyCert`, `solves_of_supplyCert`,
+`exists_plan_le_card_of_supplyCert`): a precondition may be *supplied by an earlier write* instead of
+holding in the initial state, which removes the spawning class's "no later precondition is touched"
+side condition entirely (the write map supplies what it has written) and reaches tasks with a cyclic
+literal digraph (`supTask_solves`, `supTask_not_rankable`).
+
 **Part 3 — the trap dichotomy of `Strips11/Dichotomy.lean` is unsatisfiable too.**
 `Dichotomy c₁ c₂` quantifies over *arbitrary* `TrapData` pairs, not over pairs arising from a task, so
 the pair `(n+1, n+1)` satisfies neither disjunct and `Dichotomy c₁ c₂` is false for every `c₁, c₂`
@@ -33,6 +39,11 @@ the pair `(n+1, n+1)` satisfies neither disjunct and `Dichotomy c₁ c₂` is fa
 repair `DichotomyOn Realises c₁ c₂` restricts the statement to trap data a task realises, and the
 product bound transfers (`dichotomy_product_bound_on`); an instance shows the repaired form is
 satisfiable (`dichotomyOn_nonvacuous`).
+
+**Part 4 — sharpness of the two repaired statements.**  The spawn-in-order bound is attained:
+`exTask_minLen` shows `minLen exTask = 1 = |goal|` on the non-rankable example.  The repaired residual
+is falsifiable but sharp: `not_GRne_zero` shows `GRne 0` fails already at one variable (deleting the
+only goal literal leaves the empty goal, `minLen = 0`, while `minLen exTask = 1`).
 
 -/
 import Strips11.Acyclic
@@ -509,6 +520,217 @@ theorem exTask_not_rankable (rk : Lit (Fin 1) → ℕ) : ¬ IsRank exTask rk := 
   have h2 : rk (⟨0, false⟩ : Lit (Fin 1)) < rk ⟨0, true⟩ :=
     h ⟨⟨0, true⟩, ⟨0, false⟩⟩ (by decide)
   omega
+
+
+/-- The example attains the bound: `minLen = 1 = |goal|`. -/
+theorem exTask_minLen : minLen exTask = 1 := by
+  have hsol : exTask.Solvable := ⟨exPlan, solves_of_spawnCert exTask_spawnCert exTask_cons⟩
+  have hup : minLen exTask ≤ 1 := by
+    have h := minLen_le (solves_of_spawnCert exTask_spawnCert exTask_cons)
+    simpa [exPlan] using h
+  have hlow : 1 ≤ minLen exTask := by
+    rcases Nat.eq_zero_or_pos (minLen exTask) with h0 | hpos
+    · exfalso
+      obtain ⟨π, hπ, hlen⟩ := minLen_spec hsol
+      rw [h0] at hlen
+      have hnil : π = [] := List.length_eq_zero_iff.mp hlen
+      subst hnil
+      have hg := hπ.2 (⟨0, true⟩ : Lit (Fin 1)) (by simp [exTask])
+      simp [run, State.Sat, exTask] at hg
+    · omega
+  omega
+
+/-- **The repaired residual is sharp**: `GRne 0` fails already at one variable, because deleting the
+only goal literal leaves the empty goal (`minLen = 0`) while `minLen exTask = 1`. -/
+theorem not_GRne_zero : ¬ GRne 0 := by
+  intro h
+  have hsol : exTask.Solvable := ⟨exPlan, solves_of_spawnCert exTask_spawnCert exTask_cons⟩
+  have hne : exTask.goal.Nonempty := ⟨⟨0, true⟩, by simp [exTask]⟩
+  obtain ⟨l, hl, hineq⟩ := h 1 exTask hsol hne
+  have hl' : l = (⟨0, true⟩ : Lit (Fin 1)) := by simpa [exTask] using hl
+  rw [hl'] at hineq
+  have hzero : minLen (restrictTask exTask (⟨0, true⟩ : Lit (Fin 1))) ≤ 0 := by
+    refine minLen_le (π := []) ?_
+    refine ⟨trivial, ?_⟩
+    intro x hx
+    rw [show (restrictTask exTask (⟨0, true⟩ : Lit (Fin 1))).goal
+      = exTask.goal.erase (⟨0, true⟩ : Lit (Fin 1)) from rfl] at hx
+    simp [exTask] at hx
+  rw [exTask_minLen] at hineq
+  omega
+
+
+/-! ### Part 5: the supply class — preconditions may be *written* by earlier steps
+
+The spawn-in-order class requires every precondition to hold in the initial state.  Since a write map
+`w : Cfg V` records the values written so far, a precondition is available either because `w` already
+holds it, or because nothing has written its variable yet and the initial state holds it.  Tracking
+`w` removes the side condition "no action writes a later precondition" entirely: writing a
+precondition's variable *supplies* it, and re-writing it simply updates the record.  This reaches
+tasks whose literal digraph has a cycle, hence no rank. -/
+
+/-- The state obtained by applying the write map `w` to `s`. -/
+def applyW (w : Cfg (Fin n)) (s : State (Fin n)) : State (Fin n) := fun v => (w v).getD (s v)
+
+theorem applyW_bot (s : State (Fin n)) : applyW (fun _ => none) s = s := by
+  funext v
+  rfl
+
+theorem applyW_set (w : Cfg (Fin n)) (s : State (Fin n)) (l : Lit (Fin n)) :
+    applyW (w.set l) s = (applyW w s).set l := by
+  funext v
+  by_cases hv : v = l.var
+  · subst hv
+    simp [applyW, Cfg.set, State.set]
+  · simp [applyW, Cfg.set, State.set, hv]
+
+/-- **Preconditions are available**: at every step either the write map holds the precondition, or
+nothing has written its variable and the initial state holds it. -/
+def PreOk (T : Task (Fin n)) : Cfg (Fin n) → List (Action (Fin n)) → Prop
+  | _, [] => True
+  | w, a :: t => (w.holds a.pre ∨ (w a.pre.var = none ∧ T.init.Sat a.pre)) ∧ PreOk T (w.set a.eff) t
+
+/-- **Availability implies validity.** -/
+theorem valid_of_preOk (T : Task (Fin n)) :
+    ∀ {w : Cfg (Fin n)} {π : List (Action (Fin n))}, PreOk T w π →
+      (∀ a ∈ π, a ∈ T.acts) → T.Valid (applyW w T.init) π := by
+  intro w π
+  induction π generalizing w with
+  | nil => intro _ _; exact trivial
+  | cons a t ih =>
+      intro hpre hacts
+      obtain ⟨h1, h2⟩ := hpre
+      have hsat : (applyW w T.init).Sat a.pre := by
+        rcases h1 with hv | ⟨hnone, hinit⟩
+        · simp only [State.Sat, applyW] at hv ⊢
+          rw [hv]
+          rfl
+        · simp only [State.Sat, applyW] at hinit ⊢
+          rw [hnone, hinit]
+          rfl
+      refine ⟨hacts a (by simp), hsat, ?_⟩
+      have hstate : applyW (w.set a.eff) T.init = step (applyW w T.init) a := by
+        rw [applyW_set]
+        rfl
+      rw [← hstate]
+      exact ih h2 (fun b hb => hacts b (List.mem_cons_of_mem a hb))
+
+/-- **A supply certificate**: the write map supplies every precondition in turn, every effect is a
+goal literal, no literal is written twice, and every goal literal is written or already true. -/
+structure SupplyCert (T : Task (Fin n)) (π : List (Action (Fin n))) : Prop where
+  /-- every action belongs to the task -/
+  acts : ∀ a ∈ π, a ∈ T.acts
+  /-- the write map supplies every precondition -/
+  preOk : PreOk T (fun _ => none) π
+  /-- every effect is a goal literal -/
+  effGoal : ∀ a ∈ π, a.eff ∈ T.goal
+  /-- no goal literal is written twice -/
+  effNodup : (π.map (fun a => a.eff)).Nodup
+  /-- every goal literal is written or already true -/
+  rest : ∀ l ∈ T.goal, (∃ a ∈ π, a.eff = l) ∨ T.init.Sat l
+
+/-- **The supply class is solvable with at most one write per goal literal.** -/
+theorem solves_of_supplyCert {T : Task (Fin n)} {π : List (Action (Fin n))}
+    (h : SupplyCert T π) (hcons : Cons T) : T.Solves π := by
+  refine ⟨?_, ?_⟩
+  · have := valid_of_preOk T h.preOk h.acts
+    simpa [applyW_bot] using this
+  · intro l hl
+    have hw : ∀ a ∈ π, a.eff.var = l.var → a.eff = l :=
+      fun a ha hvar => eq_of_mem_goal hcons (h.effGoal a ha) hl hvar
+    exact (run_sat_iff π T.init hw).mpr (h.rest l hl)
+
+/-- **The bound of the supply class**: `L ≤ |goal|`. -/
+theorem exists_plan_le_card_of_supplyCert {T : Task (Fin n)} {π : List (Action (Fin n))}
+    (h : SupplyCert T π) (hcons : Cons T) :
+    ∃ π' : List (Action (Fin n)), T.Solves π' ∧ π'.length ≤ T.goal.card :=
+  ⟨π, solves_of_supplyCert h hcons, length_le_card_of_nodup h.effNodup h.effGoal⟩
+
+/-! #### A separating example: supply without rank
+
+Two variables, `s₀ = (false, false)`, goal `{x₀, x₁}`, and three actions
+
+    b₁ = (¬x₁ → x₀),   b₂ = (x₀ → x₁),   b₃ = (x₀ → ¬x₁).
+
+`b₂`'s precondition is produced by `b₁`, so `[b₁, b₂]` is not a spawn-in-order certificate, and
+`b₁`/`b₃` force `rk (x₁,0) < rk (x₀,1) < rk (x₁,0)`, so no rank exists either
+(`supTask_not_rankable`).  The two-step plan `[b₁, b₂]` is a supply certificate, so this task has
+`L ≤ |goal| = 2` (`supTask_solves`) although it is not acyclic. -/
+
+/-- The two-variable supply example. -/
+def supTask : Task (Fin 2) :=
+  { init := fun _ => false
+    goal := {(⟨0, true⟩ : Lit (Fin 2)), ⟨1, true⟩}
+    acts := {(⟨⟨1, false⟩, ⟨0, true⟩⟩ : Action (Fin 2)), ⟨⟨0, true⟩, ⟨1, true⟩⟩,
+      ⟨⟨0, true⟩, ⟨1, false⟩⟩} }
+
+/-- The supply plan: first `b₁ = (¬x₁ → x₀)`, then `b₂ = (x₀ → x₁)`. -/
+def supPlan : List (Action (Fin 2)) := [⟨⟨1, false⟩, ⟨0, true⟩⟩, ⟨⟨0, true⟩, ⟨1, true⟩⟩]
+
+theorem supTask_cons : Cons supTask := by
+  intro v b b' h h'
+  simp only [supTask, Finset.mem_insert, Finset.mem_singleton, Lit.mk.injEq] at h h'
+  rcases h with ⟨-, hb⟩ | ⟨-, hb⟩ <;> rcases h' with ⟨-, hb'⟩ | ⟨-, hb'⟩ <;> rw [hb, hb']
+
+theorem supTask_supplyCert : SupplyCert supTask supPlan := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro a ha
+    simp only [supPlan, List.mem_cons, List.not_mem_nil, or_false] at ha
+    rcases ha with rfl | rfl <;> decide
+  · -- the availability chain: `b₁` reads `¬x₁` from the initial state, `b₂` reads `x₀` from `b₁`
+    simp [supPlan, PreOk, Cfg.holds, Cfg.set, State.Sat, supTask]
+  · intro a ha
+    simp only [supPlan, List.mem_cons, List.not_mem_nil, or_false] at ha
+    rcases ha with rfl | rfl <;> decide
+  · decide
+  · intro l hl
+    left
+    simp only [supTask, Finset.mem_insert, Finset.mem_singleton] at hl
+    rcases hl with rfl | rfl
+    · exact ⟨⟨⟨1, false⟩, ⟨0, true⟩⟩, by simp [supPlan], rfl⟩
+    · exact ⟨⟨⟨0, true⟩, ⟨1, true⟩⟩, by simp [supPlan], rfl⟩
+
+/-- The supply class is non-empty outside both earlier classes. -/
+theorem supTask_solves : ∃ π : List (Action (Fin 2)), supTask.Solves π ∧ π.length ≤ supTask.goal.card :=
+  exists_plan_le_card_of_supplyCert supTask_supplyCert supTask_cons
+
+/-- The separating example has no rank: `b₁` and `b₃` force a strict cycle. -/
+theorem supTask_not_rankable (rk : Lit (Fin 2) → ℕ) : ¬ IsRank supTask rk := by
+  intro h
+  have h1 : rk (⟨0, true⟩ : Lit (Fin 2)) < rk ⟨1, false⟩ :=
+    h ⟨⟨1, false⟩, ⟨0, true⟩⟩ (by decide)
+  have h2 : rk (⟨1, false⟩ : Lit (Fin 2)) < rk ⟨0, true⟩ :=
+    h ⟨⟨0, true⟩, ⟨1, false⟩⟩ (by decide)
+  omega
+
+
+/-- **The spawn class is contained in the supply class**: if no action writes a later precondition's
+variable and every precondition holds initially, then the write map is empty at every use. -/
+theorem preOk_of_noBreak {T : Task (Fin n)} :
+    ∀ (π : List (Action (Fin n))) (w : Cfg (Fin n)),
+      (∀ a ∈ π, w a.pre.var = none) → (∀ a ∈ π, T.init.Sat a.pre) → NoBreak π → PreOk T w π := by
+  intro π
+  induction π with
+  | nil => intro w _ _ _; exact trivial
+  | cons a t ih =>
+      intro w hnone hpre hnb
+      obtain ⟨h1, h2⟩ := hnb
+      refine ⟨Or.inr ⟨hnone a (by simp), hpre a (by simp)⟩, ?_⟩
+      refine ih (w.set a.eff) ?_ ?_ h2
+      · intro b hb
+        rw [Cfg.set_apply_of_ne _ _ (h1 b hb)]
+        exact hnone b (List.mem_cons_of_mem a hb)
+      · intro b hb
+        exact hpre b (List.mem_cons_of_mem a hb)
+
+/-- Every spawn-in-order certificate is a supply certificate. -/
+theorem supplyCert_of_spawnCert {T : Task (Fin n)} {π : List (Action (Fin n))}
+    (h : SpawnCert T π) : SupplyCert T π where
+  acts := h.acts
+  preOk := preOk_of_noBreak π (fun _ => none) (fun _ _ => rfl) h.pre h.noBreak
+  effGoal := h.effGoal
+  effNodup := h.effNodup
+  rest := h.rest
 
 end Increment
 

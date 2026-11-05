@@ -1,28 +1,34 @@
 /-
-Negative results: the sufficient condition `GR 1` is *false*.
+Counterexamples, machine-checked: the deletion hypothesis is false at `C = 1`, even after the
+empty-goal repair.
 
 `Witness.GR C` (`Strips11/Residual.lean`) says: every solvable `n`-variable task has a goal
 literal whose deletion shortens a shortest plan by at most `C * n`, and `inNP_of_GR` turns
-`GR C` into NP membership.  This file refutes the case `C = 1` with an explicit 5-variable,
-9-action task:
+`GR C` into NP membership.  `Increment.not_GR` (`Strips11/Hamming.lean`) observes that `GR C` is
+vacuous — an empty goal is solvable and has no literal to delete — and repairs it to `GRne C`,
+the same statement at non-empty goals.  This file shows that **the repaired form also fails at
+`C = 1`**: the witness below has a non-empty goal and every deletion increment larger than `n`.
 
-    init  = 0 0 0 0 0,     goal = {x₀, x₁, x₃},     L(T) = 12,
-
-while deleting any one of the three goal literals leaves a task of optimum `5, 3, 3`, so that
-`L(T) - L(T - λ)` is `7, 9, 9` — every one of them larger than `n = 5`.
+    init = 00000,  goal = {x₀, x₁, x₃},  9 actions,  L(T) = 12,
+    L(T − x₀) = 5,  L(T − x₁) = 3,  L(T − x₃) = 3,  i.e. increments 7, 9, 9  (n = 5).
 
 Contents:
 
-* `minLen_T` : `minLen T = 12` (upper bound by an explicit plan of length 12, lower bound by the
-  potential `rho`, a distance-to-goal table checked locally: `rho_step`).
-* `not_GR_one` : `¬ Witness.GR 1`, and `not_GR_zero : ¬ Witness.GR 0`.
-* `not_linear_bound` : no constant `c ≤ 2` bounds plans by `c * n`.
-* `sum_deletions_lt` : the sum of the single-deletion optima is *not* an upper bound for `L`.
+* `minLen_T : minLen T = 12` — upper bound from an explicit 12-action plan, lower bound from the
+  potential `rho` (a distance-to-goal table on 32 states, checked locally: `rho_goal`, `rho_step`,
+  `rho_init` by `decide`, then `rho_le_run`).  No BFS and no `native_decide`.
+* `no_cheap_literal`, `not_GR_one`, `not_GR_zero`, `not_GRne`, `not_GRU`: the residual statements
+  fail for every `C` with `C * 5 < 7`.
+* `not_linear_bound_two`: no constant `c ≤ 2` bounds plans by `c * n` (12 > 2·5).
+* `sum_deletions_lt`: the sum of the single-deletion optima is not an upper bound (11 < 12).
+* `deletion_increments`: the three increments are at least `7`, `9`, `9`.
 
-Every numeric check is a kernel `decide` on a finite type (`Fin 5 → Bool` has 32 elements,
-`acts` has 9), so no `native_decide` and no extra axioms are used.
+Reusable from `Strips11/Bellman.lean`: `decidableValid`, `decidableSolves` (`decide` for
+`Task.Valid` / `Task.Solves`), and the bounded-optimum test `bd`.
+No `sorry`; standard axioms only.
 -/
 import Strips11.Hamming
+import Strips11.Bellman
 
 namespace Strips11
 namespace Refute
@@ -93,38 +99,6 @@ theorem rho_le_run : ∀ (s : State (Fin 5)) (π : List (Action (Fin 5))), T.Val
     have h5 := ih (step s a) h3
     simp only [run, List.length_cons]
     omega
-
-/-! ## Decidability of `Task.Valid`
-
-`Task.Valid` is a recursive `Prop`, so `decide` needs a `Decidable` instance; a Boolean
-recursion and its correctness lemma supply it. -/
-
-section Decidable
-
-variable {V : Type u} [DecidableEq V]
-
-/-- Boolean version of `Task.Valid`. -/
-def validB (T : Task V) : State V → List (Action V) → Bool
-  | _, [] => true
-  | s, a :: t => decide (a ∈ T.acts) && decide (s.Sat a.pre) && validB T (step s a) t
-
-theorem validB_iff (T : Task V) : ∀ (s : State V) (π : List (Action V)),
-    (validB T s π = true ↔ T.Valid s π)
-  | _, [] => by simp [validB, Task.Valid]
-  | s, a :: t => by
-    have ih := validB_iff T (step s a) t
-    simp only [validB, Bool.and_eq_true, decide_eq_true_eq, Task.Valid]
-    constructor
-    · rintro ⟨⟨ha, hp⟩, ht⟩
-      exact ⟨ha, hp, ih.mp ht⟩
-    · rintro ⟨ha, hp, ht⟩
-      exact ⟨⟨ha, hp⟩, ih.mpr ht⟩
-
-instance decidableValid (T : Task V) (s : State V) (π : List (Action V)) :
-    Decidable (T.Valid s π) :=
-  decidable_of_iff _ (validB_iff T s π)
-
-end Decidable
 
 /-! ## An explicit optimal plan -/
 
@@ -284,5 +258,5 @@ theorem deletion_increments :
 #print axioms Strips11.Refute.not_GRne
 #print axioms Strips11.Refute.not_GRU
 
-#eval Strips11.Refute.validB Strips11.Refute.T Strips11.Refute.init Strips11.Refute.plan12
+#eval Strips11.Bellman.validB Strips11.Refute.T Strips11.Refute.init Strips11.Refute.plan12
 #eval (Strips11.Refute.plan12.length, Strips11.Refute.plan5.length)

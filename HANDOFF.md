@@ -8804,3 +8804,23 @@ that already exist.
   non-conflating `minLenE : WithTop Nat`, a computable bounded-optimum test `bd`
   (`bd_iff`, `bd_iff_minLen`, `minLen_eq_of_bd`), and decidable `Valid`/`Solves`.  This closes the gap
   that cost several rounds: exact optima and non-solvability can now be certified *inside* Lean.
+
+### §48 addendum 49: fixed goal size is POLYNOMIAL, machine-checked; Bounds.lean integrated (m12, accepted)
+
+`lean/Strips11/Bounds.lean` (932 lines, no `sorry`, standard axioms, wired into `check.sh` and
+`Main.lean`; `./check.sh` prints *all files elaborated*):
+
+* **`minLen_le_pow_goal_card : T.Solvable → minLen T ≤ (2n+1)^|G|`** — **fixed goal size is
+  polynomial** (addendum 1's paper result, now a theorem).  Route: every token-game run yields a
+  configuration chain (`exists_chain_of_run`), chains can be made repetition-free preserving both
+  endpoints (`exists_nodup_chain`), the token count is monotone and `goalCfg` carries exactly `|G|`
+  tokens, and there are at most `(2n+1)^c` configurations with `≤ c` tokens (`card_cfg_le`).
+  Corollaries: `|G| ≤ 1 ⇒ 2n+1`; an explicit `IsPoly` bound for `|G| ≤ c`; NP membership of
+  `{solvable, |G| ≤ c}`; and **`minLen_le_two_pow : L ≤ 2^n`**, the first machine-checked general
+  upper bound of the right shape.
+* **`GRrep`** — the clean repair form of the residual, avoiding the empty-goal vacuity of
+  `Witness.GR`: `minLen_le_of_repair`, `minLen_le_of_GRrep` (`minLen ≤ C·n·|G|`),
+  `polyPlans_of_GRrep`, **`inNP_of_GRrep`**.  Plus **`minLen_le_succ_of_usable_producer`** — the
+  usable-producer lemma of addendum 42/trap localisation, now machine-checked.
+* Extras: **`plan_length_eq_sum_writes`** (`|π| = Σ_v φ_v`, `φ_v ≤ L ≤ n·max φ_v` — the flip identity
+  of addendum 33), `shortest_plan_no_noop`, `minLen_eq_zero_iff`.

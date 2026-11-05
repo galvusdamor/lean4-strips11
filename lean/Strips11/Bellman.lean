@@ -24,6 +24,7 @@ Consequence, `minLen_le_succ_iff`: the level sets of `minLen` satisfy the recurs
                             minLen (advance T a) ≤ k
 
 so `minLen T ≤ k` is decidable by `k`-fold descent without ever building a reachability set.
+That recursion is implemented as the computable test `bd` (`bd_iff`, `minLen_eq_of_bd`).
 
 No `sorry`; standard axioms only.
 -/
@@ -35,6 +36,41 @@ namespace Bellman
 open Witness
 
 variable {n : ℕ}
+
+/-! ## Decidability of `Task.Valid`
+
+`Task.Valid` is a recursive `Prop`, so `decide` needs a `Decidable` instance; a Boolean
+recursion and its correctness lemma supply it. -/
+
+section Decidable
+
+variable {V : Type u} [DecidableEq V]
+
+/-- Boolean version of `Task.Valid`. -/
+def validB (T : Task V) : State V → List (Action V) → Bool
+  | _, [] => true
+  | s, a :: t => decide (a ∈ T.acts) && decide (s.Sat a.pre) && validB T (step s a) t
+
+theorem validB_iff (T : Task V) : ∀ (s : State V) (π : List (Action V)),
+    (validB T s π = true ↔ T.Valid s π)
+  | _, [] => by simp [validB, Task.Valid]
+  | s, a :: t => by
+    have ih := validB_iff T (step s a) t
+    simp only [validB, Bool.and_eq_true, decide_eq_true_eq, Task.Valid]
+    constructor
+    · rintro ⟨⟨ha, hp⟩, ht⟩
+      exact ⟨ha, hp, ih.mp ht⟩
+    · rintro ⟨ha, hp, ht⟩
+      exact ⟨⟨ha, hp⟩, ih.mpr ht⟩
+
+instance decidableValid (T : Task V) (s : State V) (π : List (Action V)) :
+    Decidable (T.Valid s π) :=
+  decidable_of_iff _ (validB_iff T s π)
+
+instance decidableSolves (T : Task V) (π : List (Action V)) : Decidable (T.Solves π) :=
+  inferInstanceAs (Decidable (T.Valid T.init π ∧ ∀ l ∈ T.goal, (run T.init π).Sat l))
+
+end Decidable
 
 /-! ## The residual task -/
 
@@ -275,6 +311,114 @@ theorem minLenE_le_succ_iff (T : Task (Fin n)) (k : ℕ) :
       have := minLen_le_one_add T a ha hp hsa
       omega
 
+/-! ## A computable bounded-optimum test
+
+The recursion above is directly computable: `bd k T` descends `k` times over the task, branching on
+the applicable actions, and needs no state space.  `bd_iff` is its correctness proof, and
+`minLen_eq_of_bd` turns a positive evaluation at `k` plus negative evaluations below `k` into an
+exact optimum. -/
+
+/-- `bd k T = true` iff `T` has a plan of length at most `k` (bounded search over tasks). -/
+def bd : ℕ → Task (Fin n) → Bool
+  | 0, T => decide (T.Solves [])
+  | k + 1, T =>
+      decide (T.Solves []) ||
+        decide (0 < (T.acts.filter (fun a => T.init.Sat a.pre ∧ bd k (advance T a) = true)).card)
+
+/-- **Correctness of the bounded test.** -/
+theorem bd_iff (k : ℕ) (T : Task (Fin n)) :
+    bd k T = true ↔ minLenE T ≤ (k : WithTop ℕ) := by
+  induction k generalizing T with
+  | zero =>
+    show decide (T.Solves []) = true ↔ minLenE T ≤ ((0 : ℕ) : WithTop ℕ)
+    rw [decide_eq_true_eq, minLenE_le_zero_iff]
+  | succ k ih =>
+    show (decide (T.Solves []) ||
+        decide (0 < (T.acts.filter (fun a => T.init.Sat a.pre ∧
+          bd k (advance T a) = true)).card)) = true ↔
+      minLenE T ≤ ((k + 1 : ℕ) : WithTop ℕ)
+    rw [minLenE_le_succ_iff, Bool.or_eq_true, decide_eq_true_eq, decide_eq_true_eq]
+    constructor
+    · rintro (h | h)
+      · exact Or.inl h
+      · right
+        obtain ⟨a, hamem⟩ := Finset.card_pos.mp h
+        obtain ⟨ha, hp, hb⟩ := Finset.mem_filter.mp hamem
+        exact ⟨a, ha, hp, (ih (advance T a)).mp hb⟩
+    · rintro (h | ⟨a, ha, hp, hle⟩)
+      · exact Or.inl h
+      · right
+        exact Finset.card_pos.mpr ⟨a, Finset.mem_filter.mpr ⟨ha, hp, (ih (advance T a)).mpr hle⟩⟩
+
+/-- The bounded test in terms of `minLen`. -/
+theorem bd_iff_minLen (k : ℕ) (T : Task (Fin n)) :
+    bd k T = true ↔ T.Solvable ∧ minLen T ≤ k := by
+  rw [bd_iff, minLenE_le_coe_iff]
+
+theorem bd_false_iff (k : ℕ) (T : Task (Fin n)) :
+    bd k T = false ↔ ¬ (T.Solvable ∧ minLen T ≤ k) := by
+  rw [← bd_iff_minLen]
+  cases bd k T <;> simp
+
+/-- **Exact optimum by bounded evaluation.**  If `T` is solvable, `bd k T = true` and `bd j T` is
+`false` for every `j < k`, then `minLen T = k`. -/
+theorem minLen_eq_of_bd {k : ℕ} {T : Task (Fin n)} (hsol : T.Solvable) (hk : bd k T = true)
+    (hlt : ∀ j, j < k → bd j T = false) : minLen T = k := by
+  have h1 : minLen T ≤ k := ((bd_iff_minLen k T).mp hk).2
+  rcases Nat.lt_or_ge (minLen T) k with h2 | h2
+  · have hf : bd (minLen T) T = false := hlt _ h2
+    have ht : bd (minLen T) T = true := (bd_iff_minLen _ T).mpr ⟨hsol, le_refl _⟩
+    rw [hf] at ht
+    exact absurd ht (by simp)
+  · omega
+
+
+/-! ## Monotonicity in the action set
+
+For a solvable task, adding actions cannot make it harder.  Together with the goal monotonicity of
+`Strips11/Sens.lean` (`minLen_goalSet_le`) this is the monotonicity of the optimum in the task.
+(The hypothesis `T.Solvable` is needed because `minLen` is `0` on unsolvable tasks: an unsolvable
+task can become solvable, and then its `minLen` grows from `0`.) -/
+
+theorem valid_mono {T T' : Task (Fin n)} (h : T.acts ⊆ T'.acts) :
+    ∀ {s : State (Fin n)} {π : List (Action (Fin n))}, T.Valid s π → T'.Valid s π
+  | _, [], hv => hv
+  | _, _ :: _, hv => ⟨h hv.1, hv.2.1, valid_mono h hv.2.2⟩
+
+theorem minLen_withActs_le (T : Task (Fin n)) (A : Finset (Action (Fin n)))
+    (h : T.acts ⊆ A) (hT : T.Solvable) : minLen { T with acts := A } ≤ minLen T := by
+  obtain ⟨π, hπ, hlen⟩ := minLen_spec hT
+  have hv : ({ T with acts := A }).Valid T.init π := valid_mono h hπ.1
+  have hle := minLen_le (T := { T with acts := A }) (π := π) ⟨hv, hπ.2⟩
+  rw [hlen] at hle
+  exact hle
+
+/-! ## A worked example of the bounded test
+
+A one-variable task whose only action sets the variable to `true`: the test reports `false` at
+level `0` and `true` at level `1`, and `minLen_eq_of_bd` turns that into the exact optimum. -/
+
+/-- The one-action demo task. -/
+def demoTask : Task (Fin 1) :=
+  ⟨fun _ => false, {⟨0, true⟩}, {⟨⟨0, false⟩, ⟨0, true⟩⟩}⟩
+
+#eval bd 0 demoTask
+#eval bd 1 demoTask
+
+theorem demo_solvable : demoTask.Solvable :=
+  ⟨[⟨⟨0, false⟩, ⟨0, true⟩⟩], by decide, by decide⟩
+
+/-- **The bounded test run by hand.**  `demoTask` needs exactly one step. -/
+theorem demo_minLen : minLen demoTask = 1 := by
+  refine minLen_eq_of_bd demo_solvable (k := 1) (by decide) (fun j hj => ?_)
+  interval_cases j
+  decide
+
+#print axioms Strips11.Bellman.bd_iff
+#print axioms Strips11.Bellman.minLen_eq_of_bd
+#print axioms demo_minLen
+#print axioms minLen_withActs_le
+
 end Bellman
 end Strips11
 
@@ -288,3 +432,5 @@ end Strips11
 #print axioms Strips11.Bellman.minLen_le_succ_iff
 #print axioms Strips11.Bellman.minLenE_le_zero_iff
 #print axioms Strips11.Bellman.minLenE_le_succ_iff
+#print axioms Strips11.Bellman.bd_iff
+#print axioms Strips11.Bellman.minLen_eq_of_bd

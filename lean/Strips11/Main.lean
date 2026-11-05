@@ -33,6 +33,7 @@ import Strips11.Dichotomy
 import Strips11.Hamming
 import Strips11.Phi
 import Strips11.Sens
+import Strips11.Bounds
 import Strips11.Residual
 
 namespace Strips11
@@ -65,6 +66,8 @@ end Witness
 #print axioms Witness.polyPlans_of_GR
 #print axioms Witness.inNP_of_GR
 #print axioms Witness.dichotomy_product_bound
+#print axioms Bounds.minLen_le_pow_goal_card
+#print axioms Bounds.inNP_of_GRrep
 #print axioms Witness.phi_step_le_succ
 #print axioms Witness.phi_identity
 #print axioms Witness.fixes_eq
@@ -84,6 +87,12 @@ end Witness
 #print axioms Increment.dichotomy_product_bound_on
 #print axioms Increment.exTask_solves
 #print axioms Increment.exTask_not_rankable
+#print axioms Increment.exTask_minLen
+#print axioms Increment.not_GRne_zero
+#print axioms Increment.solves_of_supplyCert
+#print axioms Increment.supTask_solves
+#print axioms Increment.supTask_not_rankable
+#print axioms Increment.supplyCert_of_spawnCert
 #print axioms Witness.Sens.minLen_goalSet_le
 #print axioms Witness.Sens.minLen_erase_goal
 #print axioms Witness.Sens.increment_eq
@@ -97,5 +106,7 @@ end Witness
 #print axioms Refute.sum_deletions_lt
 #print axioms Bellman.exists_minLen_eq_one_add
 #print axioms Bellman.minLenE_le_succ_iff
+#print axioms Bellman.bd_iff
+#print axioms Bellman.minLen_eq_of_bd
 
 end Strips11
