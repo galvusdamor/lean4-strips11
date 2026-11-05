@@ -11402,3 +11402,27 @@ Two consequences worth stating.
 
 The necessary condition for any proof is therefore: **average writes per variable `<= n/2 + 5.5`**, with
 the engine showing that the constant `5.5` cannot be lowered.
+
+### §48 addendum 132: `QuadWrites 2` is FALSE — the per-variable constant is at least 3
+
+m5 of swarm `smw41nhmq` (d11), judged; machine-checked in `Strips11.M5Quad` (`QuadWrites2.lean`).
+
+`Rounds.QuadWrites C` says every solvable `n`-variable task has a solving plan writing **each** variable at
+most `C n` times; any single `C` gives `PolyPlans` (`Rounds.lengthBound_of_quadWrites`,
+`Rounds.polyPlans_of_quadWrites`), so the constant was the entire content, and `STATUS.md` listed
+`QuadWrites 2` as live.  It is false:
+
+    not_quadWrites_two                :  ¬ Rounds.QuadWrites 2
+    not_quadWrites_of_le              :  C <= 2  ->  ¬ Rounds.QuadWrites C
+    quadWrites_const_ge_three         :  Rounds.QuadWrites C  ->  3 <= C
+    totalGoal_refutes_quadWrites_two  :  the refutation survives in the total-goal regime (WLOG)
+
+**The number is the useful part**: some variable of the engine family is written **15 times at `n = 7`**
+against `2n = 14`, and the per-variable maximum measures about `4n - 13`.  Together with m2's `hub_forced`
+(the 5-variable core is written `>= 55 = 6.1n` times at `n = 9`, i.e. 11 per core variable) that is a
+second quantitative confirmation that the per-variable write count is **linear with a constant well above
+1**, while the *total* stays at `n^2/2 + 5.5n`.  So the sharpened conjecture of addendum 131 is about the
+TOTAL, and any per-variable route needs `C >= 3` (from the data, plausibly `C >= 4`).
+
+This **prunes the target list**; it does not touch the missing lemma.  Recorded as such: `QuadWrites` is a
+sufficient condition, and its failure at `C = 2` removes a live route rather than advancing the bound.
