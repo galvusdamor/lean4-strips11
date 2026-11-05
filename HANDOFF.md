@@ -8767,3 +8767,23 @@ that already exist.
 
 **Where the open problem now sits, exactly:** partial goals, every goal literal trapped, increment
 `≤ C·n` — with total goals and usable-producer literals both eliminated by machine-checked theorems.
+
+### §48 addendum 47: Dichotomy was vacuous; repaired. A new LINEAR class covering cyclic digraphs (m5, accepted)
+
+* **`not_Dichotomy` (machine-checked)**: `Witness.Dichotomy c₁ c₂` is FALSE for every pair of
+  constants, because the statement quantifies over arbitrary `TrapData` — `(n+1, n+1)` at
+  `n = c₁+c₂+2` satisfies neither disjunct — so `dichotomy_product_bound` was vacuous.  Repair:
+  `DichotomyOn Realises` (only trap data realised by tasks) with `dichotomy_product_bound_on`.
+  Together with `not_GR` (third independent confirmation of the empty-goal vacuity) this means the
+  *shared tree* must carry `GRne` and `DichotomyOn`, not my originals.
+* **The constant scope, made precise**: `dist_eq_increment` (full goal, Hamming-1 start ⇒ the
+  increment at the flipped literal equals the distance), `minLen_fullTask_le_of_GRU` (the *universal*
+  form bounds every Hamming-1 distance by `Cn`), `not_GRU_of_dist_gt`, and
+  `minLen_le_of_singleton_goal` (the *existential* form forces only unary distances).  So Hamming-1
+  bounds cannot constrain `GRne`, and the `8.14`/`10` constants belong to the universal form only.
+* **New unconditional class, LINEAR, covering cyclic digraphs**: the *supply class*
+  (`SupplyCert`, `solves_of_supplyCert`, `exists_plan_le_card_of_supplyCert`) — a precondition may be
+  **supplied by an earlier write**, not only spawned — gives `L ≤ |G| ≤ n`.  It strictly extends the
+  machine-checked ranked/acyclic class (`supTask_solves` is cyclic and `supTask_not_rankable`), it
+  contains the spawn class (`supplyCert_of_spawnCert`), and the bound is attained
+  (`exTask_minLen = 1 = |goal|`).  All machine-checked in `Strips11/Hamming.lean` (737 lines).
