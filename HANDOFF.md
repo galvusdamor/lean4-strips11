@@ -9376,3 +9376,59 @@ instance is anywhere near the easy search space.
   at n = 6, and the Path6 39-plan violates the required condition 85 times.  Recording it as analysis
   rather than theorem: it is the certificate format every exact-optimum file in this tree uses, so its
   limits are worth knowing.
+
+### §48 addendum 71: the MAPF route is DEAD (both directions), and the inverse-move lemma is false here
+
+Addendum 66 proposed proving PolyPlans by adapting diMAPF theory (Nebel 2023: poly plans on strongly
+connected digraphs; the SCC condensation + inverse-move machinery).  That proposal is now **refuted**,
+machine-checked, by `smw3iec0h/m1` (judged and verified here; both files build, standard axioms):
+
+1. **The relaxation is far easier, so no bound transfers.**  `TwinGap.lean`: let the *twin-free
+   relaxation* of the token game be the game where only the effect LITERAL must be free (so both
+   twins `(v,0)`, `(v,1)` may be occupied).  That is exactly 1-safe pebble motion with spawning on
+   the 2n-literal digraph — i.e. Nebel's diMAPF universe.  Every flip-free token-game run is a
+   relaxation run (`fRun_of_tgRun`), and on the certified `Path6` task
+   `twin_gap : minLen T = 39` while the relaxation solves the same task **from a legal start in 6
+   steps**.  Ratio 39/6; the same gap is 30/6, 29/6, 35/7 on the other certified optima.  So the
+   relaxation is ~n where the token game is ~n^2/2: bounds from pebble motion do not bound our game
+   at any constant.
+2. **The inverse does not transfer either.**  The token game has *splits* and a free start, so it is
+   not a sub-case of plain pebble motion (`minLen_twin <= minLen_PM`).
+3. **The inverse-move lemma is FALSE in our game.**  `TwinFrozen.lean`: n = 3, 10 actions, literal
+   digraph *strongly connected*, a configuration `P` takes a legal step to `P2`, `P2` still has a free
+   variable — and **no action applies at `P2` at all** (`no_step_from_P2`), so `P2` cannot reach `P`
+   (`inverse_move_fails`).  Nebel's restore-a-move argument needs a cycle that meets each twin pair at
+   most once; our game has deadlocks, so it has no inverse moves.
+
+Consequence: the SCC/condensation programme is closed, and with it the last route to an upper bound
+that started from a known theorem.  What survives of the MAPF analogy is only the *vocabulary*
+(pebbles = tokens on variables, colours = values): the honest formulation is pebble motion on n nodes
+with 2-coloured tokens whose colour changes only by moving, and the next target on the board is the
+counting statement "n tokens x (<= n colour repairs) x O(1) moves per repair", i.e. O(n^2).  Nothing
+in the tree proves it, and the extremal data (addendum 70) say it is the right order.
+
+### §48 addendum 72: the gap, stated exactly — a capacity-2 to capacity-1 conversion
+
+m3 (judged, `FreeSep.lean` builds on standard axioms) found the same 6-vs-39 datum as m1
+independently and turned it into the sharpest available statement of what is missing.
+
+Let the **relaxed game** be the token game with capacity one per LITERAL instead of one per variable
+(both twins `(v,0)`, `(v,1)` may be occupied): 1-safe pebble motion with spawning on the 2n-literal
+digraph.  Two machine-checked facts:
+
+* `Free.frun_of_tgRun`: every honest token-game run is a relaxed run of the same length, so the
+  relaxation *lower-bounds* `minLen`;
+* `Free.free_six_versus_honest_thirtynine`: on the certified `Path6` task the relaxation solves in
+  **6** steps while `minLen = 39`.  The relaxed run occupies both twins of variable 2 and of variable
+  3; each twin collision costs Theta(n) to repair.
+
+So the whole question is the **conversion lemma**:
+
+> **(C)** there is a polynomial `q` such that every relaxed run of length `m` on `n` variables yields
+> an honest run of length `<= q(n, m)`.
+
+`PolyPlans` implies (C) (take `q(n,m) = p(n)`), and (C) together with any polynomial bound on the
+relaxed game implies `PolyPlans` (compose with Theorem A).  Neither direction is proved.  This is a
+better statement of the residual than any in the tree, because it localises the difficulty in a
+single, checkable place: the *capacity* constraint, not connectivity, not plan length, not the
+alphabet.  Every refuted route in addenda 62-71 is a special case of "assume (C) for free".
