@@ -9030,3 +9030,24 @@ needs exactly `n`.  Constants: `GR_C` needs `C ≥ 2` (machine-checked), measure
 * Extremal data: `max reloc/n² = 0.833` (`n = 6`), `0.797` (`n = 8`, `|G| = n−1`), `0.80` (`n = 11`);
   the maximum sits at `|G| = n` or `n−1`.  **Conjecture fitting all data: `reloc ≤ n·|G|`**, i.e.
   `q(n) = n² + n`.
+
+### §48 addendum 59: the copy-rank class and the matching necessary condition (m6, accepted)
+
+* **New unconditional class**, strictly containing the earlier ones (`FlipRank.lean`):
+  `exists_plan_length_le_of_copyRank` — if a rank `rk` satisfies `pre.var ≠ eff.var → rk eff < rk pre`
+  (the rank decreases along every **non-copy** action; copy/self-flip actions are unconstrained) and
+  `rk < B`, then `minLen ≤ n·B + B·n` (`4n²` at `B = 2n`).  Contains the ranked/acyclic class
+  (`copyRank_of_isRank`) and the self-flip class (`copyRank_of_selfFlip`).  Hence **a counterexample to
+  PolyPlans must have a literal-digraph cycle through a copy action** — a sharp, checkable necessary
+  condition on the negative side, and exactly the engine family's mechanism.  Class side and
+  counterexample side now meet at the same object.
+* **Canonical forms** (`TotalGoal.lean`, `Normalize.lean`): `exists_totalGoal_minLen_eq` (every solvable
+  `T` has a sibling with the same init/actions, a **total** goal, and the *same* `minLen`);
+  `polyPlans_iff_totalGoalBound` / `_partialGoalBound` (PolyPlans iff some polynomial bounds either
+  extreme regime, the second generalising HoleBound); complementing variables against `T.init` is an
+  automorphism, so WLOG the start is `0^n`, and then **`polyPlans_iff_reachBound`: the question is
+  exactly whether the *directed diameter* of a unary-STRIPS reachability set from `0^n` is
+  polynomial.**
+* Dead end recorded: "between two consecutive writes of `v` some variable gets its last write" (which
+  would give `L ≤ n(n+1)`) is FALSE on the engine, `n = 6..11`.  Exact datum:
+  `minLen_engTotalTask` (`n = 6`, `0⁶ → 1⁶`, exactly 16).
