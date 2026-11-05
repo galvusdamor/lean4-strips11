@@ -11231,3 +11231,35 @@ So the sharpened conjecture, which holds on every exact value known and implies 
 mechanisms -- the one-way track and the single-SCC family -- have the same leading constant `1/2`, and
 nothing anywhere exceeds `n^2/2 + 5.5n`.  A counterexample would have to break the `1/2` leading constant
 itself, which no construction in this project has come close to doing.
+
+### §48 addendum 127: unconditional UNSOLVABILITY certificates, and a correction to addendum 18
+
+m4 of swarm `smw41nhmq` (d12), judged; machine-checked in `Strips11.SignedDep`
+(`lean/Strips11/SignedDep.lean`).
+
+**Two new certificates (unconditional, poly-time checkable).**  With goal values `G`, a set `S` closed
+under `sigma`, `sigma` fixed-point-free on `S`, every `v in S` wrong initially, and
+
+* `unsolvable_of_negCycle`: every producer of `v`'s goal literal reads `<sigma v, not G(sigma v)>`  =>
+  **no plan exists**;
+* `unsolvable_of_posCycle`: every producer reads `<sigma v, G(sigma v)>`  =>  all of `S` stays wrong, so
+  again no plan exists.
+
+Both are a *new kind* of statement for this project: certificates of **un**solvability.  They make a
+subclass of the unsolvable side easy to certify -- a coNP-style statement -- and they do **not** touch the
+missing lemma (plan existence being NP-hard, the obstruction cannot be complete).  They must not be filed
+under "the certificate branch": that branch, as the question asks it, is about *solvability* witnesses.
+
+**CORRECTION to addendum 18 (one of the oldest claims in the tree).**  Addendum 18 said "(+) dependency
+digraph acyclic => `L <= |G|`".  **FALSE.**  The witness is `T2` (`n = 2`, total goal, `init = 0^2`,
+actions `(x1=0 -> x0:=1)` and `(x0=0 -> x1:=1)`, goal `x0=1, x1=1`):
+
+* `T2_posDigraph_empty`: neither action has a positive precondition, so the (+) digraph is empty, hence
+  acyclic;
+* `T2_unsolvable`: `T2` has no plan at all -- the reachable set is `{00, 10, 01}` and both non-start
+  states are dead ends (verified by hand: at `10` the action reading `x1=0` rewrites `x0=1` with no
+  change, and the other needs `x0=0`; dually at `01`).
+
+So the criterion needs **(−)-acyclicity as well**.  Sharpness: `n = 2` is minimal
+(`no_fixedFree_fin1`), `T2p` is the dual POS witness, and -- the sharpest datum -- `Tmix` (one sign
+flipped) **is** solvable in `|G|` steps.  So what bites is the *unanimity of the sign*, not the cyclicity.
