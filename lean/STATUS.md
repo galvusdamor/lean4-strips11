@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 65 modules under `Strips11/`, 1246 theorems.
+* 67 modules under `Strips11/`, 1282 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -514,6 +514,10 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.not_GRne_one` <- `Strips11.grTask_solvable`, `Strips11.minLen_grTask`, `Strips11.minLen_grTask_del0`, `Strips11.minLen_grTask_del1`
 * `Strips11.not_GRne_two` <- `Strips11.eng6Task_solvable`, `Strips11.minLen_eng6Task`, `Strips11.minLen_eng6Task_del0`, `Strips11.minLen_eng6Task_del2`, `Strips11.minLen_eng6Task_del5`
 
+**`NetConfFree.lean`**
+
+* `Strips11.Net.minLen_le_of_confFree` <- `Strips11.Bounds.plan_length_eq_sum_writes`, `Strips11.Net.writes_var_le_one`, `Strips11.Witness.minLen_spec`
+
 **`NoFlip.lean`**
 
 * `Strips11.Witness.extAction_not_self` <- `Strips11.Witness.extAction_eff_copy`, `Strips11.Witness.extAction_eff_flip`, `Strips11.Witness.extAction_eff_triv`, `Strips11.Witness.extAction_pre_copy`, `Strips11.Witness.extAction_pre_flip`, `Strips11.Witness.extAction_pre_triv`
@@ -592,6 +596,20 @@ and C directly", i.e. A is a corollary of B and C one step down.
 **`Pn7.lean`**
 
 * `Strips11.Pn7.P7_minLen` <- `Strips11.Pn7.P7_minLen_ge`, `Strips11.Pn7.P7_minLen_le`
+
+**`Pump.lean`**
+
+* `Strips11.M11Pump.repCount_add_card` <- `Strips11.M11Pump.card_stepPairsAux_cons`
+* `Strips11.M11Pump.excess_le_repCount` <- `Strips11.M11Pump.repCount_add_card`, `Strips11.M11Pump.stepPairsAux_subset_pairsAll`
+* `Strips11.M11Pump.repCount_le_excess_add_card` <- `Strips11.M11Pump.card_pairsAll_le`, `Strips11.M11Pump.repCount_add_card`
+* `Strips11.M11Pump.polyExc_of_repeatBound` <- `Strips11.M11Pump.excess_le_repCount`
+* `Strips11.M11Pump.repeatBound_of_polyExc` <- `Strips11.M11Pump.repCount_le_excess_add_card`
+* `Strips11.M11Pump.exists_polyExc_iff_exists_repeatBound` <- `Strips11.M11Pump.polyExc_of_repeatBound`, `Strips11.M11Pump.repeatBound_of_polyExc`
+* `Strips11.M11Pump.runOk_relabel` <- `Strips11.M11Pump.nxt_val_congr_of_stepOk`, `Strips11.M11Pump.stepOk_congr`
+* `Strips11.M11Pump.pump_splice` <- `Strips11.M11Pump.lfinal_append`, `Strips11.M11Pump.lfinal_val_congr`, `Strips11.M11Pump.runOk_append`, `Strips11.M11Pump.runOk_append'`, `Strips11.M11Pump.runOk_relabel`
+* `Strips11.M11Pump.pairsAll_eq_union` <- `Strips11.M11Pump.pairsAll_subset_pairs_union`, `Strips11.M11Pump.pairs_subset_pairsAll`, `Strips11.M11Pump.stepPairsAux_subset_pairsAll`
+* `Strips11.M11Pump.excess_eq_repCount_sub` <- `Strips11.M11Pump.pairsAll_eq_union`, `Strips11.M11Pump.repCount_add_card`
+* `Strips11.M11Pump.exists_noRepeat` <- `Strips11.M11Pump.pump_splice`
 
 **`Record52.lean`**
 
@@ -5993,6 +6011,82 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/NetConfFree.lean` (9 theorems)
+
+* `Strips11.Net.killers_subset_postset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    killers_subset_postset (T : Task (Fin n)) (l : Lit (Fin n)) : killers T l ⊆ postset T l
+```
+* `Strips11.Net.cf_elim`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    cf_elim {T : Task (Fin n)} (h : ConfFree T) (l : Lit (Fin n)) (hl : 1 < (postset T l).card) :
+    (killers T l).card = 0
+```
+* `Strips11.Net.writes_lit_le_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_lit_le_one (T : Task (Fin n)) (hcf : ConfFree T) (l : Lit (Fin n)) : (T.acts.filter (fun a =>
+    a.eff = l)).card ≤ 1
+```
+* `Strips11.Net.reads_write_of_both`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    reads_write_of_both (T : Task (Fin n)) (hcf : ConfFree T) {v : Fin n} {c₀ c₁ : Action (Fin n)} (hc₀
+    : c₀ ∈ T.acts) (hc₁ : c₁ ∈ T.acts) (h0 : c₀.eff = (⟨v, false⟩ : Lit (Fin n))) (h1 : c₁.eff = (⟨v,
+    true⟩ : Lit (Fin n))) {a : Action (Fin n)} (ha : a ∈ T.acts) (hread : a.pre.var = v) : a.eff.var = v
+```
+* `Strips11.Net.step_erase_pair`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step_erase_pair {s : State (Fin n)} {v : Fin n} {σ : List (Action (Fin n))} {a b : Action (Fin n)}
+    (hwa : a.eff.var = v) (hwb : b.eff.var = v) (hσW : ∀ c ∈ σ, c.eff.var ≠ v) (hvb : b.eff.val = s v) :
+    step (run (step s a) σ) b = run s σ
+```
+* `Strips11.Net.run_erase_pair`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    run_erase_pair {s : State (Fin n)} {v : Fin n} {π₁ σ π₂ : List (Action (Fin n))} {a b : Action (Fin
+    n)} (hwa : a.eff.var = v) (hwb : b.eff.var = v) (hσW : ∀ c ∈ σ, c.eff.var ≠ v) (hvb : b.eff.val =
+    (run s π₁) v) : run s (π₁ ++ σ ++ π₂) = run s (π₁ ++ a :: (σ ++ b :: π₂))
+```
+* `Strips11.Net.writes_var_le_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_var_le_one (T : Task (Fin n)) (hcf : ConfFree T) {π : List (Action (Fin n))} (hsol : T.Solves
+    π) (hlen : π.length = Witness.minLen T) (v : Fin n) : (π.filter (fun a => a.eff.var = v)).length ≤ 1
+```
+* *`Strips11.Net.minLen_le_of_confFree`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_of_confFree (T : Task (Fin n)) (hcf : ConfFree T) (hT : T.Solvable) : Witness.minLen T ≤ n
+```
+* `Strips11.Net.confFree_of_flip`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    confFree_of_flip (T : Task (Fin n)) (h : ∀ a ∈ T.acts, a.pre = Lit.twin a.eff) : ConfFree T
+```
+
+
 ### `Strips11/NoFlip.lean` (30 theorems)
 
 * `Strips11.Witness.extLit_var`
@@ -7762,6 +7856,223 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ```
     P7_sharper_than_add57 : 28 < 35
+```
+
+
+### `Strips11/Pump.lean` (27 theorems)
+
+* `Strips11.M11Pump.stepTok_eq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepTok_eq {L : LConf V} {a : Action V} {sp : Bool} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b,
+    t)) : stepTok L a sp = if sp then LConf.fresh L else t
+```
+* `Strips11.M11Pump.nxt_eff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt_eff {L : LConf V} {a : Action V} {sp : Bool} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b, t))
+    : LConf.nxt L a sp a.eff.var = some (a.eff.val, stepTok L a sp)
+```
+* `Strips11.M11Pump.pairs_nxt_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxt_subset {L : LConf V} {a : Action V} {sp : Bool} {b : Bool} {t : ℕ} (hb : L a.pre.var =
+    some (b, t)) : LConf.pairs (LConf.nxt L a sp) ⊆ insert (stepPair L a sp) (LConf.pairs L)
+```
+* `Strips11.M11Pump.pairs_nxt_subset'`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxt_subset' (L : LConf V) (a : Action V) (sp : Bool) : LConf.pairs (LConf.nxt L a sp) ⊆ insert
+    (stepPair L a sp) (LConf.pairs L)
+```
+* `Strips11.M11Pump.pairs_subset_pairsAll`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_subset_pairsAll (L : LConf V) (rest : Script V) : LConf.pairs L ⊆ pairsAll L rest
+```
+* `Strips11.M11Pump.stepPairsAux_subset_pairsAll`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepPairsAux_subset_pairsAll (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) :
+    stepPairsAux L s ⊆ pairsAll L s
+```
+* `Strips11.M11Pump.pairsAll_subset_pairs_union`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_subset_pairs_union (L : LConf V) (s : Script V) : pairsAll L s ⊆ LConf.pairs L ∪
+    stepPairsAux L s
+```
+* `Strips11.M11Pump.card_stepPairsAux_cons`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_stepPairsAux_cons (L : LConf V) (a : Action V) (sp : Bool) (rest : Script V) : (stepPairsAux L
+    ((a, sp) :: rest)).card = (stepPairsAux (LConf.nxt L a sp) rest).card + (if stepPair L a sp ∈
+    stepPairsAux (LConf.nxt L a sp) rest then 0 else 1)
+```
+* *`Strips11.M11Pump.repCount_add_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    repCount_add_card (L : LConf V) (s : Script V) : repCount L s + (stepPairsAux L s).card = s.length
+```
+* `Strips11.M11Pump.card_pairsAll_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_pairsAll_le (L : LConf V) (s : Script V) : (pairsAll L s).card ≤ Fintype.card V + (stepPairsAux
+    L s).card
+```
+* *`Strips11.M11Pump.excess_le_repCount`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_le_repCount (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : s.length -
+    (pairsAll L s).card ≤ repCount L s
+```
+* *`Strips11.M11Pump.repCount_le_excess_add_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    repCount_le_excess_add_card (L : LConf V) (s : Script V) : repCount L s ≤ s.length - (pairsAll L
+    s).card + Fintype.card V
+```
+* *`Strips11.M11Pump.polyExc_of_repeatBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyExc_of_repeatBound (C : ℕ) (h : RepeatBound C) : PolyExc C
+```
+* *`Strips11.M11Pump.repeatBound_of_polyExc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    repeatBound_of_polyExc (C : ℕ) (h : PolyExc C) : RepeatBound (C + 1)
+```
+* *`Strips11.M11Pump.exists_polyExc_iff_exists_repeatBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_polyExc_iff_exists_repeatBound : (∃ C, PolyExc C) ↔ (∃ C, RepeatBound C)
+```
+* `Strips11.M11Pump.polyPlans_of_repeatBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_repeatBound (C : ℕ) (h : RepeatBound C) : Witness.PolyPlans
+```
+* `Strips11.M11Pump.stepOk_congr`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepOk_congr {T : Task V} {L L' : LConf V} {a : Action V} {sp : Bool} (h : L.val = L'.val) : StepOk
+    T L a sp ↔ StepOk T L' a sp
+```
+* `Strips11.M11Pump.nxt_val_congr_of_stepOk`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt_val_congr_of_stepOk {T : Task V} {L L' : LConf V} {a : Action V} {sp : Bool} (h : L.val =
+    L'.val) (hok : StepOk T L a sp) (hok' : StepOk T L' a sp) : (LConf.nxt L a sp).val = (LConf.nxt L' a
+    sp).val
+```
+* *`Strips11.M11Pump.runOk_relabel`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    runOk_relabel {T : Task V} {L L' : LConf V} (s : Script V) (h : L.val = L'.val) : RunOk T L s →
+    RunOk T L' s
+```
+* `Strips11.M11Pump.lfinal_val_congr`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lfinal_val_congr {T : Task V} (s : Script V) {L L' : LConf V} (h : L.val = L'.val) (hok : RunOk T L
+    s) (hok' : RunOk T L' s) : (lfinal L s).val = (lfinal L' s).val
+```
+* `Strips11.M11Pump.lfinal_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lfinal_append (L : LConf V) (s₁ s₂ : Script V) : lfinal L (s₁ ++ s₂) = lfinal (lfinal L s₁) s₂
+```
+* `Strips11.M11Pump.runOk_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    runOk_append {T : Task V} (L : LConf V) (s₁ s₂ : Script V) (h : RunOk T L (s₁ ++ s₂)) : RunOk T L s₁
+    ∧ RunOk T (lfinal L s₁) s₂
+```
+* `Strips11.M11Pump.runOk_append'`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    runOk_append' {T : Task V} (L : LConf V) (s₁ s₂ : Script V) (h1 : RunOk T L s₁) (h2 : RunOk T
+    (lfinal L s₁) s₂) : RunOk T L (s₁ ++ s₂)
+```
+* *`Strips11.M11Pump.pump_splice`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pump_splice {T : Task V} (L : LConf V) (s₁ r s₂ : Script V) (hr : r ≠ []) (h : RunOk T L (s₁ ++ r ++
+    s₂)) (hval : (lfinal L s₁).val = (lfinal L (s₁ ++ r)).val) : ∃ s' : Script V, RunOk T L s' ∧
+    s'.length < (s₁ ++ r ++ s₂).length ∧ (lfinal L s').val = (lfinal L (s₁ ++ r ++ s₂)).val
+```
+* *`Strips11.M11Pump.pairsAll_eq_union`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_eq_union {T : Task V} {L : LConf V} {s : Script V} (h : RunOk T L s) : pairsAll L s =
+    LConf.pairs L ∪ stepPairsAux L s
+```
+* *`Strips11.M11Pump.excess_eq_repCount_sub`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_eq_repCount_sub {T : Task V} {L : LConf V} {s : Script V} (h : RunOk T L s) : s.length -
+    (pairsAll L s).card = repCount L s - ((LConf.pairs L) \ stepPairsAux L s).card
+```
+* *`Strips11.M11Pump.exists_noRepeat`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_noRepeat (T : Task V) (L : LConf V) : ∀ (m : ℕ) (s : Script V), s.length ≤ m → RunOk T L s →
+    ∃ s' : Script V, RunOk T L s' ∧ s'.length ≤ s.length ∧ (lfinal L s').val = (lfinal L s).val ∧
+    NoRepeat L s'
 ```
 
 
@@ -10512,4 +10823,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1246 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1282 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

@@ -752,6 +752,17 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.not_GRne_one
 #print axioms Strips11.not_GRne_two
 
+-- NetConfFree.lean
+#print axioms Strips11.Net.killers_subset_postset
+#print axioms Strips11.Net.cf_elim
+#print axioms Strips11.Net.writes_lit_le_one
+#print axioms Strips11.Net.reads_write_of_both
+#print axioms Strips11.Net.step_erase_pair
+#print axioms Strips11.Net.run_erase_pair
+#print axioms Strips11.Net.writes_var_le_one
+#print axioms Strips11.Net.minLen_le_of_confFree
+#print axioms Strips11.Net.confFree_of_flip
+
 -- NoFlip.lean
 #print axioms Strips11.Witness.extLit_var
 #print axioms Strips11.Witness.extLit_val
@@ -1001,6 +1012,35 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Pn7.P7_minLen
 #print axioms Strips11.Pn7.P7_goal_card
 #print axioms Strips11.Pn7.P7_sharper_than_add57
+
+-- Pump.lean
+#print axioms Strips11.M11Pump.stepTok_eq
+#print axioms Strips11.M11Pump.nxt_eff
+#print axioms Strips11.M11Pump.pairs_nxt_subset
+#print axioms Strips11.M11Pump.pairs_nxt_subset'
+#print axioms Strips11.M11Pump.pairs_subset_pairsAll
+#print axioms Strips11.M11Pump.stepPairsAux_subset_pairsAll
+#print axioms Strips11.M11Pump.pairsAll_subset_pairs_union
+#print axioms Strips11.M11Pump.card_stepPairsAux_cons
+#print axioms Strips11.M11Pump.repCount_add_card
+#print axioms Strips11.M11Pump.card_pairsAll_le
+#print axioms Strips11.M11Pump.excess_le_repCount
+#print axioms Strips11.M11Pump.repCount_le_excess_add_card
+#print axioms Strips11.M11Pump.polyExc_of_repeatBound
+#print axioms Strips11.M11Pump.repeatBound_of_polyExc
+#print axioms Strips11.M11Pump.exists_polyExc_iff_exists_repeatBound
+#print axioms Strips11.M11Pump.polyPlans_of_repeatBound
+#print axioms Strips11.M11Pump.stepOk_congr
+#print axioms Strips11.M11Pump.nxt_val_congr_of_stepOk
+#print axioms Strips11.M11Pump.runOk_relabel
+#print axioms Strips11.M11Pump.lfinal_val_congr
+#print axioms Strips11.M11Pump.lfinal_append
+#print axioms Strips11.M11Pump.runOk_append
+#print axioms Strips11.M11Pump.runOk_append'
+#print axioms Strips11.M11Pump.pump_splice
+#print axioms Strips11.M11Pump.pairsAll_eq_union
+#print axioms Strips11.M11Pump.excess_eq_repCount_sub
+#print axioms Strips11.M11Pump.exists_noRepeat
 
 -- Record52.lean
 #print axioms Strips11.Record52.encv_lt
@@ -1671,6 +1711,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.not_GRne_one
 #check @Strips11.not_GRne_two
 
+-- NetConfFree.lean
+#check @Strips11.Net.minLen_le_of_confFree
+
 -- NoFlip.lean
 #check @Strips11.Witness.extAction_not_self
 #check @Strips11.Witness.extState_set
@@ -1740,6 +1783,19 @@ import Lean.Util.FoldConsts
 
 -- Pn7.lean
 #check @Strips11.Pn7.P7_minLen
+
+-- Pump.lean
+#check @Strips11.M11Pump.repCount_add_card
+#check @Strips11.M11Pump.excess_le_repCount
+#check @Strips11.M11Pump.repCount_le_excess_add_card
+#check @Strips11.M11Pump.polyExc_of_repeatBound
+#check @Strips11.M11Pump.repeatBound_of_polyExc
+#check @Strips11.M11Pump.exists_polyExc_iff_exists_repeatBound
+#check @Strips11.M11Pump.runOk_relabel
+#check @Strips11.M11Pump.pump_splice
+#check @Strips11.M11Pump.pairsAll_eq_union
+#check @Strips11.M11Pump.excess_eq_repCount_sub
+#check @Strips11.M11Pump.exists_noRepeat
 
 -- Record52.lean
 #check @Strips11.Record52.T_minLen

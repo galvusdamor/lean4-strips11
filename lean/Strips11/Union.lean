@@ -44,6 +44,7 @@ import Strips11.M8RelocRefute
 import Strips11.Main
 import Strips11.Marginal
 import Strips11.Negative
+import Strips11.NetConfFree
 import Strips11.NoFlip
 import Strips11.Normalize
 import Strips11.Path6
@@ -54,6 +55,7 @@ import Strips11.Peel
 import Strips11.Phi
 import Strips11.Pn6
 import Strips11.Pn7
+import Strips11.Pump
 import Strips11.Record52
 import Strips11.Refute
 import Strips11.RefuteGoal
