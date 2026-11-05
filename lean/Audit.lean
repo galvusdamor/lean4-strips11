@@ -170,6 +170,20 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Cert.blockTaskP_plan_length
 #print axioms Strips11.Cert.plan_shorter_than_reachability
 
+-- Cert8b.lean
+#print axioms Strips11.Cert8b.encv_lt
+#print axioms Strips11.Cert8b.rho_init
+#print axioms Strips11.Cert8b.rho_goal
+#print axioms Strips11.Cert8b.rho_step
+#print axioms Strips11.Cert8b.length_lower_aux
+#print axioms Strips11.Cert8b.plan_solves
+#print axioms Strips11.Cert8b.plan_len
+#print axioms Strips11.Cert8b.T_solvable
+#print axioms Strips11.Cert8b.T_minLen_le
+#print axioms Strips11.Cert8b.T_minLen_ge
+#print axioms Strips11.Cert8b.T_minLen
+#print axioms Strips11.Cert8b.T_goal_card
+
 -- ChainFamily.lean
 #print axioms Strips11.Witness.nxt_val_of_ne
 #print axioms Strips11.Witness.nxt_val_of_eq
@@ -1093,6 +1107,68 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.chainTask2_minLen
 #print axioms Strips11.Witness.chainTask3_minLen
 
+-- Sum2.lean
+#print axioms Strips11.SumTask.minLen_spec
+#print axioms Strips11.SumTask.minLen_le
+#print axioms Strips11.SumTask.minLen_eq_zero_of_not_solvable
+#print axioms Strips11.SumTask.litInl_injective
+#print axioms Strips11.SumTask.litInr_injective
+#print axioms Strips11.SumTask.actInl_injective
+#print axioms Strips11.SumTask.actInr_injective
+#print axioms Strips11.SumTask.projL_apply
+#print axioms Strips11.SumTask.projR_apply
+#print axioms Strips11.SumTask.sat_litInl
+#print axioms Strips11.SumTask.sat_litInr
+#print axioms Strips11.SumTask.step_actInl
+#print axioms Strips11.SumTask.step_actInr
+#print axioms Strips11.SumTask.projL_step_actInr
+#print axioms Strips11.SumTask.projR_step_actInl
+#print axioms Strips11.SumTask.run_map_actInl
+#print axioms Strips11.SumTask.run_map_actInr
+#print axioms Strips11.SumTask.sum_init_inl
+#print axioms Strips11.SumTask.sum_init_inr
+#print axioms Strips11.SumTask.mem_goal_sum_left
+#print axioms Strips11.SumTask.mem_goal_sum_right
+#print axioms Strips11.SumTask.mem_acts_sum
+#print axioms Strips11.SumTask.splitL_nil
+#print axioms Strips11.SumTask.splitR_nil
+#print axioms Strips11.SumTask.splitL_actInr
+#print axioms Strips11.SumTask.splitR_actInl
+#print axioms Strips11.SumTask.splitL_actInl
+#print axioms Strips11.SumTask.splitR_actInr
+#print axioms Strips11.SumTask.splitL_map_actInl
+#print axioms Strips11.SumTask.splitR_map_actInl
+#print axioms Strips11.SumTask.splitR_map_actInr
+#print axioms Strips11.SumTask.splitL_map_actInr
+#print axioms Strips11.SumTask.exists_actInl_of_isL
+#print axioms Strips11.SumTask.exists_actInr_of_not_isL
+#print axioms Strips11.SumTask.length_split
+#print axioms Strips11.SumTask.run_append
+#print axioms Strips11.SumTask.valid_append
+#print axioms Strips11.SumTask.valid_mem
+#print axioms Strips11.SumTask.actInl_ne_actInr
+#print axioms Strips11.SumTask.actInl_mem_iff
+#print axioms Strips11.SumTask.actInr_mem_iff
+#print axioms Strips11.SumTask.sat_actInl_pre
+#print axioms Strips11.SumTask.sat_actInr_pre
+#print axioms Strips11.SumTask.projL_init
+#print axioms Strips11.SumTask.projR_init
+#print axioms Strips11.SumTask.projL_run_map_actInr
+#print axioms Strips11.SumTask.projR_run_map_actInl
+#print axioms Strips11.SumTask.projL_run_split
+#print axioms Strips11.SumTask.projR_run_split
+#print axioms Strips11.SumTask.valid_splitL
+#print axioms Strips11.SumTask.valid_splitR
+#print axioms Strips11.SumTask.solves_splitL
+#print axioms Strips11.SumTask.solves_splitR
+#print axioms Strips11.SumTask.valid_map_actInl
+#print axioms Strips11.SumTask.valid_map_actInr
+#print axioms Strips11.SumTask.mem_goal_sum
+#print axioms Strips11.SumTask.solves_concat
+#print axioms Strips11.SumTask.minLen_sum
+#print axioms Strips11.SumTask.minLen_sum_left
+#print axioms Strips11.SumTask.minLen_sum_self
+
 -- TG.lean
 #print axioms Strips11.Cfg.set_apply_same
 #print axioms Strips11.Cfg.set_apply_of_ne
@@ -1219,6 +1295,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.Cert.barrier_blockTask
 #check @Strips11.Cert.certificate_formats_separated
 #check @Strips11.Cert.plan_shorter_than_reachability
+
+-- Cert8b.lean
+#check @Strips11.Cert8b.T_minLen
 
 -- ChainFamily.lean
 #check @Strips11.Witness.chainTask_solvable
@@ -1552,6 +1631,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.minLen_le_card_of_goal_card_le_one
 #check @Strips11.Witness.chainTask2_minLen
 #check @Strips11.Witness.chainTask3_minLen
+
+-- Sum2.lean
+#check @Strips11.SumTask.minLen_sum
 
 -- TG.lean
 #check @Strips11.tgRun_regressAll

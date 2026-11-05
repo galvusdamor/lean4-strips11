@@ -9731,3 +9731,25 @@ most of them are NOT tight: the regression drops most actions, so the derived ru
 than 52.  The extremal run (length 52) is special.  So for `Path8` the right question is the value
 on the runs of length `L`, not on all plans, and only `Path7` has the uniformity that makes the
 "all shortest plans" statement meaningful.
+
+### §48 addendum 84: certified n=8 record is 59 (not 52); composition is exactly additive
+
+m1 (judged; both files build in the tree on standard axioms) delivers two results that change the
+record and close an axis.
+
+* **`Cert8b.lean`: `minLen T = 59`** at n = 8 (23 actions, total goal).  I re-derived the
+  eccentricity independently from `best8_59.txt`: 23 actions, 128/256 states reachable, **ecc 59**.
+  This supersedes the 52 of `Path8` (integrated twenty minutes earlier) and the 51 of `Hole8`; the
+  certified ladder is now **39 (n=6), 49 (n=7), 59 (n=8)**, i.e. ratios 1.08, 1.00, 0.92 to n^2.
+  The published-optima fit `n^2/2 + 4.5n - 6` predicts 62 at n = 8, so 59 is close to it but does not
+  establish it.
+* **`Sum2.lean`: `minLen_sum : minLen (sum T1 T2) = minLen T1 + minLen T2`** for variable-disjoint
+  tasks, and `minLen_sum_self : minLen (sum T T) = 2 * minLen T`.  So independent composition is
+  **exactly additive**: n -> 2n and L -> 2L.  No amplification can come from disjoint unions, and any
+  doubling must use SHARED variables that interfere.  This is the machine-checked counterpart of the
+  hand argument in addendum 67, and it closes the composition axis.
+* **`(L')` datum**: the 59-instance has `sum_v D_v = 28` and `L - sum_v D_v = 31 = 3.88 n`, a new
+  maximum for the ratio (previous 3.71 at `Path7`).  `C = 4` still covers every datum on record.
+* Operational notes worth keeping: warm starts dominate (n = 8 reaches 59 only after a 54), and for a
+  `rho` certificate the states that cannot reach the goal need the GREATEST feasible `rho`, not 0,
+  or the kernel rejects the table.

@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 55 modules under `Strips11/`, 1037 theorems.
+* 57 modules under `Strips11/`, 1109 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -263,6 +263,10 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Cert.barrier_blockTask` <- `Strips11.Cert.step_ne_allTrue`
 * `Strips11.Cert.certificate_formats_separated` <- `Strips11.Cert.barrier_blockTask`, `Strips11.Cert.blockTask_certificate_size`
 * `Strips11.Cert.plan_shorter_than_reachability` <- `Strips11.Cert.blockTaskP_plan`, `Strips11.Cert.blockTaskP_plan_length`, `Strips11.Cert.blockTask_certificate_size`
+
+**`Cert8b.lean`**
+
+* `Strips11.Cert8b.T_minLen` <- `Strips11.Cert8b.T_minLen_ge`, `Strips11.Cert8b.T_minLen_le`
 
 **`ChainFamily.lean`**
 
@@ -639,6 +643,10 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.minLen_le_card_of_goal_card_le_one` <- `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.plan_of_reach`, `Strips11.Witness.reachSet_le_card`, `Strips11.Witness.reach_of_plan`
 * `Strips11.Witness.chainTask2_minLen` <- `Strips11.Bellman.bd_false_iff`, `Strips11.Witness.chainTask2_solves`, `Strips11.Witness.minLen_le`
 * `Strips11.Witness.chainTask3_minLen` <- `Strips11.Bellman.bd_false_iff`, `Strips11.Witness.chainTask3_solves`, `Strips11.Witness.minLen_le`
+
+**`Sum2.lean`**
+
+* `Strips11.SumTask.minLen_sum` <- `Strips11.SumTask.length_split`, `Strips11.SumTask.minLen_le`, `Strips11.SumTask.minLen_spec`, `Strips11.SumTask.solves_concat`, `Strips11.SumTask.solves_splitL`, `Strips11.SumTask.solves_splitR`, `Strips11.SumTask.valid_mem`
 
 **`TG.lean`**
 
@@ -1803,6 +1811,96 @@ the exact statement as written (the kernel form of the headline theorems is Part
     n).Solves π ∧ π.length = n - 1) ∧ (∀ π : List (Action (Fin n)), (blockTaskP n).Solves π → n - 1 ≤
     π.length) ∧ (∀ S : Finset (State (Fin n)), Closed (blockTask n) S → (∀ s ∈ S, ∃ l ∈ (blockTask
     n).goal, ¬ s.Sat l) → 2 ^ n - 1 ≤ S.card)
+```
+
+
+### `Strips11/Cert8b.lean` (12 theorems)
+
+* `Strips11.Cert8b.encv_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    encv_lt (s : State (Fin 8)) : encv s < 256
+```
+* `Strips11.Cert8b.rho_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_init : rho (enc T.init) = 59
+```
+* `Strips11.Cert8b.rho_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_goal : ∀ s : State (Fin 8), (∀ l ∈ T.goal, s.Sat l) → rho (enc s) = 0
+```
+* `Strips11.Cert8b.rho_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_step : ∀ (s : State (Fin 8)) (a : Action (Fin 8)), a ∈ actL → s.Sat a.pre → rho (enc s) ≤ 1 +
+    rho (enc (step s a))
+```
+* `Strips11.Cert8b.length_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_lower_aux : ∀ (s : State (Fin 8)) (π : List (Action (Fin 8))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rho (enc s) ≤ π.length | s, [], hv, hg =>
+```
+* `Strips11.Cert8b.plan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solves : T.Solves plan
+```
+* `Strips11.Cert8b.plan_len`
+  * axioms: propext
+  * statement:
+
+```
+    plan_len : plan.length = 59
+```
+* `Strips11.Cert8b.T_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solvable : T.Solvable
+```
+* `Strips11.Cert8b.T_minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_le : minLen T ≤ 59
+```
+* `Strips11.Cert8b.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : 59 ≤ minLen T
+```
+* *`Strips11.Cert8b.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 59
+```
+* `Strips11.Cert8b.T_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_goal_card : T.goal.card = 8
 ```
 
 
@@ -8315,6 +8413,457 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/Sum2.lean` (60 theorems)
+
+* `Strips11.SumTask.minLen_spec`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_spec {T : Task V} (h : T.Solvable) : ∃ π : List (Action V), T.Solves π ∧ π.length = minLen T
+```
+* `Strips11.SumTask.minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le {T : Task V} {π : List (Action V)} (h : T.Solves π) : minLen T ≤ π.length
+```
+* `Strips11.SumTask.minLen_eq_zero_of_not_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_eq_zero_of_not_solvable {T : Task V} (h : ¬ T.Solvable) : minLen T = 0
+```
+* `Strips11.SumTask.litInl_injective`
+  * axioms: propext
+  * statement:
+
+```
+    litInl_injective : Function.Injective (litInl (V₁
+```
+* `Strips11.SumTask.litInr_injective`
+  * axioms: propext
+  * statement:
+
+```
+    litInr_injective : Function.Injective (litInr (V₁
+```
+* `Strips11.SumTask.actInl_injective`
+  * axioms: propext
+  * statement:
+
+```
+    actInl_injective : Function.Injective (actInl (V₁
+```
+* `Strips11.SumTask.actInr_injective`
+  * axioms: propext
+  * statement:
+
+```
+    actInr_injective : Function.Injective (actInr (V₁
+```
+* `Strips11.SumTask.projL_apply`
+  * axioms: none
+  * statement:
+
+```
+    projL_apply (s : State (Sum V₁ V₂)) (x : V₁) : projL s x = s (Sum.inl x)
+```
+* `Strips11.SumTask.projR_apply`
+  * axioms: none
+  * statement:
+
+```
+    projR_apply (s : State (Sum V₁ V₂)) (y : V₂) : projR s y = s (Sum.inr y)
+```
+* `Strips11.SumTask.sat_litInl`
+  * axioms: none
+  * statement:
+
+```
+    sat_litInl (s : State (Sum V₁ V₂)) (l : Lit V₁) : s.Sat (litInl l) ↔ (projL s).Sat l
+```
+* `Strips11.SumTask.sat_litInr`
+  * axioms: none
+  * statement:
+
+```
+    sat_litInr (s : State (Sum V₁ V₂)) (l : Lit V₂) : s.Sat (litInr l) ↔ (projR s).Sat l
+```
+* `Strips11.SumTask.step_actInl`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step_actInl (s : State (Sum V₁ V₂)) (a : Action V₁) : projL (step s (actInl a)) = step (projL s) a
+```
+* `Strips11.SumTask.step_actInr`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step_actInr (s : State (Sum V₁ V₂)) (a : Action V₂) : projR (step s (actInr a)) = step (projR s) a
+```
+* `Strips11.SumTask.projL_step_actInr`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    projL_step_actInr (s : State (Sum V₁ V₂)) (a : Action V₂) : projL (step s (actInr a)) = projL s
+```
+* `Strips11.SumTask.projR_step_actInl`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    projR_step_actInl (s : State (Sum V₁ V₂)) (a : Action V₁) : projR (step s (actInl a)) = projR s
+```
+* `Strips11.SumTask.run_map_actInl`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    run_map_actInl (s : State (Sum V₁ V₂)) (π : List (Action V₁)) : projL (run s (π.map actInl)) = run
+    (projL s) π
+```
+* `Strips11.SumTask.run_map_actInr`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    run_map_actInr (s : State (Sum V₁ V₂)) (π : List (Action V₂)) : projR (run s (π.map actInr)) = run
+    (projR s) π
+```
+* `Strips11.SumTask.sum_init_inl`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sum_init_inl (T₁ : Task V₁) (T₂ : Task V₂) (x : V₁) : (sum T₁ T₂).init (Sum.inl x) = T₁.init x
+```
+* `Strips11.SumTask.sum_init_inr`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sum_init_inr (T₁ : Task V₁) (T₂ : Task V₂) (y : V₂) : (sum T₁ T₂).init (Sum.inr y) = T₂.init y
+```
+* `Strips11.SumTask.mem_goal_sum_left`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_goal_sum_left {T₁ : Task V₁} {T₂ : Task V₂} {l : Lit V₁} : litInl l ∈ (sum T₁ T₂).goal ↔ l ∈
+    T₁.goal
+```
+* `Strips11.SumTask.mem_goal_sum_right`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_goal_sum_right {T₁ : Task V₁} {T₂ : Task V₂} {l : Lit V₂} : litInr l ∈ (sum T₁ T₂).goal ↔ l ∈
+    T₂.goal
+```
+* `Strips11.SumTask.mem_acts_sum`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_acts_sum {T₁ : Task V₁} {T₂ : Task V₂} {a : Action (Sum V₁ V₂)} : a ∈ (sum T₁ T₂).acts ↔ (∃ a₁,
+    a = actInl a₁ ∧ a₁ ∈ T₁.acts) ∨ (∃ a₂, a = actInr a₂ ∧ a₂ ∈ T₂.acts)
+```
+* `Strips11.SumTask.splitL_nil`
+  * axioms: propext
+  * statement:
+
+```
+    splitL_nil : splitL ([] : List (Action (Sum V₁ V₂))) = []
+```
+* `Strips11.SumTask.splitR_nil`
+  * axioms: propext
+  * statement:
+
+```
+    splitR_nil : splitR ([] : List (Action (Sum V₁ V₂))) = []
+```
+* `Strips11.SumTask.splitL_actInr`
+  * axioms: propext
+  * statement:
+
+```
+    splitL_actInr (a : Action V₂) (t : List (Action (Sum V₁ V₂))) : splitL (actInr (V₁
+```
+* `Strips11.SumTask.splitR_actInl`
+  * axioms: propext
+  * statement:
+
+```
+    splitR_actInl (a : Action V₁) (t : List (Action (Sum V₁ V₂))) : splitR (actInl (V₂
+```
+* `Strips11.SumTask.splitL_actInl`
+  * axioms: propext
+  * statement:
+
+```
+    splitL_actInl (a : Action V₁) (t : List (Action (Sum V₁ V₂))) : splitL (actInl (V₂
+```
+* `Strips11.SumTask.splitR_actInr`
+  * axioms: propext
+  * statement:
+
+```
+    splitR_actInr (a : Action V₂) (t : List (Action (Sum V₁ V₂))) : splitR (actInr (V₁
+```
+* `Strips11.SumTask.splitL_map_actInl`
+  * axioms: propext
+  * statement:
+
+```
+    splitL_map_actInl (π : List (Action V₁)) : splitL (π.map (actInl (V₂
+```
+* `Strips11.SumTask.splitR_map_actInl`
+  * axioms: propext
+  * statement:
+
+```
+    splitR_map_actInl (π : List (Action V₁)) : splitR (π.map (actInl (V₂
+```
+* `Strips11.SumTask.splitR_map_actInr`
+  * axioms: propext
+  * statement:
+
+```
+    splitR_map_actInr (π : List (Action V₂)) : splitR (π.map (actInr (V₁
+```
+* `Strips11.SumTask.splitL_map_actInr`
+  * axioms: propext
+  * statement:
+
+```
+    splitL_map_actInr (π : List (Action V₂)) : splitL (π.map (actInr (V₁
+```
+* `Strips11.SumTask.exists_actInl_of_isL`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_actInl_of_isL {T₁ : Task V₁} {T₂ : Task V₂} {a : Action (Sum V₁ V₂)} (hm : a ∈ (sum T₁
+    T₂).acts) (h : isL a = true) : ∃ a₁, a = actInl a₁
+```
+* `Strips11.SumTask.exists_actInr_of_not_isL`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_actInr_of_not_isL {T₁ : Task V₁} {T₂ : Task V₂} {a : Action (Sum V₁ V₂)} (hm : a ∈ (sum T₁
+    T₂).acts) (h : isL a = false) : ∃ a₂, a = actInr a₂
+```
+* `Strips11.SumTask.length_split`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_split {T₁ : Task V₁} {T₂ : Task V₂} : ∀ (π : List (Action (Sum V₁ V₂))), (∀ a ∈ π, a ∈ (sum
+    T₁ T₂).acts) → (splitL π).length + (splitR π).length = π.length | [], _ => rfl | a :: t, hm =>
+```
+* `Strips11.SumTask.run_append`
+  * axioms: none
+  * statement:
+
+```
+    run_append {V : Type u} [DecidableEq V] (s : State V) : ∀ (l₁ l₂ : List (Action V)), run s (l₁ ++
+    l₂) = run (run s l₁) l₂ | [], _ => rfl | a :: t, l₂ =>
+```
+* `Strips11.SumTask.valid_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_append {V : Type u} [DecidableEq V] (T : Task V) (s : State V) : ∀ (l₁ l₂ : List (Action V)),
+    T.Valid s (l₁ ++ l₂) ↔ T.Valid s l₁ ∧ T.Valid (run s l₁) l₂ | [], l₂ =>
+```
+* `Strips11.SumTask.valid_mem`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_mem {T : Task V₁} : ∀ {s : State V₁} {π : List (Action V₁)}, T.Valid s π → ∀ a ∈ π, a ∈ T.acts
+    | _, [], _ =>
+```
+* `Strips11.SumTask.actInl_ne_actInr`
+  * axioms: propext
+  * statement:
+
+```
+    actInl_ne_actInr (a : Action V₁) (b : Action V₂) : actInl (V₂
+```
+* `Strips11.SumTask.actInl_mem_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    actInl_mem_iff {T₁ : Task V₁} {T₂ : Task V₂} {a : Action V₁} : actInl (V₂
+```
+* `Strips11.SumTask.actInr_mem_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    actInr_mem_iff {T₁ : Task V₁} {T₂ : Task V₂} {a : Action V₂} : actInr (V₁
+```
+* `Strips11.SumTask.sat_actInl_pre`
+  * axioms: none
+  * statement:
+
+```
+    sat_actInl_pre (s : State (Sum V₁ V₂)) (a : Action V₁) : s.Sat (actInl (V₂
+```
+* `Strips11.SumTask.sat_actInr_pre`
+  * axioms: none
+  * statement:
+
+```
+    sat_actInr_pre (s : State (Sum V₁ V₂)) (a : Action V₂) : s.Sat (actInr (V₁
+```
+* `Strips11.SumTask.projL_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    projL_init (T₁ : Task V₁) (T₂ : Task V₂) : projL (sum T₁ T₂).init = T₁.init
+```
+* `Strips11.SumTask.projR_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    projR_init (T₁ : Task V₁) (T₂ : Task V₂) : projR (sum T₁ T₂).init = T₂.init
+```
+* `Strips11.SumTask.projL_run_map_actInr`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    projL_run_map_actInr (π : List (Action V₂)) (s : State (Sum V₁ V₂)) : projL (run s (π.map (actInr
+    (V₁
+```
+* `Strips11.SumTask.projR_run_map_actInl`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    projR_run_map_actInl (π : List (Action V₁)) (s : State (Sum V₁ V₂)) : projR (run s (π.map (actInl
+    (V₂
+```
+* `Strips11.SumTask.projL_run_split`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    projL_run_split {T₁ : Task V₁} {T₂ : Task V₂} : ∀ (π : List (Action (Sum V₁ V₂))) (s : State (Sum V₁
+    V₂)), (∀ a ∈ π, a ∈ (sum T₁ T₂).acts) → projL (run s π) = run (projL s) (splitL π) | [], _, _ => rfl
+    | a :: t, s, hm =>
+```
+* `Strips11.SumTask.projR_run_split`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    projR_run_split {T₁ : Task V₁} {T₂ : Task V₂} : ∀ (π : List (Action (Sum V₁ V₂))) (s : State (Sum V₁
+    V₂)), (∀ a ∈ π, a ∈ (sum T₁ T₂).acts) → projR (run s π) = run (projR s) (splitR π) | [], _, _ => rfl
+    | a :: t, s, hm =>
+```
+* `Strips11.SumTask.valid_splitL`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_splitL {T₁ : Task V₁} {T₂ : Task V₂} : ∀ (π : List (Action (Sum V₁ V₂))) (s : State (Sum V₁
+    V₂)), (sum T₁ T₂).Valid s π → T₁.Valid (projL s) (splitL π) | [], _, _ => trivial | a :: t, s, hv =>
+```
+* `Strips11.SumTask.valid_splitR`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_splitR {T₁ : Task V₁} {T₂ : Task V₂} : ∀ (π : List (Action (Sum V₁ V₂))) (s : State (Sum V₁
+    V₂)), (sum T₁ T₂).Valid s π → T₂.Valid (projR s) (splitR π) | [], _, _ => trivial | a :: t, s, hv =>
+```
+* `Strips11.SumTask.solves_splitL`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solves_splitL {T₁ : Task V₁} {T₂ : Task V₂} {π : List (Action (Sum V₁ V₂))} (h : (sum T₁ T₂).Solves
+    π) : T₁.Solves (splitL π)
+```
+* `Strips11.SumTask.solves_splitR`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solves_splitR {T₁ : Task V₁} {T₂ : Task V₂} {π : List (Action (Sum V₁ V₂))} (h : (sum T₁ T₂).Solves
+    π) : T₂.Solves (splitR π)
+```
+* `Strips11.SumTask.valid_map_actInl`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_map_actInl {T₁ : Task V₁} {T₂ : Task V₂} : ∀ (π : List (Action V₁)) (s : State (Sum V₁ V₂)),
+    T₁.Valid (projL s) π → (sum T₁ T₂).Valid s (π.map actInl) | [], _, _ => trivial | a :: t, s, hv =>
+```
+* `Strips11.SumTask.valid_map_actInr`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_map_actInr {T₁ : Task V₁} {T₂ : Task V₂} : ∀ (π : List (Action V₂)) (s : State (Sum V₁ V₂)),
+    T₂.Valid (projR s) π → (sum T₁ T₂).Valid s (π.map actInr) | [], _, _ => trivial | a :: t, s, hv =>
+```
+* `Strips11.SumTask.mem_goal_sum`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_goal_sum {T₁ : Task V₁} {T₂ : Task V₂} {l : Lit (Sum V₁ V₂)} : l ∈ (sum T₁ T₂).goal ↔ (∃ l₁ ∈
+    T₁.goal, l = litInl l₁) ∨ (∃ l₂ ∈ T₂.goal, l = litInr l₂)
+```
+* `Strips11.SumTask.solves_concat`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solves_concat {T₁ : Task V₁} {T₂ : Task V₂} {π₁ : List (Action V₁)} {π₂ : List (Action V₂)} (h₁ :
+    T₁.Solves π₁) (h₂ : T₂.Solves π₂) : (sum T₁ T₂).Solves (π₁.map actInl ++ π₂.map actInr)
+```
+* *`Strips11.SumTask.minLen_sum`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_sum {T₁ : Task V₁} {T₂ : Task V₂} (h₁ : T₁.Solvable) (h₂ : T₂.Solvable) : minLen (sum T₁ T₂)
+    = minLen T₁ + minLen T₂
+```
+* `Strips11.SumTask.minLen_sum_left`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_sum_left {T₁ : Task V₁} {T₂ : Task V₂} (h₁ : T₁.Solvable) (h₂ : T₂.Solvable) : minLen T₁ +
+    minLen T₂ ≤ minLen (sum T₁ T₂)
+```
+* `Strips11.SumTask.minLen_sum_self`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_sum_self {T : Task V₁} (h : T.Solvable) : minLen (sum T (V₂
+```
+
+
 ### `Strips11/TG.lean` (30 theorems)
 
 * `Strips11.Cfg.set_apply_same`
@@ -8798,4 +9347,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1037 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1109 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

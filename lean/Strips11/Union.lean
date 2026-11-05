@@ -15,6 +15,7 @@ import Strips11.Bellman
 import Strips11.Bounds
 import Strips11.Canonical
 import Strips11.Cert
+import Strips11.Cert8b
 import Strips11.ChainFamily
 import Strips11.ClassWitness
 import Strips11.Cost
@@ -60,6 +61,7 @@ import Strips11.Residual
 import Strips11.Rounds
 import Strips11.Sens
 import Strips11.SingleGoal
+import Strips11.Sum2
 import Strips11.TG
 import Strips11.TargetForm
 import Strips11.TotalGoal
