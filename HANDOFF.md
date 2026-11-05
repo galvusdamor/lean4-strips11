@@ -9460,3 +9460,26 @@ the "revisits <= first entries" statement that the lap decomposition of the note
   1024-state cube).  So the sequence is 39, 44, 50, 62, 72 at n = 6..10, and `L - n^2/2` is
   21.0, 19.5, 18.0, 21.5, 22.0 — the quadratic-with-linear-excess picture holds one more step, with
   the ratio now 0.72.  `.scratch/seed10.txt`.
+
+### §48 addendum 74: RepairBound is vacuous too; the live repair is the right hypothesis
+
+m2 (judged; both files build on standard axioms) found the **third vacuity of the project** and
+repaired it.
+
+* `Witness.not_repairBound_hypothesis : ∀ C, ¬∀ n T, T.Solvable → ∃ M ≤ C n, RepairBound T M` — so
+  `polyPlans_of_repairBound` and `inNP_of_repairBound` are vacuous.  Witness `T3`: 3 variables,
+  `¬x0 → x2`, `¬x1 → x0`, init `0^3`, goal `x2`; solvable in ONE step, but the reachable state
+  `(1,0,0)` has Φ = 1 and its only applicable action is a no-op, so Φ never decreases there.
+  The defect is that `RepairBound` demands progress from every state merely **reachable** from the
+  init, and reachable is not live.
+* `Witness.polyPlans_iff_exists_liveRepair : PolyPlans ↔ ∃ f, IsPoly f ∧ ∀ solvable T,
+  RepairBoundLive T (f n)`, where `RepairBoundLive` repairs only from states that can still reach
+  the goal, endpoint live.  So the question is exactly "is the single-defect live-repair length
+  polynomial?", and the notes' `O(n)` target was stronger than needed — any polynomial does.
+* Certified datum: on `Path6`, `RepairBoundLive T M → 31 ≤ M`, and the Φ = 1 live-repair distance at
+  state `110110` is **exactly 31 = 5.17n**.
+
+This matters for the record because the repair route had been carried in the tree as a live chain
+since addendum 45.  Three of the tree's syntactic residuals (`GR`, `Dichotomy`, `RepairBound`) have
+now turned out to be unsatisfiable, each caught by a small explicit witness; the pattern to watch for
+is a hypothesis that quantifies over *all reachable states* rather than over live ones.
