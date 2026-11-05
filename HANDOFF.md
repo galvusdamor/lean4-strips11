@@ -9781,3 +9781,28 @@ identities — and turns (L') into a theorem-shaped target.
 * Fallback target, if the linear-excess form is too strong: over 36 recorded instances the maximum
   (token, variable) multiplicity is 5 and `laps / first <= 2.39`, so
   **`laps <= 3 * sum_v D_v`** would give `L <= 4 n|G| <= 4 n^2` — still polynomial, hence still enough.
+
+### §48 addendum 86: CORRECTION — every shortest plan is tight; the excess is PLAN-INVARIANT
+
+Addendum 83 recorded a caveat: "`Path8` has 9,092,160 shortest plans and a random sample of 200,000
+shows most of them are NOT tight: the regression drops most actions".  **That was a bug in my
+script** (I built the plan by walking backwards and then processed it with `reversed(plan)`, i.e. in
+the forward direction).  Redone correctly:
+
+| instance | plans sampled | run length | excess `L - sum_v D_v` |
+|---|---|---|---|
+| `Path7` | all 29,760 (exhaustive) | 49 always | **26 exactly** (3.71 n) |
+| `Path8` | 50,000 | 52 always | 9 or 11 (max 1.375 n) |
+| `Cert8b` | 100,000 | 59 always | **31 exactly** (3.875 n) |
+
+So **every shortest plan is tight** (no action is dropped by the regression) - which is what the
+machine-checked values force: a run shorter than `minLen` is impossible - and the excess is
+essentially **invariant across the plan space**.  At `Path7` (exhaustive) and `Cert8b` (100,000
+samples, one value) it is *constant*; at `Path8` it takes exactly two values.
+
+That invariance is a real structural lead, not a curiosity: it says `L - sum_v D_v` is a property of
+the TASK (up to a small spread), not of the chosen shortest plan.  A proof of (L') could therefore
+aim to define the excess intrinsically - e.g. as a function of the literal digraph and the goal - and
+bound that, instead of arguing about an arbitrary optimal plan.  Nothing in the tree does this yet.
+
+The constant is unaffected: max ratio is still 3.875 (`Cert8b`), so `C = 4` covers every datum.
