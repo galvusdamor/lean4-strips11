@@ -11114,3 +11114,30 @@ writes `10L+15`).  So a one-way track contributes at most `n^2/2`, and anything 
 would have to come from -- and it is consistent with the three parameterised bounds (a cyclic set of size
 `omega(log n)` written super-linearly is exactly what a large bipolar / large-SCC-class / mixed-guard
 instance would have to provide).
+
+### §48 addendum 124: the two extremal families are hard for DIFFERENT reasons (SCC census)
+
+Computed the literal digraph's SCCs and variable classes for the records and the engine, and classified
+each plan step as internal (precondition and effect in one SCC) or boundary (`.scratch/scc.py`):
+
+| instance | n | #SCC | largest SCCs | #classes | class sizes | internal steps | boundary steps |
+|---|---|---|---|---|---|---|---|
+| `Path6` | 6 | 2 | **7, 5** (of 12 literals) | **1** | **6** | 38 | 1 |
+| engine `n=6` | 6 | 7 | 4, 3, 1,... | 2 | 5, 1 | 13 | 3 |
+| engine `n=9` | 9 | 13 | 4, 3, 1,... | 5 | 5, 1, 1,... | 45 | 20 |
+| engine `n=12` | 12 | 19 | 4, 3, 1,... | 8 | 5, 1, 1,... | 61 | 42 |
+
+So the two families are hard for **different** reasons, and both must be handled:
+
+* **`Path6` is a single-class instance**: one variable class of size `6 = n`, two big SCCs (7 and 5 of the
+  12 literals), and `38` of its 39 steps are INTERNAL.  m13's core cut-down gives only `2^c* = 64` here
+  -- useless -- and m7's one-way cap does not apply.  Its quadratic length is *intra-class*.
+* **The engine is a small-class instance with a long one-way track**: `c* = 5` constant, `K = L + 1`
+  classes, and the boundary steps (the track pushes) grow linearly while the internal ones stay linear.
+  m13 covers it (`minLen = O(n^3)`), and m7's cap explains its `n^2/2`.
+
+Consequences for the search for the missing lemma: **the single-class case is the crux for `Path6`-like
+instances and nothing in the tree bounds it**, while the engine's quadratic growth is fully explained by
+the one-way cap.  A counterexample, if it exists, must therefore be `Path6`-like -- one class, big SCCs,
+almost all steps internal -- rather than track-like.  That is the sharpest targeting statement the
+project has, and it is the single-SCC case of the new swarm's job 2.
