@@ -260,6 +260,15 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6.runOk_append
 #print axioms Strips11.M6.repeated_literal_confined
 
+-- CoreComm.lean
+#print axioms Strips11.M13Core.set_comm
+#print axioms Strips11.M13Core.step_comm
+#print axioms Strips11.M13Core.sat_step_other
+#print axioms Strips11.M13Core.indep_symm
+#print axioms Strips11.M13Core.run_swap
+#print axioms Strips11.M13Core.valid_swap
+#print axioms Strips11.M13Core.solves_swap
+
 -- Cost.lean
 #print axioms Strips11.Witness.IsPoly.const
 #print axioms Strips11.Witness.IsPoly.add
@@ -1602,6 +1611,17 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
 #print axioms Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
 
+-- Waste.lean
+#print axioms Strips11.M3Waste.valsOf_length
+#print axioms Strips11.M3Waste.cnt_cons
+#print axioms Strips11.M3Waste.cnt_sum
+#print axioms Strips11.M3Waste.cnt_fix_le
+#print axioms Strips11.M3Waste.length_le_two_waste
+#print axioms Strips11.M3Waste.length_le_of_waste
+#print axioms Strips11.M3Waste.polyPlans_of_polyWaste
+#print axioms Strips11.M3Waste.polyWaste_of_polyPlans
+#print axioms Strips11.M3Waste.polyPlans_iff_polyWaste
+
 /-! ### Part 2: exact statements of the headline theorems -/
 
 
@@ -2157,6 +2177,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.polyPlans_of_totalGoalPeelRelocPoly
 #check @Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
 #check @Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
+
+-- Waste.lean
+#check @Strips11.M3Waste.cnt_fix_le
+#check @Strips11.M3Waste.length_le_of_waste
+#check @Strips11.M3Waste.polyPlans_iff_polyWaste
 
 /-! ### Part 3: the vocabulary of the question -/
 

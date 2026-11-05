@@ -53,6 +53,19 @@ explored, and every mechanism that could give one is closed:
   of the `n=6` record has a last-write phase `>= 25 = 4.17n` (m6, verified);
 * functional and 2-regular literal digraphs: 17 and 27 at `n = 6` against the record 39.
 
+## Where a counterexample would have to live (addendum 114)
+
+Two variables are equivalent if some SCC of the literal digraph contains literals of both; `K` = the
+number of classes, `c*` = the largest class.  Then every solvable `n`-variable task has
+
+    minLen <= (2n^2 + n + 1) * (K * 2^c* + 1),
+
+so **`PolyPlans` holds whenever `c* = O(log n)`**, and a counterexample needs `c* = omega(log n)`: the
+difficulty must sit in **one growing SCC**.  This covers the engine family unconditionally (`c* = 5`,
+`K = L+1`, `minLen = O(n^3)`) and leaves `Path6` (`c* = 6 = n`) outside -- as it must be.  The
+commutation lemmas are machine-checked (`Strips11/CoreComm.lean`); the counting and the regrouping are
+prose plus a re-simulating verifier, and the window bound is the step still to formalise.
+
 ## What is left
 
 The upper bound, and only the mirror mechanism with many tokens.

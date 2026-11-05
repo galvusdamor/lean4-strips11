@@ -21,6 +21,7 @@ import Strips11.Cert8b
 import Strips11.ChainFamily
 import Strips11.ClassWitness
 import Strips11.Condensation
+import Strips11.CoreComm
 import Strips11.Cost
 import Strips11.CountA3
 import Strips11.DetEffect
@@ -84,3 +85,4 @@ import Strips11.Sum2
 import Strips11.TG
 import Strips11.TargetForm
 import Strips11.TotalGoal
+import Strips11.Waste

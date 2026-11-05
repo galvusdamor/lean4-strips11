@@ -10761,3 +10761,78 @@ tasks the tree's classes do not (`2n` against the published `2n^2 + n` for confl
 records and this class cannot touch the missing lemma.  Also measured: the maximum `minLen` inside the
 class is `3` at `n = 2` (all `2^16` action sets, start `0^n`, all total goals) and `2n - 2` at
 `n = 3..6` (search) -- consistent with the `2n` bound and attained.
+
+### §48 addendum 114: THE CORE CUT-DOWN — the difficulty must sit in one growing SCC
+
+m13 of swarm `smw3zfbu4` (d5), judged.  This is the best structural advance since the excess
+identity, and it is the first statement that isolates *where* a counterexample would have to live.
+
+**The statement.**  Say two variables are equivalent if some SCC of the literal digraph contains
+literals of both; let `K` be the number of classes and `c*` the largest class size.  Then for every
+solvable `n`-variable task
+
+    minLen T  <=  (2 n^2 + n + 1) * (K * 2^c* + 1).
+
+**The proof.**  A step is *boundary* if its precondition and effect literals lie in different SCCs.  A
+token's SCC is monotone in the condensation, so a token crosses at most `|SCC| <= 2n` boundaries, and
+there are at most `n` tokens: `#boundary <= 2n^2 + n`.  Inside a window between boundary steps every
+step has both literals in one SCC, hence touches only variables of that one class; different classes'
+variable sets are disjoint, so their steps are pairwise **independent** and can be permuted
+(`Indep`, `step_comm`, `run_swap`, `valid_swap`, `solves_swap` -- machine-checked).  Regrouping a window
+by class makes each block a sequence acting on `<= c*` variables, hence a walk in a `2^c*`-state space,
+hence shortenable to `<= 2^c*` steps.
+
+**What it gives.**
+
+* **`PolyPlans` holds whenever `c* = O(log n)` and `K` is polynomial** -- a genuine unconditional class,
+  and much wider than any class in the tree (`ConfFree`, `DetEffect`, `PreDetermined` are all
+  degree/one-sign conditions on the *actions*, this is a condition on the *SCC structure*).
+* **A counterexample must have `c* = omega(log n)`**: the difficulty sits in ONE GROWING CORE.  That is
+  the size parameter the variable-elimination job was looking for, and it explains why every
+  amplification in the dead-route table failed (they all lengthened chains, which are free).
+* **The engine family is covered unconditionally**: `c* = 5`, `K = L + 1`, so `minLen = O(n^3)`.  The
+  family that pins the constant 6 was previously outside *every* unconditional class in the tree.
+* `Path6` has `c* = 6 = n`, so the bound is useless there (30500 at `n = 6` against the true 39) -- as
+  it must be, since a bounded core is exactly what the hard instances do not have.
+
+**What is not done.**  The counting and the regrouping are **prose plus a re-simulating verifier**
+(`verify.py`/`stress.py` rebuild the transformed plan and re-check it on `Path6`, the engine `L=1..5`
+and 3565 random tasks, zero failures) -- not Lean.  The crux to machine-check is the window bound
+"window length `<= K * (2^c* - 1)` after regrouping", which is a short induction from
+`run_swap`/`valid_swap`.  Until then the theorem must be quoted as *prose + extensive testing*.
+
+### §48 addendum 115: a fourth currency — WASTE — and the three certificate negatives
+
+m3 of swarm `smw3zfbu4` (d8), judged; machine-checked in `Strips11.M3Waste`
+(`lean/Strips11/Waste.lean`).
+
+**The currency.**  Fix any reference value `gv v` for each variable.  A write of `v` is a **fix** if it
+takes `v` from `≠ gv v` to `= gv v`; every other write is **waste**.  Between two fixes of the same
+variable there must be a write taking it back out, which is waste, so `#writes(v) <= 2*waste(v)+1`, and
+summing (`length_le_of_waste`, **no hypothesis on the plan, any `gv`**):
+
+    |pi|  <=  n + 2 * sum_v waste(v, pi).
+
+With `waste <= |pi|` trivially, `polyPlans_iff_polyWaste`:
+
+    PolyPlans  <=>  exists poly q: every solvable T has a plan with waste(v) <= q(n) for all v.
+
+A fourth equivalent currency, after length, excess and `#REPEATS`, and the one with the sharpest
+lower-bound tool (the inequality holds for every plan).
+
+**The data (which is the useful part).**  An optimal plan wastes about **half its writes**: `Path6`
+`len 39, waste 18`; engine `n = 6..13`: `16/5, 38/16, 41/17, 65/29, 70/31, 96/44, 103/47, 131/61`.  And
+the per-variable waste at engine `n = 13` is **hub-concentrated** (`[4,9,9,4,19,4,...]`) even though
+the total is quadratic in `n`.  So in the waste currency the extremal instances are "half waste", and
+the waste is concentrated -- that is where an attack should aim.
+
+**Three negatives, each with a witness.**
+
+1. The one-write class is **not greedily decidable** (certified `n = 2` task, `minLen = 2`, rejected by
+   back-peeling) -- the obvious decision procedure is dead.
+2. Inductive-invariant certificates are exponentially large -- this is the *tree's* theorem
+   (`Cert.blockTask_no_small_certificate`), re-used, not new.
+3. **A word valid on all of `S` and mapping `S` into `S` keeps all its iterates in `S`.**  So uniform
+   loop/SLP repetition can never leave `S`: a short certificate cannot be a "generator list plus
+   counts" object.  This is the sharpest obstruction to the compress-by-repetition certificate idea,
+   and it applies to every scheme of that shape.

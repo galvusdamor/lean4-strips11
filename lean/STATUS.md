@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 76 modules under `Strips11/`, 1436 theorems.
+* 78 modules under `Strips11/`, 1452 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -827,6 +827,12 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.polyPlans_of_totalGoalPeelRelocPoly` <- `Strips11.Reverse.exists_plan_le_of_peel`, `Strips11.Witness.card_padTask`, `Strips11.Witness.isPoly_add_id`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`, `Strips11.Witness.solves_of_padTask`
 * `Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans` <- `Strips11.goalCfg_agrees`, `Strips11.Reverse.exists_peel_of_plan`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Reverse.Peel.length_eq`
 * `Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly` <- `Strips11.Witness.polyPlans_of_totalGoalPeelRelocPoly`, `Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans`
+
+**`Waste.lean`**
+
+* `Strips11.M3Waste.cnt_fix_le` <- `Strips11.M3Waste.cnt_cons`
+* `Strips11.M3Waste.length_le_of_waste` <- `Strips11.Bounds.plan_length_eq_sum_writes`, `Strips11.M3Waste.length_le_two_waste`, `Strips11.M3Waste.valsOf_length`
+* `Strips11.M3Waste.polyPlans_iff_polyWaste` <- `Strips11.M3Waste.polyPlans_of_polyWaste`, `Strips11.M3Waste.polyWaste_of_polyPlans`
 
 ---
 
@@ -2576,6 +2582,64 @@ the exact statement as written (the kernel form of the headline theorems is Part
     s2)) (hd : Distinct L) {v w : V} {c c' : Bool} {t : ℕ} (h1 : L v = some (c, t)) (hend : lfinal L (s1
     ++ s2) v = some (c, t)) (hmid : lfinal L s1 w = some (c', t)) : Reach T ⟨v, c⟩ ⟨w, c'⟩ ∧ Reach T ⟨w,
     c'⟩ ⟨v, c⟩
+```
+
+
+### `Strips11/CoreComm.lean` (7 theorems)
+
+* `Strips11.M13Core.set_comm`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    set_comm (s : State V) (l l' : Lit V) (h : l.var ≠ l'.var) : (s.set l).set l' = (s.set l').set l
+```
+* `Strips11.M13Core.step_comm`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step_comm (s : State V) (a b : Action V) (h : a.eff.var ≠ b.eff.var) : step (step s a) b = step
+    (step s b) a
+```
+* `Strips11.M13Core.sat_step_other`
+  * axioms: none
+  * statement:
+
+```
+    sat_step_other (s : State V) (a : Action V) (l : Lit V) (h : a.eff.var ≠ l.var) : (step s a).Sat l ↔
+    s.Sat l
+```
+* `Strips11.M13Core.indep_symm`
+  * axioms: none
+  * statement:
+
+```
+    indep_symm {a b : Action V} (h : Indep a b) : Indep b a
+```
+* `Strips11.M13Core.run_swap`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    run_swap (s : State V) (a b : Action V) (h : Indep a b) (t : List (Action V)) : run s (a :: b :: t)
+    = run s (b :: a :: t)
+```
+* `Strips11.M13Core.valid_swap`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_swap (T : Task V) (s : State V) (a b : Action V) (h : Indep a b) (t : List (Action V)) :
+    T.Valid s (a :: b :: t) → T.Valid s (b :: a :: t)
+```
+* `Strips11.M13Core.solves_swap`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solves_swap (T : Task V) (a b : Action V) (h : Indep a b) (t : List (Action V)) (hs : T.Solves (a ::
+    b :: t)) : T.Solves (b :: a :: t)
 ```
 
 
@@ -12129,6 +12193,77 @@ the exact statement as written (the kernel form of the headline theorems is Part
     polyPlans_iff_totalGoalPeelRelocPoly : PolyPlans ↔ TotalGoalPeelRelocPoly
 ```
 
+
+### `Strips11/Waste.lean` (9 theorems)
+
+* `Strips11.M3Waste.valsOf_length`
+  * axioms: propext
+  * statement:
+
+```
+    valsOf_length (v : Fin n) (π : List (Action (Fin n))) : (valsOf v π).length = (π.filter (fun a =>
+    decide (a.eff.var = v))).length
+```
+* `Strips11.M3Waste.cnt_cons`
+  * axioms: none
+  * statement:
+
+```
+    cnt_cons (g x c t) : cnt g x (c :: t) = (if x ≠ g ∧ c = g then ((cnt g c t).1 + 1, (cnt g c t).2)
+    else ((cnt g c t).1, (cnt g c t).2 + 1))
+```
+* `Strips11.M3Waste.cnt_sum`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    cnt_sum (g : Bool) : ∀ (l : List Bool) (x : Bool), (cnt g x l).1 + (cnt g x l).2 = l.length
+```
+* *`Strips11.M3Waste.cnt_fix_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cnt_fix_le (g : Bool) : ∀ (l : List Bool) (x : Bool), (cnt g x l).1 ≤ (cnt g x l).2 + (if x ≠ g then
+    1 else 0)
+```
+* `Strips11.M3Waste.length_le_two_waste`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_le_two_waste (g : Bool) (l : List Bool) (x : Bool) : l.length ≤ 2 * (cnt g x l).2 + 1
+```
+* *`Strips11.M3Waste.length_le_of_waste`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_le_of_waste (T : Task (Fin n)) (π : List (Action (Fin n))) (gv : Fin n → Bool) : π.length ≤ n
+    + 2 * ∑ v : Fin n, (cnt (gv v) (T.init v) (valsOf v π)).2
+```
+* `Strips11.M3Waste.polyPlans_of_polyWaste`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_polyWaste (h : PolyWaste) : PolyPlans
+```
+* `Strips11.M3Waste.polyWaste_of_polyPlans`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyWaste_of_polyPlans (h : PolyPlans) : PolyWaste
+```
+* *`Strips11.M3Waste.polyPlans_iff_polyWaste`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_iff_polyWaste : PolyPlans ↔ PolyWaste
+```
+
 ---
 
-**Axiom summary.**  1436 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1452 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
