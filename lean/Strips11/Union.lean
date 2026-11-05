@@ -21,6 +21,7 @@ import Strips11.Cert
 import Strips11.Cert8b
 import Strips11.CertChain
 import Strips11.ChainFamily
+import Strips11.ChainNoWaste
 import Strips11.ClassWitness
 import Strips11.Condensation
 import Strips11.CoreComm
@@ -31,6 +32,7 @@ import Strips11.Dichotomy
 import Strips11.Distance
 import Strips11.EngCert9
 import Strips11.Engine7
+import Strips11.EngineFamily
 import Strips11.ExcDecomp
 import Strips11.ExcLower
 import Strips11.Excess8

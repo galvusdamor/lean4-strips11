@@ -264,6 +264,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.chainTask_effectsDetermined
 #print axioms Strips11.Witness.chainTask_detEffect
 
+-- ChainNoWaste.lean
+#print axioms Strips11.M8Chain.agreeOff_refl
+#print axioms Strips11.M8Chain.agreeOff_symm
+#print axioms Strips11.M8Chain.agreeOff_step
+#print axioms Strips11.M8Chain.step_congr
+#print axioms Strips11.M8Chain.agreeOff_run
+#print axioms Strips11.M8Chain.noReadIn_append
+#print axioms Strips11.M8Chain.noWriteIn_append
+#print axioms Strips11.M8Chain.valid_of_agree
+#print axioms Strips11.M8Chain.valid_shift
+#print axioms Strips11.M8Chain.run_shift
+#print axioms Strips11.M8Chain.exists_split_first
+#print axioms Strips11.M8Chain.run_apply_of_nowrite
+#print axioms Strips11.M8Chain.exists_shorter_of_gap
+#print axioms Strips11.M8Chain.noWriteIn_left
+#print axioms Strips11.M8Chain.noReadIn_left
+#print axioms Strips11.M8Chain.exists_shorter_of_notgoallit
+#print axioms Strips11.M8Chain.nowaste
+#print axioms Strips11.M8Chain.take_append_getElem_drop
+#print axioms Strips11.M8Chain.nowaste_at
+#print axioms Strips11.M8Chain.no_later_write_of_unread
+
 -- ClassWitness.lean
 #print axioms Strips11.Witness.chainTask2_isRank
 #print axioms Strips11.Witness.chainTask2_rank_lt
@@ -384,6 +406,80 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1A3Engine.E2_polyExc_six
 #print axioms Strips11.M1A3Engine.E2_solves
 #print axioms Strips11.M1A3Engine.E2_excess_le_six_n
+
+-- EngineFamily.lean
+#print axioms Strips11.M10Engine.W0_ok
+#print axioms Strips11.M10Engine.W0_run
+#print axioms Strips11.M10Engine.H1_ok
+#print axioms Strips11.M10Engine.H1_run
+#print axioms Strips11.M10Engine.H2_ok
+#print axioms Strips11.M10Engine.H2_run
+#print axioms Strips11.M10Engine.hubMid_three
+#print axioms Strips11.M10Engine.hubAll_zero
+#print axioms Strips11.M10Engine.memW0
+#print axioms Strips11.M10Engine.memH1
+#print axioms Strips11.M10Engine.memH2
+#print axioms Strips11.M10Engine.W0_len
+#print axioms Strips11.M10Engine.H1_len
+#print axioms Strips11.M10Engine.H2_len
+#print axioms Strips11.M10Engine.toSt2_inl
+#print axioms Strips11.M10Engine.toSt2_inr
+#print axioms Strips11.M10Engine.toSt2_sat_hb
+#print axioms Strips11.M10Engine.toSt2_sat_tb
+#print axioms Strips11.M10Engine.step2_hAct
+#print axioms Strips11.M10Engine.setAt_same
+#print axioms Strips11.M10Engine.setAt_of_ne
+#print axioms Strips11.M10Engine.step2_tAct
+#print axioms Strips11.M10Engine.step2_htAct
+#print axioms Strips11.M10Engine.mem_acts_hub
+#print axioms Strips11.M10Engine.mem_acts_emitP
+#print axioms Strips11.M10Engine.mem_acts_emitM
+#print axioms Strips11.M10Engine.mem_trackActs
+#print axioms Strips11.M10Engine.mem_acts_track
+#print axioms Strips11.M10Engine.mem_acts_track'
+#print axioms Strips11.M10Engine.run_cons
+#print axioms Strips11.M10Engine.run_append
+#print axioms Strips11.M10Engine.valid_append
+#print axioms Strips11.M10Engine.hubrun_valid
+#print axioms Strips11.M10Engine.emitP_valid
+#print axioms Strips11.M10Engine.emitM_valid
+#print axioms Strips11.M10Engine.shiftW_len
+#print axioms Strips11.M10Engine.valid_append'
+#print axioms Strips11.M10Engine.shiftW_valid
+#print axioms Strips11.M10Engine.hubK_zero
+#print axioms Strips11.M10Engine.hubK_pos
+#print axioms Strips11.M10Engine.patB0_even
+#print axioms Strips11.M10Engine.patB0_odd
+#print axioms Strips11.M10Engine.update_copy_Tn
+#print axioms Strips11.M10Engine.Tn_zero
+#print axioms Strips11.M10Engine.Tn_succ_self
+#print axioms Strips11.M10Engine.hag_Tn
+#print axioms Strips11.M10Engine.setAt_Tn0
+#print axioms Strips11.M10Engine.block1_run
+#print axioms Strips11.M10Engine.blockEven_run
+#print axioms Strips11.M10Engine.blockOdd_run
+#print axioms Strips11.M10Engine.blockAt_run
+#print axioms Strips11.M10Engine.planFrom_run
+#print axioms Strips11.M10Engine.init_eq
+#print axioms Strips11.M10Engine.plan_valid
+#print axioms Strips11.M10Engine.plan_final
+#print axioms Strips11.M10Engine.plan_goal
+#print axioms Strips11.M10Engine.engine_solves
+#print axioms Strips11.M10Engine.block1_len
+#print axioms Strips11.M10Engine.blockEven_len
+#print axioms Strips11.M10Engine.blockOdd_len
+#print axioms Strips11.M10Engine.blockAt_len
+#print axioms Strips11.M10Engine.planFrom_len
+#print axioms Strips11.M10Engine.blen_step
+#print axioms Strips11.M10Engine.blen_pair
+#print axioms Strips11.M10Engine.blen_odd
+#print axioms Strips11.M10Engine.blen_even
+#print axioms Strips11.M10Engine.plan_len
+#print axioms Strips11.M10Engine.engine_len_even
+#print axioms Strips11.M10Engine.engine_len_odd
+#print axioms Strips11.M10Engine.engine_n_even
+#print axioms Strips11.M10Engine.engine_n_odd
+#print axioms Strips11.M10Engine.engine_headline
 
 -- ExcDecomp.lean
 #print axioms Strips11.M2Exc.stepTok_false
@@ -1845,6 +1941,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.chainTask_solvable
 #check @Strips11.Witness.chainTask_minLen
 
+-- ChainNoWaste.lean
+#check @Strips11.M8Chain.exists_shorter_of_gap
+#check @Strips11.M8Chain.exists_shorter_of_notgoallit
+#check @Strips11.M8Chain.nowaste
+#check @Strips11.M8Chain.nowaste_at
+#check @Strips11.M8Chain.no_later_write_of_unread
+
 -- ClassWitness.lean
 #check @Strips11.Witness.chainTask2_isRank
 #check @Strips11.Witness.chainTask2_effectsDetermined
@@ -1892,6 +1995,11 @@ import Lean.Util.FoldConsts
 -- Engine7.lean
 #check @Strips11.M1A3Engine.excess2
 #check @Strips11.M1A3Engine.E2_polyExc_six
+
+-- EngineFamily.lean
+#check @Strips11.M10Engine.engine_len_even
+#check @Strips11.M10Engine.engine_len_odd
+#check @Strips11.M10Engine.engine_headline
 
 -- ExcDecomp.lean
 #check @Strips11.M2Exc.pairsAll_eq

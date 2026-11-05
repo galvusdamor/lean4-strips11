@@ -119,6 +119,20 @@ lemmas are machine-checked (`Strips11/CoreComm.lean`: `Indep`, `step_comm`, `run
 `solves_swap`); the counting and the regrouping are prose, and **the window bound is the one proof
 obligation left** to make the theorem machine-checked.
 
+## The engine is fully explained, at every n, machine-checked (addendum 128)
+
+`Strips11/EngineFamily.lean` gives, for the engine on `n = 5 + L` variables and EVERY `L >= 1`, an explicit
+block-structured plan with `2|plan| = n^2 + 11n - 50` (n odd) / `n^2 + 11n - 70` (n even) — a machine-checked
+upper bound for all `n`, matching the BFS optimum for `n = 6..14`.  The mechanism:
+
+    hub   = 15 + 20 floor(L/2) = Theta(n)     (the CYCLIC core)
+    track = L(L-1)/2           = Theta(n^2)   (the acyclic triangular cap, SATURATED)
+
+so **the engine is quadratic purely through a fill-once acyclic shift register**.  The only quadratic
+mechanism not yet exhibited is a *re-filled* one, i.e. a cyclic core traversed `omega(n)` times; and
+`Strips11/ChainNoWaste.lean` shows that forced traversals are `O(n)` on every instance known (the engine's
+2-cycle is used `~n/2` times; the records use no arc more than 5 times).
+
 ## The sharpened target: `minLen <= n^2/2 + C n` (addendum 126)
 
 Every exact value known satisfies `minLen <= n^2/2 + 5.5 n`, and **all three known quadratic mechanisms
