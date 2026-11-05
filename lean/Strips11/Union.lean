@@ -47,6 +47,7 @@ import Strips11.Hamming
 import Strips11.Hole6
 import Strips11.Hole8
 import Strips11.HoleBound
+import Strips11.HubCert
 import Strips11.L4Energy
 import Strips11.Laps
 import Strips11.LapsAppend
@@ -84,6 +85,7 @@ import Strips11.RelocSum
 import Strips11.RepairGood
 import Strips11.Residual
 import Strips11.Rounds
+import Strips11.SCC8
 import Strips11.SegBound
 import Strips11.SelfReturn
 import Strips11.Sens

@@ -797,6 +797,15 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.reachSet_le_two_n
 #print axioms Strips11.Witness.minLen_le_two_n_of_goal_card_le_one
 
+-- HubCert.lean
+#print axioms Strips11.HubCert.rw_init
+#print axioms Strips11.HubCert.rw_goal
+#print axioms Strips11.HubCert.rw_step
+#print axioms Strips11.HubCert.wlength_lower_aux
+#print axioms Strips11.HubCert.hub_forced
+#print axioms Strips11.HubCert.hub_forced_attained
+#print axioms Strips11.HubCert.track_le_ten
+
 -- L4Energy.lean
 #print axioms Strips11.M5L4.eff_valid
 #print axioms Strips11.M5L4.eff_length_le
@@ -1592,6 +1601,26 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Rounds.length_le_acts_card_mul
 #print axioms Strips11.Rounds.polyReloc_of_quadWrites
 
+-- SCC8.lean
+#print axioms Strips11.SCC8.scc_closure
+#print axioms Strips11.SCC8.cyc_pre
+#print axioms Strips11.SCC8.cyc_eff
+#print axioms Strips11.SCC8.cyc_all
+#print axioms Strips11.SCC8.cyc_nodup
+#print axioms Strips11.SCC8.cyc_in
+#print axioms Strips11.SCC8.encv_lt
+#print axioms Strips11.SCC8.rho_init
+#print axioms Strips11.SCC8.rho_goal
+#print axioms Strips11.SCC8.rho_step
+#print axioms Strips11.SCC8.length_lower_aux
+#print axioms Strips11.SCC8.plan_solves
+#print axioms Strips11.SCC8.plan_len
+#print axioms Strips11.SCC8.T_solvable
+#print axioms Strips11.SCC8.T_minLen_le
+#print axioms Strips11.SCC8.T_minLen_ge
+#print axioms Strips11.SCC8.T_minLen
+#print axioms Strips11.SCC8.T_goal_card
+
 -- SegBound.lean
 #print axioms Strips11.M9Seg.mem_wseg
 #print axioms Strips11.M9Seg.run_var_of_forall
@@ -2112,6 +2141,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.inNP_of_holeBound
 #check @Strips11.Witness.minLen_le_two_n_of_goal_card_le_one
 
+-- HubCert.lean
+#check @Strips11.HubCert.hub_forced
+
 -- L4Energy.lean
 #check @Strips11.M5L4.eff_length_le
 #check @Strips11.M5L4.exists_plan_length_le_of_descends
@@ -2385,6 +2417,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.Rounds.polyPlans_iff_polyWrites
 #check @Strips11.Rounds.polyPlans_of_quadWrites
 #check @Strips11.Rounds.length_le_acts_card_mul
+
+-- SCC8.lean
+#check @Strips11.SCC8.scc_closure
+#check @Strips11.SCC8.T_minLen
 
 -- SegBound.lean
 #check @Strips11.M9Seg.run_take_invariant

@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 88 modules under `Strips11/`, 1650 theorems.
+* 90 modules under `Strips11/`, 1675 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -508,6 +508,10 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.inNP_of_holeBound` <- `Strips11.Witness.inNP_of_polyPlans`, `Strips11.Witness.polyPlans_of_holeBound`
 * `Strips11.Witness.minLen_le_two_n_of_goal_card_le_one` <- `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.plan_of_reach`, `Strips11.Witness.reachSet_le_two_n`, `Strips11.Witness.reach_of_plan`
 
+**`HubCert.lean`**
+
+* `Strips11.HubCert.hub_forced` <- `Strips11.HubCert.rw_init`, `Strips11.HubCert.wlength_lower_aux`
+
 **`L4Energy.lean`**
 
 * `Strips11.M5L4.eff_length_le` <- (nothing of this development)
@@ -816,6 +820,11 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Rounds.polyPlans_iff_polyWrites` <- `Strips11.Rounds.polyPlans_of_polyWrites`, `Strips11.Rounds.polyWrites_of_polyPlans`
 * `Strips11.Rounds.polyPlans_of_quadWrites` <- `Strips11.Rounds.polyPlans_of_polyWrites`
 * `Strips11.Rounds.length_le_acts_card_mul` <- (nothing of this development)
+
+**`SCC8.lean`**
+
+* `Strips11.SCC8.scc_closure` <- (nothing of this development)
+* `Strips11.SCC8.T_minLen` <- `Strips11.SCC8.T_minLen_ge`, `Strips11.SCC8.T_minLen_le`
 
 **`SegBound.lean`**
 
@@ -6462,6 +6471,62 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     minLen_le_two_n_of_goal_card_le_one {T : Task (Fin n)} (hsol : T.Solvable) (hgoal : T.goal.card ≤ 1)
     : minLen T ≤ 2 * n
+```
+
+
+### `Strips11/HubCert.lean` (7 theorems)
+
+* `Strips11.HubCert.rw_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rw_init : rw (EngCert9.enc EngCert9.T.init) = 55
+```
+* `Strips11.HubCert.rw_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rw_goal : ∀ s : State (Fin 9), (∀ l ∈ EngCert9.T.goal, s.Sat l) → rw (EngCert9.enc s) = 0
+```
+* `Strips11.HubCert.rw_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rw_step : ∀ (s : State (Fin 9)) (a : Action (Fin 9)), a ∈ EngCert9.actL → s.Sat a.pre → rw
+    (EngCert9.enc s) ≤ w a + rw (EngCert9.enc (step s a))
+```
+* `Strips11.HubCert.wlength_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    wlength_lower_aux : ∀ (s : State (Fin 9)) (π : List (Action (Fin 9))), EngCert9.T.Valid s π → (∀ l ∈
+    EngCert9.T.goal, (run s π).Sat l) → rw (EngCert9.enc s) ≤ (π.map w).sum | s, [], _, hg =>
+```
+* *`Strips11.HubCert.hub_forced`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    hub_forced (π : List (Action (Fin 9))) (h : EngCert9.T.Solves π) : 55 ≤ (π.map w).sum
+```
+* `Strips11.HubCert.hub_forced_attained`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    hub_forced_attained : (EngCert9.plan.map w).sum = 55
+```
+* `Strips11.HubCert.track_le_ten`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    track_le_ten (π : List (Action (Fin 9))) (h : EngCert9.T.Solves π) (hlen : π.length = 65) : π.length
+    - (π.map w).sum ≤ 10
 ```
 
 
@@ -12155,6 +12220,138 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/SCC8.lean` (18 theorems)
+
+* *`Strips11.SCC8.scc_closure`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    scc_closure : ∀ src : Lit (Fin 8), reachB src = Finset.univ
+```
+* `Strips11.SCC8.cyc_pre`
+  * axioms: propext
+  * statement:
+
+```
+    cyc_pre : cycA.map (fun a => a.pre) = cycLits
+```
+* `Strips11.SCC8.cyc_eff`
+  * axioms: propext
+  * statement:
+
+```
+    cyc_eff : cycA.map (fun a => a.eff) = cycEffs
+```
+* `Strips11.SCC8.cyc_all`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cyc_all : forall l : Lit (Fin 8), l ∈ cycLits
+```
+* `Strips11.SCC8.cyc_nodup`
+  * axioms: propext
+  * statement:
+
+```
+    cyc_nodup : cycLits.Nodup
+```
+* `Strips11.SCC8.cyc_in`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cyc_in : forall a : Action (Fin 8), a ∈ cycA → a ∈ T.acts
+```
+* `Strips11.SCC8.encv_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    encv_lt (s : State (Fin 8)) : (∑ v : Fin 8, if s v then 2 ^ (v : ℕ) else 0) < 256
+```
+* `Strips11.SCC8.rho_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_init : rho (enc T.init) = 52
+```
+* `Strips11.SCC8.rho_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_goal : ∀ s : State (Fin 8), (∀ l ∈ T.goal, s.Sat l) → rho (enc s) = 0
+```
+* `Strips11.SCC8.rho_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_step : ∀ (s : State (Fin 8)) (a : Action (Fin 8)), a ∈ actL → s.Sat a.pre → rho (enc s) ≤ 1 +
+    rho (enc (step s a))
+```
+* `Strips11.SCC8.length_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_lower_aux : ∀ (s : State (Fin 8)) (π : List (Action (Fin 8))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rho (enc s) ≤ π.length | s, [], _, hg =>
+```
+* `Strips11.SCC8.plan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solves : T.Solves plan
+```
+* `Strips11.SCC8.plan_len`
+  * axioms: propext
+  * statement:
+
+```
+    plan_len : plan.length = 52
+```
+* `Strips11.SCC8.T_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solvable : T.Solvable
+```
+* `Strips11.SCC8.T_minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_le : minLen T ≤ 52
+```
+* `Strips11.SCC8.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : 52 ≤ minLen T
+```
+* *`Strips11.SCC8.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 52
+```
+* `Strips11.SCC8.T_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_goal_card : T.goal.card = 8
+```
+
+
 ### `Strips11/SegBound.lean` (10 theorems)
 
 * `Strips11.M9Seg.mem_wseg`
@@ -13901,4 +14098,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1650 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1675 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
