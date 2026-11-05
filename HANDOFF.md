@@ -9566,3 +9566,25 @@ The structural reason this matters: `laps - first = L + |P_0| - 2 * first`, so a
 (token, variable) pairs - a lap-heavy plan.  Nothing in the search space produces one, and the
 families that are lap-heavy (the engine) have L ~ n^2 with first ~ 0.6 L, which is still far from
 half.  **(R') remains the target.**
+
+### §48 addendum 78: certified one-hole record raised to 52 at n = 8 (constant 0.8125)
+
+m3 (judged; `Record52.lean` builds in the tree, ~2 min elaboration, standard axioms) proves
+`minLen T = 52` for an 8-variable task with `|G| = 7` (one hole, variable 1), 21 actions, init `0^8`,
+via a 256-entry exact-distance `rho` table plus an explicit 52-step plan; consequence
+`holeBound_const_ge_52 : HoleBound C → 52 ≤ C·8·8`.  I re-derived the eccentricity independently
+from `instance8_52.txt`: 21 actions, 200/256 states reachable, **ecc = 52**.
+
+* The certified one-hole constant rises from `51/64 = 0.7969` (T8, `Hole8.lean`) to
+  **`52/64 = 0.8125`**.  Combined with `Path6` (`HoleBound C → 2 ≤ C`) the window is now
+  `[0.8125, 2]`.
+* **New search neighbourhood, worth keeping**: *rewiring* one field of one active action (rather
+  than toggling actions in or out) takes n = 8 from 51 to 52 in 200 s, and reaches 54 at n = 9.
+  Toggling from T8 stalls at 51.  `pathsearch.c` should gain this move.
+* Dead ends recorded with data: lifting the n = 6 optimum by one free variable buys only +1 (39 → 40)
+  while the n = 7 optimum is 50, so lifting/doubling families must restructure rather than extend;
+  the n = 6 optimum has `|R| = 54` against 40 path states and only 11/24 actions closed on the path,
+  so designs that make the reachable set equal to the path cannot reach it; rewiring does not improve
+  `P_8 = 49` or `P_9 = 56` in 470 s; and a sound SAT encoding of "exists A with ecc ≥ L" misses the
+  known n = 6, L = 39 instance in 5 min of cadical — the same conclusion I reached independently with
+  a plan+potential encoding, so the SAT route is parked, not pending.

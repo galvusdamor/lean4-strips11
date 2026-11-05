@@ -29,7 +29,7 @@ inventory (every theorem, statement, axioms, corollary graph).
 
 | statement | why it is false |
 |---|---|
-| `HoleBound 1` (one-hole tasks have plans `<= n^2`) | a 6-variable task with `|G| = 5` has `minLen = 39 > 36` (`Path6.lean`); every integral constant is `>= 2` |
+| `HoleBound 1` (one-hole tasks have plans `<= n^2`) | a 6-variable task with `|G| = 5` has `minLen = 39 > 36` (`Path6.lean`); every integral constant is `>= 2`, and the certified lower bound on the constant is now `52/64 = 0.8125` (`Record52.lean`, n = 8, `|G| = 7`, `minLen = 52`) |
 | `reloc <= n*|G|`, `n*|G|+n`, `n^2+2`, `n(n-1)`, `(|G|+1)n-3` | the same instance needs 39 relocations (`Path6`, `M8RelocRefute`) |
 | `GRne 2` | engine `n = 7`, `|G| = 4`: every deletion saves `>= 18 > 14` (`Grne2.lean`) |
 | `Witness.GR`, `Witness.Dichotomy`, `RepairBound`, `(KE)` goal-deletion, `RelocOneHole`, `RelocHoleSq` | unsatisfiable hypotheses (see `lean/STATUS.md` §3/§4); several were advertised as live targets and are now marked refuted. `RepairBound` fails because it demands progress from every *reachable* state, and reachable is not live (3-variable witness `T3`) |
