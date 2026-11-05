@@ -9516,3 +9516,28 @@ entries 21..25), which is the cross-check that the accounting is right.
 The sharpened target is **(R') `laps <= sum_v D_v + n`**, i.e. every solvable task has a plan with
 `L <= n|G| + n`.  It is a statement about token trajectories only: no connectivity, no alphabet, no
 MAPF theory, no freezing.
+
+### §48 addendum 76: CORRECTION — (R) is false; the +n slack of (R') is necessary
+
+Addenda 73 and 75 recorded **(R) `laps <= sum_v D_v`** as "holding on every extremal instance".
+That is true of the extremal instances, but it is **false as a statement about all tasks**.  An
+explicit witness, found by hill-climbing `laps - first` from the n = 6 record and
+re-verified from the saved action set (`.scratch/Rcounter6.txt`):
+
+    n = 6, 37 actions, total goal, minLen = 37, |P_0| = 2, visits = 39,
+    first entries sum_v D_v = 19, laps = 20,   so   laps - sum_v D_v = +1.
+
+A second witness at n = 7 (`.scratch/`, laps 23 against first 22, L = 43) does the same.  Both
+violate (R) by exactly one, and both satisfy the weaker
+
+    (R')  laps <= sum_v D_v + n.
+
+So the +n slack in (R') is not cosmetic: it is exactly what fails without it.  The corrected
+statement of the target is **(R')**, which gives `L <= n|G| + n <= n^2 + n`.
+
+Why the extremal instances hid this: they are "efficient" (laps/first = 20/21, 22/23, 8/43, 6/57,
+7/66), while near-extremal instances with *shorter* plans can carry relatively more laps
+(L = 37 with laps/first = 20/19).  A proof of (R') therefore cannot argue from optimality of the
+plan alone — the charge must be injective on every shortest plan, and it can be off by one per
+instance.  This is recorded as a correction because the record had it wrong; the search code that
+found it is deterministic (seed 2024) and the witness is saved.
