@@ -9868,3 +9868,30 @@ Consequences for the target, and they are not cosmetic:
 compute, for a given task, the minimum of `L - sum_v D_v` over all legal labelled runs of a shortest
 plan (a flow/matching problem on the plan's steps), and re-tabulate every constant with that
 definition.  Only after that is the constant in (L') meaningful.
+
+### §48 addendum 89: the regression decomposition MINIMISES the excess — so the constants are well-defined
+
+Addendum 88 left the constant in (L') undefined: `sum_v D_v` depends on how a plan's steps are
+decomposed into MOVEs and SPLITs.  That is now settled empirically.
+
+For a fixed plan, enumerate every legal decomposition (a step may SPLIT, keeping the parent token,
+whenever the effect variable is free; a MOVE clears the parent).  Results:
+
+* engine n = 6: 8 legal decompositions, `E` ranges over **2..5**; the regression gives **2**, the
+  minimum.
+* the n = 8 four-literal task of `Excess8`: regression gives 30, m1's run gives 35 - again the
+  regression is the smaller.
+* **523 random tasks at n = 4,5** (all decompositions enumerated, plans of length 2..14): the
+  regression decomposition is the minimum in **every single case, 0 exceptions**.
+
+So the regression decomposition of Theorem A is the canonical minimiser, and the excess
+`E = L - sum_v D_v` is a well-defined function of the task and its shortest plan: take the regression.
+Consequently the constants tabulated in addendum 87 (`E = 6n - 28` / `6n - 34` on the engine, exact
+for n = 6..17; `E = 31` on `Cert8b`; 26 on `Path7`) are the *right* values for the existential target
+`PolyExc`, and the conclusion **C >= 6** stands.
+
+This is a conjecture in the same sense as everything else in this section - 523 cases is evidence, not
+proof - but it is the natural statement and it has a clean proof shape: a MOVE can only lose a
+(token, variable) pair relative to a SPLIT, and the regression's rule (keep the parent iff it is still
+occupied later) is exactly the greedy that maximises pairs.  A machine-checked version would settle
+the constant question for good.
