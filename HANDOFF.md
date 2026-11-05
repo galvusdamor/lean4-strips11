@@ -10655,3 +10655,36 @@ no incidences, no start-token count, no constant, and `PolyPlans` is equivalent 
 `decide`-checked sanity instance (`Engine7`'s run, `n = 7`, 38 steps, 24 incidences, excess 14,
 `#REPEATS = 15 = 2n+1`): token 2 makes 14 moves over 3 variables (11 of them among those three), and
 the run has 5 splits.  A check of both identities on a real instance, not a bound.
+
+### §48 addendum 111: a mod-2 invariant on plan lengths (and why m8's `minLen = |D| + 2r` needs the total-goal regime)
+
+m8 of swarm `smw3zfbu4` (job 10) proposes the normal form **`minLen = |D| + 2r`** in the total-goal
+regime, where `D = {v : init v ≠ goal v}` and `r` is a "repair" count.  The parity half of that is a
+one-line fact, and it is worth recording because it constrains every search:
+
+**Claim.**  In the *total*-goal regime, every shortest plan has `|pi| ≡ |D| (mod 2)`.
+
+**Proof.**  A plan's steps partition by their effect variable, so `|pi| = sum_v (#writes of v)`.  A step
+that writes the value its variable already carries can be deleted (the state sequence is unchanged,
+so validity and the goal are unchanged), hence a shortest plan has none; so `#writes of v` is the
+number of *value-changing* writes of `v`, and each of them flips the value, whence
+`#writes of v ≡ [init v ≠ final v] (mod 2)`.  Summing and using that the final state satisfies a total
+goal gives `|pi| ≡ |D| (mod 2)`.  ∎
+
+**Verified by exhaustive computation** (`.scratch/parity.py`: 3000 random tasks at `n = 4,5`, exact BFS
+`minLen`): **total goal: 275 tasks, 0 violations**; partial goal: 1512 tasks, **139 violations**.  So
+the total-goal hypothesis is **essential**, not cosmetic.
+
+**The hypothesis cannot be dropped, and the tree has the counterexample**: `Record52` (`n = 8`,
+`|G| = 7`, one free variable, `minLen = 52`) has `|D| = 3` (goal `x2=x4=x7=1`, `init = 0^8`), and
+`52 ≢ 3 (mod 2)`.  The free variable is written an odd number of times.  The other records satisfy the
+parity: `Path6` 39 vs `|D| = 3`; `Path7` 49 vs `3` (total goal); `Cert8b` 59 vs `3` (total goal);
+engine `n = 7`: 38 vs `|D| = 6`.
+
+So m8's normal form is a legitimate frame (the total-goal regime is WLOG,
+`polyPlans_iff_totalGoalBound`), and `PolyPlans` becomes: **`r <= poly(n)`** where
+`r = (minLen - |D|)/2` is the number of write-pairs beyond the minimum.  `r` is 18 at `Path6`, 16 at
+engine `n = 7`, 5 at engine `n = 6` -- i.e. it tracks `L/2`, so this is a re-parameterisation of the
+same question, not progress on it.  The parity theorem itself is a ten-line Lean proof (per variable:
+the number of value-changing writes of `v` is odd iff the final value differs from the initial one)
+and is m8's to formalise.
