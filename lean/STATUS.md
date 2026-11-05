@@ -729,7 +729,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     IsCausalOrder T rho) : ∃ rk : Lit (Fin n) → ℕ, Witness.IsRank T rk ∧ ∀ l : Lit (Fin n), rk l < 2 * n
 ```
 * *`Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -738,7 +738,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     π.length ≤ 2 * n ^ 2
 ```
 * `Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_injective_order`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -9928,4 +9928,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1176 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1178 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

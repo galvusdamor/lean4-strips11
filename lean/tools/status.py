@@ -232,7 +232,10 @@ def parse_log(path: Path):
     deps = {}
     checks = {}
     cur = None
-    for line in path.read_text().splitlines():
+    # `#print axioms` wraps long axiom lists onto continuation lines that begin with a space;
+    # join them so every theorem keeps its entry in the inventory.
+    raw = path.read_text().replace("\n ", " ")
+    for line in raw.splitlines():
         m = re.match(r"^'(.*)' depends on axioms: \[(.*)\]$", line)
         if m:
             axioms[m.group(1)] = [a.strip() for a in m.group(2).split(",") if a.strip()]
