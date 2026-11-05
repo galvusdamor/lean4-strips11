@@ -10239,3 +10239,49 @@ the constant `C >= 6` must range over all plans, and "the shortest plan is the b
 general** (`n = 5` above) and unproved for the engine family -- so `C >= 6` is not established.  (iii)
 `n = 6` of the engine being exactly 2 in both readings is the first positive evidence that its
 `6n - 34` is a genuine lower bound.
+
+### §48 addendum 101: the engine family's excess is a minimum over ALL runs — `C >= 6` is rigorous
+
+m9 (d3) of swarm `smw3svo6y`, judged and checked.  This closes the gap of addenda 99/100.
+
+**The reduction.**  A hub+track task (the `engine.py` family: hub of `m` variables, two emission
+actions `(p,+) -> c1=1` and `(q,-) -> c1=0`, two-lane one-way track `c1 -> ... -> cL`, total goal)
+projects to a **labelled hub automaton**: state = (hub configuration, per-token visited set of hub
+variables, number of emissions), a transition costs 0 if it creates a fresh incidence and 1 if the
+arriving token has stood on that variable before, `c1` may be emptied at any time at cost 0 (that is
+the forced push along the track), and emissions must alternate `+ - + -`.  Every legal labelled run
+projects to an automaton run with `E >= (automaton cost) - |P0|`, and every automaton run lifts to an
+explicit legal labelled run with equality (track pushes inserted).  So
+
+    min over ALL legal labelled runs of E  =  (automaton minimum) - |P0|.
+
+**The numbers** (`csrc/hub.c`, exhaustive; two independent Python implementations agree; I rebuilt the
+C tool and reproduced the table on `engine6.txt`, 1,213,366 states):
+
+    k = L   0   1   2   3   4   5   6  ...  24   28
+    n       5   6   7   8   9  10  11      29   33
+    min E  -1   2  14  14  26  26  38     146  170
+
+i.e. `min E = 2 + 12*floor(k/2) = 6n - 28` (odd `n`) / `6n - 34` (even `n`), over **all** initial
+configurations, all MOVE/SPLIT choices and all lengths.  The only admissible hub start has 2 tokens;
+init sizes 0,1,3,4,5 make the hub goal unreachable.  Hence `C >= 6` for this family (`C = 5` fails
+from `n = 29`: `146 > 145`), and `PolyExc 6` is never violated by it.
+
+**Why a refutation of `PolyExc 6` cannot come from this axis** (the structural part, which is the
+useful half): a SPLIT always keeps its parent and always creates a fresh incidence, hence costs 0
+excess, so any *chain* of value transfers can be crossed by splits alone — chains do not cost, only
+**locks** do.  The engine's cost is two locks: no action has `(h0,1)` as a precondition (a 1-token on
+`h0` can never move, so `h0=1` is permanent once placed) and `h3` occurs only as `(h3,1)`; rebuilding
+the two emission sources is then a forced cycle through all five hub variables, 12 revisits per two
+emissions.  Lengthening the `h4 -> h1 -> h3` chain does not help and in fact destroys reachability
+(exhaustive: unreachable for every `k <= 8`).
+
+**The criterion a counterexample must meet**, now finite: a hub task with a **lock of length >= 7**
+(increments above 12 per two emissions).  `csrc/hub.c` decides any candidate in under a minute.
+Not done: an exhaustive search over 6-7 variable hubs with such a lock; the projection lemma is a
+prose argument, not machine-checked.
+
+**Consequence for addendum 100.**  The `n = 5` witness there still shows that "the excess-minimising
+plan is a shortest plan" is false in general, so a proof of `PolyExc` may use a longer plan; but for
+the engine family m9 shows that nothing longer helps, so the constant 6 is a genuine lower bound for
+that family and not an artefact of restricting to shortest plans.

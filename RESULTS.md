@@ -82,8 +82,15 @@ every solvable `n`-variable task has a plan `pi` whose regression run from `goal
 `length <= |pairsAll| + C n`.  Hence addendum 92's "(Reg-min) the regression minimises the number of
 SPLITs" was an optimisation over a subsingleton, and the searches behind addenda 88/92/95 enumerated
 runs that were not legal (they regressed from the full final state, not from `goalCfg`; m4 traced
-addendum 88's `26` to exactly that).  Note the quantity is *not* what `PolyExc` needs if a longer
-plan can beat a shortest one: that is open, and it is now the sharpest gap in "`C >= 6`".
+addendum 88's `26` to exactly that).
+
+The constant 6 is nevertheless a **genuine lower bound**.  A longer plan *can* beat a shortest one in
+general (first witness at `n = 5`, addendum 100), so a proof of `PolyExc` may use a longer plan; but
+for the engine family the excess is `6n - 28` / `6n - 34` as a minimum over **all** legal labelled
+runs, all initial configurations and all lengths (addendum 101: an exact labelled hub automaton,
+1.2M states at `n = 6`, with the projection lemma in both directions; `C = 5` fails from `n = 29`).
+A refutation of `PolyExc 6` therefore needs a **lock of length `>= 7`**, not a longer chain: splits
+are free in this currency, so chains never cost.
 
 Older, weaker targets, kept for the record: **(R')** `laps <= sum_v D_v + n` (every repeat entry charged to a first entry, up to `n` slack).
 Note: (R') gives `L <= 2n|G| + n <= 2n^2 + n` -- HoleBound-2 strength, NOT `n|G|+n`; the form without
