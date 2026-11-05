@@ -103,15 +103,17 @@ exponentially large.  So "short plans OR short certificates" is one question, no
 ## Where a counterexample would have to live (addendum 114)
 
 Two variables are equivalent if some SCC of the literal digraph contains literals of both; `K` = the
-number of classes, `c*` = the largest class.  Then every solvable `n`-variable task has
+number of classes, `c*` = the largest class.  **PROSE** (verified by re-simulating the transformed plan on
+`Path6`, the engine `L = 1..5` and 3565 random tasks -- NOT machine-checked; see addendum 125):
 
     minLen <= (2n^2 + n + 1) * (K * 2^c* + 1),
 
-so **`PolyPlans` holds whenever `c* = O(log n)`**, and a counterexample needs `c* = omega(log n)`: the
-difficulty must sit in **one growing SCC**.  This covers the engine family unconditionally (`c* = 5`,
-`K = L+1`, `minLen = O(n^3)`) and leaves `Path6` (`c* = 6 = n`) outside -- as it must be.  The
-commutation lemmas are machine-checked (`Strips11/CoreComm.lean`); the counting and the regrouping are
-prose plus a re-simulating verifier, and the window bound is the step still to formalise.
+so **`PolyPlans` would hold whenever `c* = O(log n)`**, and a counterexample needs `c* = omega(log n)`:
+the difficulty must sit in **one growing SCC**.  It would cover the engine family (`c* = 5`, `K = L+1`,
+`minLen = O(n^3)`) and leave `Path6` (`c* = 6 = n`) outside -- as it must be.  Only the commutation
+lemmas are machine-checked (`Strips11/CoreComm.lean`: `Indep`, `step_comm`, `run_swap`, `valid_swap`,
+`solves_swap`); the counting and the regrouping are prose, and **the window bound is the one proof
+obligation left** to make the theorem machine-checked.
 
 ## What is left
 
