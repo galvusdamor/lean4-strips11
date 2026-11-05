@@ -60,7 +60,12 @@ token game **contains** general directed pebble motion, so `PolyPlans` would set
 small-solution hypothesis for general diMAPF, which is itself open (only the strongly connected
 case is known, Nebel, ICAPS 2023).
 
-**The target.** `PolyExc 6` (`Strips11/Laps.lean`): every solvable `n`-variable task has a legal
+**The target, in its sharpest form** (`Strips11/ExcessLocal.lean`, machine-checked):
+`excess = #(returning moves) - #(start tokens)`, where a *returning move* is a token moving into a
+variable it has already occupied (splits never repeat, so every repeat step is a move).  Hence
+`PolyExc C` is exactly "every solvable task has a legal run whose number of returning moves is at most
+`#(start tokens) + C n`" (`polyExc_iff_repeat`) -- a per-step counting question.  The original form,
+`PolyExc C` (`Strips11/Laps.lean`): every solvable `n`-variable task has a legal
 labelled token-game run with `length <= (distinct (token,variable) incidences) + 6n`.  Machine-checked:
 `polyPlans_of_polyExc` (giving `p n = n^2 + 6n`) and `inNP_of_polyExc`.  The constant is **sharp**: the
 engine family has `excess = 6n - 28` (n odd) / `6n - 34` (n even), exact for n = 6..17, so `excess/n -> 6`
