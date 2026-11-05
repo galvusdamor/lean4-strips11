@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 84 modules under `Strips11/`, 1524 theorems.
+* 88 modules under `Strips11/`, 1650 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -312,6 +312,14 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.chainTask_solvable` <- `Strips11.Witness.chainTask_reach_goal`, `Strips11.Witness.plan_of_reach`
 * `Strips11.Witness.chainTask_minLen` <- `Strips11.Witness.chainRho_goal`, `Strips11.Witness.chainRho_init`, `Strips11.Witness.chainRho_step`, `Strips11.Witness.chainTask_solvable`, `Strips11.Witness.litPotential_le_length`, `Strips11.Witness.minLen_le_card_of_goal_card_le_one`, `Strips11.Witness.minLen_spec`
 
+**`ChainNoWaste.lean`**
+
+* `Strips11.M8Chain.exists_shorter_of_gap` <- `Strips11.Bounds.run_append`, `Strips11.Bounds.valid_append`, `Strips11.M8Chain.agreeOff_symm`, `Strips11.M8Chain.run_shift`, `Strips11.M8Chain.valid_shift`
+* `Strips11.M8Chain.exists_shorter_of_notgoallit` <- `Strips11.Bounds.run_append`, `Strips11.Bounds.valid_append`, `Strips11.M8Chain.agreeOff_run`, `Strips11.M8Chain.valid_of_agree`
+* `Strips11.M8Chain.nowaste` <- `Strips11.Bounds.run_append`, `Strips11.M8Chain.exists_shorter_of_gap`, `Strips11.M8Chain.exists_shorter_of_notgoallit`, `Strips11.M8Chain.exists_split_first`, `Strips11.M8Chain.noWriteIn_left`, `Strips11.M8Chain.run_apply_of_nowrite`, `Strips11.Witness.minLen_le`
+* `Strips11.M8Chain.nowaste_at` <- `Strips11.M8Chain.nowaste`, `Strips11.M8Chain.take_append_getElem_drop`
+* `Strips11.M8Chain.no_later_write_of_unread` <- `Strips11.M8Chain.exists_shorter_of_gap`, `Strips11.M8Chain.exists_split_first`, `Strips11.M8Chain.take_append_getElem_drop`, `Strips11.Witness.minLen_le`
+
 **`ClassWitness.lean`**
 
 * `Strips11.Witness.chainTask2_isRank` <- (nothing of this development)
@@ -368,6 +376,12 @@ and C directly", i.e. A is a corollary of B and C one step down.
 
 * `Strips11.M1A3Engine.excess2` <- (nothing of this development)
 * `Strips11.M1A3Engine.E2_polyExc_six` <- `Strips11.M1A3Engine.goal2_reached`, `Strips11.M1A3Engine.run2`, `Strips11.M1A3Engine.start2`
+
+**`EngineFamily.lean`**
+
+* `Strips11.M10Engine.engine_len_even` <- `Strips11.M10Engine.blen_even`, `Strips11.M10Engine.plan_len`
+* `Strips11.M10Engine.engine_len_odd` <- `Strips11.M10Engine.blen_odd`, `Strips11.M10Engine.plan_len`
+* `Strips11.M10Engine.engine_headline` <- `Strips11.M10Engine.engine_solves`, `Strips11.M10Engine.plan_len`
 
 **`ExcDecomp.lean`**
 
@@ -825,6 +839,14 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.Sens.exists_erase_minLen_le_succ_of_total` <- `Strips11.State.set_other`, `Strips11.Witness.minLen_eq_zero_of_not_solvable`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.run_append`, `Strips11.Witness.valid_append`, `Strips11.Witness.Sens.mem_fullGoal`, `Strips11.Witness.Sens.sat_fullGoal`, `Strips11.Witness.Sens.solves_goalSet_of_sat`, `Strips11.Witness.Sens.state_eq_or_flip`, `Strips11.Witness.Sens.valid_goalSet`
 * `Strips11.Witness.Sens.exists_restrictTask_le_succ_of_total` <- `Strips11.Witness.Sens.exists_erase_minLen_le_succ_of_total`, `Strips11.Witness.Sens.mem_fullGoal_self`
 
+**`SignedDep.lean`**
+
+* `Strips11.M4.exists_wrong_of_negCycle` <- `Strips11.State.set_other`, `Strips11.State.set_same`
+* `Strips11.M4.allWrong_of_posCycle` <- `Strips11.State.set_other`, `Strips11.State.set_same`
+* `Strips11.M4.T2_unsolvable` <- `Strips11.M4.T2_goal`, `Strips11.M4.T2_init_eq`, `Strips11.M4.T2_negProd`, `Strips11.M4.swap2_ne`, `Strips11.M4.unsolvable_of_negCycle`
+* `Strips11.M4.posAcyclic_not_sufficient` <- `Strips11.M4.T2_posDigraph_empty`, `Strips11.M4.T2_unsolvable`
+* `Strips11.M4.T2p_unsolvable` <- `Strips11.M4.T2p_goal`, `Strips11.M4.T2p_init_eq`, `Strips11.M4.T2p_posProd`, `Strips11.M4.unsolvable_of_posCycle`
+
 **`SingleGoal.lean`**
 
 * `Strips11.Witness.reachSet_zero_card` <- `Strips11.Witness.reachSet_zero_eq_image`
@@ -833,6 +855,12 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.minLen_le_card_of_goal_card_le_one` <- `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.plan_of_reach`, `Strips11.Witness.reachSet_le_card`, `Strips11.Witness.reach_of_plan`
 * `Strips11.Witness.chainTask2_minLen` <- `Strips11.Bellman.bd_false_iff`, `Strips11.Witness.chainTask2_solves`, `Strips11.Witness.minLen_le`
 * `Strips11.Witness.chainTask3_minLen` <- `Strips11.Bellman.bd_false_iff`, `Strips11.Witness.chainTask3_solves`, `Strips11.Witness.minLen_le`
+
+**`SingleSCC6.lean`**
+
+* `Strips11.SingleSCC6.T_minLen` <- `Strips11.SingleSCC6.T_minLen_ge`, `Strips11.SingleSCC6.T_minLen_le`
+* `Strips11.SingleSCC6.not_singleSCC_35` <- `Strips11.SingleSCC6.T_litSC`, `Strips11.SingleSCC6.T_minLen`, `Strips11.SingleSCC6.T_solvable`
+* `Strips11.SingleSCC6.single_scc_gap` <- `Strips11.Path6.T_minLen`, `Strips11.SingleSCC6.T_minLen`
 
 **`Sum2.lean`**
 
@@ -2664,6 +2692,181 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/ChainNoWaste.lean` (20 theorems)
+
+* `Strips11.M8Chain.agreeOff_refl`
+  * axioms: none
+  * statement:
+
+```
+    agreeOff_refl (v : Fin n) (s : State (Fin n)) : AgreeOff v s s
+```
+* `Strips11.M8Chain.agreeOff_symm`
+  * axioms: none
+  * statement:
+
+```
+    agreeOff_symm {v : Fin n} {s s' : State (Fin n)} (h : AgreeOff v s s') : AgreeOff v s' s
+```
+* `Strips11.M8Chain.agreeOff_step`
+  * axioms: propext
+  * statement:
+
+```
+    agreeOff_step {v : Fin n} {s s' : State (Fin n)} (h : AgreeOff v s s') (a : Action (Fin n)) :
+    AgreeOff v (step s a) (step s' a)
+```
+* `Strips11.M8Chain.step_congr`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step_congr {v : Fin n} {s s' : State (Fin n)} (h : AgreeOff v s s') {a : Action (Fin n)} (ha :
+    a.eff.var = v) : step s a = step s' a
+```
+* `Strips11.M8Chain.agreeOff_run`
+  * axioms: propext
+  * statement:
+
+```
+    agreeOff_run {v : Fin n} : ∀ (σ : List (Action (Fin n))) {s s' : State (Fin n)}, AgreeOff v s s' →
+    AgreeOff v (run s σ) (run s' σ) | [], s, s', h => h | a :: t, s, s', h => agreeOff_run t
+    (agreeOff_step h a) /-- No element of the list reads `v` (its precondition is on another variable).
+    -/ def NoReadIn (v : Fin n) (l : List (Action (Fin n))) : Prop
+```
+* `Strips11.M8Chain.noReadIn_append`
+  * axioms: propext
+  * statement:
+
+```
+    noReadIn_append {v : Fin n} {l1 l2 : List (Action (Fin n))} : NoReadIn v (l1 ++ l2) ↔ NoReadIn v l1
+    ∧ NoReadIn v l2
+```
+* `Strips11.M8Chain.noWriteIn_append`
+  * axioms: propext
+  * statement:
+
+```
+    noWriteIn_append {v : Fin n} {l1 l2 : List (Action (Fin n))} : NoWriteIn v (l1 ++ l2) ↔ NoWriteIn v
+    l1 ∧ NoWriteIn v l2
+```
+* `Strips11.M8Chain.valid_of_agree`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_of_agree {T : Task (Fin n)} {v : Fin n} (σ : List (Action (Fin n))) {s s' : State (Fin n)}
+    (hag : AgreeOff v s s') (hpre : NoReadIn v σ) (h : T.Valid s σ) : T.Valid s' σ
+```
+* `Strips11.M8Chain.valid_shift`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_shift {T : Task (Fin n)} {v : Fin n} : ∀ (mu : List (Action (Fin n))) (b : Action (Fin n))
+    (rho : List (Action (Fin n))) {s s' : State (Fin n)}, AgreeOff v s s' → NoReadIn v mu → b.pre.var ≠
+    v → b.eff.var = v → T.Valid s (mu ++ b :: rho) → T.Valid s' (mu ++ b :: rho) | [], b, rho, s, s',
+    hag, _, hbpre, hbeff, h =>
+```
+* `Strips11.M8Chain.run_shift`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    run_shift {v : Fin n} : ∀ (mu : List (Action (Fin n))) (b : Action (Fin n)) (rho : List (Action (Fin
+    n))) {s s' : State (Fin n)}, AgreeOff v s s' → NoWriteIn v mu → b.eff.var = v → run s (mu ++ b ::
+    rho) = run s' (mu ++ b :: rho) | [], b, rho, s, s', hag, _, hbeff =>
+```
+* `Strips11.M8Chain.exists_split_first`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    exists_split_first (p : Action (Fin n) → Prop) [DecidablePred p] (l : List (Action (Fin n))) : (∃ mu
+    b nu, l = mu ++ b :: nu ∧ (∀ x ∈ mu, ¬ p x) ∧ p b) ∨ (∀ x ∈ l, ¬ p x)
+```
+* `Strips11.M8Chain.run_apply_of_nowrite`
+  * axioms: propext
+  * statement:
+
+```
+    run_apply_of_nowrite {v : Fin n} : ∀ (σ : List (Action (Fin n))) (s : State (Fin n)), NoWriteIn v σ
+    → run s σ v = s v | [], s, _ => rfl | a :: t, s, h =>
+```
+* *`Strips11.M8Chain.exists_shorter_of_gap`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_shorter_of_gap {T : Task (Fin n)} {v : Fin n} {al mu nu : List (Action (Fin n))} {a b :
+    Action (Fin n)} (hpi : T.Solves (al ++ a :: (mu ++ b :: nu))) (hav : a.eff.var = v) (hbv : b.eff.var
+    = v) (hmur : NoReadIn v mu) (hmow : NoWriteIn v mu) (hbr : b.pre.var ≠ v) : ∃ sigma : List (Action
+    (Fin n)), T.Solves sigma ∧ sigma.length < (al ++ a :: (mu ++ b :: nu)).length
+```
+* `Strips11.M8Chain.noWriteIn_left`
+  * axioms: none
+  * statement:
+
+```
+    noWriteIn_left {v : Fin n} {l1 l2 : List (Action (Fin n))} (h : NoWriteIn v (l1 ++ l2)) : NoWriteIn
+    v l1
+```
+* `Strips11.M8Chain.noReadIn_left`
+  * axioms: none
+  * statement:
+
+```
+    noReadIn_left {v : Fin n} {l1 l2 : List (Action (Fin n))} (h : NoReadIn v (l1 ++ l2)) : NoReadIn v
+    l1
+```
+* *`Strips11.M8Chain.exists_shorter_of_notgoallit`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_shorter_of_notgoallit {T : Task (Fin n)} {v : Fin n} {al rho : List (Action (Fin n))} {a :
+    Action (Fin n)} (hpi : T.Solves (al ++ a :: rho)) (hav : a.eff.var = v) (hnoread : NoReadIn v rho)
+    (hgoalv : ∀ c : Bool, (⟨v, c⟩ : Lit (Fin n)) ∉ T.goal) : ∃ sigma : List (Action (Fin n)), T.Solves
+    sigma ∧ sigma.length < (al ++ a :: rho).length
+```
+* *`Strips11.M8Chain.nowaste`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nowaste {T : Task (Fin n)} {al rho : List (Action (Fin n))} {a : Action (Fin n)} (hpi : T.Solves (al
+    ++ a :: rho)) (hlen : (al ++ a :: rho).length = minLen T) : (∃ mu b nu, rho = mu ++ b :: nu ∧
+    NoWriteIn a.eff.var mu ∧ b.pre.var = a.eff.var) ∨ (NoReadIn a.eff.var rho ∧ a.eff ∈ T.goal)
+```
+* `Strips11.M8Chain.take_append_getElem_drop`
+  * axioms: none
+  * statement:
+
+```
+    take_append_getElem_drop {pi : List (Action (Fin n))} {i : ℕ} (hi : i < pi.length) : pi = pi.take i
+    ++ pi[i] :: pi.drop (i + 1)
+```
+* *`Strips11.M8Chain.nowaste_at`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nowaste_at {T : Task (Fin n)} {pi : List (Action (Fin n))} (hpi : T.Solves pi) (hlen : pi.length =
+    minLen T) {i : ℕ} (hi : i < pi.length) : (∃ mu b nu, pi.drop (i + 1) = mu ++ b :: nu ∧ NoWriteIn
+    pi[i].eff.var mu ∧ b.pre.var = pi[i].eff.var) ∨ (NoReadIn pi[i].eff.var (pi.drop (i + 1)) ∧
+    pi[i].eff ∈ T.goal)
+```
+* *`Strips11.M8Chain.no_later_write_of_unread`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    no_later_write_of_unread {T : Task (Fin n)} {pi : List (Action (Fin n))} (hpi : T.Solves pi) (hlen :
+    pi.length = minLen T) {i : ℕ} (hi : i < pi.length) : NoReadIn pi[i].eff.var (pi.drop (i + 1)) →
+    NoWriteIn pi[i].eff.var (pi.drop (i + 1))
+```
+
+
 ### `Strips11/ClassWitness.lean` (10 theorems)
 
 * *`Strips11.Witness.chainTask2_isRank`
@@ -3475,6 +3678,551 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ```
     E2_excess_le_six_n : s2.length - (pairsAll L0 s2).card ≤ 6 * 7
+```
+
+
+### `Strips11/EngineFamily.lean` (72 theorems)
+
+* `Strips11.M10Engine.W0_ok`
+  * axioms: propext
+  * statement:
+
+```
+    W0_ok : HOk hubNone W0
+```
+* `Strips11.M10Engine.W0_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    W0_run : hrun hubNone W0 = hubAll
+```
+* `Strips11.M10Engine.H1_ok`
+  * axioms: propext
+  * statement:
+
+```
+    H1_ok : HOk hubAll H1
+```
+* `Strips11.M10Engine.H1_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    H1_run : hrun hubAll H1 = hubMid
+```
+* `Strips11.M10Engine.H2_ok`
+  * axioms: propext
+  * statement:
+
+```
+    H2_ok : HOk hubMid H2
+```
+* `Strips11.M10Engine.H2_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    H2_run : hrun hubMid H2 = hubAll
+```
+* `Strips11.M10Engine.hubMid_three`
+  * axioms: propext
+  * statement:
+
+```
+    hubMid_three : hubMid 3 = false
+```
+* `Strips11.M10Engine.hubAll_zero`
+  * axioms: propext
+  * statement:
+
+```
+    hubAll_zero : hubAll 0 = true
+```
+* `Strips11.M10Engine.memW0`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    memW0 : ∀ p ∈ W0, p ∈ hubList
+```
+* `Strips11.M10Engine.memH1`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    memH1 : ∀ p ∈ H1, p ∈ hubList
+```
+* `Strips11.M10Engine.memH2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    memH2 : ∀ p ∈ H2, p ∈ hubList
+```
+* `Strips11.M10Engine.W0_len`
+  * axioms: propext
+  * statement:
+
+```
+    W0_len : W0.length = 15
+```
+* `Strips11.M10Engine.H1_len`
+  * axioms: propext
+  * statement:
+
+```
+    H1_len : H1.length = 10
+```
+* `Strips11.M10Engine.H2_len`
+  * axioms: propext
+  * statement:
+
+```
+    H2_len : H2.length = 10
+```
+* `Strips11.M10Engine.toSt2_inl`
+  * axioms: none
+  * statement:
+
+```
+    toSt2_inl {L : ℕ} (p : St2 L) (i : Fin 5) : toSt2 p (Sum.inl i) = p.1 i
+```
+* `Strips11.M10Engine.toSt2_inr`
+  * axioms: none
+  * statement:
+
+```
+    toSt2_inr {L : ℕ} (p : St2 L) (j : Fin L) : toSt2 p (Sum.inr j) = p.2 j.val
+```
+* `Strips11.M10Engine.toSt2_sat_hb`
+  * axioms: none
+  * statement:
+
+```
+    toSt2_sat_hb {L : ℕ} (p : St2 L) (i : Fin 5) (b : Bool) : (toSt2 p).Sat (hb i b) ↔ p.1 i = b
+```
+* `Strips11.M10Engine.toSt2_sat_tb`
+  * axioms: none
+  * statement:
+
+```
+    toSt2_sat_tb {L : ℕ} (p : St2 L) (i : Fin L) (b : Bool) : (toSt2 p).Sat (tb i b) ↔ p.2 i.val = b
+```
+* `Strips11.M10Engine.step2_hAct`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step2_hAct {L : ℕ} (p : St2 L) (q : HA) : step (toSt2 p) (hAct q) = toSt2 (hstep p.1 q, p.2)
+```
+* `Strips11.M10Engine.setAt_same`
+  * axioms: propext
+  * statement:
+
+```
+    setAt_same (t : ℕ → Bool) (i : ℕ) (b : Bool) : setAt t i b i = b
+```
+* `Strips11.M10Engine.setAt_of_ne`
+  * axioms: propext
+  * statement:
+
+```
+    setAt_of_ne {t : ℕ → Bool} {i j : ℕ} (h : j ≠ i) (b : Bool) : setAt t i b j = t j
+```
+* `Strips11.M10Engine.step2_tAct`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step2_tAct {L : ℕ} (p : St2 L) (i : ℕ) (hi : i < L) (b : Bool) (i' : ℕ) (hi' : i' < L) (b' : Bool) :
+    step (toSt2 p) (tAct ⟨i, hi⟩ b ⟨i', hi'⟩ b') = toSt2 (p.1, setAt p.2 i' b')
+```
+* `Strips11.M10Engine.step2_htAct`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step2_htAct {L : ℕ} (p : St2 L) (i : Fin 5) (b : Bool) (j : ℕ) (hj : j < L) (c : Bool) : step (toSt2
+    p) (htAct i b ⟨j, hj⟩ c) = toSt2 (p.1, setAt p.2 j c)
+```
+* `Strips11.M10Engine.mem_acts_hub`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_acts_hub {L : ℕ} (hL : 0 < L) {p : HA} (hp : p ∈ hubList) : hAct p ∈ (engTask L hL).acts
+```
+* `Strips11.M10Engine.mem_acts_emitP`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_acts_emitP {L : ℕ} (hL : 0 < L) : emitP hL ∈ (engTask L hL).acts
+```
+* `Strips11.M10Engine.mem_acts_emitM`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_acts_emitM {L : ℕ} (hL : 0 < L) : emitM hL ∈ (engTask L hL).acts
+```
+* `Strips11.M10Engine.mem_trackActs`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    mem_trackActs {L : ℕ} {i : Fin L} {b : Bool} (h : i.val + 1 < L) : tAct i b ⟨i.val + 1, h⟩ b ∈
+    trackActs
+```
+* `Strips11.M10Engine.mem_acts_track`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_acts_track {L : ℕ} (hL : 0 < L) {i : Fin L} {b : Bool} (h : i.val + 1 < L) : tAct i b ⟨i.val +
+    1, h⟩ b ∈ (engTask L hL).acts
+```
+* `Strips11.M10Engine.mem_acts_track'`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_acts_track' {L : ℕ} (hL : 0 < L) {i : ℕ} (hi : i < L) {b : Bool} (h : i + 1 < L) : tAct ⟨i, hi⟩
+    b ⟨i + 1, h⟩ b ∈ (engTask L hL).acts
+```
+* `Strips11.M10Engine.run_cons`
+  * axioms: none
+  * statement:
+
+```
+    run_cons {L : ℕ} (s : State (V L)) (a : Action (V L)) (l : List (Action (V L))) : run s (a :: l) =
+    run (step s a) l
+```
+* `Strips11.M10Engine.run_append`
+  * axioms: none
+  * statement:
+
+```
+    run_append {L : ℕ} (s : State (V L)) : ∀ (l₁ l₂ : List (Action (V L))), run s (l₁ ++ l₂) = run (run
+    s l₁) l₂ | [], _ => rfl | _ :: l₁, l₂ => run_append (step s _) l₁ l₂ theorem valid_append {L : ℕ} (T
+    : Task (V L)) (s : State (V L)) : ∀ (l₁ l₂ : List (Action (V L))), T.Valid s (l₁ ++ l₂) → T.Valid s
+    l₁ ∧ T.Valid (run s l₁) l₂ | [], l₂ => fun h => ⟨trivial, h⟩ | a :: l₁, l₂ => fun h =>
+```
+* `Strips11.M10Engine.valid_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_append {L : ℕ} (T : Task (V L)) (s : State (V L)) : ∀ (l₁ l₂ : List (Action (V L))), T.Valid s
+    (l₁ ++ l₂) → T.Valid s l₁ ∧ T.Valid (run s l₁) l₂ | [], l₂ => fun h => ⟨trivial, h⟩ | a :: l₁, l₂ =>
+    fun h =>
+```
+* `Strips11.M10Engine.hubrun_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    hubrun_valid {L : ℕ} (hL : 0 < L) (l : List HA) (h : Fin 5 → Bool) (t : ℕ → Bool) (hok : HOk h l)
+    (hmem : ∀ p ∈ l, p ∈ hubList) : (engTask L hL).Valid (toSt2 (L
+```
+* `Strips11.M10Engine.emitP_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    emitP_valid {L : ℕ} (hL : 0 < L) (h : Fin 5 → Bool) (t : ℕ → Bool) (h0 : h 0 = true) : (engTask L
+    hL).Valid (toSt2 (h, t)) [emitP hL] ∧ run (toSt2 (h, t)) [emitP hL] = toSt2 (h, setAt t 0 true)
+```
+* `Strips11.M10Engine.emitM_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    emitM_valid {L : ℕ} (hL : 0 < L) (h : Fin 5 → Bool) (t : ℕ → Bool) (h3 : h 3 = false) : (engTask L
+    hL).Valid (toSt2 (h, t)) [emitM hL] ∧ run (toSt2 (h, t)) [emitM hL] = toSt2 (h, setAt t 0 false)
+```
+* `Strips11.M10Engine.shiftW_len`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    shiftW_len {L : ℕ} (f : ℕ → Bool) : ∀ (k : ℕ) (hk : k ≤ L), (shiftW f k hk).length = k - 1 | 0, hk
+    => rfl | 1, hk => rfl | (k+2), hk =>
+```
+* `Strips11.M10Engine.valid_append'`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_append' {L : ℕ} (T : Task (V L)) (s : State (V L)) : ∀ (l₁ l₂ : List (Action (V L))), T.Valid
+    s l₁ → T.Valid (run s l₁) l₂ → T.Valid s (l₁ ++ l₂) | [], _, _, h2 => h2 | a :: l₁, l₂, h1, h2 =>
+    ⟨h1.1, h1.2.1, valid_append' T (step s a) l₁ l₂ h1.2.2 h2⟩ /-! ## The shift lemma -/ theorem
+    shiftW_valid {L : ℕ} (hL : 0 < L) (f : ℕ → Bool) : ∀ (k : ℕ) (hk : k ≤ L) (h : Fin 5 → Bool) (t : ℕ
+    → Bool), (∀ (i : ℕ), i < k → t i = f i) → (engTask L hL).Valid (toSt2 (h, t)) (shiftW f k hk) ∧ run
+    (toSt2 (h, t)) (shiftW f k hk) = toSt2 (h, copyState f t k)
+```
+* `Strips11.M10Engine.shiftW_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    shiftW_valid {L : ℕ} (hL : 0 < L) (f : ℕ → Bool) : ∀ (k : ℕ) (hk : k ≤ L) (h : Fin 5 → Bool) (t : ℕ
+    → Bool), (∀ (i : ℕ), i < k → t i = f i) → (engTask L hL).Valid (toSt2 (h, t)) (shiftW f k hk) ∧ run
+    (toSt2 (h, t)) (shiftW f k hk) = toSt2 (h, copyState f t k)
+```
+* `Strips11.M10Engine.hubK_zero`
+  * axioms: none
+  * statement:
+
+```
+    hubK_zero : hubK 0 = hubNone
+```
+* `Strips11.M10Engine.hubK_pos`
+  * axioms: propext
+  * statement:
+
+```
+    hubK_pos {k : ℕ} (h : k ≠ 0) : hubK k = hubAll
+```
+* `Strips11.M10Engine.patB0_even`
+  * axioms: propext
+  * statement:
+
+```
+    patB0_even {j : ℕ} (h : j % 2 = 0) : patB j 0 = false
+```
+* `Strips11.M10Engine.patB0_odd`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    patB0_odd {j : ℕ} (h : j % 2 ≠ 0) : patB j 0 = true
+```
+* `Strips11.M10Engine.update_copy_Tn`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    update_copy_Tn {j : ℕ} (hj : 1 ≤ j) : setAt (copyState (patB (j-1)) (Tn (j-1)) j) 0 (patB j 0) = Tn
+    j
+```
+* `Strips11.M10Engine.Tn_zero`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    Tn_zero : Tn 0 = fun _ => false
+```
+* `Strips11.M10Engine.Tn_succ_self`
+  * axioms: propext
+  * statement:
+
+```
+    Tn_succ_self {j : ℕ} : Tn j j = false
+```
+* `Strips11.M10Engine.hag_Tn`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    hag_Tn {j : ℕ} : ∀ i < j, Tn (j-1) i = patB (j-1) i
+```
+* `Strips11.M10Engine.setAt_Tn0`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    setAt_Tn0 : setAt (Tn 0) 0 true = Tn 1
+```
+* `Strips11.M10Engine.block1_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    block1_run {L : ℕ} (hL : 0 < L) : (engTask L hL).Valid (toSt2 (hubK 0, Tn 0)) (block1 hL) ∧ run
+    (toSt2 (hubK 0, Tn 0)) (block1 hL) = toSt2 (hubAll, Tn 1)
+```
+* `Strips11.M10Engine.blockEven_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    blockEven_run {L : ℕ} (hL : 0 < L) (j : ℕ) (hj : 2 ≤ j) (hjL : j ≤ L) (hev : j % 2 = 0) : (engTask L
+    hL).Valid (toSt2 (hubK (j-1), Tn (j-1))) (blockEven hL j hjL) ∧ run (toSt2 (hubK (j-1), Tn (j-1)))
+    (blockEven hL j hjL) = toSt2 (hubAll, Tn j)
+```
+* `Strips11.M10Engine.blockOdd_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    blockOdd_run {L : ℕ} (hL : 0 < L) (j : ℕ) (hj : 3 ≤ j) (hjL : j ≤ L) (hod : j % 2 ≠ 0) : (engTask L
+    hL).Valid (toSt2 (hubK (j-1), Tn (j-1))) (blockOdd hL j hjL) ∧ run (toSt2 (hubK (j-1), Tn (j-1)))
+    (blockOdd hL j hjL) = toSt2 (hubAll, Tn j)
+```
+* `Strips11.M10Engine.blockAt_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    blockAt_run {L : ℕ} (hL : 0 < L) (j : ℕ) (hj : 1 ≤ j) (hjL : j ≤ L) : (engTask L hL).Valid (toSt2
+    (hubK (j-1), Tn (j-1))) (blockAt hL j hj hjL) ∧ run (toSt2 (hubK (j-1), Tn (j-1))) (blockAt hL j hj
+    hjL) = toSt2 (hubAll, Tn j)
+```
+* `Strips11.M10Engine.planFrom_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    planFrom_run {L : ℕ} (hL : 0 < L) (k : ℕ) (hk : k ≤ L) : (engTask L hL).Valid (toSt2 (hubK 0, Tn 0))
+    (planFrom hL k hk) ∧ run (toSt2 (hubK 0, Tn 0)) (planFrom hL k hk) = toSt2 (hubK k, Tn k)
+```
+* `Strips11.M10Engine.init_eq`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    init_eq {L : ℕ} : toSt2 (hubK 0, Tn 0) = (fun _ : V L => false)
+```
+* `Strips11.M10Engine.plan_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_valid {L : ℕ} (hL : 0 < L) : (engTask L hL).Valid (fun _ => false) (plan hL)
+```
+* `Strips11.M10Engine.plan_final`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_final {L : ℕ} (hL : 0 < L) : run (fun _ : V L => false) (plan hL) = toSt2 (hubAll, Tn L)
+```
+* `Strips11.M10Engine.plan_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_goal {L : ℕ} (hL : 0 < L) : ∀ l ∈ (engTask L hL).goal, (run (fun _ : V L => false) (plan
+    hL)).Sat l
+```
+* `Strips11.M10Engine.engine_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine_solves {L : ℕ} (hL : 0 < L) : (engTask L hL).Solves (plan hL)
+```
+* `Strips11.M10Engine.block1_len`
+  * axioms: propext
+  * statement:
+
+```
+    block1_len {L : ℕ} (hL : 0 < L) : (block1 hL).length = 16
+```
+* `Strips11.M10Engine.blockEven_len`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    blockEven_len {L : ℕ} (hL : 0 < L) (j : ℕ) (hj : 2 ≤ j) (hjL : j ≤ L) : (blockEven hL j hjL).length
+    = j + 20
+```
+* `Strips11.M10Engine.blockOdd_len`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    blockOdd_len {L : ℕ} (hL : 0 < L) (j : ℕ) (hj : 3 ≤ j) (hjL : j ≤ L) : (blockOdd hL j hjL).length =
+    j
+```
+* `Strips11.M10Engine.blockAt_len`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    blockAt_len {L : ℕ} (hL : 0 < L) (j : ℕ) (hj : 1 ≤ j) (hjL : j ≤ L) : (blockAt hL j hj hjL).length =
+    if j = 1 then 16 else j + (if j % 2 = 0 then 20 else 0)
+```
+* `Strips11.M10Engine.planFrom_len`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    planFrom_len {L : ℕ} (hL : 0 < L) (k : ℕ) (hk : k ≤ L) : (planFrom hL k hk).length = blen k
+```
+* `Strips11.M10Engine.blen_step`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    blen_step {k : ℕ} (hk : 1 ≤ k) : blen (k+1) = blen k + (k+1) + (if (k+1) % 2 = 0 then 20 else 0)
+```
+* `Strips11.M10Engine.blen_pair`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    blen_pair (m : ℕ) : blen (2*m+1) = 2*m^2 + 23*m + 16 ∧ blen (2*m+2) = 2*m^2 + 25*m + 38
+```
+* `Strips11.M10Engine.blen_odd`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    blen_odd (m : ℕ) : blen (2*m+1) = 2*m^2 + 23*m + 16
+```
+* `Strips11.M10Engine.blen_even`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    blen_even {m : ℕ} (hm : 1 ≤ m) : blen (2*m) = 2*m^2 + 21*m + 15
+```
+* `Strips11.M10Engine.plan_len`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    plan_len {L : ℕ} (hL : 0 < L) : (plan hL).length = blen L
+```
+* *`Strips11.M10Engine.engine_len_even`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    engine_len_even (m : ℕ) (hm : 1 ≤ m) (hL : 0 < 2*m) : (plan hL).length = 2*m^2 + 21*m + 15
+```
+* *`Strips11.M10Engine.engine_len_odd`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    engine_len_odd (m : ℕ) (hL : 0 < 2*m+1) : (plan hL).length = 2*m^2 + 23*m + 16
+```
+* `Strips11.M10Engine.engine_n_even`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    engine_n_even (m : ℕ) (hm : 1 ≤ m) (hL : 0 < 2*m) : 2 * (plan hL).length = (2*m+5)^2 + 11*(2*m+5) -
+    50
+```
+* `Strips11.M10Engine.engine_n_odd`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    engine_n_odd (m : ℕ) (hL : 0 < 2*m+1) : 2 * (plan hL).length = (2*m+6)^2 + 11*(2*m+6) - 70
+```
+* *`Strips11.M10Engine.engine_headline`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine_headline (L : ℕ) (hL : 0 < L) : (engTask L hL).Solves (plan hL) ∧ ∃ b : ℕ, (plan hL).length =
+    b ∧ b ≤ 2*L^2 + 23*L + 16
 ```
 
 
@@ -11689,6 +12437,159 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/SignedDep.lean` (19 theorems)
+
+* *`Strips11.M4.exists_wrong_of_negCycle`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_wrong_of_negCycle (T : Task V) (S : V → Prop) (G : V → Bool) (σ : V → V) (hσne : ∀ v, S v → σ
+    v ≠ v) (hS : ∀ v, S v → S (σ v)) (hprod : ∀ a ∈ T.acts, ∀ v, S v → a.eff.var = v → a.eff.val = G v →
+    a.pre = (⟨σ v, !(G (σ v))⟩ : Lit V)) : ∀ (s : State V), (∃ v, S v ∧ s v ≠ G v) → ∀ (π : List (Action
+    V)), T.Valid s π → ∃ v, S v ∧ (run s π) v ≠ G v
+```
+* `Strips11.M4.unsolvable_of_negCycle`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    unsolvable_of_negCycle (T : Task V) (S : V → Prop) (G : V → Bool) (σ : V → V) (hσne : ∀ v, S v → σ v
+    ≠ v) (hS : ∀ v, S v → S (σ v)) (hprod : ∀ a ∈ T.acts, ∀ v, S v → a.eff.var = v → a.eff.val = G v →
+    a.pre = (⟨σ v, !(G (σ v))⟩ : Lit V)) (hw : ∃ v, S v) (hinit : ∀ v, S v → T.init v = !(G v)) (hgoal :
+    ∀ v, S v → (⟨v, G v⟩ : Lit V) ∈ T.goal) : ¬ T.Solvable
+```
+* *`Strips11.M4.allWrong_of_posCycle`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    allWrong_of_posCycle (T : Task V) (S : V → Prop) (G : V → Bool) (σ : V → V) (hS : ∀ v, S v → S (σ
+    v)) (hprod : ∀ a ∈ T.acts, ∀ v, S v → a.eff.var = v → a.eff.val = G v → a.pre = (⟨σ v, G (σ v)⟩ :
+    Lit V)) : ∀ (s : State V), (∀ v, S v → s v ≠ G v) → ∀ (π : List (Action V)), T.Valid s π → ∀ v, S v
+    → (run s π) v ≠ G v
+```
+* `Strips11.M4.unsolvable_of_posCycle`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    unsolvable_of_posCycle (T : Task V) (S : V → Prop) (G : V → Bool) (σ : V → V) (hS : ∀ v, S v → S (σ
+    v)) (hprod : ∀ a ∈ T.acts, ∀ v, S v → a.eff.var = v → a.eff.val = G v → a.pre = (⟨σ v, G (σ v)⟩ :
+    Lit V)) (hw : ∃ v, S v) (hinit : ∀ v, S v → T.init v = !(G v)) (hgoal : ∀ v, S v → (⟨v, G v⟩ : Lit
+    V) ∈ T.goal) : ¬ T.Solvable
+```
+* `Strips11.M4.no_fixedFree_fin1`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    no_fixedFree_fin1 : ∀ σ : Fin 1 → Fin 1, ∃ v, σ v = v
+```
+* `Strips11.M4.swap2_ne`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    swap2_ne (v : Fin 2) : swap2 v ≠ v
+```
+* `Strips11.M4.T2_negProd`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T2_negProd : ∀ a ∈ T2.acts, ∀ v : Fin 2, True → a.eff.var = v → a.eff.val = true → a.pre = (⟨swap2
+    v, false⟩ : Lit (Fin 2))
+```
+* `Strips11.M4.T2_init_eq`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    T2_init_eq : ∀ v : Fin 2, True → T2.init v = !((fun _ => true) v)
+```
+* `Strips11.M4.T2_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T2_goal : ∀ v : Fin 2, True → (⟨v, true⟩ : Lit (Fin 2)) ∈ T2.goal
+```
+* *`Strips11.M4.T2_unsolvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T2_unsolvable : ¬ T2.Solvable
+```
+* `Strips11.M4.T2_posDigraph_empty`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T2_posDigraph_empty : ¬ ∃ a ∈ T2.acts, ∃ v u : Fin 2, a.eff.var = v ∧ a.eff.val = true ∧ a.pre.var =
+    u ∧ a.pre.val = true
+```
+* *`Strips11.M4.posAcyclic_not_sufficient`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    posAcyclic_not_sufficient : ¬ T2.Solvable ∧ ¬ ∃ a ∈ T2.acts, ∃ v u : Fin 2, a.eff.var = v ∧
+    a.eff.val = true ∧ a.pre.var = u ∧ a.pre.val = true
+```
+* `Strips11.M4.T2_dimension_minimal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T2_dimension_minimal : (∀ σ : Fin 1 → Fin 1, ∃ v, σ v = v) ∧ ¬ T2.Solvable
+```
+* `Strips11.M4.T2p_posProd`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T2p_posProd : ∀ a ∈ T2p.acts, ∀ v : Fin 2, True → a.eff.var = v → a.eff.val = true → a.pre = (⟨swap2
+    v, true⟩ : Lit (Fin 2))
+```
+* `Strips11.M4.T2p_init_eq`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    T2p_init_eq : ∀ v : Fin 2, True → T2p.init v = !((fun _ => true) v)
+```
+* `Strips11.M4.T2p_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T2p_goal : ∀ v : Fin 2, True → (⟨v, true⟩ : Lit (Fin 2)) ∈ T2p.goal
+```
+* *`Strips11.M4.T2p_unsolvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T2p_unsolvable : ¬ T2p.Solvable
+```
+* `Strips11.M4.Tmix_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    Tmix_run : run Tmix.init [⟨⟨1, false⟩, ⟨0, true⟩⟩, ⟨⟨0, true⟩, ⟨1, true⟩⟩] = fun _ => true
+```
+* `Strips11.M4.Tmix_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    Tmix_solvable : Tmix.Solves [⟨⟨1, false⟩, ⟨0, true⟩⟩, ⟨⟨0, true⟩, ⟨1, true⟩⟩]
+```
+
+
 ### `Strips11/SingleGoal.lean` (12 theorems)
 
 * `Strips11.Witness.reachSet_zero_eq_image`
@@ -11784,6 +12685,117 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ```
     chainTask3_minLen : minLen chainTask3 = 3
+```
+
+
+### `Strips11/SingleSCC6.lean` (15 theorems)
+
+* `Strips11.SingleSCC6.encv_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    encv_lt (s : State (Fin 6)) : encv s < 64
+```
+* `Strips11.SingleSCC6.rho_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_init : rho (enc T.init) = 36
+```
+* `Strips11.SingleSCC6.rho_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_goal : ∀ s : State (Fin 6), (∀ l ∈ T.goal, s.Sat l) → rho (enc s) = 0
+```
+* `Strips11.SingleSCC6.rho_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_step : ∀ (s : State (Fin 6)) (a : Action (Fin 6)), a ∈ actL → s.Sat a.pre → rho (enc s) ≤ 1 +
+    rho (enc (step s a))
+```
+* `Strips11.SingleSCC6.length_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_lower_aux : ∀ (s : State (Fin 6)) (π : List (Action (Fin 6))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rho (enc s) ≤ π.length | s, [], hv, hg =>
+```
+* `Strips11.SingleSCC6.plan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solves : T.Solves plan
+```
+* `Strips11.SingleSCC6.plan_len`
+  * axioms: propext
+  * statement:
+
+```
+    plan_len : plan.length = 36
+```
+* `Strips11.SingleSCC6.T_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solvable : T.Solvable
+```
+* `Strips11.SingleSCC6.T_minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_le : minLen T ≤ 36
+```
+* `Strips11.SingleSCC6.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : 36 ≤ minLen T
+```
+* *`Strips11.SingleSCC6.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 36
+```
+* `Strips11.SingleSCC6.T_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_goal_card : T.goal.card = 5
+```
+* `Strips11.SingleSCC6.T_litSC`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_litSC : LitSC T.acts
+```
+* *`Strips11.SingleSCC6.not_singleSCC_35`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_singleSCC_35 : ¬ (∀ (T : Task (Fin 6)), LitSC T.acts → T.Solvable → minLen T ≤ 35)
+```
+* *`Strips11.SingleSCC6.single_scc_gap`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    single_scc_gap : minLen T + 3 = minLen Path6.T
 ```
 
 
@@ -12889,4 +13901,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1524 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1650 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
