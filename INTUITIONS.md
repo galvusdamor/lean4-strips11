@@ -30,6 +30,8 @@ marked "killed by" has a machine-checked or exactly-computed witness; see `HANDO
 | per-(token, literal) constants | multiplicity 3 at n=6; FREE = 0 at the extremum |
 | per-goal-literal charging | 65 > 7*9 |
 | "walks are simple" | engine n=6 needs a 3rd visit |
+| "each emission must cost" | a legal 5-emission run of the engine hub has cost 0 (`free_phase.txt`); the 12-per-2-emissions is the price of GOAL COMPATIBILITY, not of emitting |
+| "lengthening a chain adds excess" | a SPLIT child has an empty visited-set, so a walk of length <= m from it is free: chains never cost, only cycles do |
 | ranks / additive potentials <= 2n | certify <= 2n against a truth of ~0.8 n^2 |
 | acyclic literal digraph (ranked class) | 2n^2 bound, but the extremal admits NO rank (`Path6Classes`) |
 | copy-rank / acyclic relocation digraph | same instance is outside it |

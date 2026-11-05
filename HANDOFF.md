@@ -10539,3 +10539,41 @@ run at `n = 7` (engine `L = 2`, total goal) with `RunOk`, `agrees init`, `IsGoal
 Note what it does *not* give: it is an upper bound (a run of excess 14), so on its own it does not
 lower-bound `C`; the lower bound is the exhaustive minimum, and the gap between "attained" and
 "optimal" is exactly where m9's and m1's computations sit.
+
+### §48 addendum 108: EMISSIONS ARE FREE — the engine's 12-per-two-emissions is the price of goal compatibility
+
+m4 of swarm `smw3vy0hl` (A2), judged; I reproduced the key computation myself.
+
+**The fact.**  The engine's hub has a **legal 5-emission run of total cost 0**
+(`.ultramath/smw3vy0hl/m4/free_phase.txt`; `python3 sim.py 5 5 < free_phase.txt` gives
+`emissions k=5 total cost=0 goal=False`).  Every step of it is a SPLIT or a MOVE onto a variable that
+token has never occupied, so every step is free in the incidence currency -- and it ends with
+`goal = False`.  So the engine's `12` revisits per two emissions is **not the price of emitting**: it
+is the price of **reconciling the emissions with the goal**.
+
+**The mechanism.**  A SPLIT child begins with an empty visited-set (it has occupied exactly one
+variable), so a walk of length `<= m` starting from a fresh child is free; only **cycles** cost.  Hence:
+
+* **chains of value transfer never cost** -- which is the one-line explanation of every failed
+  "amplification" in the dead-route table (`INTUITIONS.md` §2): lengthening a chain adds no excess;
+* a refutation of `PolyExc 6` needs a hub that is **stiff AND goal-compatible**, and m9's "lock of
+  length >= 7" is **necessary but not sufficient**;
+* and it says what the excess *measures*: not "how many times something must be written" but "how much
+  circulation is forced by the requirement that the final configuration be the goal".
+
+**The m = 5 / m = 6 / m = 7 status** (corrected framing; m4's report overstates the first).
+
+* `m = 5`: the **distance-1 neighbourhood** of the engine over the 100-action universe is decided --
+  12 deletions + 1188 replacements + 88 additions = 1289 hubs, all resolved, maximum slope `E(6)-E(4)`
+  = 12, attained by **no** neighbour (replacements peak at 10, then 8, 7, 6), and additions cannot
+  refute by antonicity (addendum 107's Lemma 3).  This is **not** "m = 5 closed": `2^100` action sets
+  exist and a distance-2 hub with two compensating replacements is not covered.  What is closed is the
+  distance-1 shell plus everything above the engine.
+* `m = 6`: 265 systematically generated one-extra-variable hubs, 156 decided, 30 solvable, only the
+  inert 6-variable extension reaches slope 12; the other 29 have slope 0.  A structured sample.
+* `m = 7`: blocked by the automaton's state space (67M slots, 3.5 GB, overflowing in 29 s even for a
+  nearly inert extension).  A resource statement for the next attempt, not a mathematical obstacle.
+* all 100 emission-literal pairs were swept: maximum slope 12, attained only by the engine's own pair.
+
+**Conjecture now well supported (three independent ways):** the engine is the unique 5-variable hub
+with `rho_H = 6`.
