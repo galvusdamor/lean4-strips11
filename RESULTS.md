@@ -38,11 +38,10 @@ inventory (every theorem, statement, axioms, corollary graph).
 
 ## Growth of the maximum (exact BFS; the number to watch)
 
-Maximum of `minLen` over **all** `n`-variable tasks: 3, 7, 15, 29, 39, `>= 50`, and, measured here,
-**44 (n=7), 50 (n=8), 62 (n=9), 72 (n=10)** [search values; **certified**: 39, **49**, **52** at
-n = 6,7,8 (`Path6`, `Path7`, `Path8`)]. `L - n^2/2` is 21.0, 19.5, 18.0, 21.5, 22.0,
-i.e. quadratic with a linear excess; the ratio `L/n^2` falls 1.08, 0.90, 0.78, 0.77, 0.72. Coverage of the cube collapses
-100% (n=4), 62%, 34%, 20%, 12%, 7% -- but note the certified n = 8 record (`Path8`) reaches
+Maximum of `minLen` over **all** `n`-variable tasks: 3, 7, 15, 29, and then, **certified in Lean
+here**: 39 (n=6, `Path6`), **49** (n=7, `Path7`), **59** (n=8, `Cert8b`); by exact search: 62 (n=9),
+72 (n=10).  The ratio `L/n^2` is 1.08, 1.00, 0.92 at n = 6,7,8 -- quadratic, with no upward bend.
+Coverage of the cube: 100% (n=4), 62%, 34%, 20%, 12%, 7% -- but note the certified n = 8 record (`Path8`, 52) reaches
 ALL 256 states, so the near-Hamiltonian picture is a small-n artefact (addendum 81). No super-quadratic instance exists anywhere in the search space
 explored, and every mechanism that could give one is closed:
 
@@ -59,7 +58,16 @@ explored, and every mechanism that could give one is closed:
 The upper bound, and only the mirror mechanism with many tokens. The sharpest fact about it: the
 token game **contains** general directed pebble motion, so `PolyPlans` would settle the
 small-solution hypothesis for general diMAPF, which is itself open (only the strongly connected
-case is known, Nebel, ICAPS 2023). The live targets, in increasing order of what they assume: **(R')** `laps <= sum_v D_v + n` (every repeat entry charged to a first entry, up to `n` slack).
+case is known, Nebel, ICAPS 2023).
+
+**The target.** `PolyExc 6` (`Strips11/Laps.lean`): every solvable `n`-variable task has a legal
+labelled token-game run with `length <= (distinct (token,variable) incidences) + 6n`.  Machine-checked:
+`polyPlans_of_polyExc` (giving `p n = n^2 + 6n`) and `inNP_of_polyExc`.  The constant is **sharp**: the
+engine family has `excess = 6n - 28` (n odd) / `6n - 34` (n even), exact for n = 6..17, so `excess/n -> 6`
+and no smaller constant works.  (The regression decomposition of Theorem A minimises the excess --
+verified on 523 random tasks with all decompositions enumerated -- so the quantity is well defined.)
+
+Older, weaker targets, kept for the record: **(R')** `laps <= sum_v D_v + n` (every repeat entry charged to a first entry, up to `n` slack).
 Note: (R') gives `L <= 2n|G| + n <= 2n^2 + n` -- HoleBound-2 strength, NOT `n|G|+n`; the form without
 the slack, `laps <= sum_v D_v`, is **FALSE** (n = 6 witness, laps 20 against 19 first entries,
 `HANDOFF` addendum 76), and `L <= n|G|+n` is itself false (`Path6`: 39 > 36); **(C)** the capacity-2 to capacity-1
