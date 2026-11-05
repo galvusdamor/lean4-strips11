@@ -8702,3 +8702,23 @@ with `P_n` giving `κ = Θ(n), σ = O(1)` (increment `4n−3`) and the engine `�
 
 So the remaining obligation is now one *shape* statement about one SCC, with both extremal families
 as the two boundary cases it must interpolate.
+
+### §48 addendum 44: GR repaired to GRne; negative results machine-checked; constant drops to 3 (m8, accepted)
+
+* **My Lean statement `GR C` was FALSE for every `C`**: a solvable task with an *empty* goal has no
+  literal to quantify over.  Repaired: `GRne` (goal nonempty), with the whole chain re-proved
+  (`minLen_le_of_GRne`, `polyPlans_of_GRne`, `inNP_of_GRne`) — in the member's own Lean files.
+  Also proved there: `exists_minLen_le_succ_of_total` (total goals are free, independently of m2),
+  i.e. `GRne` holds at total goals.
+* **First machine-checked negative results**: a computable plan checker (`solvesB_eq`) plus a
+  1-Lipschitz exact-optimum certificate (`rho_le_length`, `minLen_eq_of_rho`) certify concrete
+  optima inside Lean.  Witnesses: `W4` (n = 4, twisted-cycle arcs, `s₀ = 0`, `G = {(0,1),(1,0),(2,1)}`,
+  `minLen = 14`, minimum increment 8 > n) and `W6` (n = 6, engine arcs, `G = {(0,0),(2,0),(5,1)}`,
+  `minLen = 18`, minimum increment 14 > 2n).  Hence `not_GR_one` and `not_GR_two` are theorems,
+  triple-checked (plan BFS, repo `tg.py`, Lean).
+* **The constant drops by a factor of three.**  Taking the existential form properly — `min_λ`
+  `(L − L(T−λ))` — the required constant is linear with **slope 1–2**: `P_n` `2n−1` (`2n+1` over all
+  starts), engine `n + O(1)` (record `18/7 = 2.57`), and at most `1.72n` across all 56 saved
+  adversarial arc sets.  So the target is **`GRne 3` ⟹ `L ≤ 3n²` ⟹ NP-complete**, with ~15 % margin
+  on every computed instance.  This supersedes the `8.14–10` range of addenda 33–41, which measured
+  the *universal*/trap increments rather than the existential minimum.
