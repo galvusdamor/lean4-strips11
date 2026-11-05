@@ -40,6 +40,8 @@ import Strips11.NoFlip
 import Strips11.Normalize
 import Strips11.Path6
 import Strips11.Path6Classes
+import Strips11.Path7
+import Strips11.Path8
 import Strips11.Peel
 import Strips11.Phi
 import Strips11.Pn6

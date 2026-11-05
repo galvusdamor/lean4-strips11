@@ -686,6 +686,35 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Path6.T_hasRelCycle
 #print axioms Strips11.Path6.T_not_rankable
 
+-- Path7.lean
+#print axioms Strips11.Path7.encv_lt
+#print axioms Strips11.Path7.rho_init
+#print axioms Strips11.Path7.rho_goal
+#print axioms Strips11.Path7.rho_step
+#print axioms Strips11.Path7.length_lower_aux
+#print axioms Strips11.Path7.plan_solves
+#print axioms Strips11.Path7.plan_len
+#print axioms Strips11.Path7.T_solvable
+#print axioms Strips11.Path7.T_minLen_le
+#print axioms Strips11.Path7.T_minLen_ge
+#print axioms Strips11.Path7.T_minLen
+#print axioms Strips11.Path7.T_goal_card
+#print axioms Strips11.Path7.T_minLen_eq_n_sq
+
+-- Path8.lean
+#print axioms Strips11.Path8.encv_lt
+#print axioms Strips11.Path8.rho_init
+#print axioms Strips11.Path8.rho_goal
+#print axioms Strips11.Path8.rho_step
+#print axioms Strips11.Path8.length_lower_aux
+#print axioms Strips11.Path8.plan_solves
+#print axioms Strips11.Path8.plan_len
+#print axioms Strips11.Path8.T_solvable
+#print axioms Strips11.Path8.T_minLen_le
+#print axioms Strips11.Path8.T_minLen_ge
+#print axioms Strips11.Path8.T_minLen
+#print axioms Strips11.Path8.T_goal_card
+
 -- Peel.lean
 #print axioms Strips11.Reverse.Cfg.set_eq_self
 #print axioms Strips11.Reverse.Cfg.clear_eq_self
@@ -1386,6 +1415,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.Path6.holeBound_const_ge_two
 #check @Strips11.Path6.T_minReloc
 #check @Strips11.Path6.not_hasReloc_33
+
+-- Path7.lean
+#check @Strips11.Path7.T_minLen
+
+-- Path8.lean
+#check @Strips11.Path8.T_minLen
 
 -- Peel.lean
 #check @Strips11.Reverse.tgStep_iff_revStep
