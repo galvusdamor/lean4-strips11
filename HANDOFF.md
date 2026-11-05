@@ -11039,3 +11039,35 @@ in the project: two currencies, one constant.  If a proof is to be found, a stat
 
 If `M_good <= C n` holds then `minLen <= Phi(init) * M_good <= |goal| * C n <= C n^2`, hence `PolyPlans`
 and NP membership (`polyPlans_of_repairGood`, `inNP_of_repairGood`).
+
+### §48 addendum 122: the engine's `C >= 6` no longer needs the projection lemma (n = 6,7,8), and a Record52 discrepancy
+
+m10 of swarm `smw3zfbu4` (d3), judged.  A fast exact solver for the target currency (0-1 bucket BFS over
+`(configuration, per-token visited set)`, starts = every sub-configuration of `init` with offset `-k0`,
+target `goalCfg` exactly, plus a cost cut that certifies "no plan has excess below `c`").  Validated on
+seven independently known values (engine `n = 6,7,8 -> 2, 14, 14`; addendum-105 `n = 3 -> -2`;
+addendum-100 `n = 5 -> -3`; `Path6 -> 18`; `Path7 -> 26`), every witness replayed by a second
+implementation.
+
+**The important number.**  **engine `n = 8` gives 14 by direct exhaustive search (92.6M states, no hub
+projection).**  With `n = 6` and `n = 7` (also direct) this reproduces addendum 101's constant-6 table
+**without m9's projection lemma**, which was the one prose step in "`C >= 6`".  So the lower bound on the
+constant now stands on exhaustive computation alone at `n = 6, 7, 8`.  (My own tagged-configuration
+Dijkstra gives the same value at `n = 8` in 26.9M states -- a second independent confirmation.)
+
+**New exact minima over ALL plans**: `Path6` 18, `Path7` 26 (**witness length 51 > minLen 49**, so the
+excess-minimiser is strictly longer than a shortest plan, consistent with addendum 105's `n = 3`
+witness), `Grne2.E7` 12, `Hole8` 22, engine `L = 3` 14.  `Cert8b` and `Path8` not reached (> 375M
+states).
+
+**A discrepancy to settle.**  `Record52`: m10's exhaustive search gives **22** (159M states, explicit
+witness, replay; 3000 sampled shortest plans give 22..25 with 21 unattained), while m1 of swarm
+`smw3vy0hl` reported **21** (addendum 104).  The asymmetry matters: a shortest-plan value is an *upper*
+bound on the all-plans minimum, so "21 unattained among shortest plans" does not rule out 21 by a longer
+plan -- only an exhaustive search with a cost cut does.  I am running m10's own certificate
+(`minexc8 22`, i.e. search excess `< 22`) to decide it; the record should carry exactly one of `21`/`22`
+with the tool and the state count that decided it.  Either way the big picture is unaffected (`22 <= 6n`).
+
+**Already-recorded corrections re-confirmed**: the excess is not invariant across shortest plans (`n = 3`:
+`-2` vs `-1`; `Path6` 18 vs 19; `Grne2.E7` 12 vs 14) -- see addenda 103/104, not addendum 86 (which was
+about tightness, a different property).
