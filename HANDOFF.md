@@ -8889,3 +8889,20 @@ plan length, and must not be used to bound `C`.
   and **`length_le_relocCount_add`** (`|π| ≤ relocCount π + n`) — a plan is at most `n` longer than its
   relocation count.  Plus `inNP_of_polyReloc` and `minLen_le_card_of_selfFlip` (all actions
   self-reading ⇒ `minLen ≤ n`).
+
+### §48 addendum 53: bounded goal size re-proved; |G| ≤ 1 gives exactly n; sharpness (m4, accepted)
+
+* **Bounded goal size is polynomial**, second independent machine-checked proof
+  (`exists_plan_length_le_of_goal_card_le`, `polyPlans_of_bounded_goal`) by a different route from
+  addendum 49: token counts never decrease (`tok_run_le`), an `IsGoal` configuration has exactly `|G|`
+  tokens (`tok_of_isGoal`), a shortest run has no repeated configuration, hence
+  `L ≤ #{configurations with ≤ |G| tokens} ≤ (2n+1)^c`.
+* **`|G| ≤ 1` gives `L ≤ n`** (improved from `2n+1`): the interior configurations of a minimal run
+  cannot agree with `init`, so they are single tokens on literals false at `init`, and there are at
+  most `n` of those (`card_small_le`, `exists_plan_length_le_of_goal_card_le_one`).
+* **The bound is attained**: the chain task (init all false, goal `x_{n-1} = true`, actions
+  `x_0 := true` pre `x_0 = false`, `x_{i+1} := true` pre `x_i = true`) has shortest plan **exactly
+  `n`** for every `n ≥ 1` (`chainTask_minLen`), since every reachable state is "first `k` variables
+  true" and a step raises `k` by at most one; confirmed by exact BFS to `n = 14`.  So the `|G| ≤ 1`
+  corner of the theory is pinned exactly, not merely bounded.
+* `valid_append_singleton` / `run_append'` proved a third time independently.
