@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 70 modules under `Strips11/`, 1317 theorems.
+* 71 modules under `Strips11/`, 1329 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -462,6 +462,12 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.M4Laps.exists_labelled_run` <- `Strips11.M4Laps.exists_labelled_step`
 * `Strips11.M4Laps.polyPlans_of_polyExc` <- `Strips11.solves_of_tgRun`, `Strips11.M4Laps.pairsAll_card_le`, `Strips11.M4Laps.runOk_toRun`
 * `Strips11.M4Laps.inNP_of_polyExc` <- `Strips11.M4Laps.polyPlans_of_polyExc`, `Strips11.Witness.inNP_of_polyPlans`
+
+**`LapsAppend.lean`**
+
+* `Strips11.M3Append.pairs_card_step` <- `Strips11.M3Append.pairs_nxtMove_card`, `Strips11.M3Append.pairs_nxtSplit_card`, `Strips11.M4Laps.has_some_of_holds`, `Strips11.M4Laps.LConf.val_eq_none`
+* `Strips11.M3Append.pairsAll_append_card_le` <- `Strips11.M13.excess_identity`, `Strips11.M13.pairs_subset_pairsAll`, `Strips11.M3Append.pairsAll_append`, `Strips11.M3Append.pairs_card_mono`, `Strips11.M3Append.pairs_lfinal_subset_pairsAll`, `Strips11.M3Append.runOk_append`
+* `Strips11.M3Append.excess_append_ge` <- `Strips11.M3Append.pairsAll_append_card_le`
 
 **`LastStep.lean`**
 
@@ -5135,6 +5141,106 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     inNP_of_polyExc (C : ℕ) (h : PolyExc C) : Witness.InNP (fun n => {T : Strips11.Task (Fin n) |
     T.Solvable})
+```
+
+
+### `Strips11/LapsAppend.lean` (12 theorems)
+
+* `Strips11.M3Append.lfinal_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lfinal_append (L : LConf V) (p q : Script V) : lfinal L (p ++ q) = lfinal (lfinal L p) q
+```
+* `Strips11.M3Append.pairsAll_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_append (L : LConf V) (p q : Script V) : pairsAll L (p ++ q) = pairsAll L p ∪ pairsAll
+    (lfinal L p) q
+```
+* `Strips11.M3Append.pairs_lfinal_subset_pairsAll`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_lfinal_subset_pairsAll (L : LConf V) (p : Script V) : LConf.pairs (lfinal L p) ⊆ pairsAll L p
+```
+* `Strips11.M3Append.runOk_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    runOk_append (T : Task V) (L : LConf V) (p q : Script V) : RunOk T L (p ++ q) ↔ RunOk T L p ∧ RunOk
+    T (lfinal L p) q
+```
+* `Strips11.M3Append.pairs_nxtSplit_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxtSplit_card {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b, t))
+    (hfree : L a.eff.var = none) : (LConf.pairs (LConf.nxtSplit L a)).card = (LConf.pairs L).card + 1
+```
+* `Strips11.M3Append.exists_some_pair`
+  * axioms: none
+  * statement:
+
+```
+    exists_some_pair {x : Bool} {t u : ℕ} : (∃ c : Bool, (some (x, t) : Option (Bool × ℕ)) = some (c,
+    u)) ↔ u = t
+```
+* `Strips11.M3Append.pairs_nxtMove_eq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxtMove_eq {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b, t))
+    (hfree : a.pre.var = a.eff.var ∨ L a.eff.var = none) : LConf.pairs (LConf.nxtMove L a) = insert (t,
+    a.eff.var) ((LConf.pairs L).erase (t, a.pre.var))
+```
+* `Strips11.M3Append.pairs_nxtMove_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxtMove_card {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b, t))
+    (hfree : a.pre.var = a.eff.var ∨ L a.eff.var = none) : (LConf.pairs (LConf.nxtMove L a)).card =
+    (LConf.pairs L).card
+```
+* *`Strips11.M3Append.pairs_card_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_card_step {T : Task V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a sp) :
+    (LConf.pairs (LConf.nxt L a sp)).card = (LConf.pairs L).card + (if sp then 1 else 0)
+```
+* `Strips11.M3Append.pairs_card_mono`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_card_mono (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : (LConf.pairs L).card ≤
+    (LConf.pairs (lfinal L s)).card
+```
+* *`Strips11.M3Append.pairsAll_append_card_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_append_card_le (T : Task V) (L : LConf V) (p q : Script V) (h : RunOk T L (p ++ q)) :
+    (pairsAll L (p ++ q)).card ≤ (pairsAll (lfinal L p) q).card + p.length
+```
+* *`Strips11.M3Append.excess_append_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_append_ge (T : Task V) (L : LConf V) (p q : Script V) (h : RunOk T L (p ++ q)) : excess
+    (lfinal L p) q ≤ excess L (p ++ q)
 ```
 
 
@@ -11137,4 +11243,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1317 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1329 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

@@ -10234,7 +10234,8 @@ label-free; the first goal state popped gives the exact minimum.
   arises.)  At `n = 7, 8` the search exhausted a 400,000-state cap without an answer.
 
 **What this means.**  (i) A proof of `PolyExc` may legitimately use a longer plan: only `pairsAll`
-has to grow, and one extra step adds at most one new incidence.  (ii) Any lower-bound argument for
+has to grow, and one extra step adds at most one new incidence.  (The witness above is superseded by
+addendum 105's: `n = 3` with two actions already does it, and that one is minimal.)  (ii) Any lower-bound argument for
 the constant `C >= 6` must range over all plans, and "the shortest plan is the best" is **false in
 general** (`n = 5` above) and unproved for the engine family -- so `C >= 6` is not established.  (iii)
 `n = 6` of the engine being exactly 2 in both readings is the first positive evidence that its
@@ -10419,3 +10420,39 @@ BFS shortest plan's run has 20 incidences and `k0 = 2` (excess 19).  So:
   gives `49 - 7|goal|`, `Cert8b` gives `59 - 8|goal|`.
 * `Path6_excess_ge_nine` is the `Path6` instance.  The true value is 18, so the general bound is a
   factor 2 off at the record -- it is a tool, not a sharp estimate.
+
+### §48 addendum 105: the minimal padding witness (n = 3, two actions), and `excess_append_ge`
+
+m3 of swarm `smw3u181o` (d1), judged.  This replaces addendum 100's witness by a minimal one, and adds
+the one true monotonicity direction.
+
+**The minimal witness.**  `n = 3`, `init = 0^3`, `goal = {x0 = 1, x2 = 0}`, two actions
+
+    A0 = (x1 = 0 -> x2 = 0),    A1 = (x2 = 0 -> x0 = 1)
+
+    pi     = [A1]           from {x2=0}: SPLIT  -> goal           length 1, 2 incidences, k0 = 1, excess -1
+    pi++A0 = [A1, A0]       from {x1=0, x2=0}: MOVE A1 -> {x0=1, x1=0}, MOVE A0 -> goal
+                                                                  length 2, 4 incidences, k0 = 2, excess -2
+
+So appending an action **strictly lowers** the excess: the minimum over all plans is `-2` and the
+minimum over shortest plans (`minLen = 1`) is `-1`.  Brute-forced here from scratch (all action
+sequences up to length 3, backward construction, start must agree with `0^3`); `minLen = 1`, best
+excess `-1, -2, -1` at lengths `1, 2, 3`.  Minimality (m3, exhaustive): no `n = 2` task (528,384
+solvable, 0 hits) and no `n = 3` task with one action; 246 of the 80,260 tasks with `<= 3` actions
+show it.  So **"the excess-minimising plan can be taken shortest" is false from `n = 3` on**, which is
+the sharpest possible statement of the failure of the "shortest plans suffice" reading.
+
+**The true direction (`Strips11.M3Append`, machine-checked).**  `excess_append_ge`:
+
+    RunOk T L (p ++ q)  ->  excess (lfinal L p) q  <=  excess L (p ++ q)
+
+i.e. **a suffix of a fixed run never has a larger excess than the whole run**: `pairsAll` of the whole
+run contains `pairsAll` of the suffix, and each step of `p` adds at most one incidence, so the
+difference is at most `p.length`.  Read carefully: this compares the two halves of ONE run, not two
+plans.  The excess is therefore "prepend-monotone" and not "append-monotone", which is exactly the
+asymmetry that lets a longer plan win.
+
+**Third independent confirmation of the engine's all-plans minimum** (m3, `cost = #SPLITs + #returns`,
+which is `|goal| + excess` -- the same quantity, not a new one): `2, 14, 14, 26, 26` at `n = 6..10`,
+each attained at a shortest run, and `Path6` `18` over all runs against `19` for the BFS plan.  Agrees
+with m9's hub automaton and m1's raw-token-game search.

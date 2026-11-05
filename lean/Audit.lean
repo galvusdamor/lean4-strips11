@@ -629,6 +629,20 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Laps.polyPlans_of_polyExc
 #print axioms Strips11.M4Laps.inNP_of_polyExc
 
+-- LapsAppend.lean
+#print axioms Strips11.M3Append.lfinal_append
+#print axioms Strips11.M3Append.pairsAll_append
+#print axioms Strips11.M3Append.pairs_lfinal_subset_pairsAll
+#print axioms Strips11.M3Append.runOk_append
+#print axioms Strips11.M3Append.pairs_nxtSplit_card
+#print axioms Strips11.M3Append.exists_some_pair
+#print axioms Strips11.M3Append.pairs_nxtMove_eq
+#print axioms Strips11.M3Append.pairs_nxtMove_card
+#print axioms Strips11.M3Append.pairs_card_step
+#print axioms Strips11.M3Append.pairs_card_mono
+#print axioms Strips11.M3Append.pairsAll_append_card_le
+#print axioms Strips11.M3Append.excess_append_ge
+
 -- LastStep.lean
 #print axioms Strips11.LastStep.run_concat
 #print axioms Strips11.LastStep.valid_concat
@@ -1703,6 +1717,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Laps.exists_labelled_run
 #check @Strips11.M4Laps.polyPlans_of_polyExc
 #check @Strips11.M4Laps.inNP_of_polyExc
+
+-- LapsAppend.lean
+#check @Strips11.M3Append.pairs_card_step
+#check @Strips11.M3Append.pairsAll_append_card_le
+#check @Strips11.M3Append.excess_append_ge
 
 -- LastStep.lean
 #check @Strips11.LastStep.last_eff_mem_goal
