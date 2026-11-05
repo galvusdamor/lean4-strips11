@@ -10396,7 +10396,7 @@ states at `n = 8`.
 | engine `n = 8` | **14** (= `6n - 34`) | 26.9M |
 | `Path6` (`n = 6`, `minLen` 39) | **18** | 10.3M |
 | `Path7` (`n = 7`, `minLen` 49) | 26 (computed, not re-run here) | -- |
-| `Record52` (`n = 8`, `minLen` 52) | 21 (computed, not re-run here) | -- |
+| `Record52` (`n = 8`, `minLen` 52) | **22** (corrected from 21; see addendum 122 for the certificate) | 159M |
 
 The engine column **confirms m9's hub automaton independently** (m9's reduction gave the minimum over
 all runs for `k <= 28`; this is the raw token game, no reduction).  So `C >= 6` now has two
@@ -11064,9 +11064,12 @@ states).
 witness, replay; 3000 sampled shortest plans give 22..25 with 21 unattained), while m1 of swarm
 `smw3vy0hl` reported **21** (addendum 104).  The asymmetry matters: a shortest-plan value is an *upper*
 bound on the all-plans minimum, so "21 unattained among shortest plans" does not rule out 21 by a longer
-plan -- only an exhaustive search with a cost cut does.  I am running m10's own certificate
-(`minexc8 22`, i.e. search excess `< 22`) to decide it; the record should carry exactly one of `21`/`22`
-with the tool and the state count that decided it.  Either way the big picture is unaffected (`22 <= 6n`).
+plan -- only an exhaustive search with a cost cut does.  **SETTLED: 22.**  I ran m10's own cost-cut certificate on `Record52`
+(`./minexc8 22 < rec52`, i.e. search for any plan with excess `< 22`, with my own transcription of the
+task): output `NONE below 22`, `STATES 159046089`.  So no plan has excess below 22 and the exact
+all-plans minimum is **22** -- m1 of `smw3vy0hl`'s `21` is wrong and addendum 104's table entry
+`Record52 | 21` is hereby corrected to `22`.  (The engine `n = 6,7,8` values, `Path6` 18 and `Path7` 26 in
+that table stand.)  Big picture unaffected: `22 <= 6n`.
 
 **Already-recorded corrections re-confirmed**: the excess is not invariant across shortest plans (`n = 3`:
 `-2` vs `-1`; `Path6` 18 vs 19; `Grne2.E7` 12 vs 14) -- see addenda 103/104, not addendum 86 (which was
