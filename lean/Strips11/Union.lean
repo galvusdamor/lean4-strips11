@@ -29,6 +29,7 @@ import Strips11.CountA3
 import Strips11.DetEffect
 import Strips11.Dichotomy
 import Strips11.Distance
+import Strips11.EngCert9
 import Strips11.Engine7
 import Strips11.ExcDecomp
 import Strips11.ExcLower

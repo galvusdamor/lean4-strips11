@@ -360,6 +360,20 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.dp_le_succ_of_legal
 #print axioms Strips11.Witness.exists_legal_of_dp_pos
 
+-- EngCert9.lean
+#print axioms Strips11.EngCert9.encv_lt
+#print axioms Strips11.EngCert9.rho_init
+#print axioms Strips11.EngCert9.rho_goal
+#print axioms Strips11.EngCert9.rho_step
+#print axioms Strips11.EngCert9.length_lower_aux
+#print axioms Strips11.EngCert9.plan_solves
+#print axioms Strips11.EngCert9.plan_len
+#print axioms Strips11.EngCert9.T_solvable
+#print axioms Strips11.EngCert9.T_minLen_le
+#print axioms Strips11.EngCert9.T_minLen_ge
+#print axioms Strips11.EngCert9.T_minLen
+#print axioms Strips11.EngCert9.T_goal_card
+
 -- Engine7.lean
 #print axioms Strips11.M1A3Engine.run2
 #print axioms Strips11.M1A3Engine.start2
@@ -1818,6 +1832,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.legal_step
 #check @Strips11.Witness.dp_le_succ_of_legal
 #check @Strips11.Witness.exists_legal_of_dp_pos
+
+-- EngCert9.lean
+#check @Strips11.EngCert9.T_minLen
 
 -- Engine7.lean
 #check @Strips11.M1A3Engine.excess2

@@ -39,8 +39,15 @@ inventory (every theorem, statement, axioms, corollary graph).
 ## Growth of the maximum (exact BFS; the number to watch)
 
 Maximum of `minLen` over **all** `n`-variable tasks: 3, 7, 15, 29, and then, **certified in Lean
-here**: 39 (n=6, `Path6`), **49** (n=7, `Path7`), **59** (n=8, `Cert8b`); by exact search: 62 (n=9),
-72 (n=10).  The ratio `L/n^2` is 1.08, 1.00, 0.92 at n = 6,7,8 -- quadratic, with no upward bend.
+here**: 39 (n=6, `Path6`), **49** (n=7, `Path7`), **59** (n=8, `Cert8b`), **65** (n=9,
+`Strips11/EngCert9.lean` -- addendum 123); by exact search: 72 (n=10).  (The formerly recorded 62 at
+n=9 was not maximal: the engine family gives 65 there.)
+
+The engine family is an exact quadratic family: `minLen = (n^2+11n-50)/2` for odd `n` and
+`(n^2+11n-70)/2` for even `n` (16, 38, 41, 65, 70, 96, 103, 131, ...), so `minLen/n^2 -> 1/2` **from
+above**.  A one-way track contributes at most `n^2/2`: on an acyclic read-to-write-functional set `C`,
+`sum_C W <= |C|(|C|+1)/2`, and the engine saturates it -- so anything above quadratic needs a CYCLIC set
+written super-linearly often.  The ratio `L/n^2` is 1.08, 1.00, 0.92 at n = 6,7,8 -- quadratic, with no upward bend.
 Coverage of the cube: 100% (n=4), 62%, 34%, 20%, 12%, 7% -- but note the certified n = 8 record (`Path8`, 52) reaches
 ALL 256 states, so the near-Hamiltonian picture is a small-n artefact (addendum 81). No super-quadratic instance exists anywhere in the search space
 explored, and every mechanism that could give one is closed:
