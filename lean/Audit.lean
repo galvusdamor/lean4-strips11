@@ -670,6 +670,47 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.psi_run_le
 #print axioms Strips11.Witness.litPotential_le_length
 
+-- Locks.lean
+#print axioms Strips11.M3Lock.lit_eq_of
+#print axioms Strips11.M3Lock.nxt_false_val
+#print axioms Strips11.M3Lock.nxt_true_val
+#print axioms Strips11.M3Lock.pre_eq_of_holds
+#print axioms Strips11.M3Lock.established_only_by_own_eff
+#print axioms Strips11.M3Lock.broken_only_by_own_pre
+#print axioms Strips11.M3Lock.frozen_step
+#print axioms Strips11.M3Lock.frozen_step_label
+#print axioms Strips11.M3Lock.frozen_run
+#print axioms Strips11.M3Lock.frozen_run_label
+#print axioms Strips11.M3Lock.frozen_no_consumption
+#print axioms Strips11.M3Lock.frozen_no_writer
+#print axioms Strips11.M3Lock.holds_nxt_eff
+#print axioms Strips11.M3Lock.step_potential
+#print axioms Strips11.M3Lock.step_pre_of_destroy
+#print axioms Strips11.M3Lock.countC_le_countW_add
+#print axioms Strips11.M3Lock.countC_le_countW
+#print axioms Strips11.M3Lock.countC_lt_countW
+#print axioms Strips11.M3Lock.countC_le_countP
+#print axioms Strips11.M3Lock.frozen_countC
+#print axioms Strips11.M3Lock.frozen_countW_zero
+#print axioms Strips11.M3Lock.frozen_countW_le_one
+#print axioms Strips11.M3Lock.frozen_one_writer
+#print axioms Strips11.M3Lock.pinned_label
+#print axioms Strips11.M3Lock.pinned_run
+#print axioms Strips11.M3Lock.full_only_flips
+#print axioms Strips11.M3Lock.full_preserved
+#print axioms Strips11.M3Lock.uniqueProducer_of_filter
+#print axioms Strips11.M3Lock.uniqueConsumer_of_filter
+#print axioms Strips11.M3Lock.countW_eq_countA_of_uniqueProducer
+#print axioms Strips11.M3Lock.consumption_forces_rebuild
+#print axioms Strips11.M3Lock.countP_le_countA_of_uniqueConsumer
+#print axioms Strips11.M3Lock.consumption_le_consumer
+#print axioms Strips11.M3Lock.engine1_producer_plus
+#print axioms Strips11.M3Lock.engine1_consumer_plus
+#print axioms Strips11.M3Lock.engine1_producer_minus
+#print axioms Strips11.M3Lock.engine1_consumer_minus
+#print axioms Strips11.M3Lock.engine1_rebuild_plus
+#print axioms Strips11.M3Lock.engine1_rebuild_minus
+
 -- M8RelocRefute.lean
 #print axioms Strips11.M8.path6_datum
 #print axioms Strips11.M8.not_relocConj
@@ -1738,6 +1779,20 @@ import Lean.Util.FoldConsts
 
 -- LitPotential.lean
 #check @Strips11.Witness.litPotential_le_length
+
+-- Locks.lean
+#check @Strips11.M3Lock.established_only_by_own_eff
+#check @Strips11.M3Lock.broken_only_by_own_pre
+#check @Strips11.M3Lock.frozen_no_consumption
+#check @Strips11.M3Lock.step_potential
+#check @Strips11.M3Lock.countC_le_countW_add
+#check @Strips11.M3Lock.countC_le_countW
+#check @Strips11.M3Lock.frozen_one_writer
+#check @Strips11.M3Lock.pinned_label
+#check @Strips11.M3Lock.full_only_flips
+#check @Strips11.M3Lock.consumption_forces_rebuild
+#check @Strips11.M3Lock.consumption_le_consumer
+#check @Strips11.M3Lock.engine1_rebuild_plus
 
 -- M8RelocRefute.lean
 #check @Strips11.M8.not_relocConj

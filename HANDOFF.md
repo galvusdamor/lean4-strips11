@@ -10277,8 +10277,10 @@ the two emission sources is then a forced cycle through all five hub variables, 
 emissions.  Lengthening the `h4 -> h1 -> h3` chain does not help and in fact destroys reachability
 (exhaustive: unreachable for every `k <= 8`).
 
-**The criterion a counterexample must meet**, now finite: a hub task with a **lock of length >= 7**
-(increments above 12 per two emissions).  `csrc/hub.c` decides any candidate in under a minute.
+**The criterion a counterexample must meet**, now finite: a hub task with a **forced rebuild path of
+length >= 7** (increments above 12 per two emissions).  *Corrected by addendum 106: the engine's source
+literals are NOT "frozen" (each is the precondition of its own emission); the forcing mechanism is
+uniqueness of producer and consumer, not frozenness.*  `csrc/hub.c` decides any candidate in under a minute.
 Not done: an exhaustive search over 6-7 variable hubs with such a lock; the projection lemma is a
 prose argument, not machine-checked.
 
@@ -10456,3 +10458,44 @@ asymmetry that lets a longer plan win.
 which is `|goal| + excess` -- the same quantity, not a new one): `2, 14, 14, 26, 26` at `n = 6..10`,
 each attained at a shortest run, and `Path6` `18` over all runs against `19` for the BFS plan.  Agrees
 with m9's hub automaton and m1's raw-token-game search.
+
+### §48 addendum 106: what a "lock" is — frozen literals do not exist as m9 described; unique producer/consumer is the mechanism
+
+m3 of swarm `smw3vy0hl` (A1), judged; machine-checked in `lean/Strips11/Locks.lean`
+(`Strips11.M3Lock`, 14 theorems, standard axioms).
+
+**The correction to addendum 101.**  Addendum 101 (following m9) said the engine's cost comes from two
+"locks": "no action has `(h0,1)` as a precondition (a token holding `h0=1` can never move again)".  That
+is **wrong as stated** -- the emission action `h0 = 1 -> c1 = 1` has `(h0,1)` as its precondition.
+Formally, `Frozen T l` (no action of the task reads `l`) gives `frozen_no_consumption` (no applied step
+has `l` as a precondition) and `frozen_one_writer` (exactly one step establishes `l`), so a frozen
+literal cannot be "consumed and rebuilt" at all -- it costs one step, ever.  The engine's sources are
+**not** frozen.  What forces the rebuild is **uniqueness**, not frozenness:
+
+* `consumption_forces_rebuild : UniqueProducer T l b -> countC l L s <= countA b s` -- every destruction
+  of `l` needs a prior creation, and only `b` creates `l`, so the number of times `l` is destroyed is at
+  most the number of times `b` is applied.  (`countP_le_countA_of_uniqueConsumer` is the dual for reads.)
+* certified on the engine at `n = 6` by `decide` (`engine1_rebuild_plus`, `engine1_rebuild_minus`):
+  `(h0,1)` is produced only by `~h1 -> h0` and consumed only by `h0=1 -> c1=1`; `(h3,0)` only by
+  `~h1 -> ~h3` and `h3=0 -> c1=0`.
+
+So **`m9`'s criterion survives only in the reading "a forced rebuild path of length >= 7"**, not "a
+frozen literal".  Addendum 101's last sentence should be read that way.
+
+**The reusable law (hypothesis-free).**  `countC_le_countW_add`, for EVERY literal of EVERY task and
+every legal run:
+
+    destructions(l) + [l holds at the end]  <=  creations(l) + [l holds at the start]
+
+with `countC_lt_countW` and `countC_le_countP` as corollaries.  A literal can only be read as often as
+it is written, plus its initial stock.  This is the first exact per-literal conservation law in the
+tree.  **What is still missing** (and it is exactly where the excess lives): the law forces the
+*re-creation of the literal*, not a **re-entry of a token into the variable**, and `excess` counts
+re-entries (`excess = returns - k0`).  A re-creation can be a self-flip (same token, same variable, new
+value) which costs one incidence and is invisible to the conservation law.  Closing that gap is the
+open step.
+
+**Also worth having:** `pinned_run` (if no action moves a token off `v`, the same token sits there
+forever) and `full_only_flips` (**a total configuration admits only self-flips**) -- the one-line reason
+why "start with every variable occupied" is useless in this currency, and the cleanest statement of why
+the token game's start configurations must be partial.

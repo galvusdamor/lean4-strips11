@@ -43,6 +43,7 @@ import Strips11.Laps
 import Strips11.LapsAppend
 import Strips11.LastStep
 import Strips11.LitPotential
+import Strips11.Locks
 import Strips11.M8RelocRefute
 import Strips11.Main
 import Strips11.Marginal

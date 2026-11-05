@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 71 modules under `Strips11/`, 1329 theorems.
+* 72 modules under `Strips11/`, 1368 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -486,6 +486,21 @@ and C directly", i.e. A is a corollary of B and C one step down.
 **`LitPotential.lean`**
 
 * `Strips11.Witness.litPotential_le_length` <- `Strips11.Witness.le_psi`, `Strips11.Witness.psi_init`, `Strips11.Witness.psi_run_le`
+
+**`Locks.lean`**
+
+* `Strips11.M3Lock.established_only_by_own_eff` <- `Strips11.M3Lock.lit_eq_of`, `Strips11.M3Lock.nxt_false_val`, `Strips11.M3Lock.nxt_true_val`, `Strips11.M4Laps.has_some_of_holds`
+* `Strips11.M3Lock.broken_only_by_own_pre` <- `Strips11.M3Lock.nxt_false_val`, `Strips11.M3Lock.nxt_true_val`, `Strips11.M3Lock.pre_eq_of_holds`, `Strips11.M4Laps.has_some_of_holds`
+* `Strips11.M3Lock.frozen_no_consumption` <- (nothing of this development)
+* `Strips11.M3Lock.step_potential` <- `Strips11.M3Lock.established_only_by_own_eff`
+* `Strips11.M3Lock.countC_le_countW_add` <- `Strips11.M3Lock.step_potential`
+* `Strips11.M3Lock.countC_le_countW` <- `Strips11.M3Lock.countC_le_countW_add`
+* `Strips11.M3Lock.frozen_one_writer` <- `Strips11.M3Lock.countC_le_countW_add`, `Strips11.M3Lock.frozen_countC`, `Strips11.M3Lock.frozen_countW_le_one`
+* `Strips11.M3Lock.pinned_label` <- `Strips11.M4Laps.has_some_of_holds`, `Strips11.M4Laps.LConf.nxtMove_apply`, `Strips11.M4Laps.LConf.nxtSplit_apply`, `Strips11.M4Laps.LConf.nxt_false`, `Strips11.M4Laps.LConf.nxt_true`
+* `Strips11.M3Lock.full_only_flips` <- (nothing of this development)
+* `Strips11.M3Lock.consumption_forces_rebuild` <- `Strips11.M3Lock.countC_le_countW`, `Strips11.M3Lock.countW_eq_countA_of_uniqueProducer`
+* `Strips11.M3Lock.consumption_le_consumer` <- `Strips11.M3Lock.countC_le_countP`, `Strips11.M3Lock.countP_le_countA_of_uniqueConsumer`
+* `Strips11.M3Lock.engine1_rebuild_plus` <- `Strips11.M3Lock.consumption_forces_rebuild`, `Strips11.M3Lock.engine1_producer_plus`
 
 **`M8RelocRefute.lean`**
 
@@ -5438,6 +5453,320 @@ the exact statement as written (the kernel form of the headline theorems is Part
     litPotential_le_length (ρ : Lit (Fin n) → ℕ) (T : Task (Fin n)) (hinit : ∀ l : Lit (Fin n),
     T.init.Sat l → ρ l = 0) (hstep : ∀ a ∈ T.acts, ρ a.eff ≤ ρ a.pre + 1) : ∀ (π : List (Action (Fin
     n))), T.Valid T.init π → ∀ l : Lit (Fin n), (run T.init π).Sat l → ρ l ≤ π.length
+```
+
+
+### `Strips11/Locks.lean` (39 theorems)
+
+* `Strips11.M3Lock.lit_eq_of`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lit_eq_of {l m : Lit V} (h1 : l.var = m.var) (h2 : l.val = m.val) : l = m
+```
+* `Strips11.M3Lock.nxt_false_val`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt_false_val {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b, t)) (x :
+    V) : (LConf.nxt L a false).val x = if x = a.eff.var then some a.eff.val else if x = a.pre.var then
+    none else L.val x
+```
+* `Strips11.M3Lock.nxt_true_val`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt_true_val {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b, t)) (x :
+    V) : (LConf.nxt L a true).val x = if x = a.eff.var then some a.eff.val else L.val x
+```
+* `Strips11.M3Lock.pre_eq_of_holds`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pre_eq_of_holds {L : LConf V} {a : Action V} {l : Lit V} (hp : L.holds a.pre) (hh : L.holds l) (hv :
+    a.pre.var = l.var) : a.pre = l
+```
+* *`Strips11.M3Lock.established_only_by_own_eff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    established_only_by_own_eff {T : Task V} {L : LConf V} {a : Action V} {sp : Bool} {l : Lit V} (h :
+    StepOk T L a sp) (hnew : (LConf.nxt L a sp).holds l) (hold : ¬ L.holds l) : a.eff = l
+```
+* *`Strips11.M3Lock.broken_only_by_own_pre`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    broken_only_by_own_pre {T : Task V} {L : LConf V} {a : Action V} {sp : Bool} {l : Lit V} (h : StepOk
+    T L a sp) (hholds : L.holds l) (hgone : ¬ (LConf.nxt L a sp).holds l) : a.pre = l
+```
+* `Strips11.M3Lock.frozen_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_step {T : Task V} {l : Lit V} (hf : Frozen T l) {L : LConf V} {a : Action V} {sp : Bool} (hh
+    : L.holds l) (h : StepOk T L a sp) : (LConf.nxt L a sp).holds l
+```
+* `Strips11.M3Lock.frozen_step_label`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_step_label {T : Task V} {l : Lit V} (hf : Frozen T l) {L : LConf V} {a : Action V} {sp :
+    Bool} (hh : L.holds l) (h : StepOk T L a sp) : LConf.nxt L a sp l.var = L l.var
+```
+* `Strips11.M3Lock.frozen_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_run {T : Task V} {l : Lit V} (hf : Frozen T l) : ∀ (s : Script V) (L : LConf V), L.holds l →
+    RunOk T L s → (lfinal L s).holds l
+```
+* `Strips11.M3Lock.frozen_run_label`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_run_label {T : Task V} {l : Lit V} (hf : Frozen T l) : ∀ (s : Script V) (L : LConf V),
+    L.holds l → RunOk T L s → lfinal L s l.var = L l.var
+```
+* *`Strips11.M3Lock.frozen_no_consumption`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_no_consumption {T : Task V} {l : Lit V} (hf : Frozen T l) : ∀ (s : Script V) (L : LConf V),
+    RunOk T L s → ∀ q ∈ s, q.1.pre ≠ l
+```
+* `Strips11.M3Lock.frozen_no_writer`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_no_writer {T : Task V} {l : Lit V} (hf : Frozen T l) {L : LConf V} {a : Action V} {sp : Bool}
+    (hh : L.holds l) (h : StepOk T L a sp) : a.eff ≠ l
+```
+* `Strips11.M3Lock.holds_nxt_eff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    holds_nxt_eff {T : Task V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a sp) :
+    (LConf.nxt L a sp).holds a.eff
+```
+* *`Strips11.M3Lock.step_potential`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    step_potential {T : Task V} {l : Lit V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a
+    sp) : (if L.holds l ∧ ¬ (LConf.nxt L a sp).holds l then 1 else 0) + (if (LConf.nxt L a sp).holds l
+    then 1 else 0) ≤ (if a.eff = l then 1 else 0) + (if L.holds l then 1 else 0)
+```
+* `Strips11.M3Lock.step_pre_of_destroy`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    step_pre_of_destroy {T : Task V} {l : Lit V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T
+    L a sp) : (if L.holds l ∧ ¬ (LConf.nxt L a sp).holds l then 1 else 0) ≤ (if a.pre = l then 1 else 0)
+```
+* *`Strips11.M3Lock.countC_le_countW_add`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    countC_le_countW_add {T : Task V} (l : Lit V) : ∀ (s : Script V) (L : LConf V), RunOk T L s → countC
+    l L s + (if (lfinal L s).holds l then 1 else 0) ≤ countW l s + (if L.holds l then 1 else 0)
+```
+* *`Strips11.M3Lock.countC_le_countW`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    countC_le_countW {T : Task V} {l : Lit V} {s : Script V} {L : LConf V} (hok : RunOk T L s) (hstart :
+    ¬ L.holds l) : countC l L s ≤ countW l s
+```
+* `Strips11.M3Lock.countC_lt_countW`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    countC_lt_countW {T : Task V} {l : Lit V} {s : Script V} {L : LConf V} (hok : RunOk T L s) (hstart :
+    ¬ L.holds l) (hend : (lfinal L s).holds l) : countC l L s < countW l s
+```
+* `Strips11.M3Lock.countC_le_countP`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    countC_le_countP {T : Task V} (l : Lit V) : ∀ (s : Script V) (L : LConf V), RunOk T L s → countC l L
+    s ≤ countP l s
+```
+* `Strips11.M3Lock.frozen_countC`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_countC {T : Task V} {l : Lit V} (hf : Frozen T l) : ∀ (s : Script V) (L : LConf V), RunOk T L
+    s → countC l L s = 0
+```
+* `Strips11.M3Lock.frozen_countW_zero`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_countW_zero {T : Task V} {l : Lit V} (hf : Frozen T l) : ∀ (s : Script V) (L : LConf V),
+    RunOk T L s → L.holds l → countW l s = 0
+```
+* `Strips11.M3Lock.frozen_countW_le_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_countW_le_one {T : Task V} {l : Lit V} (hf : Frozen T l) : ∀ (s : Script V) (L : LConf V),
+    RunOk T L s → countW l s ≤ 1
+```
+* *`Strips11.M3Lock.frozen_one_writer`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    frozen_one_writer {T : Task V} {l : Lit V} (hf : Frozen T l) {s : Script V} {L : LConf V} (hok :
+    RunOk T L s) (hstart : ¬ L.holds l) (hend : (lfinal L s).holds l) : countW l s = 1
+```
+* *`Strips11.M3Lock.pinned_label`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pinned_label {T : Task V} {v : V} (hpin : PinnedVar T v) {L : LConf V} {a : Action V} {sp : Bool} {b
+    : Bool} {t : ℕ} (hL : L v = some (b, t)) (h : StepOk T L a sp) : ∃ b', (LConf.nxt L a sp) v = some
+    (b', t)
+```
+* `Strips11.M3Lock.pinned_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pinned_run {T : Task V} {v : V} (hpin : PinnedVar T v) : ∀ (s : Script V) (L : LConf V) {b : Bool}
+    {t : ℕ}, L v = some (b, t) → RunOk T L s → ∃ b', lfinal L s v = some (b', t)
+```
+* *`Strips11.M3Lock.full_only_flips`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    full_only_flips {T : Task V} {L : LConf V} {a : Action V} {sp : Bool} (hfull : ∀ v : V, L.val v ≠
+    none) (h : StepOk T L a sp) : sp = false ∧ a.pre.var = a.eff.var
+```
+* `Strips11.M3Lock.full_preserved`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    full_preserved {T : Task V} : ∀ (s : Script V) (L : LConf V), (∀ v : V, L.val v ≠ none) → RunOk T L
+    s → ∀ v : V, (lfinal L s).val v ≠ none
+```
+* `Strips11.M3Lock.uniqueProducer_of_filter`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    uniqueProducer_of_filter {T : Task V} {l : Lit V} {b : Action V} (hb : b ∈ T.acts) (heff : b.eff =
+    l) (hf : T.acts.filter (fun a => a.eff = l) = {b}) : UniqueProducer T l b
+```
+* `Strips11.M3Lock.uniqueConsumer_of_filter`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    uniqueConsumer_of_filter {T : Task V} {l : Lit V} {e : Action V} (he : e ∈ T.acts) (hpre : e.pre =
+    l) (hf : T.acts.filter (fun a => a.pre = l) = {e}) : UniqueConsumer T l e
+```
+* `Strips11.M3Lock.countW_eq_countA_of_uniqueProducer`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    countW_eq_countA_of_uniqueProducer {T : Task V} {l : Lit V} {b : Action V} (hu : UniqueProducer T l
+    b) : ∀ (s : Script V) (L : LConf V), RunOk T L s → countW l s = countA b s
+```
+* *`Strips11.M3Lock.consumption_forces_rebuild`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    consumption_forces_rebuild {T : Task V} {l : Lit V} {b : Action V} (hu : UniqueProducer T l b) {s :
+    Script V} {L : LConf V} (hok : RunOk T L s) (hstart : ¬ L.holds l) : countC l L s ≤ countA b s
+```
+* `Strips11.M3Lock.countP_le_countA_of_uniqueConsumer`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    countP_le_countA_of_uniqueConsumer {T : Task V} {l : Lit V} {e : Action V} (hu : UniqueConsumer T l
+    e) : ∀ (s : Script V) (L : LConf V), RunOk T L s → countP l s ≤ countA e s
+```
+* *`Strips11.M3Lock.consumption_le_consumer`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    consumption_le_consumer {T : Task V} {l : Lit V} {e : Action V} (hu : UniqueConsumer T l e) {s :
+    Script V} {L : LConf V} (hok : RunOk T L s) : countC l L s ≤ countA e s
+```
+* `Strips11.M3Lock.engine1_producer_plus`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine1_producer_plus : UniqueProducer engine1 (lit6 0 true) ⟨lit6 1 false, lit6 0 true⟩
+```
+* `Strips11.M3Lock.engine1_consumer_plus`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine1_consumer_plus : UniqueConsumer engine1 (lit6 0 true) ⟨lit6 0 true, lit6 5 true⟩
+```
+* `Strips11.M3Lock.engine1_producer_minus`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine1_producer_minus : UniqueProducer engine1 (lit6 3 false) ⟨lit6 1 false, lit6 3 false⟩
+```
+* `Strips11.M3Lock.engine1_consumer_minus`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine1_consumer_minus : UniqueConsumer engine1 (lit6 3 false) ⟨lit6 3 false, lit6 5 false⟩
+```
+* *`Strips11.M3Lock.engine1_rebuild_plus`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine1_rebuild_plus {s : Script (Fin 6)} {L : LConf (Fin 6)} (hok : RunOk engine1 L s) (hstart : ¬
+    L.holds (lit6 0 true)) : countC (lit6 0 true) L s ≤ countA ⟨lit6 1 false, lit6 0 true⟩ s
+```
+* `Strips11.M3Lock.engine1_rebuild_minus`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine1_rebuild_minus {s : Script (Fin 6)} {L : LConf (Fin 6)} (hok : RunOk engine1 L s) (hstart : ¬
+    L.holds (lit6 3 false)) : countC (lit6 3 false) L s ≤ countA ⟨lit6 1 false, lit6 3 false⟩ s
 ```
 
 
@@ -11243,4 +11572,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1329 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1368 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
