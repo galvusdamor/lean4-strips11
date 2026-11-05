@@ -16,10 +16,17 @@ What is proved here, unconditionally:
   plan of length at most `2n²`.  (Acyclic literal digraphs are exactly the tasks admitting
   such a rank.)
 
-The residual of the four swarm sessions (`Witness.GR C`: deleting one goal literal shortens a
-shortest plan by at most `C * n`) is also formalised, together with the deletion-chain proof
-that it implies the small-solution hypothesis (`Witness.polyPlans_of_GR`) and NP membership
-(`Witness.inNP_of_GR`).  The measured constant is about 6, so `GR 7` is the concrete conjecture.
+The residual of the four swarm sessions (deleting one goal literal shortens a shortest plan by at
+most `C * n`) is also formalised, together with the deletion-chain proof that it implies the
+small-solution hypothesis and NP membership.  Its first form, `Witness.GR C`, is **unsatisfiable**
+(`Increment.not_GR`: a solvable task with empty goal has no goal literal to delete), so the theorems
+that carry it (`Witness.minLen_le_of_GR`, `Witness.polyPlans_of_GR`, `Witness.inNP_of_GR`) are
+vacuous and are kept only as the skeleton of the proof.  The live statement is the non-empty-goal
+form `Increment.GRne C`, with `Increment.minLen_le_of_GRne`, `Increment.polyPlans_of_GRne` and
+`Increment.inNP_of_GRne`: **a proof of `GRne C` for any `C` gives NP membership.**  The same repair
+applies to the trap dichotomy: `Witness.Dichotomy` is unsatisfiable (`Increment.not_Dichotomy`) and
+the live statement is `Increment.DichotomyOn Realises`, whose arithmetic consequence is
+`Increment.dichotomy_product_bound_on`.
 
 What is not decided here: whether the small-solution hypothesis holds.  The remaining
 question is exactly `Witness.PolyPlans` below.  `not_polyPlans_of_not_inNP` records the
@@ -81,6 +88,7 @@ end Witness
 #print axioms Witness.polyPlans_of_repairBound
 #print axioms Witness.inNP_of_repairBound
 #print axioms Increment.not_GR
+#print axioms Increment.minLen_le_of_GRne
 #print axioms Increment.polyPlans_of_GRne
 #print axioms Increment.inNP_of_GRne
 #print axioms Increment.minLen_fullTask_le_of_GRU

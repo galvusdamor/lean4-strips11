@@ -328,9 +328,9 @@ theorem exists_erase_minLen_le_succ_of_total (T : Task (Fin n)) (t : State (Fin 
       have hlen2 : (σ ++ [a]).length = σ.length + 1 := by simp
       omega
 
-/-- **In the vocabulary of `Restrict`**: at a total goal with `L > 0` some goal literal is cheap —
-the deletion increment is at most one.  So the deletion-chain hypothesis `GR C` only has to be
-verified at *partial* goals. -/
+/-- **In the vocabulary of `restrictTask`**: at a total goal with `L > 0` some goal literal is cheap
+— the deletion increment is at most one.  So the deletion-chain hypothesis (`Increment.GRne C`, the
+non-empty-goal form of the residual) only has to be verified at *partial* goals. -/
 theorem exists_restrictTask_le_succ_of_total (T : Task (Fin n)) (t : State (Fin n))
     (hT : T.goal = fullGoal t) (hD : 0 < minLen T) :
     ∃ l ∈ T.goal, minLen T ≤ minLen (restrictTask T l) + 1 := by

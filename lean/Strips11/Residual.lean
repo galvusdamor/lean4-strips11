@@ -86,13 +86,24 @@ theorem minLen_restrict_le {T : Task (Fin n)} (hT : T.Solvable) (l : Lit (Fin n)
 /-- **The residual hypothesis (existential form).**  Every solvable task has *some* goal literal
 whose deletion shortens a shortest plan by at most `C * n`.  This is the form the mathematics needs:
 at a total goal the increment is always `1` (delete the variable written by the last action of a
-shortest plan), and the large increments live only at partial goals, where some literal is cheap. -/
+shortest plan), and the large increments live only at partial goals, where some literal is cheap.
+
+**Audit (A3): this hypothesis is unsatisfiable.**  A solvable task with empty goal has no goal
+literal, so `GR C` is false for every `C` (`Increment.not_GR`, `Strips11/Hamming.lean`); the
+theorems below therefore have a vacuous hypothesis.  They are kept because the deletion chain is
+the proof of the *repaired* statement, which is what the mathematics uses:
+
+* `Increment.GRne C` -- the same statement with `T.goal.Nonempty` added,
+* `Increment.minLen_le_of_GRne`, `Increment.polyPlans_of_GRne`, `Increment.inNP_of_GRne`.
+
+Nothing in the tree may be cited as progress on the basis of `GR`; cite the `Increment` versions. -/
 def GR (C : ℕ) : Prop :=
   ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable →
     ∃ l ∈ T.goal, minLen T ≤ minLen (restrictTask T l) + C * n
 
 /-- **The deletion chain.**  A shortest plan is at most `C * n` longer per removed goal literal, and
-there are at most `|goal|` literals, so `minLen T ≤ C * n * |goal|`. -/
+there are at most `|goal|` literals, so `minLen T ≤ C * n * |goal|`.  (Hypothesis `GR C`, which is
+unsatisfiable -- see `GR`; the live form is `Increment.minLen_le_of_GRne`.) -/
 theorem minLen_le_of_GR (C : ℕ) (hGR : GR C) (n : ℕ) :
     ∀ (k : ℕ) (T : Task (Fin n)), T.goal.card = k → minLen T ≤ C * n * T.goal.card := by
   intro k
@@ -144,7 +155,8 @@ theorem goal_card_le_of_consistent (T : Task (Fin n))
     _ ≤ Fintype.card (Fin n) := Finset.card_le_univ _
     _ = n := Fintype.card_fin n
 
-/-- **The residual implies the small-solution hypothesis.** -/
+/-- **The residual implies the small-solution hypothesis.**  (Hypothesis `GR C` is unsatisfiable,
+see `GR`; the live form is `Increment.polyPlans_of_GRne`.) -/
 theorem polyPlans_of_GR (C : ℕ) (hGR : GR C) : PolyPlans := by
   refine ⟨fun m => C * m * m, ⟨C, 2, fun m => ?_⟩, fun n T hT => ?_⟩
   · have h1 : m * m ≤ (m + 1) ^ 2 := by nlinarith
@@ -168,7 +180,8 @@ theorem polyPlans_of_GR (C : ℕ) (hGR : GR C) : PolyPlans := by
     calc minLen T ≤ C * n * T.goal.card := h1
       _ ≤ C * n * n := Nat.mul_le_mul_left (C * n) h2
 
-/-- **The residual implies NP membership.** -/
+/-- **The residual implies NP membership.**  (Hypothesis `GR C` is unsatisfiable, see `GR`; the
+live form is `Increment.inNP_of_GRne`.) -/
 theorem inNP_of_GR (C : ℕ) (hGR : GR C) :
     InNP (fun n => {T : Task (Fin n) | T.Solvable}) :=
   inNP_of_polyPlans (polyPlans_of_GR C hGR)

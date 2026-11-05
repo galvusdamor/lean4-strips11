@@ -1,0 +1,1530 @@
+/-
+The audit of the whole development.  **Generated** by `tools/gen_audit.py`;
+do not edit by hand, and do not add a theorem to the tree without re-running it
+(`check.sh` fails if this file is out of date).
+
+Part 1 prints, for every theorem of `Strips11`, the axioms it depends on.
+Part 2 prints the kernel signature (`#check @`) of every headline theorem,
+i.e. of every theorem whose docstring opens with a bold sentence, and of the
+definitions and equivalences that state the question.
+Part 3 records the vocabulary of the question.
+Part 4 prints the direct development-dependencies of every theorem.
+-/
+import Strips11.Union
+import Lean.Util.FoldConsts
+
+/-! ### Part 1: axioms of every theorem -/
+
+
+-- Acyclic.lean
+#print axioms Strips11.Witness.pot_update
+#print axioms Strips11.Witness.pot_set_le
+#print axioms Strips11.Witness.pot_set_eq
+#print axioms Strips11.Witness.pot_clear_eq
+#print axioms Strips11.Witness.pot_move_free
+#print axioms Strips11.Witness.pot_move_same
+#print axioms Strips11.Witness.pot_tgStep
+#print axioms Strips11.Witness.tgRun_length_le_pot
+#print axioms Strips11.Witness.pot_le
+#print axioms Strips11.Witness.exists_plan_length_le_of_rank
+#print axioms Strips11.Witness.exists_plan_length_le_two_n_sq
+
+-- Basic.lean
+#print axioms Strips11.Lit.twin_var
+#print axioms Strips11.Lit.twin_val
+#print axioms Strips11.Lit.twin_twin
+#print axioms Strips11.Lit.twin_inj
+#print axioms Strips11.Lit.twin_ne
+#print axioms Strips11.Lit.ne_twin
+#print axioms Strips11.State.set_same
+#print axioms Strips11.State.set_other
+#print axioms Strips11.State.sat_set
+#print axioms Strips11.State.set_eq_self
+#print axioms Strips11.Task.goal_consistent
+#print axioms Strips11.Task.zero_plan_of_goal
+
+-- Bellman.lean
+#print axioms Strips11.Bellman.validB_iff
+#print axioms Strips11.Bellman.advance_init
+#print axioms Strips11.Bellman.advance_goal
+#print axioms Strips11.Bellman.advance_acts
+#print axioms Strips11.Bellman.advance_valid_iff
+#print axioms Strips11.Bellman.solves_cons_iff
+#print axioms Strips11.Bellman.solves_cons_of_advance
+#print axioms Strips11.Bellman.solves_nil_iff
+#print axioms Strips11.Bellman.minLen_eq_zero_iff
+#print axioms Strips11.Bellman.minLen_le_zero_iff
+#print axioms Strips11.Bellman.minLen_pos_iff
+#print axioms Strips11.Bellman.minLen_le_one_add
+#print axioms Strips11.Bellman.exists_minLen_eq_one_add
+#print axioms Strips11.Bellman.minLen_eq_one_add_min
+#print axioms Strips11.Bellman.minLen_le_succ_iff
+#print axioms Strips11.Bellman.minLenE_coe_of_solvable
+#print axioms Strips11.Bellman.minLenE_eq_top_iff
+#print axioms Strips11.Bellman.minLenE_le_coe_iff
+#print axioms Strips11.Bellman.minLenE_le_zero_iff
+#print axioms Strips11.Bellman.minLenE_le_succ_iff
+#print axioms Strips11.Bellman.bd_iff
+#print axioms Strips11.Bellman.bd_iff_minLen
+#print axioms Strips11.Bellman.bd_false_iff
+#print axioms Strips11.Bellman.minLen_eq_of_bd
+#print axioms Strips11.Bellman.valid_mono
+#print axioms Strips11.Bellman.minLen_withActs_le
+#print axioms Strips11.Bellman.demo_solvable
+#print axioms Strips11.Bellman.demo_minLen
+
+-- Bounds.lean
+#print axioms Strips11.Bounds.mem_supp
+#print axioms Strips11.Bounds.holds_ne
+#print axioms Strips11.Bounds.supp_set
+#print axioms Strips11.Bounds.supp_clear
+#print axioms Strips11.Bounds.supp_set_of_mem
+#print axioms Strips11.Bounds.tcount_set_free
+#print axioms Strips11.Bounds.tcount_set_of_mem
+#print axioms Strips11.Bounds.tcount_clear_of_mem
+#print axioms Strips11.Bounds.tcount_clear_of_eq_none
+#print axioms Strips11.Bounds.tcount_step
+#print axioms Strips11.Bounds.tcount_run
+#print axioms Strips11.Bounds.tcount_regress_le
+#print axioms Strips11.Bounds.stepRel_of_tgStep
+#print axioms Strips11.Bounds.exists_run_of_chain
+#print axioms Strips11.Bounds.exists_repeat
+#print axioms Strips11.Bounds.isChain_splice
+#print axioms Strips11.Bounds.exists_chain_of_run
+#print axioms Strips11.Bounds.exists_nodup_chain
+#print axioms Strips11.Bounds.enc_apply_of_lt
+#print axioms Strips11.Bounds.exists_enc_index
+#print axioms Strips11.Bounds.enc_ne_of_not_mem
+#print axioms Strips11.Bounds.enc_injective
+#print axioms Strips11.Bounds.card_cfg_le
+#print axioms Strips11.Bounds.supp_goalCfg
+#print axioms Strips11.Bounds.tcount_goalCfg
+#print axioms Strips11.Bounds.tcount_chain_le_last
+#print axioms Strips11.Bounds.minLen_le_pow_goal_card
+#print axioms Strips11.Bounds.run_append
+#print axioms Strips11.Bounds.valid_append
+#print axioms Strips11.Bounds.minLen_le_two_pow
+#print axioms Strips11.Bounds.minLen_le_two_n_add_one
+#print axioms Strips11.Bounds.exists_poly_of_goal_card_le
+#print axioms Strips11.Bounds.inNP_of_goal_card_le
+#print axioms Strips11.Bounds.plan_length_eq_sum_writes
+#print axioms Strips11.Bounds.writes_le_length
+#print axioms Strips11.Bounds.exists_writes_mul_ge
+#print axioms Strips11.Bounds.minLen_eq_zero_iff
+#print axioms Strips11.Bounds.exists_shorter_of_run_eq
+#print axioms Strips11.Bounds.shortest_plan_no_noop
+#print axioms Strips11.Bounds.valid_restrictTask_iff
+#print axioms Strips11.Bounds.minLen_le_of_repair
+#print axioms Strips11.Bounds.minLen_le_succ_of_usable_producer
+#print axioms Strips11.Bounds.minLen_le_of_GRrep
+#print axioms Strips11.Bounds.polyPlans_of_GRrep
+#print axioms Strips11.Bounds.inNP_of_GRrep
+
+-- Canonical.lean
+#print axioms Strips11.Witness.extState_allFalse
+#print axioms Strips11.Witness.isPoly_shift
+#print axioms Strips11.Witness.noFlipZeroTotalBound_of_polyPlans
+#print axioms Strips11.Witness.polyPlans_of_noFlipZeroTotalBound
+#print axioms Strips11.Witness.polyPlans_iff_noFlipZeroTotalBound
+#print axioms Strips11.Witness.relocCount_eq_length_canonical
+#print axioms Strips11.Witness.canonicalRelocBound_of_polyReloc
+#print axioms Strips11.Witness.polyReloc_of_canonicalRelocBound
+#print axioms Strips11.Witness.polyReloc_iff_canonicalRelocBound
+
+-- Cert.lean
+#print axioms Strips11.Cert.run_append
+#print axioms Strips11.Cert.valid_append
+#print axioms Strips11.Cert.valid_singleton
+#print axioms Strips11.Cert.reach_init
+#print axioms Strips11.Cert.reach_step
+#print axioms Strips11.Cert.closed_contains_run
+#print axioms Strips11.Cert.closed_contains_reach
+#print axioms Strips11.Cert.closed_sound
+#print axioms Strips11.Cert.mem_blockActs
+#print axioms Strips11.Cert.hasFalse_init
+#print axioms Strips11.Cert.hasFalse_step
+#print axioms Strips11.Cert.allTrue_not_hasFalse
+#print axioms Strips11.Cert.blockTask_unsolvable
+#print axioms Strips11.Cert.reach_of_finset_len
+#print axioms Strips11.Cert.reach_of_finset
+#print axioms Strips11.Cert.blockTask_reach
+#print axioms Strips11.Cert.step_ne_allTrue
+#print axioms Strips11.Cert.closed_erase_allTrue
+#print axioms Strips11.Cert.card_erase_allTrue
+#print axioms Strips11.Cert.blockTask_certificate_size
+#print axioms Strips11.Cert.blockTask_no_small_certificate
+#print axioms Strips11.Cert.card_goal_blockTask
+#print axioms Strips11.Cert.card_lit_fin
+#print axioms Strips11.Cert.card_action_fin
+#print axioms Strips11.Cert.card_blockActs_le
+#print axioms Strips11.Cert.exists_other
+#print axioms Strips11.Cert.producible_not_sufficient
+#print axioms Strips11.Cert.barrier_sound
+#print axioms Strips11.Cert.barrier_blockTask
+#print axioms Strips11.Cert.certificate_formats_separated
+#print axioms Strips11.Cert.trueCount_step_le
+#print axioms Strips11.Cert.trueCount_run_le
+#print axioms Strips11.Cert.valid_congr_acts
+#print axioms Strips11.Cert.reach_blockTaskP_iff
+#print axioms Strips11.Cert.blockTaskP_plan
+#print axioms Strips11.Cert.blockTaskP_plan_length
+#print axioms Strips11.Cert.plan_shorter_than_reachability
+
+-- ChainFamily.lean
+#print axioms Strips11.Witness.nxt_val_of_ne
+#print axioms Strips11.Witness.nxt_val_of_eq
+#print axioms Strips11.Witness.mem_chainTask_acts
+#print axioms Strips11.Witness.chainAct_apply
+#print axioms Strips11.Witness.lit_false_eq
+#print axioms Strips11.Witness.chainTask_seed
+#print axioms Strips11.Witness.chainTask_reach_aux
+#print axioms Strips11.Witness.chainTask_reach_goal
+#print axioms Strips11.Witness.chainTask_solvable
+#print axioms Strips11.Witness.chainRho_true
+#print axioms Strips11.Witness.chainRho_goal
+#print axioms Strips11.Witness.chainRho_false
+#print axioms Strips11.Witness.chainRho_init
+#print axioms Strips11.Witness.chainRho_step
+#print axioms Strips11.Witness.chainTask_minLen
+#print axioms Strips11.Witness.chainTask_effectsDetermined
+#print axioms Strips11.Witness.chainTask_detEffect
+
+-- ClassWitness.lean
+#print axioms Strips11.Witness.chainTask2_isRank
+#print axioms Strips11.Witness.chainTask2_rank_lt
+#print axioms Strips11.Witness.chainTask2_plan_le_two_n_sq
+#print axioms Strips11.Witness.chainTask2_effectsDetermined
+#print axioms Strips11.Witness.chainTask2_detEffect_bound
+#print axioms Strips11.Witness.chainTask2_copyRank
+#print axioms Strips11.Witness.flipTask_selfFlip
+#print axioms Strips11.Witness.flipTask_solves
+#print axioms Strips11.Witness.flipTask_minLen
+#print axioms Strips11.Witness.flipTask_le_card
+
+-- Cost.lean
+#print axioms Strips11.Witness.IsPoly.const
+#print axioms Strips11.Witness.IsPoly.add
+#print axioms Strips11.Witness.IsPoly.mul_linear
+#print axioms Strips11.Witness.polyPlans_iff_polyRuns
+#print axioms Strips11.Witness.goal_card_le
+#print axioms Strips11.Witness.verifyFrom_spec
+#print axioms Strips11.Witness.verify_spec
+#print axioms Strips11.Witness.verifyFrom_cost
+#print axioms Strips11.Witness.verify_cost
+#print axioms Strips11.Witness.inNP_of_polyPlans
+
+-- DetEffect.lean
+#print axioms Strips11.DetEffect.noOpFree_of_shortest
+#print axioms Strips11.DetEffect.val_ne_of_block
+#print axioms Strips11.DetEffect.exists_two_cons
+#print axioms Strips11.DetEffect.writes_card_le_one
+#print axioms Strips11.DetEffect.length_le_card
+#print axioms Strips11.DetEffect.minLen_le_card
+
+-- Dichotomy.lean
+#print axioms Strips11.Witness.dichotomy_product_bound
+
+-- Distance.lean
+#print axioms Strips11.Witness.flipAt_same
+#print axioms Strips11.Witness.flipAt_other
+#print axioms Strips11.Witness.flipAt_flipAt
+#print axioms Strips11.Witness.set_of_eq
+#print axioms Strips11.Witness.valid_padTask
+#print axioms Strips11.Witness.solves_padTask
+#print axioms Strips11.Witness.legal_step
+#print axioms Strips11.Witness.dp_le_succ_of_legal
+#print axioms Strips11.Witness.exists_legal_of_dp_pos
+
+-- FlipRank.lean
+#print axioms Strips11.Witness.isFlipB_eq
+#print axioms Strips11.Witness.flip_reloc_compl
+#print axioms Strips11.Witness.countP_flip_add_reloc
+#print axioms Strips11.Witness.countP_add_countP_not
+#print axioms Strips11.Witness.flips_le_of_plan
+#print axioms Strips11.Witness.regressAll_countP_flip
+#print axioms Strips11.Witness.pot_move_same_le
+#print axioms Strips11.Witness.pot_tgStep_flip
+#print axioms Strips11.Witness.tgRun_length_le_pot_flip
+#print axioms Strips11.Witness.exists_plan_length_le_of_copyRank
+#print axioms Strips11.Witness.exists_plan_length_le_four_n_sq
+#print axioms Strips11.Witness.copyRank_of_isRank
+#print axioms Strips11.Witness.copyRank_of_selfFlip
+#print axioms Strips11.Witness.flipPairTask_not_rankable
+#print axioms Strips11.Witness.flipPairTask_solves
+#print axioms Strips11.Witness.flipPairTask_copyRank
+
+-- FormDict.lean
+#print axioms Strips11.Witness.polyReloc_of_relocGoalBound
+#print axioms Strips11.Witness.holeBound_one_of_relocGoalBound
+#print axioms Strips11.Witness.polyPlans_of_relocGoalBound
+#print axioms Strips11.Witness.inNP_of_relocGoalBound
+#print axioms Strips11.Witness.holeBound_one_of_relocHoleSq
+#print axioms Strips11.Witness.polyPlans_of_relocHoleSq
+#print axioms Strips11.Witness.inNP_of_relocHoleSq
+#print axioms Strips11.Witness.T8_relocHoleSq_witness
+#print axioms Strips11.Witness.threeForms
+#print axioms Strips11.Witness.polyPlans_of_partialGoalBound'
+#print axioms Strips11.Witness.polyPlans_of_reachBound'
+#print axioms Strips11.Witness.no_quadratic_bound_below
+#print axioms Strips11.Witness.le_of_holeBound
+#print axioms Strips11.Witness.not_holeBound_of_mul_lt
+#print axioms Strips11.Witness.constant_window
+#print axioms Strips11.Witness.T8_reloc_nG
+#print axioms Strips11.Witness.open_target
+
+-- GRneAlias.lean
+#print axioms Strips11.grne_negative_iff_increment
+#print axioms Strips11.holeGRne_iff_increment
+#print axioms Strips11.grpoly_iff_increment
+#print axioms Strips11.grne_of_grpoly_of_le
+#print axioms Strips11.grne_forms
+
+-- Gauge.lean
+#print axioms Strips11.flipState_apply
+#print axioms Strips11.flipState_involutive
+#print axioms Strips11.flipLit_var
+#print axioms Strips11.flipLit_val
+#print axioms Strips11.flipLit_involutive
+#print axioms Strips11.flipLit_injective
+#print axioms Strips11.flipLit_twin
+#print axioms Strips11.flipState_sat
+#print axioms Strips11.flipState_set
+#print axioms Strips11.flipAction_pre
+#print axioms Strips11.flipAction_eff
+#print axioms Strips11.flipAction_involutive
+#print axioms Strips11.flipAction_injective
+#print axioms Strips11.flipState_step
+#print axioms Strips11.flipState_run
+#print axioms Strips11.gauge_init
+#print axioms Strips11.gauge_goal
+#print axioms Strips11.gauge_acts
+#print axioms Strips11.mem_gauge_acts
+#print axioms Strips11.gauge_acts_rev
+#print axioms Strips11.valid_map
+#print axioms Strips11.solves_map
+#print axioms Strips11.gauge_involutive
+#print axioms Strips11.solvable_iff
+#print axioms Strips11.minLen_gauge
+#print axioms Strips11.exists_gauge_init_false
+#print axioms Strips11.gauge_goal_card
+#print axioms Strips11.gauge_acts_card
+#print axioms Strips11.minLen_le_of_init_false
+#print axioms Strips11.polyPlans_of_init_false
+#print axioms Strips11.solves_of_acts_subset
+#print axioms Strips11.minLen_acts_mono
+
+-- Grne2.lean
+#print axioms Strips11.Grne2.encv_lt
+#print axioms Strips11.Grne2.rho_init
+#print axioms Strips11.Grne2.rho_goal
+#print axioms Strips11.Grne2.rho_step
+#print axioms Strips11.Grne2.E7_reloc_lower
+#print axioms Strips11.Grne2.plan30_solves
+#print axioms Strips11.Grne2.plan30_len
+#print axioms Strips11.Grne2.E7_solvable
+#print axioms Strips11.Grne2.E7_minLen_le
+#print axioms Strips11.Grne2.E7_minLen_ge
+#print axioms Strips11.Grne2.E7_minLen
+#print axioms Strips11.Grne2.E7_goal_card
+#print axioms Strips11.Grne2.E7_goal_nonempty
+#print axioms Strips11.Grne2.p20_len
+#print axioms Strips11.Grne2.p31_len
+#print axioms Strips11.Grne2.p50_len
+#print axioms Strips11.Grne2.p61_len
+#print axioms Strips11.Grne2.p20_solves
+#print axioms Strips11.Grne2.p31_solves
+#print axioms Strips11.Grne2.p50_solves
+#print axioms Strips11.Grne2.p61_solves
+#print axioms Strips11.Grne2.E7_sub_le
+#print axioms Strips11.Grne2.E7_every_deletion_expensive
+#print axioms Strips11.Grne2.not_GRne_two
+#print axioms Strips11.Grne2.not_GRne_two'
+#print axioms Strips11.Grne2.E7_increment_profile
+
+-- Hamming.lean
+#print axioms Strips11.Increment.not_GR
+#print axioms Strips11.Increment.minLen_le_of_GRne
+#print axioms Strips11.Increment.polyPlans_of_GRne
+#print axioms Strips11.Increment.inNP_of_GRne
+#print axioms Strips11.Increment.GRne_of_GRU
+#print axioms Strips11.Increment.mem_fullGoal
+#print axioms Strips11.Increment.fullGoal_sat_iff
+#print axioms Strips11.Increment.solves_fullTask_iff
+#print axioms Strips11.Increment.minLen_restrict_fullTask_eq_zero
+#print axioms Strips11.Increment.dist_eq_increment
+#print axioms Strips11.Increment.minLen_fullTask_le_of_GRU
+#print axioms Strips11.Increment.dist_le_of_GRU
+#print axioms Strips11.Increment.not_GRU_of_dist_gt
+#print axioms Strips11.Increment.minLen_le_of_singleton_goal
+#print axioms Strips11.Increment.valid_of_noBreak
+#print axioms Strips11.Increment.run_sat_iff
+#print axioms Strips11.Increment.eq_of_mem_goal
+#print axioms Strips11.Increment.goal_of_spawnCert
+#print axioms Strips11.Increment.solves_of_spawnCert
+#print axioms Strips11.Increment.length_le_card_of_nodup
+#print axioms Strips11.Increment.exists_plan_le_card
+#print axioms Strips11.Increment.solvable_of_spawnCert
+#print axioms Strips11.Increment.not_Dichotomy
+#print axioms Strips11.Increment.dichotomy_product_bound_on
+#print axioms Strips11.Increment.dichotomyOn_nonvacuous
+#print axioms Strips11.Increment.exTask_spawnCert
+#print axioms Strips11.Increment.exTask_cons
+#print axioms Strips11.Increment.exTask_solves
+#print axioms Strips11.Increment.exTask_not_rankable
+#print axioms Strips11.Increment.exTask_minLen
+#print axioms Strips11.Increment.not_GRne_zero
+#print axioms Strips11.Increment.applyW_bot
+#print axioms Strips11.Increment.applyW_set
+#print axioms Strips11.Increment.valid_of_preOk
+#print axioms Strips11.Increment.solves_of_supplyCert
+#print axioms Strips11.Increment.exists_plan_le_card_of_supplyCert
+#print axioms Strips11.Increment.supTask_cons
+#print axioms Strips11.Increment.supTask_supplyCert
+#print axioms Strips11.Increment.supTask_solves
+#print axioms Strips11.Increment.supTask_not_rankable
+#print axioms Strips11.Increment.preOk_of_noBreak
+#print axioms Strips11.Increment.supplyCert_of_spawnCert
+
+-- Hole6.lean
+#print axioms Strips11.HoleSix.rho6_init
+#print axioms Strips11.HoleSix.rho6_goal
+#print axioms Strips11.HoleSix.rho6_step
+#print axioms Strips11.HoleSix.T6_reloc_lower
+#print axioms Strips11.HoleSix.plan51_solves6
+#print axioms Strips11.HoleSix.T6_solvable
+#print axioms Strips11.HoleSix.T6_goal_card
+#print axioms Strips11.HoleSix.T6_violates
+#print axioms Strips11.HoleSix.not_reloc_le_n_mul_goalCard
+#print axioms Strips11.HoleSix.T6_minLen
+#print axioms Strips11.HoleSix.flat_profile
+#print axioms Strips11.HoleSix.no_len_le_n_mul_goalCard
+#print axioms Strips11.HoleSix.T6_hasRelCycle
+#print axioms Strips11.HoleSix.T6_not_rankable
+#print axioms Strips11.HoleSix.T6_reloc_le_sq
+
+-- Hole8.lean
+#print axioms Strips11.Hole8.encv_lt
+#print axioms Strips11.Hole8.rho_init
+#print axioms Strips11.Hole8.rho_goal
+#print axioms Strips11.Hole8.rho_step
+#print axioms Strips11.Hole8.T8_reloc_lower
+#print axioms Strips11.Hole8.plan51_solves
+#print axioms Strips11.Hole8.plan51_len
+#print axioms Strips11.Hole8.T8_solvable
+#print axioms Strips11.Hole8.T8_minLen_le
+#print axioms Strips11.Hole8.T8_minLen_ge
+#print axioms Strips11.Hole8.T8_minLen
+#print axioms Strips11.Hole8.T8_goal_card
+#print axioms Strips11.Hole8.T8_sharp
+#print axioms Strips11.Hole8.T8_reloc_sharp
+
+-- HoleBound.lean
+#print axioms Strips11.Witness.run_concat_last
+#print axioms Strips11.Witness.valid_concat_last
+#print axioms Strips11.Witness.valid_restrictTask
+#print axioms Strips11.Witness.eq_set_of_agree
+#print axioms Strips11.Witness.set_congr_of_agree
+#print axioms Strips11.Witness.lit_eq_of_var_val
+#print axioms Strips11.Witness.goal_var_surj
+#print axioms Strips11.Witness.eq_of_total_goal_sat
+#print axioms Strips11.Witness.minLen_le_succ_of_total_goal
+#print axioms Strips11.Witness.minLen_le_of_HoleGRne
+#print axioms Strips11.Witness.holeBound_of_HoleGRne
+#print axioms Strips11.Witness.minLen_le_of_holeBound
+#print axioms Strips11.Witness.polyPlans_of_holeBound
+#print axioms Strips11.Witness.inNP_of_holeBound
+#print axioms Strips11.Witness.writesTo_self
+#print axioms Strips11.Witness.reachSet_zero
+#print axioms Strips11.Witness.reachSet_succ
+#print axioms Strips11.Witness.reachSet_mono
+#print axioms Strips11.Witness.reachSet_mono_le
+#print axioms Strips11.Witness.writesTo_step
+#print axioms Strips11.Witness.clo_mono
+#print axioms Strips11.Witness.lit_eq_of_sat_set
+#print axioms Strips11.Witness.plan_of_reach
+#print axioms Strips11.Witness.reach_of_plan
+#print axioms Strips11.Witness.card_lit
+#print axioms Strips11.Witness.reachSet_card_le
+#print axioms Strips11.Witness.reachSet_stabilises
+#print axioms Strips11.Witness.reachSet_le_two_n
+#print axioms Strips11.Witness.minLen_le_two_n_of_goal_card_le_one
+
+-- LastStep.lean
+#print axioms Strips11.LastStep.run_concat
+#print axioms Strips11.LastStep.valid_concat
+#print axioms Strips11.LastStep.exists_append_singleton
+#print axioms Strips11.LastStep.val_eq_not_of_ne
+#print axioms Strips11.LastStep.sat_twin_of_not_sat
+#print axioms Strips11.LastStep.lit_eq_of_var_val
+#print axioms Strips11.LastStep.last_eff_mem_goal
+#print axioms Strips11.LastStep.last_pre_ne_eff
+#print axioms Strips11.LastStep.last_pre_trichotomy
+#print axioms Strips11.LastStep.minLen_le_succ_of_flip
+#print axioms Strips11.LastStep.increment_le_one_or_helper
+#print axioms Strips11.LastStep.exists_increment_le_one_of_no_helper
+#print axioms Strips11.LastStep.valid_of_acts_eq
+#print axioms Strips11.LastStep.polyPlans_iff_totalGoal
+#print axioms Strips11.LastStep.exists_sibling_of_card
+#print axioms Strips11.LastStep.minLen_le_of_goalCard_pred_bound
+#print axioms Strips11.LastStep.holeBound_of_goalCard_pred
+#print axioms Strips11.LastStep.minLen_le_of_totalGoal_bound
+
+-- LitPotential.lean
+#print axioms Strips11.Witness.le_psi
+#print axioms Strips11.Witness.psi_init
+#print axioms Strips11.Witness.psi_step
+#print axioms Strips11.Witness.psi_run_le
+#print axioms Strips11.Witness.litPotential_le_length
+
+-- Main.lean
+#print axioms Strips11.Witness.trichotomy
+#print axioms Strips11.Witness.not_polyPlans_of_not_inNP
+
+-- Marginal.lean
+#print axioms Strips11.Increment.GRpoly_of_GRpolyU
+#print axioms Strips11.Increment.GRpoly_of_GRne
+#print axioms Strips11.Increment.GRpolyU_of_GRU
+#print axioms Strips11.Increment.minLen_le_of_GRpoly
+#print axioms Strips11.Increment.goal_card_le_of_solvable
+#print axioms Strips11.Increment.polyPlans_of_GRpoly
+#print axioms Strips11.Increment.polyPlans_of_exists_GRpoly
+#print axioms Strips11.Increment.inNP_of_GRpoly
+#print axioms Strips11.Increment.GRpoly_of_polyPlans
+#print axioms Strips11.Increment.polyPlans_iff_exists_GRpoly
+#print axioms Strips11.Increment.not_polyPlans_iff
+#print axioms Strips11.Increment.polyPlans_of_GRpolyU
+#print axioms Strips11.Increment.polyPlans_iff_exists_GRpolyU
+#print axioms Strips11.Increment.HoleBoundPoly_of_holeBound
+#print axioms Strips11.Increment.HoleBoundPoly_of_GRpoly
+#print axioms Strips11.Increment.minLen_le_succ_of_HoleBoundPoly
+#print axioms Strips11.Increment.polyPlans_of_HoleBoundPoly
+#print axioms Strips11.Increment.polyPlans_iff_exists_HoleBoundPoly
+#print axioms Strips11.Increment.restrict_eq_goalSet
+#print axioms Strips11.Increment.sat_twin_iff
+#print axioms Strips11.Increment.minLen_restrict_eq_min_flip
+#print axioms Strips11.Increment.increment_eq_flip
+#print axioms Strips11.Increment.IsPoly.mul_id
+#print axioms Strips11.Increment.exists_reloc_of_solvable
+#print axioms Strips11.Increment.minReloc_spec
+#print axioms Strips11.Increment.minReloc_le
+#print axioms Strips11.Increment.minReloc_eq_zero_of_not_solvable
+#print axioms Strips11.Increment.minReloc_restrict_le
+#print axioms Strips11.Increment.minReloc_le_of_RelocMarg
+#print axioms Strips11.Increment.polyReloc_of_RelocMarg
+#print axioms Strips11.Increment.RelocMarg_of_polyReloc
+#print axioms Strips11.Increment.polyReloc_iff_exists_RelocMarg
+#print axioms Strips11.Increment.polyPlans_iff_exists_RelocMarg
+#print axioms Strips11.Increment.inNP_of_RelocMarg
+
+-- Negative.lean
+#print axioms Strips11.tokenCount_eq_sum
+#print axioms Strips11.tokenCount_update
+#print axioms Strips11.tokenCount_set_of_free
+#print axioms Strips11.tokenCount_set_of_some
+#print axioms Strips11.tokenCount_clear_of_some
+#print axioms Strips11.tokenCount_clear_of_free
+#print axioms Strips11.tokenCount_move
+#print axioms Strips11.tokenCount_split
+#print axioms Strips11.tokenCount_tgStep_le
+#print axioms Strips11.tokenCount_le_of_tgRun
+#print axioms Strips11.tokenCount_goalCfg
+#print axioms Strips11.tokenCount_eq_goal_card_of_isGoal
+#print axioms Strips11.tokenCount_le_goal_card
+#print axioms Strips11.vacate_cfg
+#print axioms Strips11.vacate_step
+#print axioms Strips11.occupied_set_nonincreasing
+#print axioms Strips11.occupied_set_nonincreasing_count_preserved
+#print axioms Strips11.run_append_singleton'
+#print axioms Strips11.valid_append_singleton'
+#print axioms Strips11.sat_set_of_ne
+#print axioms Strips11.valid_restrictTask_iff
+#print axioms Strips11.minLen_le_succ_of_usable_producer
+#print axioms Strips11.minLen_le_add_of_usable_producer
+#print axioms Strips11.Witness.mem_succs
+#print axioms Strips11.Witness.exists_append_singleton_of_length_eq
+#print axioms Strips11.Witness.reach_spec
+#print axioms Strips11.Witness.goalBool_spec
+#print axioms Strips11.Witness.solvesWithin_spec
+#print axioms Strips11.Witness.solvesWithin_mono
+#print axioms Strips11.Witness.minLen_le_iff_exists
+#print axioms Strips11.Witness.minLen_eq_of_solvesWithin
+#print axioms Strips11.Witness.minLen_eq_zero_of_solvesWithin
+#print axioms Strips11.minLen_grTask
+#print axioms Strips11.minLen_grTask_del0
+#print axioms Strips11.minLen_grTask_del1
+#print axioms Strips11.grTask_solvable
+#print axioms Strips11.not_GR_one
+#print axioms Strips11.minLen_eng6Task
+#print axioms Strips11.minLen_eng6Task_del0
+#print axioms Strips11.minLen_eng6Task_del2
+#print axioms Strips11.minLen_eng6Task_del5
+#print axioms Strips11.eng6Task_solvable
+#print axioms Strips11.not_GR_two
+#print axioms Strips11.lit_eq_of_var_eq_of_val_eq
+#print axioms Strips11.bool_eq_of_ne_of_ne
+#print axioms Strips11.exists_increment_le_one_of_total
+#print axioms Strips11.exists_increment_le_n_of_total
+#print axioms Strips11.SplitsTo.exists
+#print axioms Strips11.SplitsTo.tokenCount_eq_add
+#print axioms Strips11.exists_splits_eq_goal_card_sub
+#print axioms Strips11.exists_splits_le_goal_card
+#print axioms Strips11.Witness.splitCount_spec
+#print axioms Strips11.Witness.tokenCount_eq_add_splitCount
+#print axioms Strips11.Witness.splitCount_eq_goal_card_sub
+#print axioms Strips11.Witness.splitCount_le_goal_card
+#print axioms Strips11.grGoal_nonempty
+#print axioms Strips11.eng6Goal_nonempty
+#print axioms Strips11.not_GRne_one
+#print axioms Strips11.not_GRne_two
+
+-- NoFlip.lean
+#print axioms Strips11.Witness.extLit_var
+#print axioms Strips11.Witness.extLit_val
+#print axioms Strips11.Witness.extLit_inj
+#print axioms Strips11.Witness.extState_orig
+#print axioms Strips11.Witness.extState_ext
+#print axioms Strips11.Witness.extAction_pre_triv
+#print axioms Strips11.Witness.extAction_eff_triv
+#print axioms Strips11.Witness.extAction_pre_flip
+#print axioms Strips11.Witness.extAction_eff_flip
+#print axioms Strips11.Witness.extAction_pre_copy
+#print axioms Strips11.Witness.extAction_eff_copy
+#print axioms Strips11.Witness.extAction_not_self
+#print axioms Strips11.Witness.extState_set
+#print axioms Strips11.Witness.step_ext_of_sat
+#print axioms Strips11.Witness.step_ext_noop
+#print axioms Strips11.Witness.ext_sat_pre_triv
+#print axioms Strips11.Witness.ext_sat_pre_copy
+#print axioms Strips11.Witness.ext_sat_pre_of_sat
+#print axioms Strips11.Witness.extTask_noFlip
+#print axioms Strips11.Witness.valid_ext
+#print axioms Strips11.Witness.run_ext
+#print axioms Strips11.Witness.valid_mem_acts
+#print axioms Strips11.Witness.solves_ext
+#print axioms Strips11.Witness.exists_plan_of_ext_valid
+#print axioms Strips11.Witness.solvable_iff_ext
+#print axioms Strips11.Witness.minLen_ext
+#print axioms Strips11.Witness.relocCount_eq_length_of_noFlip
+#print axioms Strips11.Witness.minLen_le_of_noFlipReloc
+#print axioms Strips11.Witness.minLen_le_of_noFlip
+#print axioms Strips11.Witness.polyPlans_of_noFlip
+
+-- Normalize.lean
+#print axioms Strips11.Witness.xor_xor_self
+#print axioms Strips11.Witness.xor_right_inj
+#print axioms Strips11.Witness.xor_self
+#print axioms Strips11.Witness.compLit_compLit
+#print axioms Strips11.Witness.compLit_inj
+#print axioms Strips11.Witness.compState_compState
+#print axioms Strips11.Witness.compState_sat
+#print axioms Strips11.Witness.compState_sat_compAct_pre
+#print axioms Strips11.Witness.compState_step
+#print axioms Strips11.Witness.compState_run
+#print axioms Strips11.Witness.compAct_inj
+#print axioms Strips11.Witness.compTask_compTask
+#print axioms Strips11.Witness.compTask_valid
+#print axioms Strips11.Witness.compTask_solves
+#print axioms Strips11.Witness.compTask_goal_card
+#print axioms Strips11.Witness.compTask_solvable
+#print axioms Strips11.Witness.compTask_minLen
+#print axioms Strips11.Witness.compTask_self_init
+#print axioms Strips11.Witness.exists_allFalse_minLen_eq
+#print axioms Strips11.Witness.valid_congr_acts
+#print axioms Strips11.Witness.polyPlans_of_zeroTotalBound
+#print axioms Strips11.Witness.zeroTotalBound_of_polyPlans
+#print axioms Strips11.Witness.polyPlans_iff_zeroTotalBound
+#print axioms Strips11.Witness.card_fullGoal
+#print axioms Strips11.Witness.polyPlans_of_reachBound
+#print axioms Strips11.Witness.reachBound_of_polyPlans
+#print axioms Strips11.Witness.polyPlans_iff_reachBound
+
+-- Path6.lean
+#print axioms Strips11.Path6.encv_lt
+#print axioms Strips11.Path6.rho_init
+#print axioms Strips11.Path6.rho_goal
+#print axioms Strips11.Path6.rho_step
+#print axioms Strips11.Path6.length_lower_aux
+#print axioms Strips11.Path6.plan_solves
+#print axioms Strips11.Path6.plan_len
+#print axioms Strips11.Path6.T_solvable
+#print axioms Strips11.Path6.T_minLen_le
+#print axioms Strips11.Path6.T_minLen_ge
+#print axioms Strips11.Path6.T_minLen
+#print axioms Strips11.Path6.T_goal_card
+#print axioms Strips11.Path6.not_holeBound_one
+#print axioms Strips11.Path6.holeBound_const_ge_two
+#print axioms Strips11.Path6.rhoR_init
+#print axioms Strips11.Path6.rhoR_goal
+#print axioms Strips11.Path6.rhoR_step
+#print axioms Strips11.Path6.T_minReloc
+#print axioms Strips11.Path6.not_hasReloc_33
+#print axioms Strips11.Path6.not_hasReloc_30
+
+-- Peel.lean
+#print axioms Strips11.Reverse.Cfg.set_eq_self
+#print axioms Strips11.Reverse.Cfg.clear_eq_self
+#print axioms Strips11.Reverse.Cfg.clear_set_same
+#print axioms Strips11.Reverse.Cfg.clear_set_self
+#print axioms Strips11.Reverse.hop_back
+#print axioms Strips11.Reverse.hop_fwd
+#print axioms Strips11.Reverse.tgStep_iff_revStep
+#print axioms Strips11.Reverse.revRun_append
+#print axioms Strips11.Reverse.tgRun_snoc
+#print axioms Strips11.Reverse.revRun_reverse
+#print axioms Strips11.Reverse.tgRun_reverse
+#print axioms Strips11.Reverse.mem_tokens
+#print axioms Strips11.Reverse.tokens_set
+#print axioms Strips11.Reverse.tokens_clear
+#print axioms Strips11.Reverse.tokens_move_card
+#print axioms Strips11.Reverse.tokens_split_card
+#print axioms Strips11.Reverse.tokens_card_tgStep
+#print axioms Strips11.Reverse.tokens_card_tgStep_succ
+#print axioms Strips11.Reverse.tokens_card_run_mono
+#print axioms Strips11.Reverse.tokens_card_run_le
+#print axioms Strips11.Reverse.tokens_card_revRun_le
+#print axioms Strips11.Reverse.tokens_goalCfg
+#print axioms Strips11.Reverse.tokens_card_goalCfg
+#print axioms Strips11.Reverse.goal_consistent_of_lit
+#print axioms Strips11.Reverse.eq_of_isGoal
+#print axioms Strips11.Reverse.exists_plan_le_iff_exists_peel_le
+#print axioms Strips11.Reverse.exists_plan_le_iff_exists_peel_from_goal
+#print axioms Strips11.Reverse.exists_peel_of_minLen
+#print axioms Strips11.Reverse.polyPlans_of_peelBound
+#print axioms Strips11.Reverse.inNP_of_peelBound
+#print axioms Strips11.Reverse.revStep_total
+#print axioms Strips11.Reverse.tokens_reloc_card
+#print axioms Strips11.Reverse.Peel.toRevRun
+#print axioms Strips11.Reverse.Peel.length_eq
+#print axioms Strips11.Reverse.Peel.card_add_delCount
+#print axioms Strips11.Reverse.peel_length_eq
+#print axioms Strips11.Reverse.exists_plan_le_of_peel
+#print axioms Strips11.Reverse.lit_consistent_of_state
+#print axioms Strips11.Reverse.plan_length_le_goal_card_of_no_reloc
+#print axioms Strips11.Reverse.plan_bound_of_peelRelocBound
+#print axioms Strips11.Reverse.polyPlans_of_peelRelocBound
+#print axioms Strips11.Reverse.inNP_of_peelRelocBound
+#print axioms Strips11.Reverse.valid_append
+#print axioms Strips11.Reverse.run_append
+#print axioms Strips11.Reverse.Peel.append
+#print axioms Strips11.Reverse.agrees_reloc
+#print axioms Strips11.Reverse.agrees_delete
+#print axioms Strips11.Reverse.exists_peel_step
+#print axioms Strips11.Reverse.exists_peel_of_plan
+#print axioms Strips11.Reverse.polyPlans_of_peelRelocPoly
+#print axioms Strips11.Reverse.peelRelocPoly_of_polyPlans
+#print axioms Strips11.Reverse.polyPlans_iff_peelRelocPoly
+#print axioms Strips11.Reverse.peelRelocPoly_of_peelRelocBound
+#print axioms Strips11.Reverse.inNP_of_peelRelocPoly
+
+-- Phi.lean
+#print axioms Strips11.Witness.mem_wrong
+#print axioms Strips11.Witness.phi_eq_zero_iff
+#print axioms Strips11.Witness.phi_eq_zero_of_sat
+#print axioms Strips11.Witness.sat_of_phi_eq_zero
+#print axioms Strips11.Witness.phi_le_goal_card
+#print axioms Strips11.Witness.sat_step_of_ne
+#print axioms Strips11.Witness.card_filter_var_le_one
+#print axioms Strips11.Witness.phi_step_le_succ
+#print axioms Strips11.Witness.phi_le_step_succ
+#print axioms Strips11.Witness.decr_add_incr_add_same
+#print axioms Strips11.Witness.phi_step_balance
+#print axioms Strips11.Witness.phiCounts_sum
+#print axioms Strips11.Witness.phiCounts_balance
+#print axioms Strips11.Witness.phi_identity
+#print axioms Strips11.Witness.fixes_eq
+#print axioms Strips11.Witness.phi_le_length
+#print axioms Strips11.Witness.run_append
+#print axioms Strips11.Witness.valid_append
+#print axioms Strips11.Witness.reach_init
+#print axioms Strips11.Witness.reach_after
+#print axioms Strips11.Witness.exists_solve_of_repair
+#print axioms Strips11.Witness.minLen_le_of_repair
+#print axioms Strips11.Witness.repairBound_mono
+#print axioms Strips11.Witness.minLen_le_repair_card
+#print axioms Strips11.Witness.phi_le_minLen
+#print axioms Strips11.Witness.cons_of_solvable
+#print axioms Strips11.Witness.polyPlans_of_repairBound
+#print axioms Strips11.Witness.inNP_of_repairBound
+#print axioms Strips11.PhiExample.T2_cons
+#print axioms Strips11.PhiExample.T2_phi
+#print axioms Strips11.PhiExample.T2_solves
+#print axioms Strips11.PhiExample.T2_minLen
+#print axioms Strips11.PhiExample.T3_cons
+#print axioms Strips11.PhiExample.T3_phi
+#print axioms Strips11.PhiExample.T3_solves
+#print axioms Strips11.PhiExample.T3_not_init
+#print axioms Strips11.PhiExample.T3_no_one
+#print axioms Strips11.PhiExample.T3_length_ge_two
+#print axioms Strips11.PhiExample.T3_minLen
+
+-- Pn6.lean
+#print axioms Strips11.Pn6.encv_lt
+#print axioms Strips11.Pn6.rhoT_init
+#print axioms Strips11.Pn6.rhoT_goal
+#print axioms Strips11.Pn6.rhoT_step
+#print axioms Strips11.Pn6.TT_reloc_lower
+#print axioms Strips11.Pn6.planT_solves
+#print axioms Strips11.Pn6.planT_len
+#print axioms Strips11.Pn6.TT_reloc_exact
+#print axioms Strips11.Pn6.TT_ratio
+#print axioms Strips11.Pn6.TT_goal_card
+#print axioms Strips11.Pn6.rhoH_init
+#print axioms Strips11.Pn6.rhoH_goal
+#print axioms Strips11.Pn6.rhoH_step
+#print axioms Strips11.Pn6.TH_reloc_lower
+#print axioms Strips11.Pn6.planH_solves
+#print axioms Strips11.Pn6.planH_len
+#print axioms Strips11.Pn6.TH_goal_card
+#print axioms Strips11.Pn6.TH_ratio
+
+-- Pn7.lean
+#print axioms Strips11.Pn7.encv_lt
+#print axioms Strips11.Pn7.rho_init
+#print axioms Strips11.Pn7.rho_goal
+#print axioms Strips11.Pn7.rho_step
+#print axioms Strips11.Pn7.P7_reloc_lower
+#print axioms Strips11.Pn7.plan_solves
+#print axioms Strips11.Pn7.plan_len
+#print axioms Strips11.Pn7.P7_solvable
+#print axioms Strips11.Pn7.P7_minLen_le
+#print axioms Strips11.Pn7.P7_minLen_ge
+#print axioms Strips11.Pn7.P7_minLen
+#print axioms Strips11.Pn7.P7_goal_card
+#print axioms Strips11.Pn7.P7_sharper_than_add57
+
+-- Refute.lean
+#print axioms Strips11.Refute.rho_goal
+#print axioms Strips11.Refute.rho_step
+#print axioms Strips11.Refute.rho_init
+#print axioms Strips11.Refute.rho_le_run
+#print axioms Strips11.Refute.plan12_valid
+#print axioms Strips11.Refute.plan12_goal
+#print axioms Strips11.Refute.T_solvable
+#print axioms Strips11.Refute.minLen_le_twelve
+#print axioms Strips11.Refute.minLen_ge_twelve
+#print axioms Strips11.Refute.minLen_T
+#print axioms Strips11.Refute.minLen_restrict_zero
+#print axioms Strips11.Refute.minLen_restrict_one
+#print axioms Strips11.Refute.minLen_restrict_three
+#print axioms Strips11.Refute.goal_mem_cases
+#print axioms Strips11.Refute.goal_nonempty
+#print axioms Strips11.Refute.no_cheap_literal
+#print axioms Strips11.Refute.not_GR_one
+#print axioms Strips11.Refute.not_GR_zero
+#print axioms Strips11.Refute.not_GRne
+#print axioms Strips11.Refute.not_GRU
+#print axioms Strips11.Refute.not_linear_bound_two
+#print axioms Strips11.Refute.sum_deletions_lt
+#print axioms Strips11.Refute.deletion_increments
+
+-- RefuteGoal.lean
+#print axioms Strips11.RefuteGoal.encv_le
+#print axioms Strips11.RefuteGoal.encv_lt
+#print axioms Strips11.RefuteGoal.goal6_card
+#print axioms Strips11.RefuteGoal.rho_init
+#print axioms Strips11.RefuteGoal.rho_goal
+#print axioms Strips11.RefuteGoal.rho_step
+#print axioms Strips11.RefuteGoal.T6_reloc_lower
+#print axioms Strips11.RefuteGoal.T6_solvable
+#print axioms Strips11.RefuteGoal.not_reloc_le_n_mul_goalCard
+#print axioms Strips11.RefuteGoal.not_relocGoalBound
+#print axioms Strips11.RefuteGoal.not_len_le_n_mul_goalCard
+
+-- Reloc.lean
+#print axioms Strips11.valid_cons
+#print axioms Strips11.run_append
+#print axioms Strips11.valid_append
+#print axioms Strips11.valid_append_singleton
+#print axioms Strips11.run_append_singleton
+#print axioms Strips11.solves_of_append_singleton
+#print axioms Strips11.step_eq_self_of_sat
+#print axioms Strips11.valid_erase_noop
+#print axioms Strips11.run_erase_noop
+#print axioms Strips11.noOpFree_iff
+#print axioms Strips11.isRelocB_eq
+#print axioms Strips11.relocCount_append
+#print axioms Strips11.relocCount_le_length
+#print axioms Strips11.relocCount_cons_le
+#print axioms Strips11.relocCount_erase_two
+#print axioms Strips11.exists_min_noOpFree
+#print axioms Strips11.agreeOff_symm
+#print axioms Strips11.agreeOff_step
+#print axioms Strips11.agreeOff_self_step
+#print axioms Strips11.run_agreeOff
+#print axioms Strips11.run_apply_of_no_write
+#print axioms Strips11.valid_congr
+#print axioms Strips11.valid_of_state_eq
+#print axioms Strips11.run_append_assoc
+#print axioms Strips11.prefix_run
+#print axioms Strips11.Bool.eq_of_ne_of_ne
+#print axioms Strips11.no_irrelevant_block
+#print axioms Strips11.writesB_eq
+#print axioms Strips11.vRelB_eq
+#print axioms Strips11.relocReadB_eq
+#print axioms Strips11.filter_eq_append_cons
+#print axioms Strips11.no_pair_of_filter
+#print axioms Strips11.filter_writes_vRelB
+#print axioms Strips11.filter_notWrites_vRelB
+#print axioms Strips11.filter_writes_le
+#print axioms Strips11.writes_le_reloc_read
+#print axioms Strips11.exists_vRel_between
+
+-- RelocCore.lean
+#print axioms Strips11.RelocCore.hasReloc_mono
+#print axioms Strips11.RelocCore.hasReloc_restrict
+#print axioms Strips11.RelocCore.relocCount_singleton_le
+#print axioms Strips11.RelocCore.eq_of_mem_goal
+#print axioms Strips11.RelocCore.hasReloc_succ_of_usable
+#print axioms Strips11.RelocCore.hasReloc_le_of_relocGR
+#print axioms Strips11.RelocCore.polyReloc_of_relocGR
+#print axioms Strips11.RelocCore.inNP_of_relocGR
+#print axioms Strips11.RelocCore.relocGR_of_GRne
+#print axioms Strips11.RelocCore.inNP_of_GRne
+#print axioms Strips11.RelocCore.relocStep_of_totalGoal
+#print axioms Strips11.RelocCore.isPoly_sq_add_one
+#print axioms Strips11.RelocCore.polyReloc_of_relocQuadConj
+#print axioms Strips11.RelocCore.relocQuadConj_of_relocConj
+#print axioms Strips11.RelocCore.inNP_of_relocConj
+#print axioms Strips11.RelocCore.hasReloc_of_goalCard_le_pred
+#print axioms Strips11.RelocCore.relocQuadConj_of_oneHole
+#print axioms Strips11.RelocCore.polyReloc_of_oneHole
+#print axioms Strips11.RelocCore.inNP_of_oneHole
+#print axioms Strips11.RelocCore.relocPartialConj_iff_oneHole
+#print axioms Strips11.RelocCore.holeBound_two_of_oneHole
+#print axioms Strips11.RelocCore.relocOneHole_of_sharp
+#print axioms Strips11.RelocCore.inNP_of_oneHoleSharp
+#print axioms Strips11.RelocCore.agreeOff_flipAt
+#print axioms Strips11.RelocCore.agreeOff_step_all
+#print axioms Strips11.RelocCore.agreeOff_run_all
+#print axioms Strips11.RelocCore.valid_congr_all
+#print axioms Strips11.RelocCore.hasReloc_flipAt_init
+#print axioms Strips11.RelocCore.hasReloc_succ_of_flip
+#print axioms Strips11.RelocCore.hasReloc_succ_of_stable
+#print axioms Strips11.RelocCore.cons_of_solvable
+#print axioms Strips11.RelocCore.hasReloc_succ_of_untrapped
+#print axioms Strips11.RelocCore.relocGR_of_trapped_partial
+#print axioms Strips11.RelocCore.relocGR_one_of_no_allTrapped
+#print axioms Strips11.RelocCore.polyReloc_of_no_allTrapped
+#print axioms Strips11.RelocCore.inNP_of_no_allTrapped
+
+-- RelocCycle.lean
+#print axioms Strips11.RelocCycle.relEdge_litEdge
+#print axioms Strips11.RelocCycle.relEdge_var_ne
+#print axioms Strips11.RelocCycle.mem_reach
+#print axioms Strips11.RelocCycle.reach_self
+#print axioms Strips11.RelocCycle.relEdge_lt
+#print axioms Strips11.RelocCycle.rank_anti
+#print axioms Strips11.RelocCycle.hasRelCycle_of_rank
+#print axioms Strips11.RelocCycle.reach_subset_of_edge
+#print axioms Strips11.RelocCycle.not_reach_of_no_cycle
+#print axioms Strips11.RelocCycle.reach_ssubset
+#print axioms Strips11.RelocCycle.rankOf_lt
+#print axioms Strips11.RelocCycle.card_lit
+#print axioms Strips11.RelocCycle.rankOf_le
+#print axioms Strips11.RelocCycle.rankOf_lt_bound
+#print axioms Strips11.RelocCycle.exists_rank_of_no_relCycle
+#print axioms Strips11.RelocCycle.exists_rank_iff_no_relCycle
+#print axioms Strips11.RelocCycle.exists_plan_length_le_of_no_relCycle
+#print axioms Strips11.RelocCycle.relCycle_of_long
+#print axioms Strips11.RelocCycle.no_relCycle_of_isRank
+#print axioms Strips11.RelocCycle.no_relCycle_of_selfFlip
+
+-- RelocNP.lean
+#print axioms Strips11.Witness.isPoly_id
+#print axioms Strips11.Witness.IsPoly.add_id
+#print axioms Strips11.Witness.valid_imp_mem_acts
+#print axioms Strips11.Witness.polyPlans_of_polyReloc
+#print axioms Strips11.Witness.polyReloc_of_polyPlans
+#print axioms Strips11.Witness.polyPlans_iff_polyReloc
+#print axioms Strips11.Witness.inNP_of_polyReloc
+#print axioms Strips11.Witness.minLen_le_card_of_selfFlip
+
+-- RelocPot.lean
+#print axioms Strips11.RelocPot.reloc_lower_bound_aux
+#print axioms Strips11.RelocPot.reloc_lower_bound
+
+-- RelocSum.lean
+#print axioms Strips11.sum_countP_writesB
+#print axioms Strips11.sum_countP_relocReadB
+#print axioms Strips11.length_le_relocCount_add
+#print axioms Strips11.exists_solve_length_le
+
+-- Residual.lean
+#print axioms Strips11.Witness.solvable_of_exists_len
+#print axioms Strips11.Witness.exists_len_of_solvable
+#print axioms Strips11.Witness.minLen_spec
+#print axioms Strips11.Witness.minLen_le
+#print axioms Strips11.Witness.minLen_eq_zero_of_not_solvable
+#print axioms Strips11.Witness.valid_restrict
+#print axioms Strips11.Witness.restrict_solves
+#print axioms Strips11.Witness.minLen_restrict_le
+#print axioms Strips11.Witness.minLen_le_of_GR
+#print axioms Strips11.Witness.goal_card_le_of_consistent
+#print axioms Strips11.Witness.polyPlans_of_GR
+#print axioms Strips11.Witness.inNP_of_GR
+
+-- Rounds.lean
+#print axioms Strips11.Rounds.writesOf_le_length
+#print axioms Strips11.Rounds.length_eq_sum_writesOf
+#print axioms Strips11.Rounds.length_le_mul
+#print axioms Strips11.Rounds.relocCount_le_mul
+#print axioms Strips11.Rounds.isPoly_mul_id
+#print axioms Strips11.Rounds.polyPlans_of_polyWrites
+#print axioms Strips11.Rounds.polyWrites_of_polyPlans
+#print axioms Strips11.Rounds.polyPlans_iff_polyWrites
+#print axioms Strips11.Rounds.lengthBound_of_quadWrites
+#print axioms Strips11.Rounds.relocBound_of_quadWrites
+#print axioms Strips11.Rounds.polyPlans_of_quadWrites
+#print axioms Strips11.Rounds.inNP_of_quadWrites
+#print axioms Strips11.Rounds.length_le_acts_card_mul
+#print axioms Strips11.Rounds.polyReloc_of_quadWrites
+
+-- Sens.lean
+#print axioms Strips11.Witness.Sens.valid_goalSet
+#print axioms Strips11.Witness.Sens.solves_goalSet_of_subset
+#print axioms Strips11.Witness.Sens.minLen_goalSet_le
+#print axioms Strips11.Witness.Sens.solves_goalSet_of_sat
+#print axioms Strips11.Witness.Sens.solvable_goalSet
+#print axioms Strips11.Witness.Sens.mem_fullGoal
+#print axioms Strips11.Witness.Sens.mem_fullGoal_self
+#print axioms Strips11.Witness.Sens.sat_fullGoal
+#print axioms Strips11.Witness.Sens.flipState_self
+#print axioms Strips11.Witness.Sens.flipState_of_ne
+#print axioms Strips11.Witness.Sens.not_mem_fullGoal_flip
+#print axioms Strips11.Witness.Sens.erase_subset_flip
+#print axioms Strips11.Witness.Sens.state_eq_or_flip
+#print axioms Strips11.Witness.Sens.minLen_erase_goal_le
+#print axioms Strips11.Witness.Sens.minLen_erase_goal
+#print axioms Strips11.Witness.Sens.increment_eq
+#print axioms Strips11.Witness.Sens.exists_erase_minLen_le_succ_of_total
+#print axioms Strips11.Witness.Sens.exists_restrictTask_le_succ_of_total
+
+-- SingleGoal.lean
+#print axioms Strips11.Witness.reachSet_zero_eq_image
+#print axioms Strips11.Witness.reachSet_zero_card
+#print axioms Strips11.Witness.reachSet_card_lt_succ
+#print axioms Strips11.Witness.reachSet_card_ge
+#print axioms Strips11.Witness.reachSet_stable_of_eq
+#print axioms Strips11.Witness.reachSet_stabilises_card
+#print axioms Strips11.Witness.reachSet_le_card
+#print axioms Strips11.Witness.minLen_le_card_of_goal_card_le_one
+#print axioms Strips11.Witness.chainTask2_solves
+#print axioms Strips11.Witness.chainTask3_solves
+#print axioms Strips11.Witness.chainTask2_minLen
+#print axioms Strips11.Witness.chainTask3_minLen
+
+-- TG.lean
+#print axioms Strips11.Cfg.set_apply_same
+#print axioms Strips11.Cfg.set_apply_of_ne
+#print axioms Strips11.Cfg.clear_apply_same
+#print axioms Strips11.Cfg.clear_apply_of_ne
+#print axioms Strips11.Cfg.holds_set
+#print axioms Strips11.Cfg.not_holds_twin
+#print axioms Strips11.Cfg.agrees_set
+#print axioms Strips11.Cfg.agrees_clear_set
+#print axioms Strips11.Cfg.agrees_of_agrees_step
+#print axioms Strips11.regress_of_holds
+#print axioms Strips11.regress_of_not_holds
+#print axioms Strips11.regress_holds_pre
+#print axioms Strips11.regress_eff_free
+#print axioms Strips11.move_back_same
+#print axioms Strips11.move_back_free
+#print axioms Strips11.split_back
+#print axioms Strips11.agrees_regress
+#print axioms Strips11.tgStep_regress
+#print axioms Strips11.regressAll_nil
+#print axioms Strips11.regressAll_cons_of_holds
+#print axioms Strips11.regressAll_cons_of_not_holds
+#print axioms Strips11.regressAll_snd_length
+#print axioms Strips11.tgRun_regressAll
+#print axioms Strips11.goalCfg_spec
+#print axioms Strips11.goalCfg_agrees
+#print axioms Strips11.isGoal_goalCfg
+#print axioms Strips11.exists_tgRun_of_solves
+#print axioms Strips11.solves_of_tgRun
+#print axioms Strips11.solvable_iff_tgRun
+#print axioms Strips11.exists_plan_le_iff_exists_run_le
+
+-- TargetForm.lean
+#print axioms Strips11.Witness.isRelocB_compAct
+#print axioms Strips11.Witness.countP_map_compAct
+#print axioms Strips11.Witness.relocCount_map_compAct
+#print axioms Strips11.Witness.holeBound_of_zeroInit
+#print axioms Strips11.Witness.holeBound_iff_zeroInit
+#print axioms Strips11.Witness.holeBound_iff_canonical
+#print axioms Strips11.Witness.holeBound_one_normalForm
+#print axioms Strips11.Witness.relocGoalBound_of_zeroInit
+#print axioms Strips11.Witness.relocGoalBound_iff_zeroInit
+#print axioms Strips11.Witness.holeBound_one_of_totalGoalBound_sq
+#print axioms Strips11.Witness.totalGoalBound_sq_succ_of_holeBound_one
+#print axioms Strips11.Witness.constant_sandwich
+
+-- TotalGoal.lean
+#print axioms Strips11.Witness.padTask_goal
+#print axioms Strips11.Witness.card_padTask
+#print axioms Strips11.Witness.padTask_solves_iff
+#print axioms Strips11.Witness.solves_of_padTask
+#print axioms Strips11.Witness.exists_totalGoal_minLen_eq
+#print axioms Strips11.Witness.partialGoalBound_of_holeBound
+#print axioms Strips11.Witness.polyPlans_of_totalGoalBound
+#print axioms Strips11.Witness.goal_card_le_of_solvable
+#print axioms Strips11.Witness.isPoly_succ
+#print axioms Strips11.Witness.polyPlans_of_partialGoalBound
+#print axioms Strips11.Witness.totalGoalBound_of_polyPlans
+#print axioms Strips11.Witness.partialGoalBound_of_polyPlans
+#print axioms Strips11.Witness.polyPlans_iff_totalGoalBound
+#print axioms Strips11.Witness.polyPlans_iff_partialGoalBound
+#print axioms Strips11.Witness.inNP_of_totalGoalBound
+#print axioms Strips11.Witness.inNP_of_partialGoalBound
+#print axioms Strips11.Witness.isPoly_add_id
+#print axioms Strips11.Witness.polyPlans_of_totalGoalPeelRelocPoly
+#print axioms Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
+#print axioms Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
+
+/-! ### Part 2: exact statements of the headline theorems -/
+
+
+-- Acyclic.lean
+#check @Strips11.Witness.tgRun_length_le_pot
+#check @Strips11.Witness.exists_plan_length_le_of_rank
+#check @Strips11.Witness.exists_plan_length_le_two_n_sq
+
+-- Bellman.lean
+#check @Strips11.Bellman.solves_cons_iff
+#check @Strips11.Bellman.minLen_le_one_add
+#check @Strips11.Bellman.exists_minLen_eq_one_add
+#check @Strips11.Bellman.minLen_eq_one_add_min
+#check @Strips11.Bellman.minLen_le_succ_iff
+#check @Strips11.Bellman.minLenE_le_zero_iff
+#check @Strips11.Bellman.minLenE_le_succ_iff
+#check @Strips11.Bellman.bd_iff
+#check @Strips11.Bellman.minLen_eq_of_bd
+#check @Strips11.Bellman.valid_mono
+#check @Strips11.Bellman.demo_minLen
+
+-- Bounds.lean
+#check @Strips11.Bounds.isChain_splice
+#check @Strips11.Bounds.exists_nodup_chain
+#check @Strips11.Bounds.card_cfg_le
+#check @Strips11.Bounds.supp_goalCfg
+#check @Strips11.Bounds.tcount_chain_le_last
+#check @Strips11.Bounds.minLen_le_pow_goal_card
+#check @Strips11.Bounds.run_append
+#check @Strips11.Bounds.minLen_le_two_pow
+#check @Strips11.Bounds.minLen_le_two_n_add_one
+#check @Strips11.Bounds.exists_poly_of_goal_card_le
+#check @Strips11.Bounds.inNP_of_goal_card_le
+#check @Strips11.Bounds.plan_length_eq_sum_writes
+#check @Strips11.Bounds.exists_shorter_of_run_eq
+#check @Strips11.Bounds.shortest_plan_no_noop
+#check @Strips11.Bounds.minLen_le_of_repair
+#check @Strips11.Bounds.minLen_le_succ_of_usable_producer
+#check @Strips11.Bounds.minLen_le_of_GRrep
+#check @Strips11.Bounds.polyPlans_of_GRrep
+#check @Strips11.Bounds.inNP_of_GRrep
+
+-- Canonical.lean
+#check @Strips11.Witness.polyPlans_of_noFlipZeroTotalBound
+#check @Strips11.Witness.polyPlans_iff_noFlipZeroTotalBound
+#check @Strips11.Witness.relocCount_eq_length_canonical
+#check @Strips11.Witness.polyReloc_of_canonicalRelocBound
+
+-- Cert.lean
+#check @Strips11.Cert.reach_of_finset_len
+#check @Strips11.Cert.blockTask_reach
+#check @Strips11.Cert.blockTask_certificate_size
+#check @Strips11.Cert.blockTask_no_small_certificate
+#check @Strips11.Cert.card_blockActs_le
+#check @Strips11.Cert.producible_not_sufficient
+#check @Strips11.Cert.barrier_blockTask
+#check @Strips11.Cert.certificate_formats_separated
+#check @Strips11.Cert.plan_shorter_than_reachability
+
+-- ChainFamily.lean
+#check @Strips11.Witness.chainTask_solvable
+#check @Strips11.Witness.chainTask_minLen
+
+-- ClassWitness.lean
+#check @Strips11.Witness.chainTask2_isRank
+#check @Strips11.Witness.chainTask2_effectsDetermined
+#check @Strips11.Witness.flipTask_minLen
+
+-- Cost.lean
+#check @Strips11.Witness.polyPlans_iff_polyRuns
+#check @Strips11.Witness.verifyFrom_spec
+#check @Strips11.Witness.verify_spec
+#check @Strips11.Witness.verifyFrom_cost
+#check @Strips11.Witness.verify_cost
+#check @Strips11.Witness.inNP_of_polyPlans
+
+-- DetEffect.lean
+#check @Strips11.DetEffect.val_ne_of_block
+#check @Strips11.DetEffect.writes_card_le_one
+#check @Strips11.DetEffect.length_le_card
+#check @Strips11.DetEffect.minLen_le_card
+
+-- Dichotomy.lean
+#check @Strips11.Witness.dichotomy_product_bound
+
+-- Distance.lean
+#check @Strips11.Witness.legal_step
+#check @Strips11.Witness.dp_le_succ_of_legal
+#check @Strips11.Witness.exists_legal_of_dp_pos
+
+-- FlipRank.lean
+#check @Strips11.Witness.flips_le_of_plan
+#check @Strips11.Witness.tgRun_length_le_pot_flip
+#check @Strips11.Witness.exists_plan_length_le_of_copyRank
+#check @Strips11.Witness.exists_plan_length_le_four_n_sq
+#check @Strips11.Witness.flipPairTask_copyRank
+
+-- FormDict.lean
+#check @Strips11.Witness.polyReloc_of_relocGoalBound
+#check @Strips11.Witness.holeBound_one_of_relocGoalBound
+#check @Strips11.Witness.polyPlans_of_relocGoalBound
+#check @Strips11.Witness.inNP_of_relocGoalBound
+#check @Strips11.Witness.polyPlans_of_relocHoleSq
+#check @Strips11.Witness.inNP_of_relocHoleSq
+#check @Strips11.Witness.threeForms
+#check @Strips11.Witness.no_quadratic_bound_below
+#check @Strips11.Witness.le_of_holeBound
+#check @Strips11.Witness.not_holeBound_of_mul_lt
+#check @Strips11.Witness.constant_window
+#check @Strips11.Witness.T8_reloc_nG
+#check @Strips11.Witness.open_target
+
+-- GRneAlias.lean
+#check @Strips11.grne_forms
+
+-- Gauge.lean
+#check @Strips11.minLen_gauge
+#check @Strips11.exists_gauge_init_false
+#check @Strips11.minLen_le_of_init_false
+#check @Strips11.polyPlans_of_init_false
+#check @Strips11.minLen_acts_mono
+
+-- Grne2.lean
+#check @Strips11.Grne2.E7_reloc_lower
+#check @Strips11.Grne2.E7_minLen
+#check @Strips11.Grne2.E7_every_deletion_expensive
+#check @Strips11.Grne2.not_GRne_two
+#check @Strips11.Grne2.not_GRne_two'
+#check @Strips11.Grne2.E7_increment_profile
+
+-- Hamming.lean
+#check @Strips11.Increment.not_GR
+#check @Strips11.Increment.minLen_le_of_GRne
+#check @Strips11.Increment.polyPlans_of_GRne
+#check @Strips11.Increment.inNP_of_GRne
+#check @Strips11.Increment.minLen_restrict_fullTask_eq_zero
+#check @Strips11.Increment.dist_eq_increment
+#check @Strips11.Increment.minLen_fullTask_le_of_GRU
+#check @Strips11.Increment.not_GRU_of_dist_gt
+#check @Strips11.Increment.minLen_le_of_singleton_goal
+#check @Strips11.Increment.valid_of_noBreak
+#check @Strips11.Increment.goal_of_spawnCert
+#check @Strips11.Increment.solves_of_spawnCert
+#check @Strips11.Increment.exists_plan_le_card
+#check @Strips11.Increment.not_Dichotomy
+#check @Strips11.Increment.dichotomy_product_bound_on
+#check @Strips11.Increment.not_GRne_zero
+#check @Strips11.Increment.valid_of_preOk
+#check @Strips11.Increment.solves_of_supplyCert
+#check @Strips11.Increment.exists_plan_le_card_of_supplyCert
+#check @Strips11.Increment.preOk_of_noBreak
+
+-- Hole6.lean
+#check @Strips11.HoleSix.T6_reloc_lower
+#check @Strips11.HoleSix.T6_violates
+#check @Strips11.HoleSix.not_reloc_le_n_mul_goalCard
+#check @Strips11.HoleSix.T6_minLen
+#check @Strips11.HoleSix.no_len_le_n_mul_goalCard
+#check @Strips11.HoleSix.T6_not_rankable
+
+-- Hole8.lean
+#check @Strips11.Hole8.T8_reloc_lower
+#check @Strips11.Hole8.T8_minLen
+#check @Strips11.Hole8.T8_sharp
+
+-- HoleBound.lean
+#check @Strips11.Witness.minLen_le_succ_of_total_goal
+#check @Strips11.Witness.minLen_le_of_holeBound
+#check @Strips11.Witness.polyPlans_of_holeBound
+#check @Strips11.Witness.inNP_of_holeBound
+#check @Strips11.Witness.minLen_le_two_n_of_goal_card_le_one
+
+-- LastStep.lean
+#check @Strips11.LastStep.last_eff_mem_goal
+#check @Strips11.LastStep.last_pre_ne_eff
+#check @Strips11.LastStep.last_pre_trichotomy
+#check @Strips11.LastStep.minLen_le_succ_of_flip
+#check @Strips11.LastStep.increment_le_one_or_helper
+#check @Strips11.LastStep.exists_increment_le_one_of_no_helper
+#check @Strips11.LastStep.polyPlans_iff_totalGoal
+#check @Strips11.LastStep.exists_sibling_of_card
+#check @Strips11.LastStep.minLen_le_of_goalCard_pred_bound
+#check @Strips11.LastStep.holeBound_of_goalCard_pred
+#check @Strips11.LastStep.minLen_le_of_totalGoal_bound
+
+-- LitPotential.lean
+#check @Strips11.Witness.litPotential_le_length
+
+-- Marginal.lean
+#check @Strips11.Increment.minLen_le_of_GRpoly
+#check @Strips11.Increment.polyPlans_of_GRpoly
+#check @Strips11.Increment.GRpoly_of_polyPlans
+#check @Strips11.Increment.polyPlans_iff_exists_GRpoly
+#check @Strips11.Increment.not_polyPlans_iff
+#check @Strips11.Increment.polyPlans_of_GRpolyU
+#check @Strips11.Increment.polyPlans_iff_exists_GRpolyU
+#check @Strips11.Increment.minLen_le_succ_of_HoleBoundPoly
+#check @Strips11.Increment.polyPlans_of_HoleBoundPoly
+#check @Strips11.Increment.polyPlans_iff_exists_HoleBoundPoly
+#check @Strips11.Increment.minLen_restrict_eq_min_flip
+#check @Strips11.Increment.increment_eq_flip
+#check @Strips11.Increment.polyReloc_of_RelocMarg
+#check @Strips11.Increment.RelocMarg_of_polyReloc
+#check @Strips11.Increment.polyReloc_iff_exists_RelocMarg
+
+-- Negative.lean
+#check @Strips11.tokenCount_le_of_tgRun
+#check @Strips11.tokenCount_le_goal_card
+#check @Strips11.occupied_set_nonincreasing
+#check @Strips11.valid_append_singleton'
+#check @Strips11.minLen_le_succ_of_usable_producer
+#check @Strips11.Witness.reach_spec
+#check @Strips11.Witness.solvesWithin_spec
+#check @Strips11.not_GR_one
+#check @Strips11.not_GR_two
+#check @Strips11.exists_increment_le_one_of_total
+#check @Strips11.exists_splits_eq_goal_card_sub
+#check @Strips11.Witness.tokenCount_eq_add_splitCount
+#check @Strips11.Witness.splitCount_eq_goal_card_sub
+#check @Strips11.not_GRne_one
+#check @Strips11.not_GRne_two
+
+-- NoFlip.lean
+#check @Strips11.Witness.extAction_not_self
+#check @Strips11.Witness.extState_set
+#check @Strips11.Witness.step_ext_of_sat
+#check @Strips11.Witness.step_ext_noop
+#check @Strips11.Witness.ext_sat_pre_triv
+#check @Strips11.Witness.minLen_ext
+#check @Strips11.Witness.relocCount_eq_length_of_noFlip
+#check @Strips11.Witness.minLen_le_of_noFlipReloc
+#check @Strips11.Witness.polyPlans_of_noFlip
+
+-- Normalize.lean
+#check @Strips11.Witness.exists_allFalse_minLen_eq
+#check @Strips11.Witness.polyPlans_of_zeroTotalBound
+#check @Strips11.Witness.polyPlans_iff_zeroTotalBound
+#check @Strips11.Witness.polyPlans_of_reachBound
+#check @Strips11.Witness.reachBound_of_polyPlans
+#check @Strips11.Witness.polyPlans_iff_reachBound
+
+-- Path6.lean
+#check @Strips11.Path6.T_minLen
+#check @Strips11.Path6.not_holeBound_one
+#check @Strips11.Path6.holeBound_const_ge_two
+#check @Strips11.Path6.T_minReloc
+#check @Strips11.Path6.not_hasReloc_33
+
+-- Peel.lean
+#check @Strips11.Reverse.tgStep_iff_revStep
+#check @Strips11.Reverse.revRun_reverse
+#check @Strips11.Reverse.tgRun_reverse
+#check @Strips11.Reverse.exists_plan_le_iff_exists_peel_le
+#check @Strips11.Reverse.exists_plan_le_iff_exists_peel_from_goal
+#check @Strips11.Reverse.inNP_of_peelBound
+#check @Strips11.Reverse.revStep_total
+#check @Strips11.Reverse.Peel.card_add_delCount
+#check @Strips11.Reverse.peel_length_eq
+#check @Strips11.Reverse.plan_bound_of_peelRelocBound
+#check @Strips11.Reverse.polyPlans_of_peelRelocBound
+#check @Strips11.Reverse.inNP_of_peelRelocBound
+#check @Strips11.Reverse.exists_peel_of_plan
+#check @Strips11.Reverse.polyPlans_iff_peelRelocPoly
+#check @Strips11.Reverse.inNP_of_peelRelocPoly
+
+-- Phi.lean
+#check @Strips11.Witness.phi_identity
+#check @Strips11.Witness.exists_solve_of_repair
+#check @Strips11.Witness.minLen_le_of_repair
+#check @Strips11.Witness.minLen_le_repair_card
+#check @Strips11.Witness.phi_le_minLen
+#check @Strips11.Witness.polyPlans_of_repairBound
+#check @Strips11.Witness.inNP_of_repairBound
+#check @Strips11.PhiExample.T3_minLen
+
+-- Pn6.lean
+#check @Strips11.Pn6.TT_reloc_lower
+#check @Strips11.Pn6.TT_reloc_exact
+#check @Strips11.Pn6.TT_ratio
+#check @Strips11.Pn6.rhoH_init
+#check @Strips11.Pn6.TH_reloc_lower
+#check @Strips11.Pn6.TH_ratio
+
+-- Pn7.lean
+#check @Strips11.Pn7.P7_minLen
+
+-- Refute.lean
+#check @Strips11.Refute.minLen_T
+#check @Strips11.Refute.no_cheap_literal
+#check @Strips11.Refute.not_GR_one
+#check @Strips11.Refute.not_GRne
+#check @Strips11.Refute.not_GRU
+
+-- RefuteGoal.lean
+#check @Strips11.RefuteGoal.T6_reloc_lower
+#check @Strips11.RefuteGoal.not_reloc_le_n_mul_goalCard
+
+-- Reloc.lean
+#check @Strips11.no_irrelevant_block
+#check @Strips11.filter_writes_le
+#check @Strips11.exists_vRel_between
+
+-- RelocCore.lean
+#check @Strips11.RelocCore.hasReloc_succ_of_usable
+#check @Strips11.RelocCore.hasReloc_le_of_relocGR
+#check @Strips11.RelocCore.polyReloc_of_relocGR
+#check @Strips11.RelocCore.inNP_of_relocGR
+#check @Strips11.RelocCore.relocGR_of_GRne
+#check @Strips11.RelocCore.inNP_of_GRne
+#check @Strips11.RelocCore.relocStep_of_totalGoal
+#check @Strips11.RelocCore.inNP_of_relocConj
+#check @Strips11.RelocCore.hasReloc_of_goalCard_le_pred
+#check @Strips11.RelocCore.relocQuadConj_of_oneHole
+#check @Strips11.RelocCore.polyReloc_of_oneHole
+#check @Strips11.RelocCore.relocPartialConj_iff_oneHole
+#check @Strips11.RelocCore.holeBound_two_of_oneHole
+#check @Strips11.RelocCore.hasReloc_flipAt_init
+#check @Strips11.RelocCore.hasReloc_succ_of_untrapped
+#check @Strips11.RelocCore.relocGR_of_trapped_partial
+#check @Strips11.RelocCore.relocGR_one_of_no_allTrapped
+
+-- RelocCycle.lean
+#check @Strips11.RelocCycle.hasRelCycle_of_rank
+#check @Strips11.RelocCycle.rankOf_lt
+#check @Strips11.RelocCycle.exists_rank_of_no_relCycle
+#check @Strips11.RelocCycle.exists_rank_iff_no_relCycle
+#check @Strips11.RelocCycle.exists_plan_length_le_of_no_relCycle
+#check @Strips11.RelocCycle.relCycle_of_long
+
+-- RelocNP.lean
+#check @Strips11.Witness.polyPlans_iff_polyReloc
+#check @Strips11.Witness.minLen_le_card_of_selfFlip
+
+-- RelocPot.lean
+#check @Strips11.RelocPot.reloc_lower_bound_aux
+
+-- RelocSum.lean
+#check @Strips11.sum_countP_writesB
+#check @Strips11.sum_countP_relocReadB
+#check @Strips11.length_le_relocCount_add
+
+-- Residual.lean
+#check @Strips11.Witness.minLen_le_of_GR
+#check @Strips11.Witness.polyPlans_of_GR
+#check @Strips11.Witness.inNP_of_GR
+
+-- Rounds.lean
+#check @Strips11.Rounds.length_le_mul
+#check @Strips11.Rounds.polyPlans_iff_polyWrites
+#check @Strips11.Rounds.polyPlans_of_quadWrites
+#check @Strips11.Rounds.length_le_acts_card_mul
+
+-- Sens.lean
+#check @Strips11.Witness.Sens.minLen_goalSet_le
+#check @Strips11.Witness.Sens.minLen_erase_goal_le
+#check @Strips11.Witness.Sens.minLen_erase_goal
+#check @Strips11.Witness.Sens.increment_eq
+#check @Strips11.Witness.Sens.exists_erase_minLen_le_succ_of_total
+#check @Strips11.Witness.Sens.exists_restrictTask_le_succ_of_total
+
+-- SingleGoal.lean
+#check @Strips11.Witness.reachSet_zero_card
+#check @Strips11.Witness.reachSet_stabilises_card
+#check @Strips11.Witness.reachSet_le_card
+#check @Strips11.Witness.minLen_le_card_of_goal_card_le_one
+#check @Strips11.Witness.chainTask2_minLen
+#check @Strips11.Witness.chainTask3_minLen
+
+-- TG.lean
+#check @Strips11.tgRun_regressAll
+#check @Strips11.exists_tgRun_of_solves
+#check @Strips11.solves_of_tgRun
+#check @Strips11.solvable_iff_tgRun
+#check @Strips11.exists_plan_le_iff_exists_run_le
+
+-- TargetForm.lean
+#check @Strips11.Witness.holeBound_iff_canonical
+#check @Strips11.Witness.holeBound_one_normalForm
+#check @Strips11.Witness.relocGoalBound_of_zeroInit
+#check @Strips11.Witness.holeBound_one_of_totalGoalBound_sq
+#check @Strips11.Witness.totalGoalBound_sq_succ_of_holeBound_one
+#check @Strips11.Witness.constant_sandwich
+
+-- TotalGoal.lean
+#check @Strips11.Witness.exists_totalGoal_minLen_eq
+#check @Strips11.Witness.polyPlans_of_totalGoalBound
+#check @Strips11.Witness.polyPlans_of_partialGoalBound
+#check @Strips11.Witness.totalGoalBound_of_polyPlans
+#check @Strips11.Witness.partialGoalBound_of_polyPlans
+#check @Strips11.Witness.polyPlans_iff_totalGoalBound
+#check @Strips11.Witness.polyPlans_iff_partialGoalBound
+#check @Strips11.Witness.inNP_of_totalGoalBound
+#check @Strips11.Witness.isPoly_add_id
+#check @Strips11.Witness.polyPlans_of_totalGoalPeelRelocPoly
+#check @Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
+#check @Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
+
+/-! ### Part 3: the vocabulary of the question -/
+
+#check @Strips11.Witness.PolyPlans
+#check @Strips11.Witness.polyPlans_iff_polyRuns
+#check @Strips11.Witness.PolyReloc
+#check @Strips11.Witness.polyPlans_iff_polyReloc
+#check @Strips11.Witness.ReachBound
+#check @Strips11.Witness.polyPlans_iff_reachBound
+#check @Strips11.Witness.polyPlans_iff_zeroTotalBound
+#check @Strips11.LastStep.polyPlans_iff_totalGoal
+#check @Strips11.Witness.polyPlans_iff_totalGoalBound
+#check @Strips11.Witness.polyPlans_iff_partialGoalBound
+#check @Strips11.Reverse.polyPlans_iff_peelRelocPoly
+#check @Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
+#check @Strips11.Witness.InNP
+#check @Strips11.Witness.inNP_of_polyPlans
+#check @Strips11.Increment.GRne
+#check @Strips11.Increment.inNP_of_GRne
+#check @Strips11.Witness.HoleBound
+#check @Strips11.Witness.inNP_of_holeBound
+#check @Strips11.Witness.RepairBound
+#check @Strips11.Witness.inNP_of_repairBound
+#check @Strips11.Witness.inNP_of_polyReloc
+#check @Strips11.Bounds.inNP_of_goal_card_le
+
+/-! ### Part 4: direct dependencies (`#deps`) -/
+
+open Lean Elab Command
+
+/-- `#deps` prints one line per theorem of `Strips11`:
+`DEP <name> <tab> <direct development dependency>,...`, where the dependencies are the
+constants of `Strips11` that the theorem's statement or its proof term mentions.  This
+is the corollary graph that `STATUS.md` renders. -/
+elab "#deps" : command => do
+  let env ← getEnv
+  let mine : Name → Bool := fun n => n.toString.startsWith "Strips11."
+  let acc := env.constants.fold (fun (acc : Array (Name × Array Name)) n ci =>
+      if !mine n then acc
+      else
+        match ci with
+        | .thmInfo _ =>
+          let ds := ci.getUsedConstantsAsSet.toArray.filter mine
+          acc.push (n, ds.qsort Name.lt)
+        | _ => acc) #[]
+  let acc := acc.qsort (fun x y => Name.lt x.1 y.1)
+  for (n, ds) in acc do
+    logInfo m!"DEP\t{n}\t{String.intercalate "," (ds.toList.map toString)}"
+
+#deps
+

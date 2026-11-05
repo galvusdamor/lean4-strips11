@@ -38,11 +38,19 @@ structure TrapData where
 /-- **The trap dichotomy** (the open statement, with explicit constants).  For every task on `n`
 variables whose trap data is `d`, either the circulation is at most `n` long and the number of
 source-consuming goal variables is absolutely bounded, or the circulation is absolutely bounded and
-that number is at most `n`. -/
+that number is at most `n`.
+
+**Audit (A3): this statement is unsatisfiable.**  It quantifies over *arbitrary* `TrapData`, not over
+the data a task realises, and `⟨n+1, n+1⟩` satisfies neither disjunct, so `Dichotomy c₁ c₂` is false
+for every `c₁, c₂` (`Increment.not_Dichotomy`, `Strips11/Hamming.lean`).  The repaired statement is
+`Increment.DichotomyOn Realises c₁ c₂`, restricted to the trap data a task realises, with the same
+arithmetic consequence `Increment.dichotomy_product_bound_on`; the repaired form is satisfiable
+(`Increment.dichotomyOn_nonvacuous`).  Cite those, never `Dichotomy`. -/
 def Dichotomy (c₁ c₂ : ℕ) : Prop :=
   ∀ (n : ℕ) (d : TrapData), (d.kappa ≤ n ∧ d.sigma ≤ c₁) ∨ (d.kappa ≤ c₂ ∧ d.sigma ≤ n)
 
-/-- **The arithmetic consequence**: the dichotomy makes the product linear. -/
+/-- **The arithmetic consequence**: the dichotomy makes the product linear.  (Hypothesis `Dichotomy`
+is unsatisfiable -- see `Dichotomy`; the live form is `Increment.dichotomy_product_bound_on`.) -/
 theorem dichotomy_product_bound {c₁ c₂ : ℕ} (h : Dichotomy c₁ c₂) (n : ℕ) (d : TrapData) :
     d.kappa * d.sigma ≤ max c₁ c₂ * n := by
   rcases h n d with ⟨hk, hs⟩ | ⟨hk, hs⟩

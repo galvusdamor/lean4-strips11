@@ -6,7 +6,7 @@ Complementing a set of variables is an automorphism of a STRIPS-1-1 task: replac
 the initial state into the all-false state and preserves validity, solvability and every plan
 length (`compTask_minLen`).
 
-Consequence (`polyPlans_iff_canonicalForm`): the small-solution hypothesis is exactly the statement
+Consequence (`polyPlans_iff_reachBound`): the small-solution hypothesis is exactly the statement
 that in a unary STRIPS action set every state reachable from `0^n` is reachable within a polynomial
 number of steps:
 

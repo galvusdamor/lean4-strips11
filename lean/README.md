@@ -61,17 +61,29 @@ Unconditional polynomial classes that are proved here:
 * acyclic (ranked) literal digraphs: plans <= 2n^2  (`exists_plan_length_le_two_n_sq`);
 * in particular any task whose actions strictly decrease a rank bounded by 2n.
 
-Proved on paper (not yet formalised): fixed goal size `|G| = c` gives plans `O(n^c)`
-(counting configurations with at most `c` tokens), in particular `|G| = 1` gives `2n+1`.
+Also machine-checked: fixed goal size `|G| = c` gives plans of length at most
+`(2n+1)^c` (`Bounds.minLen_le_pow_goal_card`, counting configurations with at most `c`
+tokens), in particular `|G| ≤ 1` gives `2n` (`Witness.minLen_le_two_n_of_goal_card_le_one`);
+the supply class gives `L ≤ |G| ≤ n` (`Increment.exists_plan_le_card`), and the copy-rank
+class -- no cycle through a copy action -- gives `L ≤ n·B + B·n`
+(`Witness.exists_plan_length_le_of_copyRank`).
 
 Not decided: whether `PolyPlans` holds, and whether plan existence is NP-complete or
 PSPACE-hard.  `Strips11/Main.lean` records the trichotomy and the contrapositive.
 
 **The residual.** Four swarm sessions reduced the question to: deleting one goal literal shortens
-a shortest plan by at most `C·n` (`Witness.GR C`). Measured constants: the maximum deletion
-increment is `10n−O(1)` on the engine family and `4n−3` on the twisted cycle, so `GR 11` holds on
-all computed data and `GR 1,2,4,6` are false with explicit witnesses. `inNP_of_GR` makes the
-implication machine-checked: **if `GR C` holds for any `C`, then STRIPS-1-1 is NP-complete.**
+a shortest plan by at most `C·n`.  The first formalisation of that hypothesis, `Witness.GR C`
+(`Strips11/Residual.lean`), is **unsatisfiable**: a solvable task with empty goal has no goal
+literal to delete, so `GR C` is false for every `C` (`Increment.not_GR`).  The live statement is
+the non-empty-goal form `Increment.GRne C` (`Strips11/Hamming.lean`), and
+`Strips11.Increment.inNP_of_GRne` makes the implication machine-checked: **if `GRne C` holds for
+any `C`, then plan existence for STRIPS-1-1 is in NP, hence NP-complete by Bylander's NP-hardness.**
+The theorems of `Strips11/Residual.lean` are kept as the skeleton of the deletion chain and are
+marked vacuous in their docstrings; the same repair applies to `Witness.Dichotomy`
+(`Increment.not_Dichotomy`, live form `Increment.DichotomyOn`).  Measured constants on the
+computed families: the maximum deletion increment is `10n−O(1)` on the engine family and `4n−3` on
+the twisted cycle, and `Refute.not_GR_one`/`Refute.not_GRne` refute the constants `1` with explicit
+`n = 5` witnesses.  `lean/STATUS.md` is the full inventory.
 
 ## Checking
 
@@ -79,5 +91,18 @@ implication machine-checked: **if `GR C` holds for any `C`, then STRIPS-1-1 is N
 cd lean && ./check.sh
 ```
 
-This expects the prebuilt Mathlib on `LEAN_PATH` (as in the Open Math OS VM) and elaborates
-the four files in order, producing `.olean` files next to them.
+This expects the prebuilt Mathlib on `LEAN_PATH` (as in the Open Math OS VM).  It
+
+1. computes the build order from the `import` lines (`tools/order.py`), so a new module is
+   picked up automatically and an unqualified or circular import is a hard error;
+2. elaborates **every** file of `Strips11/`, then `Strips11/Union.lean`, which imports all of
+   them -- a module that builds alone but clashes with a sibling (a duplicate declaration)
+   fails here;
+3. runs `Audit.lean`, which prints `#print axioms` for **every** theorem of the development and
+   `#check @` for every headline theorem, and fails the run if any theorem depends on an axiom
+   outside `{propext, Classical.choice, Quot.sound}` -- in particular on `sorryAx`.
+
+`SKIP_BUILD=1 ./check.sh` skips step 2 and only re-runs the audit (the `.olean` files must be
+current).  One build at a time is enforced with `flock` on `.check/build.lock`, because the
+development is shared.  `STATUS.md` is the reviewer's entry point: every theorem, its file, its
+statement and its axioms.

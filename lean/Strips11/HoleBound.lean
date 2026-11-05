@@ -11,8 +11,9 @@ variable free.  This file machine-checks that reduction:
 * `goal_var_surj`: a consistent total goal names every variable;
 * `minLen_le_succ_of_total_goal`: at a total goal some goal literal is deleted at
   increment at most one;
-* `holeBound_of_GR`: the hole regime is *implied* by `GR C` (so it is the weaker
-  hypothesis);
+* `holeBound_of_HoleGRne`: the hole regime is *implied* by the non-empty-goal deletion
+  residual (so it is the weaker hypothesis; `HoleGRne` is the same proposition as
+  `Increment.GRne` of `Strips11/Hamming.lean`, under a local name);
 * `polyPlans_of_holeBound`, `inNP_of_holeBound`: an unconditional quadratic bound in the
   hole regime alone already gives the small-solution hypothesis and NP membership.
 

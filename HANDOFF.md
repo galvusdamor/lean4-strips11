@@ -1,4 +1,18 @@
-# Handoff: the complexity of STRIPS-1-1, via a token game (state 2026-10-26)
+# Handoff: the complexity of STRIPS-1-1, via a token game (state 2026-11-05)
+
+> **LATEST — read this first.**  The question (is STRIPS-1-1 in NP?) is still **open**, but two of
+> the headline conjectures recorded below are now **machine-checked false**; see §48 addenda 62–63
+> at the end of this file.  (i) `HoleBound 1` is false and any integral hole-regime constant is at
+> least 2: `lean/Strips11/Path6.lean` proves a 6-variable one-hole task with shortest plan
+> **39 > 36 = n²** (`Path6.not_holeBound_one`, `Path6.holeBound_const_ge_two`).  (ii) The same
+> instance has **39 relocations**, so `reloc ≤ (|G|+1)n − 3` (= 33) and `reloc ≤ n|G|` (= 30) are
+> both false (`Path6.not_hasReloc_33`, `Path6.not_hasReloc_30`).  The extremal instances are
+> **long-path** instances (near-Hamiltonian paths through the cube), not the cycle/scaling families
+> of §16 — those give 16 (engine) and 30 (`P_6`) at n = 6 against 39.  The published optima are
+> 29 (n=5, proved), 39 (n=6, verified), ≥50 (n=7) [Edelkamp–Fink–Gregor–Jonsson–Nebel,
+> arXiv:2602.08708].  The reductions below are unaffected: what changes is the *constants* and
+> which instances the proofs must be aimed at.  The build is `cd lean && ./check.sh`
+> (import-graph order, union check, axiom audit); `lean/STATUS.md` is the reviewer's inventory.
 
 This file is self-contained.  It records an idea and its current state so that another agent
 can continue the work.  The scripts in this folder reproduce every computational claim.  Checks
@@ -9101,3 +9115,67 @@ inequality that has resisted roughly 120 judged reports.
   0, 1; trapped 10..42) and the worst one-hole goals of `P_n` (`n = 5..8`) have **all** literals
   trapped — the all-trapped region is inhabited by both extremal families, so
   `relocGR_one_of_no_allTrapped` is not a proof route.
+
+### §48 addendum 62: **`HoleBound 1` is FALSE, and so is `reloc ≤ (|G|+1)n−3`** — the extremal families of §16 are not extremal (machine-checked, `Path6.lean`)
+
+* **The refutation.** `Strips11/Path6.lean` (42nd module, built and audited by the new
+  `check.sh`) gives a solvable **6-variable** task `Path6.T` with `|G| = 5` (one hole,
+  24 actions, start `0⁶`) and proves, with no `sorry` and only the three standard axioms:
+  * `Path6.T_minLen : minLen T = 39` — a `rho` table of the exact distances of all 64 states to the
+    nearest goal state (all 64 can reach one), `rho_init`/`rho_goal`/`rho_step`
+    by `decide`, plus the potential induction `length_lower_aux` for the **length** (the instance has
+    self-flips, so `RelocPot`'s relocation induction does not apply directly) and an explicit 39-step plan;
+  * `Path6.T_goal_card : T.goal.card = 5`;
+  * `Path6.not_holeBound_one : ¬ HoleBound 1` — because `39 > 36 = 1·6²`;
+  * `Path6.holeBound_const_ge_two : HoleBound C → 2 ≤ C` — **the integer constant is at least 2**;
+  * `Path6.T_minReloc : ∀ π, T.Solves π → 39 ≤ relocCount π` (second table `rhoR` = min relocations
+    to a goal state) and hence `Path6.not_hasReloc_33 : ¬ HasReloc T 33`,
+    `Path6.not_hasReloc_30 : ¬ HasReloc T 30`.
+* **What it kills.** (i) The constant window `[0.797, 1]` of addendum 58: `0.797` (from T8) is a valid
+  lower bound but not the best one; `1` is not an upper bound, it is *false* — the one-hole constant is
+  `≥ 39/36 = 1.083`, so `≥ 2` for integral `C`. (ii) **`reloc ≤ (|G|+1)n − 3`** (addendum 58's repaired
+  conjecture, `= 33` here) is false, and so is `reloc ≤ n|G|` (`= 30` here). The surviving target must be
+  `reloc ≤ C n²` with `C ≥ 2`, and `HoleBound 2` is the smallest integral hole-regime statement not
+  already refuted. (iii) "Total/one-hole tasks are cheap at small `n`" is false: at `n = 6` the engine
+  family gives 16, `P_6` gives 30, and this instance gives **39**.
+* **Where the instance comes from, and why it matters.** It is *not* one of the tree's families. A
+  simulated-annealing search over **action sets** (`pathsearch.c`, score `Σ_s d(s) + 300·ecc(0)`)
+  found `ecc(0⁶) = 39` in 30 seconds; `path6.py` re-verifies the instance exactly (and gives
+  `|G| = 4 → 36`, `|G| = 5 → 39`, min relocations `39`).
+  The extremal instances are **long-path** instances: the distance layers of the cube are almost all
+  singletons (a near-Hamiltonian path through the cube), the opposite of the cycle/scaling families
+  (`P_n`, engine) the notes analysed. It matches the values of Edelkamp–Fink–Gregor–Jonsson–Nebel,
+  *Intermediate Results on the Complexity of STRIPS¹₁* (arXiv:2602.08708, Feb 2026), which reports
+  **29** actions proved optimal at `n = 5`, **39** verified optimal at `n = 6`, and `≥ 50` at `n = 7`
+  (no matching upper bound). The tree's §16 families give only 19 (`P_5`), 16/30 at `n = 6`, 35 at
+  `n = 7` — so **every "extremal family" claim of §16 is about a non-extremal family**, and any proof
+  aimed at the engine/`P_n` mechanism is aimed at the wrong object. Fitting the three published optima
+  `29, 39, ≥50` gives `n²/2 + 4.5n − 6` (speculative, three points), i.e. asymptotic constant `≈ 1/2`
+  with a linear excess — still quadratic, still consistent with `PolyPlans`.
+* **Independent checks.** The 39 was re-derived by a second, tuple-based BFS (`check2.py`) and the
+  deletion profile was recomputed for `n = 5`; the `n = 5` search independently reaches 25 (`24` at
+  `|G| = 4`), already above the tree's 19. `T_minLen` and `T_minReloc` are kernel-checked, so the
+  numbers no longer rest on any search code.
+* **Errata on the session-2 checkpoint** (it was written from memory): there is no `HoleSharp.lean`
+  and no `holeBound_iff_single_hole`; the content is `LastStep.holeBound_of_goalCard_pred` (a bound at
+  `|G| = n−1` gives `HoleBound C`) and `RelocCore.relocPartialConj_iff_oneHole`. The tree has **42**
+  modules, not 30. `Pn8.lean` no longer exists; `Pn7.lean` is machine-checked (`P7_minLen = 35`), which
+  settles addendum 57's odd-`n` "correction" in favour of §16's law (`n²/2 + 2.5n − 7` at odd `n`).
+
+### §48 addendum 63: the (KE) route is dead; `GRne 2` is false; the marginal form needs no constant (m9, m7, m4)
+
+* **`not_KE : ∀ C, ¬ KE C`** (`smw3cyeli/m9/KE.lean`, verified: builds, standard axioms). `KE C` said
+  that in every solvable task with `|G| ≥ 2` some goal literal `l` can be added to the goal
+  configuration `G − l` by a token-game run of length `≤ C·n`. Counterexample: engine `n = 6`,
+  `G = {x0, x1}`, solvable in 3 steps, yet the goal configuration is unreachable from both `G − l`
+  (closed sets `RA` of 7 and `RB` of 3 configurations, checked against all 14 actions). The
+  configuration-level goal-deletion family is dead **as a class**, not just in its `min` form (no
+  ordering of deletions works, `ke_chain.py`). `minLen_eq_reachSet` sharpens `|G| = 1` to an equality:
+  the optimum is the literal-digraph distance, computable by closure iteration, `≤ 2n − 1`.
+* **`not_GRne_two`** (`Grne2.lean`): at `n = 7` the engine instance with `|G| = 4` has `minLen = 30`
+  while every single deletion costs at least 18 `> 2·7`, so `GRne 2` is false and the deletion chain
+  needs `C ≥ 3`. (Independently recomputed: increments 24, 26, 18, 23.)
+* **`polyPlans_iff_exists_GRpoly`** (`Marginal.lean`): `PolyPlans ↔ ∃ f, IsPoly f ∧ GRpoly f`, where
+  `GRpoly f` bounds only the **cheapest single deletion** by `f n`. The constant and the linearity of
+  `GRne C` are used nowhere, so proving *any* polynomial increment settles the question; the universal
+  form `GRpolyU` is equivalent as well. `not_polyPlans_iff` records the exact failure mode.

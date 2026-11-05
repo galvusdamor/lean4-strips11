@@ -1,0 +1,59 @@
+/-
+The union check: every module of the development imported into one file.
+
+A file that elaborates on its own can still clash with a sibling (two modules
+declaring the same name), so "each file builds" is not the same as "the tree
+builds".  This module is the whole tree; `Audit.lean` imports it, and `check.sh`
+builds it, so a duplicate declaration between two modules fails the build.
+
+**Generated** by `tools/gen_audit.py`; do not edit by hand.  It carries no
+mathematics of its own.
+-/
+import Strips11.Acyclic
+import Strips11.Basic
+import Strips11.Bellman
+import Strips11.Bounds
+import Strips11.Canonical
+import Strips11.Cert
+import Strips11.ChainFamily
+import Strips11.ClassWitness
+import Strips11.Cost
+import Strips11.DetEffect
+import Strips11.Dichotomy
+import Strips11.Distance
+import Strips11.FlipRank
+import Strips11.FormDict
+import Strips11.GRneAlias
+import Strips11.Gauge
+import Strips11.Grne2
+import Strips11.Hamming
+import Strips11.Hole6
+import Strips11.Hole8
+import Strips11.HoleBound
+import Strips11.LastStep
+import Strips11.LitPotential
+import Strips11.Main
+import Strips11.Marginal
+import Strips11.Negative
+import Strips11.NoFlip
+import Strips11.Normalize
+import Strips11.Path6
+import Strips11.Peel
+import Strips11.Phi
+import Strips11.Pn6
+import Strips11.Pn7
+import Strips11.Refute
+import Strips11.RefuteGoal
+import Strips11.Reloc
+import Strips11.RelocCore
+import Strips11.RelocCycle
+import Strips11.RelocNP
+import Strips11.RelocPot
+import Strips11.RelocSum
+import Strips11.Residual
+import Strips11.Rounds
+import Strips11.Sens
+import Strips11.SingleGoal
+import Strips11.TG
+import Strips11.TargetForm
+import Strips11.TotalGoal

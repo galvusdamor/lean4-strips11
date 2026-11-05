@@ -8,3 +8,5 @@ __pycache__/
 a.out
 .claude/
 .scratch/
+lean/.check/
+lean/*.olean

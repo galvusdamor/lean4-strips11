@@ -25,20 +25,19 @@ and the *quadratic* corner of the question is exactly the per-variable statement
 which implies `minLen T ≤ C·n²` (`lengthBound_of_quadWrites`) but is strictly sharper than
 that length bound, because it forbids a single variable from carrying a whole `n²` of work.
 
-Measured (exact BFS over the 2^n cube, both champion families, n ≤ 15, see `report.md` next
-to this file).  Let `W(T)` be the largest number of writes of a single variable along the
-min-length plan that the BFS finds:
+Measured (`wmax.c`, exact, see `report.md` §3.3).  Let
+`W(T) = min over solving plans pi of max over variables v of writesOf v pi` — exactly the quantity
+`QuadWrites C` bounds.  Computed exactly by a product BFS (cube x counters capped at `B`):
 
-| family | n = 6 | 8 | 10 | 12 | 14 | 15 | closed form |
-|---|---|---|---|---|---|---|---|
-| `P_n` (twisted cycle + chord) | 7 | 9 | 11 | 13 | 15 | 15 | `n + 1` (n even), `n` (n odd) |
-| engine + two-lane track | 11 | 19 | 27 | 35 | 43 | 47 | `4n - 13` |
+* `P_n` (twisted cycle + chord): `W = n + 1` for even `n`, `W = n` for odd `n`, for every
+  `n = 4..12` — and the *min-length* plan already attains it;
+* engine + two-lane track: `W = 4n - 13` at `n = 6` (11) and `n = 7` (15), and `W ∈ {18,19}` at
+  `n = 8` (the search overflows at `B = 18`).
 
-So `W(P_n) ≈ n` and `W(engine) ≈ 4n`: on both champions the per-variable count is *linear*
-while the plan length is `≈ n²/2`, which is exactly the content of `QuadWrites`.  The
-per-variable statement is therefore the tight local form of the residue, and the constant it
-needs is at most `4` on all known data (the average write count is `L/n ≈ n/2`, eight times
-smaller than the engine's maximum, so the maximum — not the mean — is the quantity to bound).
+So `W` is linear in `n` while the plan length is `≈ n²/2`: the *largest* per-variable write count,
+not the mean (`L/n ≈ n/2`, eight times smaller on the engine), is what a proof of `QuadWrites`
+must bound.  `W/n` is `1` for `P_n` and `≥ 2.25` for the engine, so the constant cannot be below
+`2` on known data and `C = 4` covers both families.
 
 No `sorry`; standard axioms only.
 -/

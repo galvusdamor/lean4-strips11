@@ -13,7 +13,7 @@ plan length gives polynomial-size certificates (the plan itself is the certifica
 an explicit verifier whose work is counted.
 
 The verifier is a straight-line simulation of the plan with unit cost for each simulated
-action and for each goal literal inspected; `verify_cost_le` bounds its work by
+action and for each goal literal inspected; `verify_cost` bounds its work by
 `(|plan| + 1) * (2n + 2)`.  This is the standard "guess and check" step: the checker runs
 in time linear in the plan.
 -/

@@ -27,6 +27,7 @@ Nothing here proves `GRpoly`; it only shows that the swarm's residual may be wea
 import Strips11.HoleBound
 import Strips11.Hamming
 import Strips11.Sens
+import Strips11.RelocNP
 
 namespace Strips11
 
@@ -370,6 +371,143 @@ theorem increment_eq_flip (T : Task (Fin n)) (l : Lit (Fin n))
     minLen T - minLen (restrictTask T l) = max 0 (minLen T - minLen (flipGoal T l)) := by
   rw [minLen_restrict_eq_min_flip T l h1 h2]
   omega
+
+/-! ### The same marginal form in the relocation currency -/
+
+/-- `f` is closed under multiplication by the argument (needed to turn `f n` per goal literal into
+a polynomial in `n`). -/
+theorem IsPoly.mul_id {f : ℕ → ℕ} (hf : IsPoly f) : IsPoly (fun m => f m * m) := by
+  obtain ⟨C, k, hC⟩ := hf
+  refine ⟨C, k + 1, fun m => ?_⟩
+  have h1 : f m ≤ C * (m + 1) ^ k := hC m
+  have h2 : m ≤ m + 1 := Nat.le_succ m
+  calc f m * m ≤ (C * (m + 1) ^ k) * (m + 1) := Nat.mul_le_mul h1 h2
+    _ = C * ((m + 1) ^ k * (m + 1)) := by ring
+    _ = C * (m + 1) ^ (k + 1) := by rw [Nat.pow_succ]
+
+/-- The minimum number of relocations of a solving plan, or `0` if the task is unsolvable. -/
+noncomputable def minReloc (T : Task (Fin n)) : ℕ :=
+  if h : ∃ m : ℕ, ∃ π : List (Action (Fin n)), T.Solves π ∧ relocCount π = m
+  then Nat.find h else 0
+
+theorem exists_reloc_of_solvable {T : Task (Fin n)} (h : T.Solvable) :
+    ∃ m : ℕ, ∃ π : List (Action (Fin n)), T.Solves π ∧ relocCount π = m := by
+  obtain ⟨π, hπ⟩ := h
+  exact ⟨relocCount π, π, hπ, rfl⟩
+
+theorem minReloc_spec {T : Task (Fin n)} (h : T.Solvable) :
+    ∃ π : List (Action (Fin n)), T.Solves π ∧ relocCount π = minReloc T := by
+  have h' := exists_reloc_of_solvable h
+  have hdef : minReloc T = Nat.find h' := by simp only [minReloc, dif_pos h']
+  rw [hdef]
+  obtain ⟨π, hπ, hlen⟩ := Nat.find_spec h'
+  exact ⟨π, hπ, hlen⟩
+
+theorem minReloc_le {T : Task (Fin n)} {π : List (Action (Fin n))} (h : T.Solves π) :
+    minReloc T ≤ relocCount π := by
+  have h' := exists_reloc_of_solvable ⟨π, h⟩
+  have hdef : minReloc T = Nat.find h' := by simp only [minReloc, dif_pos h']
+  rw [hdef]
+  exact Nat.find_min' h' ⟨π, h, rfl⟩
+
+theorem minReloc_eq_zero_of_not_solvable {T : Task (Fin n)} (h : ¬ T.Solvable) :
+    minReloc T = 0 := by
+  have h' : ¬ ∃ m : ℕ, ∃ π : List (Action (Fin n)), T.Solves π ∧ relocCount π = m := by
+    intro hm
+    obtain ⟨_, π, hπ, _⟩ := hm
+    exact h ⟨π, hπ⟩
+  simp only [minReloc, dif_neg h']
+
+theorem minReloc_restrict_le {T : Task (Fin n)} (hT : T.Solvable) (l : Lit (Fin n)) :
+    minReloc (restrictTask T l) ≤ minReloc T := by
+  obtain ⟨π, hπ, hlen⟩ := minReloc_spec hT
+  have h1 : minReloc (restrictTask T l) ≤ relocCount π := minReloc_le (restrict_solves hπ)
+  rw [hlen] at h1
+  exact h1
+
+/-- **The marginal form in the relocation currency**: some goal literal can be deleted at a cost of
+at most `g n` relocations. -/
+def RelocMarg (g : ℕ → ℕ) : Prop :=
+  ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → T.goal.Nonempty →
+    ∃ l ∈ T.goal, minReloc T ≤ minReloc (restrictTask T l) + g n
+
+/-- The deletion chain in the relocation currency. -/
+theorem minReloc_le_of_RelocMarg (g : ℕ → ℕ) (h : RelocMarg g) (n : ℕ) :
+    ∀ (k : ℕ) (T : Task (Fin n)), T.goal.card = k → minReloc T ≤ g n * T.goal.card := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro T hk
+    by_cases hsol : T.Solvable
+    · by_cases hemp : T.goal = ∅
+      · have h0 : T.Solves [] := by
+          refine ⟨trivial, ?_⟩
+          intro l hl
+          rw [hemp] at hl
+          exact absurd hl (by simp)
+        have h1 : minReloc T ≤ 0 := by
+          simpa [relocCount] using minReloc_le h0
+        rw [hemp]
+        simp
+        omega
+      · obtain ⟨l, hl, hstep⟩ := h n T hsol (Finset.nonempty_iff_ne_empty.mpr hemp)
+        have hcardeq : (restrictTask T l).goal.card = T.goal.card - 1 := by
+          show (T.goal.erase l).card = T.goal.card - 1
+          rw [Finset.card_erase_of_mem hl]
+        have hpos : 1 ≤ T.goal.card := Finset.card_pos.mpr ⟨l, hl⟩
+        have hlt : (restrictTask T l).goal.card < k := by omega
+        have hT' : (restrictTask T l).Solvable := by
+          obtain ⟨π, hπ, _⟩ := minReloc_spec hsol
+          exact ⟨π, restrict_solves hπ⟩
+        have hih := ih _ hlt (restrictTask T l) rfl
+        have hexp : g n * T.goal.card = g n * ((restrictTask T l).goal.card + 1) := by
+          rw [hcardeq]
+          have hone : T.goal.card - 1 + 1 = T.goal.card := by omega
+          rw [hone]
+        calc minReloc T ≤ minReloc (restrictTask T l) + g n := hstep
+          _ ≤ g n * (restrictTask T l).goal.card + g n := Nat.add_le_add_right hih (g n)
+          _ = g n * ((restrictTask T l).goal.card + 1) := by ring
+          _ = g n * T.goal.card := hexp.symm
+    · rw [minReloc_eq_zero_of_not_solvable hsol]
+      simp
+
+/-- **A polynomial relocation-increment bound gives `PolyReloc`.** -/
+theorem polyReloc_of_RelocMarg {g : ℕ → ℕ} (hg : IsPoly g) (h : RelocMarg g) : PolyReloc := by
+  refine ⟨fun m => g m * m, IsPoly.mul_id hg, fun n T hT => ?_⟩
+  obtain ⟨π, hπ, hlen⟩ := minReloc_spec hT
+  refine ⟨π, hπ, ?_⟩
+  rw [hlen]
+  calc minReloc T ≤ g n * T.goal.card := minReloc_le_of_RelocMarg g h n T.goal.card T rfl
+    _ ≤ g n * n := Nat.mul_le_mul_left (g n) (goal_card_le_of_solvable hT)
+
+/-- **`PolyReloc` implies the relocation-increment bound** with the same polynomial. -/
+theorem RelocMarg_of_polyReloc (h : PolyReloc) : ∃ g : ℕ → ℕ, IsPoly g ∧ RelocMarg g := by
+  obtain ⟨q, hq, hb⟩ := h
+  refine ⟨q, hq, ?_⟩
+  intro n T hT hne
+  obtain ⟨l, hl⟩ := hne
+  refine ⟨l, hl, ?_⟩
+  obtain ⟨π, hπ, hrel⟩ := hb n T hT
+  have h1 : minReloc T ≤ q n := le_trans (minReloc_le hπ) hrel
+  have h0 : 0 ≤ minReloc (restrictTask T l) := Nat.zero_le _
+  omega
+
+/-- **The relocation currency is equivalent with any polynomial increment bound**: chasing
+`reloc ≤ n|G|` (false, f34 of d1) is not necessary — any polynomial increment suffices. -/
+theorem polyReloc_iff_exists_RelocMarg :
+    PolyReloc ↔ ∃ g : ℕ → ℕ, IsPoly g ∧ RelocMarg g :=
+  ⟨RelocMarg_of_polyReloc, fun h => by
+    obtain ⟨g, hg, hgm⟩ := h
+    exact polyReloc_of_RelocMarg hg hgm⟩
+
+/-- The same statement transported to plan length. -/
+theorem polyPlans_iff_exists_RelocMarg :
+    PolyPlans ↔ ∃ g : ℕ → ℕ, IsPoly g ∧ RelocMarg g :=
+  polyPlans_iff_polyReloc.trans polyReloc_iff_exists_RelocMarg
+
+theorem inNP_of_RelocMarg {g : ℕ → ℕ} (hg : IsPoly g) (h : RelocMarg g) :
+    InNP (fun n => {T : Task (Fin n) | T.Solvable}) :=
+  inNP_of_polyReloc (polyReloc_of_RelocMarg hg h)
 
 end Increment
 

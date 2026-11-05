@@ -53,8 +53,14 @@ def T8 : Task (Fin 8) :=
 def encv (s : State (Fin 8)) : ℕ := ∑ v : Fin 8, if s v then 2 ^ (v : ℕ) else 0
 
 theorem encv_lt (s : State (Fin 8)) : encv s < 256 := by
-  have h : ∀ t : State (Fin 8), encv t < 256 := by decide
-  exact h s
+  have h1 : ∀ v : Fin 8, (if s v then 2 ^ (v : ℕ) else 0) ≤ 2 ^ (v : ℕ) := by
+    intro v
+    split <;> simp
+  have h2 : (∑ v : Fin 8, 2 ^ (v : ℕ)) = 255 := by decide
+  have h3 : encv s ≤ 255 := by
+    calc encv s ≤ ∑ v : Fin 8, 2 ^ (v : ℕ) := Finset.sum_le_sum (fun v _ => h1 v)
+      _ = 255 := h2
+  omega
 
 /-- The encoding of a state as an element of `Fin 256`. -/
 def enc (s : State (Fin 8)) : Fin 256 := ⟨encv s, encv_lt s⟩

@@ -25,6 +25,7 @@ reproduction of the constant, unlike `Hole8.lean` (four minutes).
 No `sorry`; standard axioms only.
 -/
 import Strips11.RelocPot
+import Strips11.Bellman
 
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 2000000

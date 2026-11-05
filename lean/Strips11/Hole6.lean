@@ -42,6 +42,7 @@ sizes; the quantity that stays bounded across the profile is `reloc / n²` (here
 No `sorry`; standard axioms only.
 -/
 import Strips11.Hole8
+import Strips11.RelocCycle
 
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 4000000
@@ -375,6 +376,64 @@ theorem not_reloc_le_n_mul_goalCard :
   have hlow : 51 ≤ relocCount π := T6_reloc_lower π hπ
   rw [T6_goal_card] at hle
   omega
+
+
+/-- **The goal profile is flat:** deleting the goal literal `x₁ = 1` from `T8` costs *nothing* —
+the minimum plan length stays 51.  This is the mechanism behind the failure of the
+`|G|`-proportional forms: the difficulty is set by the action set and the target *state*, not
+by how many of its literals are demanded. -/
+theorem T6_minLen : minLen T6 = 51 := by
+  have hle : minLen T6 ≤ 51 := by
+    have h := minLen_le (T := T6) plan51_solves6
+    rw [Hole8.plan51_len] at h
+    exact h
+  have hge : 51 ≤ minLen T6 := by
+    obtain ⟨π, hsol, hlen⟩ := minLen_spec (T := T6) T6_solvable
+    have h1 : 51 ≤ relocCount π := T6_reloc_lower π hsol
+    have h2 : relocCount π ≤ π.length := relocCount_le_length π
+    omega
+  exact le_antisymm hle hge
+
+theorem flat_profile : minLen T6 = minLen Hole8.T8 := by
+  rw [T6_minLen, Hole8.T8_minLen]
+
+/-- **The `|G|`-proportional form fails for plan length as well:** `T6` needs 51 steps, while
+`n · |G| = 8 · 6 = 48`. -/
+theorem no_len_le_n_mul_goalCard :
+    ¬ ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable →
+        ∃ π : List (Action (Fin n)), T.Solves π ∧ π.length ≤ n * T.goal.card := by
+  intro h
+  obtain ⟨π, hπ, hle⟩ := h 8 T6 T6_solvable
+  have h1 : 51 ≤ relocCount π := T6_reloc_lower π hπ
+  have h2 : relocCount π ≤ π.length := relocCount_le_length π
+  rw [T6_goal_card] at hle
+  omega
+
+
+/-! ### The extremal instance lies outside the copy-rank class -/
+
+open RelocCycle in
+/-- `T6`'s relocation digraph contains the directed cycle
+`x₂=1 → x₀=0 → x₄=0 → x₂=1` (three of `T8`'s actions, all relocations). -/
+theorem T6_hasRelCycle : RelocCycle.HasRelCycle T6 := by
+  refine ⟨⟨2, true⟩, ⟨0, false⟩, ⟨⟨⟨2, true⟩, ⟨0, false⟩⟩, ?_, rfl, rfl, by decide⟩, ?_⟩
+  · simp [T6, Hole8.actL]
+  refine Relation.ReflTransGen.head (b := (⟨4, false⟩ : Lit (Fin 8)))
+    ⟨⟨⟨0, false⟩, ⟨4, false⟩⟩, ?_, rfl, rfl, by decide⟩ ?_
+  · simp [T6, Hole8.actL]
+  · exact Relation.ReflTransGen.single
+      ⟨⟨⟨4, false⟩, ⟨2, true⟩⟩, by simp [T6, Hole8.actL], rfl, rfl, by decide⟩
+
+/-- **The class boundary is sharp at the extremum.**  `T6` admits *no* rank that decreases
+along every relocation, so it is outside the copy-rank class of `FlipRank.lean`, and no
+rank/potential certificate of that shape can bound it — although it is the certified record
+instance for the relocation constant.  Hence any proof of the bound has to handle a genuine
+relocation cycle; extending the rank method past its class cannot work. -/
+theorem T6_not_rankable :
+    ¬ ∃ rk : Lit (Fin 8) → ℕ,
+        ∀ a ∈ T6.acts, a.pre.var ≠ a.eff.var → rk a.eff < rk a.pre := by
+  rintro ⟨rk, hrk⟩
+  exact RelocCycle.hasRelCycle_of_rank (T := T6) hrk T6_hasRelCycle
 
 /-- The `n²` normalisation is **not** refuted here: this instance lies inside `reloc ≤ n²`
 (`51 ≤ 64 = 8²`), so the refutation concerns the `|G|`-proportional form only. -/

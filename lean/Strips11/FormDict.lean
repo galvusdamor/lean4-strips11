@@ -18,11 +18,15 @@ The four equivalences `polyPlans_iff_polyReloc`, `polyPlans_iff_partialGoalBound
 
 **What is new here.**
 
-* `RelocGoalBound` is the surviving concrete conjecture `reloc ≤ n·|G|`.  It is *stronger* than
-  any of the three forms, and it gives all of them with explicit polynomials:
-  `polyReloc_of_relocGoalBound` (`q n = n²`), `holeBound_one_of_relocGoalBound` (the one-hole
-  constant is `C = 1`, i.e. `L ≤ n²`), `polyPlans_of_relocGoalBound` (`p n = n² + 1`) and
-  `inNP_of_relocGoalBound`.
+* `RelocGoalBound` is the `reloc ≤ n·|G|` form that the notes called the surviving concrete
+  conjecture.  **It is refuted**, machine-checked in `RefuteGoal.lean`
+  (`RefuteGoal.not_relocGoalBound`, with the independent exact audit `work/verify_Hole6.py`); the
+  implications `polyReloc_of_relocGoalBound`, `holeBound_one_of_relocGoalBound`,
+  `polyPlans_of_relocGoalBound`, `inNP_of_relocGoalBound` below are therefore true but vacuous
+  and are kept only as a record of the chain and to pin the exact strength of the (false)
+  conjecture.  The *repair* is `RelocHoleSq` (this file): `reloc ≤ n(n-1)` in the hole regime,
+  which is still sharp enough for the constant-1 one-hole form (`holeBound_one_of_relocHoleSq`),
+  and which `Hole8.T8` attains at `51/56 > 0.91`.
 * `T8_reloc_nG`: the certified `n = 8` datum of `Hole8.lean` has `|G| = n - 1` and needs at
   least `51` relocations, while `n·|G| = 56`; so the surviving conjecture has at most `9%`
   slack at `n = 8` in the hole regime (the notes quote `0.80` from the total-goal regime).
@@ -48,8 +52,9 @@ variable {n : ℕ}
 /-! ### The surviving concrete conjecture: `reloc ≤ n · |G|` -/
 
 /-- **The surviving conjecture.**  Every solvable `n`-variable task has a solving plan with at
-most `n · |G|` relocations.  Attained at `0.80 n²` in the total-goal regime on the engine family
-and at `51/56` on the `n = 8`, `|G| = 7` datum `Hole8.T8` of the hole regime. -/
+most `n · |G|` relocations.  **This statement is false**, machine-checked in `RefuteGoal.lean`
+(`not_relocGoalBound`): the 8-variable task `T6` has `|G| = 6` and needs `51 > 48 = 8 · 6`
+relocations.  The implications below are kept for the record; the live target is `RelocHoleSq`. -/
 def RelocGoalBound : Prop :=
   ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable →
     ∃ π : List (Action (Fin n)), T.Solves π ∧ relocCount π ≤ n * T.goal.card
@@ -114,6 +119,51 @@ theorem polyPlans_of_relocGoalBound (h : RelocGoalBound) : PolyPlans := by
 theorem inNP_of_relocGoalBound (h : RelocGoalBound) :
     InNP (fun n => {T : Task (Fin n) | T.Solvable}) :=
   inNP_of_polyPlans (polyPlans_of_relocGoalBound h)
+
+/-! ### The repair: `reloc ≤ n(n-1)` in the hole regime -/
+
+/-- **The repaired concrete conjecture.**  Every solvable task with `|G| ≤ n - 1` has a solving
+plan with at most `n(n-1)` relocations.  It is still sharp enough for the constant-1 one-hole
+form (`holeBound_one_of_relocHoleSq`), and `Hole8.T8` attains `51/56 > 0.91` of it. -/
+def RelocHoleSq : Prop :=
+  ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → T.goal.card ≤ n - 1 →
+    ∃ π : List (Action (Fin n)), T.Solves π ∧ relocCount π ≤ n * (n - 1)
+
+theorem holeBound_one_of_relocHoleSq (h : RelocHoleSq) : HoleBound 1 := by
+  intro n T hsol hcard
+  obtain ⟨π, hπ, hR⟩ := h n T hsol hcard
+  obtain ⟨σ, hσ, hσlen⟩ := exists_solve_length_le T (n * (n - 1)) ⟨π, hπ, hR⟩
+  have hmin : minLen T ≤ σ.length := minLen_le hσ
+  have hkey : n * (n - 1) + n ≤ n * n := by
+    rcases Nat.eq_zero_or_pos n with hn | hn
+    · subst hn
+      simp
+    · have h1 : n - 1 + 1 = n := by omega
+      calc n * (n - 1) + n = n * (n - 1) + n * 1 := by ring
+        _ = n * ((n - 1) + 1) := by ring
+        _ ≤ n * n := le_of_eq (by rw [h1])
+  have hfin : minLen T ≤ n * n := by omega
+  show minLen T ≤ 1 * n * n
+  simpa using hfin
+
+/-- **The repair gives (P1) with `p n = n² + 1`.** -/
+theorem polyPlans_of_relocHoleSq (h : RelocHoleSq) : PolyPlans :=
+  polyPlans_of_holeBound 1 (holeBound_one_of_relocHoleSq h)
+
+/-- **The repair gives NP membership.** -/
+theorem inNP_of_relocHoleSq (h : RelocHoleSq) :
+    InNP (fun n => {T : Task (Fin n) | T.Solvable}) :=
+  inNP_of_polyPlans (polyPlans_of_relocHoleSq h)
+
+/-- The repair is not refuted by the certified datum: `T8` has a solving plan with
+`51 ≤ 8 · 7 = 56` relocations. -/
+theorem T8_relocHoleSq_witness :
+    ∃ π : List (Action (Fin 8)), Hole8.T8.Solves π ∧ relocCount π ≤ 8 * (8 - 1) := by
+  refine ⟨Hole8.plan51, Hole8.plan51_solves, ?_⟩
+  have h1 : 51 ≤ relocCount Hole8.plan51 := Hole8.T8_reloc_lower _ Hole8.plan51_solves
+  have h2 : relocCount Hole8.plan51 ≤ Hole8.plan51.length := relocCount_le_length _
+  rw [Hole8.plan51_len] at h2
+  omega
 
 /-! ### The three forms in one statement -/
 
