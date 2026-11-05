@@ -11264,3 +11264,50 @@ actions `(x1=0 -> x0:=1)` and `(x0=0 -> x1:=1)`, goal `x0=1, x1=1`):
 So the criterion needs **(−)-acyclicity as well**.  Sharpness: `n = 2` is minimal
 (`no_fixedFree_fin1`), `T2p` is the dual POS witness, and -- the sharpest datum -- `Tmix` (one sign
 flipped) **is** solvable in `|G|` steps.  So what bites is the *unanimity of the sign*, not the cyclicity.
+
+### §48 addendum 128: the engine's closed form for ALL n (machine-checked), and the traversal answer
+
+m10 (d9) and m8 (d6) of swarm `smw41nhmq`, judged.
+
+**(A) The engine family at every `n`, machine-checked** (`lean/Strips11/EngineFamily.lean`, m10).  For the
+engine task on `n = 5 + L` variables and **every `L >= 1`**:
+
+    engine_solves     :  an explicit block-structured plan solves the task
+    engine_len_even   :  L = 2m   ->  |plan| = 2m^2 + 21m + 15
+    engine_len_odd    :  L = 2m+1 ->  |plan| = 2m^2 + 23m + 16
+    engine_n_even/odd :  2|plan| = n^2 + 11n - 50  (n odd)  /  n^2 + 11n - 70  (n even)
+    engine_headline   :  Solves and |plan| <= 2L^2 + 23L + 16
+
+So the closed form is a machine-checked UPPER bound for all `n`, and it coincides with the BFS optimum for
+`n = 6..14` (the lower bound there is BFS, not Lean).  The `#eval` values in the file (16, 38, 41, 65, 70,
+96, 103, 131, 140) match the independently computed optima.
+
+**The mechanism, named exactly.**  Block `j` shifts the track one slot up top-down and emits `e_j` into
+`c1`; the hub returns to `11111` after each block, needing `10 + 10` extra steps iff `j` is even.  Hence
+
+    hub     = 15 + 20*floor(L/2)   = Theta(n)      (the CYCLIC core)
+    track   = L(L-1)/2             = Theta(n^2)    (the acyclic triangular cap, SATURATED)
+    emissions = L
+
+**The engine is quadratic purely through a FILL-ONCE acyclic shift register.**  A super-quadratic family
+would have to *re-fill* it — that is the one mechanism not yet exhibited, and it is now the sharpest
+statement of what a counterexample must do.
+
+**(B) The traversal question answered** (`M8Chain.lean`, m8).  The no-waste structure of a shortest plan is
+now machine-checked (`nowaste_at`, `no_later_write_of_unread`): the user map is functional, injective and
+increasing, so a shortest plan splits into `<= |goal|` chains, each a walk in the literal digraph whose
+repeats are its cycle traversals, hence
+
+    minLen  <=  2 n |goal|  +  #traversals.
+
+And the number of forced traversals is **`O(n)` on every instance known**:
+
+* the engine's 2-cycle is used `4(floor(L/2)+1) = 2n-8 / 2n-6` times, about `n/2`;
+* the records use **no arc more than 5 times** yet are half repeats spread over many cycles.
+
+So the swarm's target condition ("traversals `O(n)` => `minLen = O(n^2)`") is met by all the data.  But
+the second half of m8's finding is the obstruction: **no per-cycle count can pay for the records' repeats**
+(and the same lesson as the self-return datum, addendum 112, in the traversal currency): the charge must be
+global, i.e. the excess.  Also quantified: "charge each traversal to a distinct literal" is FALSE in both
+usable forms — `Path7` needs `>= 15` arc-uses of its 5-cycle against `2n = 14`, `Cert8b` 18 against 16, and
+`Path6`'s shortest plan has 21 causal-chain repeats against `2n = 12`.
