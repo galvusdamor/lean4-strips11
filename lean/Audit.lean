@@ -328,6 +328,48 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1A3Engine.E2_solves
 #print axioms Strips11.M1A3Engine.E2_excess_le_six_n
 
+-- ExcDecomp.lean
+#print axioms Strips11.M2Exc.stepTok_false
+#print axioms Strips11.M2Exc.stepTok_true
+#print axioms Strips11.M2Exc.pairsAll_cons
+#print axioms Strips11.M2Exc.stepToks_cons
+#print axioms Strips11.M2Exc.moveToks_cons
+#print axioms Strips11.M2Exc.stepPairs_cons
+#print axioms Strips11.M2Exc.stepToks_length
+#print axioms Strips11.M2Exc.stepVars_length
+#print axioms Strips11.M2Exc.zip_length
+#print axioms Strips11.M2Exc.stepTok_incidence
+#print axioms Strips11.M2Exc.pairs_nxtMove_subset
+#print axioms Strips11.M2Exc.pairs_nxtSplit_subset
+#print axioms Strips11.M2Exc.pairs_nxt_subset
+#print axioms Strips11.M2Exc.pairs_subset_pairsAll
+#print axioms Strips11.M2Exc.pairsAll_subset
+#print axioms Strips11.M2Exc.stepPairs_subset_pairsAll
+#print axioms Strips11.M2Exc.pairsAll_eq
+#print axioms Strips11.M2Exc.stepTok_mem_stepPairs
+#print axioms Strips11.M2Exc.stepToks_toFinset_subset
+#print axioms Strips11.M2Exc.mem_moveToks_imp
+#print axioms Strips11.M2Exc.moveToks_toFinset_subset
+#print axioms Strips11.M2Exc.sum_count_eq_length
+#print axioms Strips11.M2Exc.sum_dcount
+#print axioms Strips11.M2Exc.moves_add_splits
+#print axioms Strips11.M2Exc.moveToks_length
+#print axioms Strips11.M2Exc.excess_decomp
+#print axioms Strips11.M2Exc.excess_eq_repeats_sub
+#print axioms Strips11.M2Exc.excess_le_repeats
+#print axioms Strips11.M2Exc.repeats_le_excess_add
+#print axioms Strips11.M2Exc.repeats_le_excess_add_card
+#print axioms Strips11.M2Exc.polyPlans_of_repeatBound
+#print axioms Strips11.M2Exc.repeatBound_of_polyPlans
+#print axioms Strips11.M2Exc.polyPlans_iff_repeatBound
+#print axioms Strips11.M2Exc.polyPlans_iff_excessPoly_reference
+#print axioms Strips11.M2Exc.engine7_stepPairs
+#print axioms Strips11.M2Exc.engine7_start_unrepeated
+#print axioms Strips11.M2Exc.engine7_splits
+#print axioms Strips11.M2Exc.engine7_moves_token2
+#print axioms Strips11.M2Exc.engine7_dvars_token2
+#print axioms Strips11.M2Exc.engine7_identity
+
 -- ExcLower.lean
 #print axioms Strips11.M1Exc.pairs_fun
 #print axioms Strips11.M1Exc.pairs_card_le_goal
@@ -1662,6 +1704,14 @@ import Lean.Util.FoldConsts
 -- Engine7.lean
 #check @Strips11.M1A3Engine.excess2
 #check @Strips11.M1A3Engine.E2_polyExc_six
+
+-- ExcDecomp.lean
+#check @Strips11.M2Exc.pairsAll_eq
+#check @Strips11.M2Exc.stepTok_mem_stepPairs
+#check @Strips11.M2Exc.excess_decomp
+#check @Strips11.M2Exc.excess_eq_repeats_sub
+#check @Strips11.M2Exc.polyPlans_iff_repeatBound
+#check @Strips11.M2Exc.engine7_moves_token2
 
 -- ExcLower.lean
 #check @Strips11.M1Exc.minLen_le_mul_goal_card_add_excess

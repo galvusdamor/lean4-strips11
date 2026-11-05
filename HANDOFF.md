@@ -10627,3 +10627,31 @@ lemma is PROVED.  **It is not a reduction, though**: a deepest chain on the engi
 length 47 and visits only **3 distinct literals** (one is read 23 times) -- the chain is a short cycle
 repeated, so the depth is `Theta(n)` *because* `|pi|` is `Theta(n)`, not independently.  The forest
 re-expresses the question; it does not answer it.
+
+### §48 addendum 110: the missing lemma in counting form — `PolyPlans <=> #REPEATS <= poly`
+
+m2 of swarm `smw3zfbu4` (job 9), judged; machine-checked in `lean/Strips11/ExcDecomp.lean`
+(`Strips11.M2Exc`).
+
+`excess_decomp` (in `Z`, since the excess can be negative), for every legal labelled run:
+
+    length - |pairsAll|  =  sum over tokens of (moves_t - #distinct variables of t)  +  #splits
+
+-- the excess is the total *self-intersection* of the token walks plus the number of splits.  A
+token's walk is free on its first visit to each variable and costs 1 on every later visit; a SPLIT is
+free.  This is the identity addendum 109 used by hand, now machine-checked.
+
+With `excess_le_repeats` and `repeats_le_excess_add_card` (`#REPEATS <= excess + n`), the missing
+lemma has the counting form (`polyPlans_iff_repeatBound`):
+
+    PolyPlans  <=>  RepeatBound  <=>  exists poly q: every solvable n-variable task has a
+                                     goal-reaching legal run with #REPEATS <= q(n),
+
+where `#REPEATS` = the number of steps that re-enter an already-occupied `(token,variable)` pair
+(splits never count).  **This is the best statement of the target in the tree**: one integer per run,
+no incidences, no start-token count, no constant, and `PolyPlans` is equivalent to it.  Together with
+`excess <= #REPEATS <= excess + n`, the two currencies differ by at most `n`.
+
+`decide`-checked sanity instance (`Engine7`'s run, `n = 7`, 38 steps, 24 incidences, excess 14,
+`#REPEATS = 15 = 2n+1`): token 2 makes 14 moves over 3 variables (11 of them among those three), and
+the run has 5 splits.  A check of both identities on a real instance, not a bound.
