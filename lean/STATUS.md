@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 74 modules under `Strips11/`, 1417 theorems.
+* 75 modules under `Strips11/`, 1423 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -762,6 +762,10 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Rounds.polyPlans_iff_polyWrites` <- `Strips11.Rounds.polyPlans_of_polyWrites`, `Strips11.Rounds.polyWrites_of_polyPlans`
 * `Strips11.Rounds.polyPlans_of_quadWrites` <- `Strips11.Rounds.polyPlans_of_polyWrites`
 * `Strips11.Rounds.length_le_acts_card_mul` <- (nothing of this development)
+
+**`SelfReturn.lean`**
+
+* `Strips11.M12Sep.selfs` <- (nothing of this development)
 
 **`Sens.lean`**
 
@@ -10785,6 +10789,53 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/SelfReturn.lean` (6 theorems)
+
+* `Strips11.M12Sep.legal`
+  * axioms: none
+  * statement:
+
+```
+    legal : (replay start run).isSome = true
+```
+* `Strips11.M12Sep.goal`
+  * axioms: none
+  * statement:
+
+```
+    goal : (replay start run).map (fun s => sameVals s.lab goalLab) = some true
+```
+* `Strips11.M12Sep.rets`
+  * axioms: none
+  * statement:
+
+```
+    rets : out (fun s => s.rets) = 19
+```
+* *`Strips11.M12Sep.selfs`
+  * axioms: none
+  * statement:
+
+```
+    selfs : out (fun s => s.selfs) = 4
+```
+* `Strips11.M12Sep.excess`
+  * axioms: none
+  * statement:
+
+```
+    excess : (39 : Nat) - out (fun s => (dedup s.vis).length) = 18
+```
+* `Strips11.M12Sep.summary`
+  * axioms: none
+  * statement:
+
+```
+    summary : (out (fun s => s.rets), out (fun s => s.selfs), out (fun s => (dedup s.vis).length)) =
+    (19, 4, 21)
+```
+
+
 ### `Strips11/Sens.lean` (18 theorems)
 
 * `Strips11.Witness.Sens.valid_goalSet`
@@ -11966,4 +12017,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1417 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1423 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

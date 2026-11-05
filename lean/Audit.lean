@@ -1415,6 +1415,14 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Rounds.length_le_acts_card_mul
 #print axioms Strips11.Rounds.polyReloc_of_quadWrites
 
+-- SelfReturn.lean
+#print axioms Strips11.M12Sep.legal
+#print axioms Strips11.M12Sep.goal
+#print axioms Strips11.M12Sep.rets
+#print axioms Strips11.M12Sep.selfs
+#print axioms Strips11.M12Sep.excess
+#print axioms Strips11.M12Sep.summary
+
 -- Sens.lean
 #print axioms Strips11.Witness.Sens.valid_goalSet
 #print axioms Strips11.Witness.Sens.solves_goalSet_of_subset
@@ -2077,6 +2085,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.Rounds.polyPlans_iff_polyWrites
 #check @Strips11.Rounds.polyPlans_of_quadWrites
 #check @Strips11.Rounds.length_le_acts_card_mul
+
+-- SelfReturn.lean
+#check @Strips11.M12Sep.selfs
 
 -- Sens.lean
 #check @Strips11.Witness.Sens.minLen_goalSet_le

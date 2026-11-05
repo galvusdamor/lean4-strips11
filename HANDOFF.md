@@ -10688,3 +10688,42 @@ engine `n = 7`, 5 at engine `n = 6` -- i.e. it tracks `L/2`, so this is a re-par
 same question, not progress on it.  The parity theorem itself is a ten-line Lean proof (per variable:
 the number of value-changing writes of `v` is odd iff the final value differs from the initial one)
 and is m8's to formalise.
+
+### §48 addendum 112: the separation idea is dead — SELF-RETURNS, machine-checked on the record
+
+m12 of swarm `smw3zfbu4` (d7), judged.  Machine-checked in `lean/Strips11/SelfReturn.lean`
+(`Strips11.M12Sep`, **self-contained: no imports, everything by `decide`, hence no axioms at all** --
+a second implementation, so the numbers are certified without trusting `Laps.lean`).
+
+**The idea that dies.**  `INTUITIONS.md` §4: *"a revisit of `v` by token `t` is separated from `t`'s
+previous visit by a write of `v` by another token"*.  Every charging scheme in the dead-route table
+that used a linear resource (`#splits + #variables`, "charge the revisit to the split that created the
+other token", `(R')`, ...) rested on it.  It is **false**, and the mechanism is a **SELF-RETURN**: the
+token leaves `v`, `v` stays **free** for the whole excursion, and the same token comes back.  There is
+no other write of `v` to charge to, and no split is consumed (the excursion needs no new token).
+
+**Certified on `Path6`** (the `n = 6` record, `minLen = 39`): a legal labelled run from the
+**one-token** start `{x5 = 0}` to the goal, with
+
+    39 steps, 21 distinct (token, variable) incidences, excess 18,
+    19 returning moves, of which 4 are SELF-RETURNS.
+
+So `excess = #(separated returns) + #(self-returns) - k0`, and the self term is **not** a bounded
+correction:
+
+| task | min excess | best with every return separated |
+|---|---|---|
+| `Path6` (n=6) | 18 | **no legal run at all** |
+| engine `n = 7` | 14 | 16 |
+| engine `n = 8` | 14 | 15 |
+
+(the last two columns are m12's exhaustive 0-1 Dijkstra over labelled configurations; the `Path6`
+unsolvability claim is the load-bearing one for "separation cannot be assumed" and is a computation,
+not a Lean theorem).
+
+**What this costs, and what it implies.**  Any proof of the missing lemma must also charge
+**single-token closed walks** (a token's walk revisiting a vertex with the vertex free in between), for
+which neither splits nor other tokens' writes are available as a resource.  That is the same phenomenon
+as m1's "private excursions" (swarm `smw3svo6y`) and it is now machine-checked with the exact count on
+the record instance.  It is the clearest statement of *where* the counting argument has to live, and it
+rules out the entire family of charges this project has tried.
