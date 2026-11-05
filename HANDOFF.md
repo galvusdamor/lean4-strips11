@@ -8722,3 +8722,26 @@ as the two boundary cases it must interpolate.
   adversarial arc sets.  So the target is **`GRne 3` ⟹ `L ≤ 3n²` ⟹ NP-complete**, with ~15 % margin
   on every computed instance.  This supersedes the `8.14–10` range of addenda 33–41, which measured
   the *universal*/trap increments rather than the existential minimum.
+
+### §48 addendum 45: Phi-calculus, repair reduction and the sensitivity law machine-checked (m1, accepted)
+
+Two new machine-checked files on the shared tree (no `sorry`, `propext`/`Classical.choice`/`Quot.sound`
+only, wired into `check.sh` and `Main.lean`):
+
+* **`Strips11/Phi.lean`** — the Φ-calculus (addendum 21, paper → machine): `phi T s` = number of wrong
+  goal literals; `phi_step_le_succ`, `phi_le_step_succ` (Φ changes by at most 1 per step);
+  `phi_identity` (`length = phi(s) + 2·breaks + neutral`), `fixes_eq`, `phi_le_minLen`; then the
+  **repair reduction**: `RepairBound T M` ("every live state with `phi > 0` repairs in ≤ `M` steps to
+  a smaller `phi`") ⟹ `exists_solve_of_repair`, `minLen_le_of_repair`, `minLen_le_repair_card`
+  (`minLen ≤ n·M`) ⟹ **`polyPlans_of_repairBound`, `inNP_of_repairBound`**.  Also `run_append`,
+  `valid_append` — the addendum 42 blocker, now proved.
+* **`Strips11/Sens.lean`** — the T1 sensitivity law: `minLen_goalSet_le`, `minLen_erase_goal`
+  (`L(T,t−λ) = min(L(T,t), L(T,t^v))`), `minLen_erase_goal_le`, **`increment_eq`**
+  (`inc = max 0 (L(T,t) − L(T,t^v))`), and `exists_restrictTask_le_succ_of_total` ("total goals are
+  free").  Calibration instances by `decide`: `phi = L = 2` and `phi = 1 < L = 2`.
+
+**The development now carries two independent machine-checked chains to NP membership** — the deletion
+chain (`GRne`) and the repair chain (`RepairBound` with `M = O(n)`) — plus the sensitivity law that
+identifies the residual with one-coordinate sensitivity of the cube distance.  Whatever a future proof
+establishes (`GRne_C`, `M = O(n)`, or the trap dichotomy) converts to NP-completeness through theorems
+that already exist.

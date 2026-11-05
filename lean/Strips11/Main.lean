@@ -26,8 +26,13 @@ question is exactly `Witness.PolyPlans` below.  `not_polyPlans_of_not_inNP` reco
 contrapositive: a proof that the problem is not in NP would refute the hypothesis.
 -/
 import Strips11.Acyclic
+import Strips11.Bellman
+import Strips11.Refute
 import Strips11.Acyclic
 import Strips11.Dichotomy
+import Strips11.Hamming
+import Strips11.Phi
+import Strips11.Sens
 import Strips11.Residual
 
 namespace Strips11
@@ -60,5 +65,37 @@ end Witness
 #print axioms Witness.polyPlans_of_GR
 #print axioms Witness.inNP_of_GR
 #print axioms Witness.dichotomy_product_bound
+#print axioms Witness.phi_step_le_succ
+#print axioms Witness.phi_identity
+#print axioms Witness.fixes_eq
+#print axioms Witness.valid_append
+#print axioms Witness.exists_solve_of_repair
+#print axioms Witness.minLen_le_of_repair
+#print axioms Witness.minLen_le_repair_card
+#print axioms Witness.phi_le_minLen
+#print axioms Witness.polyPlans_of_repairBound
+#print axioms Witness.inNP_of_repairBound
+#print axioms Increment.not_GR
+#print axioms Increment.polyPlans_of_GRne
+#print axioms Increment.inNP_of_GRne
+#print axioms Increment.minLen_fullTask_le_of_GRU
+#print axioms Increment.exists_plan_le_card
+#print axioms Increment.not_Dichotomy
+#print axioms Increment.dichotomy_product_bound_on
+#print axioms Increment.exTask_solves
+#print axioms Increment.exTask_not_rankable
+#print axioms Witness.Sens.minLen_goalSet_le
+#print axioms Witness.Sens.minLen_erase_goal
+#print axioms Witness.Sens.increment_eq
+#print axioms Witness.Sens.exists_erase_minLen_le_succ_of_total
+#print axioms Witness.Sens.exists_restrictTask_le_succ_of_total
+
+#print axioms Refute.not_GR_one
+#print axioms Refute.not_GRne
+#print axioms Refute.not_GRU
+#print axioms Refute.not_linear_bound_two
+#print axioms Refute.sum_deletions_lt
+#print axioms Bellman.exists_minLen_eq_one_add
+#print axioms Bellman.minLenE_le_succ_iff
 
 end Strips11
