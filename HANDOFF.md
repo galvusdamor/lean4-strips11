@@ -8949,3 +8949,21 @@ one-state barrier); and the negative results (`not_GR_one`, `not_GR_two`, non-mo
 machine-checked equivalent, with the quantitative gap `|π| ≤ relocCount π + n`.  Measured: partial
 goals appear to need at most `n²` steps (constant ≈0.81), goals of size `c` need `(2n+1)^c`, `|G| = 1`
 needs exactly `n`.  Constants: `GR_C` needs `C ≥ 2` (machine-checked), measured slope 1–2.
+
+### §48 addendum 55: one hole suffices; check.sh repaired to cover all 22 files (m3, accepted)
+
+* **`holeBound_iff_single_hole`** (machine-checked): `HoleBound C` is *equivalent* to its **one-hole**
+  instance — for every `m` and solvable `T` with `|goal| = m−1`, `minLen T ≤ C·m²` — because a partial
+  goal can be enlarged along a shortest plan's final state to exactly `n−1` literals, and the same plan
+  solves the enlargement (then monotonicity).  With `polyPlans_of_single_hole`,
+  `inNP_of_single_hole`.  This matches the goal-lattice data (engine `n ≤ 11`: the maximum of `minLen`
+  over all goals is attained at `|G| = n−1`).  **The residual is now decided at exactly one hole.**
+* **Increment patches** (addendum 32 killed only the *end*-extend frame): `solves_insert` patches a
+  plan of `T−l` at any tail free of `var l`; `minLen_le_succ_of_producer_at_end` (any producer whose
+  precondition holds there); `minLen_le_succ_of_flip` (self-flip ⇒ increment ≤ 1);
+  `minLen_le_two_add_of_free_var` (producer reads a variable in no goal literal that is settable in one
+  step ⇒ increment ≤ 2).
+* **`lean/check.sh` repaired**: it now lists all 22 files in dependency order
+  (Basic TG Cost Residual Acyclic Dichotomy Bellman Hamming Refute Phi Sens Bounds HoleBound Peel
+  Reloc RelocSum RelocNP Cert Negative Main) and `./check.sh` prints *all files elaborated*.  The
+  earlier "all files elaborated" line certified a subset — my integration lapse, now fixed.
