@@ -89,6 +89,10 @@ the project.
 | `c*` = largest SCC class of the literal digraph | `minLen <= (2n^2+n+1)(K 2^c* + 1)` | `c* = n` (Path6), `5` (engine) |
 | guard signs all mixed? | `minLen <= 2^k (2n+1)` | maximally mixed |
 
+And two exact instances that show the difficulty is **not** indexed by the number of goal literals:
+`Path6`-style records with `|G| = 5`/`7`, and `Strips11/TwoGoal8.lean` -- **two** goal literals with
+`minLen = 25 > 3n` at `n = 8`.
+
 So a counterexample needs `omega(log n)` bipolar variables, a large SCC class, and mostly sign-mixed
 guards -- the hard instances must be maximally flexible-looking, which every record is.  The engine is
 covered unconditionally by the middle row (`c* = 5`).

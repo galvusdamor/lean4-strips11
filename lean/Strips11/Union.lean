@@ -90,4 +90,5 @@ import Strips11.Sum2
 import Strips11.TG
 import Strips11.TargetForm
 import Strips11.TotalGoal
+import Strips11.TwoGoal8
 import Strips11.Waste

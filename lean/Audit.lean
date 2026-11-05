@@ -1680,6 +1680,21 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
 #print axioms Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
 
+-- TwoGoal8.lean
+#print axioms Strips11.TwoGoal8.encv_lt
+#print axioms Strips11.TwoGoal8.rho_init
+#print axioms Strips11.TwoGoal8.rho_goal
+#print axioms Strips11.TwoGoal8.rho_step
+#print axioms Strips11.TwoGoal8.length_lower_aux
+#print axioms Strips11.TwoGoal8.plan_solves
+#print axioms Strips11.TwoGoal8.plan_len
+#print axioms Strips11.TwoGoal8.T_solvable
+#print axioms Strips11.TwoGoal8.T_minLen_le
+#print axioms Strips11.TwoGoal8.T_minLen_ge
+#print axioms Strips11.TwoGoal8.T_minLen
+#print axioms Strips11.TwoGoal8.T_goal_card
+#print axioms Strips11.TwoGoal8.T_n
+
 -- Waste.lean
 #print axioms Strips11.M3Waste.valsOf_length
 #print axioms Strips11.M3Waste.cnt_cons
@@ -2283,6 +2298,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.polyPlans_of_totalGoalPeelRelocPoly
 #check @Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
 #check @Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
+
+-- TwoGoal8.lean
+#check @Strips11.TwoGoal8.T_minLen
 
 -- Waste.lean
 #check @Strips11.M3Waste.cnt_fix_le

@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 83 modules under `Strips11/`, 1511 theorems.
+* 84 modules under `Strips11/`, 1524 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -869,6 +869,10 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.polyPlans_of_totalGoalPeelRelocPoly` <- `Strips11.Reverse.exists_plan_le_of_peel`, `Strips11.Witness.card_padTask`, `Strips11.Witness.isPoly_add_id`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`, `Strips11.Witness.solves_of_padTask`
 * `Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans` <- `Strips11.goalCfg_agrees`, `Strips11.Reverse.exists_peel_of_plan`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Reverse.Peel.length_eq`
 * `Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly` <- `Strips11.Witness.polyPlans_of_totalGoalPeelRelocPoly`, `Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans`
+
+**`TwoGoal8.lean`**
+
+* `Strips11.TwoGoal8.T_minLen` <- `Strips11.TwoGoal8.T_minLen_ge`, `Strips11.TwoGoal8.T_minLen_le`
 
 **`Waste.lean`**
 
@@ -12716,6 +12720,103 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/TwoGoal8.lean` (13 theorems)
+
+* `Strips11.TwoGoal8.encv_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    encv_lt (s : State (Fin 8)) : encv s < 256
+```
+* `Strips11.TwoGoal8.rho_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_init : rho (enc T.init) = 25
+```
+* `Strips11.TwoGoal8.rho_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_goal : ∀ s : State (Fin 8), (∀ l ∈ T.goal, s.Sat l) → rho (enc s) = 0
+```
+* `Strips11.TwoGoal8.rho_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_step : ∀ (s : State (Fin 8)) (a : Action (Fin 8)), a ∈ actL → s.Sat a.pre → rho (enc s) ≤ 1 +
+    rho (enc (step s a))
+```
+* `Strips11.TwoGoal8.length_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_lower_aux : ∀ (s : State (Fin 8)) (π : List (Action (Fin 8))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rho (enc s) ≤ π.length | s, [], hv, hg =>
+```
+* `Strips11.TwoGoal8.plan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solves : T.Solves plan
+```
+* `Strips11.TwoGoal8.plan_len`
+  * axioms: propext
+  * statement:
+
+```
+    plan_len : plan.length = 25
+```
+* `Strips11.TwoGoal8.T_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solvable : T.Solvable
+```
+* `Strips11.TwoGoal8.T_minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_le : minLen T ≤ 25
+```
+* `Strips11.TwoGoal8.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : 25 ≤ minLen T
+```
+* *`Strips11.TwoGoal8.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 25
+```
+* `Strips11.TwoGoal8.T_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_goal_card : T.goal.card = 2
+```
+* `Strips11.TwoGoal8.T_n`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_n : Fintype.card (Fin 8) = 8
+```
+
+
 ### `Strips11/Waste.lean` (9 theorems)
 
 * `Strips11.M3Waste.valsOf_length`
@@ -12788,4 +12889,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1511 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1524 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
