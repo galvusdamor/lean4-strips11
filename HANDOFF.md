@@ -8989,3 +8989,24 @@ needs exactly `n`.  Constants: `GR_C` needs `C ≥ 2` (machine-checked), measure
   (smallest instances need increment 2).  Tightest localisation of the residual so far, agreeing with
   the one-hole reduction (add. 55) and with the goal-profile data (increments `0` at `|G| = n−1, n`;
   worst existential increment exactly `n+11` on the engine).
+
+### §48 addendum 57: exact laws corrected over ALL goals; three corrections; the progress lemma (m10, accepted)
+
+* **Exact laws over ALL goals** (2^n BFS plus a 3^n subcube DP, not each family's own goal):
+  engine `max minLen = n²/2 + 5.5n − 25` (`n = 7..15`, also over all starts);
+  **`P_n` = `(n²+n)/2` (even `n`) and one less (odd `n`) at `s₀ = 0`**, and `(n²+5n)/2 − 3 / − 4` over
+  all starts.  So `P_n`'s task optimum at odd `n` is **38, 59, 84**, not the 35, 56, 81 previously
+  recorded.  Both champion families attain their optimum at `|G| = n−1`, hence **HoleBound's measured
+  0.81 is a finite-size artefact with leading term 1/2** — `C = 1` has a factor-2 slack asymptotically.
+* Existential increment over all goals: exactly `n` on `P_n` (`n = 7..14`), `n+10..11` on the engine.
+  **`GRne 2` is FALSE** (engine `n = 7`: `18 > 14`); `GRne 3` has ≥15 % margin.  Neither family has a
+  self-reading action, so there relocations = length.
+* **Three certified corrections**: (i) "at a total goal `minLen` = number of disagreements" is false
+  (engine `n = 7`: 38 with 6 disagreements); (ii) **the addendum-18 paper claim "(+) dependency acyclic
+  ⇒ `L ≤ |G|`" is FALSE** (`P_n` is (+) acyclic yet has `minLen 21` at `n = 6`) — this does *not* touch
+  the machine-checked ranked-literal-digraph class, which hypothesises a rank on the literal digraph,
+  but the paper claim must be dropped; (iii) `P_n` has no arc between goal literals, so its relocations
+  are pure transport.
+* **Progress lemma** (the one-hole problem in potential form): with `φ(l)` = backward distance to the
+  `s₀`-literals and `Φ` = Σ over tokens, a peel of length `≤ n + (2n−1)|G|` exists provided some token
+  can always move down (`φ −= 1`) and no token must increase `φ`.  Both extremal families satisfy it.
