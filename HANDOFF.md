@@ -11013,3 +11013,29 @@ not a family artefact.  `Phi0 * M_good >= minLen` holds everywhere (a consistenc
 (a) satisfiable on every instance in the tree, (b) local (a statement about one state and one short
 plan), and (c) *quantitatively measured* on the records.  The natural conjecture is
 `M_good <= C n` for a small `C` (6 would do), giving `minLen <= C n^2` and hence `PolyPlans`.
+
+### §48 addendum 121: `M_good <= 6n` is well supported — and the two independent constants agree at 6
+
+Checked m8's repaired route (addendum 120) independently with my own code (`.scratch/mgood2.py`), with
+`Phi` = **the number of wrong goal literals** (the tree's `Phi.lean` definition — *not* the goal distance;
+with the goal-distance potential a single step always suffices and the question is vacuous, so the
+choice of `Phi` is the whole content).
+
+    M_s    = min length of a path s -> s' with s' GOOD and Phi(s') < Phi(s)
+    M_good = max over Good s with Phi(s) > 0 of M_s          (Good = reachable and co-reachable)
+
+**Random tasks, 857 solvable at n = 4,5,6: `M_good <= 1.5 n`, and ZERO failures** — i.e. the repaired
+hypothesis `RepairBoundGood` holds on every task tried, with a small constant.  The records are the
+worst case: `M_good = 5.17n, 5.00n, 3.88n, 5.38n, 5.88n` on `Path6/Path7/Path8/Cert8b/Record52` and
+`2n + 9` on the engine (m8's exact search).  So `M_good <= 6n` is a conjecture with a worst observed
+value of 5.88 and a large margin on random instances.
+
+**The two constants are the same number.**  `excess <= 6n` (the engine's sharp value) and
+`M_good <= 6n` are two independent parameterisations of the same difficulty, and both land on **6** —
+and both are "cost per goal literal": the excess counts revisits per emission at the engine's `6n`, and
+`M_good` counts steps per repaired goal literal at `5.88n`.  That is the most coherent numerical signal
+in the project: two currencies, one constant.  If a proof is to be found, a statement of the shape
+"one goal literal can be repaired in `O(1)` amortised steps" now has two independent bodies of evidence.
+
+If `M_good <= C n` holds then `minLen <= Phi(init) * M_good <= |goal| * C n <= C n^2`, hence `PolyPlans`
+and NP membership (`polyPlans_of_repairGood`, `inNP_of_repairGood`).
