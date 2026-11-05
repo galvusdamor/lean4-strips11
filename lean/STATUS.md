@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 73 modules under `Strips11/`, 1377 theorems.
+* 74 modules under `Strips11/`, 1417 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -342,6 +342,15 @@ and C directly", i.e. A is a corollary of B and C one step down.
 
 * `Strips11.M1A3Engine.excess2` <- (nothing of this development)
 * `Strips11.M1A3Engine.E2_polyExc_six` <- `Strips11.M1A3Engine.goal2_reached`, `Strips11.M1A3Engine.run2`, `Strips11.M1A3Engine.start2`
+
+**`ExcDecomp.lean`**
+
+* `Strips11.M2Exc.pairsAll_eq` <- `Strips11.M2Exc.pairsAll_subset`, `Strips11.M2Exc.pairs_subset_pairsAll`, `Strips11.M2Exc.stepPairs_subset_pairsAll`
+* `Strips11.M2Exc.stepTok_mem_stepPairs` <- (nothing of this development)
+* `Strips11.M2Exc.excess_decomp` <- `Strips11.M2Exc.moveToks_length`, `Strips11.M2Exc.moveToks_toFinset_subset`, `Strips11.M2Exc.moves_add_splits`, `Strips11.M2Exc.stepToks_length`, `Strips11.M2Exc.stepToks_toFinset_subset`, `Strips11.M2Exc.sum_count_eq_length`, `Strips11.M2Exc.sum_dcount`
+* `Strips11.M2Exc.excess_eq_repeats_sub` <- `Strips11.M2Exc.pairsAll_eq`
+* `Strips11.M2Exc.polyPlans_iff_repeatBound` <- `Strips11.M2Exc.polyPlans_of_repeatBound`, `Strips11.M2Exc.repeatBound_of_polyPlans`
+* `Strips11.M2Exc.engine7_moves_token2` <- (nothing of this development)
 
 **`ExcLower.lean`**
 
@@ -3012,6 +3021,318 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ```
     E2_excess_le_six_n : s2.length - (pairsAll L0 s2).card ≤ 6 * 7
+```
+
+
+### `Strips11/ExcDecomp.lean` (40 theorems)
+
+* `Strips11.M2Exc.stepTok_false`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepTok_false {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (h : L a.pre.var = some (b, t)) :
+    stepTok L a false = t
+```
+* `Strips11.M2Exc.stepTok_true`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepTok_true (L : LConf V) (a : Action V) : stepTok L a true = LConf.fresh L
+```
+* `Strips11.M2Exc.pairsAll_cons`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_cons (L : LConf V) (a : Action V) (sp : Bool) (rest : Script V) : pairsAll L ((a, sp) ::
+    rest) = LConf.pairs L ∪ pairsAll (LConf.nxt L a sp) rest
+```
+* `Strips11.M2Exc.stepToks_cons`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepToks_cons (L : LConf V) (a : Action V) (sp : Bool) (rest : Script V) : stepToks L ((a, sp) ::
+    rest) = stepTok L a sp :: stepToks (LConf.nxt L a sp) rest
+```
+* `Strips11.M2Exc.moveToks_cons`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    moveToks_cons (L : LConf V) (a : Action V) (sp : Bool) (rest : Script V) : moveToks L ((a, sp) ::
+    rest) = (if sp then [] else [stepTok L a sp]) ++ moveToks (LConf.nxt L a sp) rest
+```
+* `Strips11.M2Exc.stepPairs_cons`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepPairs_cons (L : LConf V) (a : Action V) (sp : Bool) (rest : Script V) : stepPairs L ((a, sp) ::
+    rest) = insert (stepTok L a sp, a.eff.var) (stepPairs (LConf.nxt L a sp) rest)
+```
+* `Strips11.M2Exc.stepToks_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepToks_length (L : LConf V) (s : Script V) : (stepToks L s).length = s.length
+```
+* `Strips11.M2Exc.stepVars_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepVars_length (s : Script V) : (stepVars s).length = s.length
+```
+* `Strips11.M2Exc.zip_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    zip_length (L : LConf V) (s : Script V) : ((stepToks L s).zip (stepVars s)).length = s.length
+```
+* `Strips11.M2Exc.stepTok_incidence`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepTok_incidence {T : Task V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a sp) :
+    (stepTok L a sp, a.eff.var) ∈ LConf.pairs (LConf.nxt L a sp)
+```
+* `Strips11.M2Exc.pairs_nxtMove_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxtMove_subset {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (h : L a.pre.var = some (b, t))
+    : LConf.pairs (LConf.nxtMove L a) ⊆ LConf.pairs L ∪ {(t, a.eff.var)}
+```
+* `Strips11.M2Exc.pairs_nxtSplit_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxtSplit_subset {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (h : L a.pre.var = some (b,
+    t)) : LConf.pairs (LConf.nxtSplit L a) ⊆ LConf.pairs L ∪ {(LConf.fresh L, a.eff.var)}
+```
+* `Strips11.M2Exc.pairs_nxt_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxt_subset {T : Task V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a sp) :
+    LConf.pairs (LConf.nxt L a sp) ⊆ LConf.pairs L ∪ {(stepTok L a sp, a.eff.var)}
+```
+* `Strips11.M2Exc.pairs_subset_pairsAll`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_subset_pairsAll (L : LConf V) (s : Script V) : LConf.pairs L ⊆ pairsAll L s
+```
+* `Strips11.M2Exc.pairsAll_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_subset (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : pairsAll L s ⊆
+    LConf.pairs L ∪ stepPairs L s
+```
+* `Strips11.M2Exc.stepPairs_subset_pairsAll`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepPairs_subset_pairsAll (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : stepPairs L
+    s ⊆ pairsAll L s
+```
+* *`Strips11.M2Exc.pairsAll_eq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_eq (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : pairsAll L s = LConf.pairs
+    L ∪ stepPairs L s
+```
+* *`Strips11.M2Exc.stepTok_mem_stepPairs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepTok_mem_stepPairs (L : LConf V) : ∀ (s : Script V) {t : ℕ}, t ∈ stepToks L s → ∃ v, (t, v) ∈
+    stepPairs L s | [], t, ht =>
+```
+* `Strips11.M2Exc.stepToks_toFinset_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepToks_toFinset_subset (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : (stepToks L s
+    : Multiset ℕ).toFinset ⊆ (pairsAll L s).image Prod.fst
+```
+* `Strips11.M2Exc.mem_moveToks_imp`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_moveToks_imp (L : LConf V) : ∀ (s : Script V) {t : ℕ}, t ∈ moveToks L s → t ∈ stepToks L s | [],
+    t, ht =>
+```
+* `Strips11.M2Exc.moveToks_toFinset_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    moveToks_toFinset_subset (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : (moveToks L s
+    : Multiset ℕ).toFinset ⊆ (pairsAll L s).image Prod.fst
+```
+* `Strips11.M2Exc.sum_count_eq_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sum_count_eq_length (P : List ℕ) (S : Finset ℕ) (h : (P : Multiset ℕ).toFinset ⊆ S) : (∑ t ∈ S, (P :
+    Multiset ℕ).count t) = P.length
+```
+* `Strips11.M2Exc.sum_dcount`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sum_dcount (L : LConf V) (s : Script V) : (pairsAll L s).card = ∑ t ∈ (pairsAll L s).image Prod.fst,
+    ((pairsAll L s).filter (fun p => p.1 = t)).card
+```
+* `Strips11.M2Exc.moves_add_splits`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    moves_add_splits (s : Script V) : movesCount s + splitsCount s = s.length
+```
+* `Strips11.M2Exc.moveToks_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    moveToks_length (L : LConf V) (s : Script V) : (moveToks L s).length = movesCount s
+```
+* *`Strips11.M2Exc.excess_decomp`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_decomp (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : ((s.length : ℤ) -
+    ((pairsAll L s).card : ℤ)) = (∑ t ∈ (pairsAll L s).image Prod.fst, (((moveToks L s : Multiset
+    ℕ).count t : ℤ) - (((pairsAll L s).filter (fun p => p.1 = t)).card : ℤ))) + (splitsCount s : ℤ)
+```
+* *`Strips11.M2Exc.excess_eq_repeats_sub`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_eq_repeats_sub (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : ((s.length : ℤ)
+    - ((stepPairs L s).card : ℤ)) - (((LConf.pairs L) \ (stepPairs L s)).card : ℤ) = (s.length : ℤ) -
+    ((pairsAll L s).card : ℤ)
+```
+* `Strips11.M2Exc.excess_le_repeats`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_le_repeats (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : (s.length : ℤ) -
+    ((pairsAll L s).card : ℤ) ≤ (s.length : ℤ) - ((stepPairs L s).card : ℤ)
+```
+* `Strips11.M2Exc.repeats_le_excess_add`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    repeats_le_excess_add (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : (s.length : ℤ) -
+    ((stepPairs L s).card : ℤ) ≤ ((s.length : ℤ) - ((pairsAll L s).card : ℤ)) + (((LConf.pairs L).card :
+    ℕ) : ℤ)
+```
+* `Strips11.M2Exc.repeats_le_excess_add_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    repeats_le_excess_add_card (T : Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : (s.length :
+    ℤ) - ((stepPairs L s).card : ℤ) ≤ ((s.length : ℤ) - ((pairsAll L s).card : ℤ)) + (Fintype.card V :
+    ℤ)
+```
+* `Strips11.M2Exc.polyPlans_of_repeatBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_repeatBound (h : RepeatBound) : Witness.PolyPlans
+```
+* `Strips11.M2Exc.repeatBound_of_polyPlans`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    repeatBound_of_polyPlans (h : Witness.PolyPlans) : RepeatBound
+```
+* *`Strips11.M2Exc.polyPlans_iff_repeatBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_iff_repeatBound : Witness.PolyPlans ↔ RepeatBound
+```
+* `Strips11.M2Exc.polyPlans_iff_excessPoly_reference`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_iff_excessPoly_reference : Witness.PolyPlans ↔ M4Relax.ExcessPoly
+```
+* `Strips11.M2Exc.engine7_stepPairs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine7_stepPairs : (M2Exc.stepPairs L0 s2).card = 23
+```
+* `Strips11.M2Exc.engine7_start_unrepeated`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine7_start_unrepeated : ((LConf.pairs L0) \ (M2Exc.stepPairs L0 s2)).card = 1
+```
+* `Strips11.M2Exc.engine7_splits`
+  * axioms: propext
+  * statement:
+
+```
+    engine7_splits : M2Exc.splitsCount s2 = 5
+```
+* *`Strips11.M2Exc.engine7_moves_token2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine7_moves_token2 : (M2Exc.moveToks L0 s2).count 2 = 14
+```
+* `Strips11.M2Exc.engine7_dvars_token2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine7_dvars_token2 : ((pairsAll L0 s2).filter (fun p => p.1 = 2)).card = 3
+```
+* `Strips11.M2Exc.engine7_identity`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    engine7_identity : ((s2.length : ℤ) - ((M2Exc.stepPairs L0 s2).card : ℤ)) - (((LConf.pairs L0) \
+    (M2Exc.stepPairs L0 s2)).card : ℤ) = 14
 ```
 
 
@@ -11645,4 +11966,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1377 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1417 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
