@@ -9994,3 +9994,38 @@ That is stronger than `Path6Classes.T_not_rankable` (which was about ranks of th
 this rules out every `ℕ`-valued state potential.  It explains structurally why the constant is 6 and
 why every potential-based route in INTUITIONS.md failed: the excess is produced exactly where no
 potential can exist.
+
+### §48 addendum 94: the regression lemma — the proof strategy, and the exact place it bites
+
+Two facts reduce the lemma to a counting statement.
+
+**(1) Every legal run of a fixed plan has exactly `|G|` labels.**  Backward from the goal
+configuration, a step either moves a token or removes it; none is created.  So the labels are the
+same set in every run, and the only freedom is *when each label dies* (forward: when it is born) and
+*where it walks*.
+
+**(2) A label can only be credited with the variables it visits while it exists.**  If label `t` is
+born at forward time `b(t)` and dies at `d(t)`, then `|visited t| <= n` and also
+`|visited t| <= d(t) - b(t) + 1`.  Hence
+
+    sum_v D_v  =  sum_t |visited t|  <=  sum_t min(n, d(t) - b(t) + 1),
+
+with equality only when every label visits a fresh variable at every step it is alive.  Maximising
+`sum_v D_v` therefore means **making labels live as long as possible**, i.e. pushing births as early
+as possible and deaths as late as possible.
+
+That is exactly what the regression does: backward it MOVEs whenever the parent variable is free, and
+it removes a token only when it is *forced* (the parent variable is occupied).  Fewest forced
+removals = latest births = longest lifetimes.  So the lemma should follow from
+
+    (Reg-min)  the regression's number of SPLITs is the minimum over all legal runs,
+
+plus a matching argument that turns "more/longer labels" into "more incidences".  `(Reg-min)` is the
+part a Lean proof must actually establish, and it is where the blocking obstruction lives: a MOVE
+parks a token on `p.var`, which can force a SPLIT at an earlier step where `p.var` is an effect
+variable.  So MOVE is not locally dominant, and the exchange needs to show that any SPLIT forced by
+parking is offset by the incidences the parked token collects in the meantime.  Nothing in the tree
+does this yet; the statement and the two reductions above are the contribution.
+
+Verified computationally on the full backward tree (addendum 92): `Path6` 200,000 random runs, max
+incidences = the regression's 21; `Cert8b` 100,000 runs, max = the regression's 28.
