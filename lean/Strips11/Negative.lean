@@ -21,7 +21,7 @@ What this file adds to `lean/Strips11/` (all machine-checked, no `sorry`, standa
   `occupied_set_nonincreasing_count_preserved`: that very step preserves the token count.
 
 **Appending one action, and the usable-producer increment** (JOB 2 (iii)).
-* `run_append_singleton`, `valid_append_singleton` (the association blocker of HANDOFF
+* `run_append_singleton'`, `valid_append_singleton'` (the association blocker of HANDOFF
   addendum 42 is fixed), `sat_set_of_ne`, `valid_restrictTask_iff`;
 * `minLen_le_succ_of_usable_producer`, `minLen_le_add_of_usable_producer`: a goal literal with a
   usable producer has deletion increment at most one.
@@ -290,7 +290,7 @@ theorem occupied_set_nonincreasing_count_preserved :
 /-! ### Appending one action to a plan -/
 
 /-- Running a plan extended by one action. -/
-theorem run_append_singleton {V : Type u} [DecidableEq V] (s : State V) (π : List (Action V))
+theorem run_append_singleton' {V : Type u} [DecidableEq V] (s : State V) (π : List (Action V))
     (a : Action V) : run s (π ++ [a]) = (run s π).set a.eff := by
   induction π generalizing s with
   | nil => rfl
@@ -299,7 +299,7 @@ theorem run_append_singleton {V : Type u} [DecidableEq V] (s : State V) (π : Li
 /-- **Validity of a plan extended by one action.**  The association of `Task.Valid`'s
 conjunction is kept as it comes out of the definition, so the induction closes
 propositionally. -/
-theorem valid_append_singleton {V : Type u} [DecidableEq V] (T : Task V) (s : State V)
+theorem valid_append_singleton' {V : Type u} [DecidableEq V] (T : Task V) (s : State V)
     (π : List (Action V)) (a : Action V) :
     T.Valid s (π ++ [a]) ↔ T.Valid s π ∧ a ∈ T.acts ∧ (run s π).Sat a.pre := by
   induction π generalizing s with
@@ -352,11 +352,11 @@ theorem minLen_le_succ_of_usable_producer {n : ℕ} {T : Task (Fin n)} {l : Lit 
     show a.pre ∈ T.goal.erase l
     exact Finset.mem_erase.mpr ⟨fun h => hvar (by rw [h]), hpre⟩
   have hval : T.Valid T.init (π ++ [a]) := by
-    rw [valid_append_singleton]
+    rw [valid_append_singleton']
     exact ⟨hvalid', ha, hgoal a.pre hpre'⟩
   have hgoal' : ∀ g ∈ T.goal, (run T.init (π ++ [a])).Sat g := by
     intro g hgmem
-    rw [run_append_singleton]
+    rw [run_append_singleton']
     by_cases hgl : g = l
     · subst hgl
       rw [heff]
@@ -462,18 +462,18 @@ theorem reach_spec (T : Task (Fin n)) :
           obtain ⟨a, ha, hsat, hstep⟩ := mem_succs.1 hmem
           refine ⟨π' ++ [a], ?_, ?_, ?_⟩
           · simp only [List.length_append, List.length_singleton]; omega
-          · rw [valid_append_singleton]
+          · rw [valid_append_singleton']
             exact ⟨hv, ha, by rw [hr]; exact hsat⟩
-          · rw [run_append_singleton, hr]; exact hstep
+          · rw [run_append_singleton', hr]; exact hstep
       · rintro ⟨π, hlen, hv, hr⟩
         by_cases hk : π.length ≤ k
         · exact Finset.mem_union.mpr (Or.inl ((ih s).2 ⟨π, hk, hv, hr⟩))
         · obtain ⟨π', a, hπ, hlen'⟩ :=
             exists_append_singleton_of_length_eq (π := π) (k := k) (by omega)
-          rw [hπ, valid_append_singleton] at hv
+          rw [hπ, valid_append_singleton'] at hv
           have hmem : run T.init (π' ++ [a]) ∈ succs T (run T.init π') := by
             refine mem_succs.2 ⟨a, hv.2.1, hv.2.2, ?_⟩
-            rw [run_append_singleton]
+            rw [run_append_singleton']
             rfl
           rw [hπ] at hr
           refine Finset.mem_union.mpr (Or.inr ?_)
@@ -719,7 +719,7 @@ theorem exists_increment_le_one_of_total {n : ℕ} {T : Task (Fin n)}
         Witness.exists_append_singleton_of_length_eq (π := bb :: tt) (k := (bb :: tt).length - 1)
           (by simp)
       rw [hπ] at hvalid hgoalsat hlen
-      rw [valid_append_singleton] at hvalid
+      rw [valid_append_singleton'] at hvalid
       obtain ⟨hv', ha, hpre⟩ := hvalid
       have hlen' : π'.length + 1 = Witness.minLen T := by
         rw [← hlen]; simp
@@ -731,7 +731,7 @@ theorem exists_increment_le_one_of_total {n : ℕ} {T : Task (Fin n)}
         obtain ⟨b0, hb0⟩ := htot a.eff.var
         have h2 : (run T.init (π' ++ [a])) a.eff.var = b0 := hgoalsat ⟨a.eff.var, b0⟩ hb0
         have h3 : (run T.init (π' ++ [a])) a.eff.var = a.eff.val := by
-          rw [run_append_singleton]; exact State.set_same _ _
+          rw [run_append_singleton']; exact State.set_same _ _
         have hb0' : b0 = a.eff.val := by rw [← h2, h3]
         rw [← hb0']; exact hb0
       have hmem' : a.eff ∈ T.goal := hmem
@@ -739,7 +739,7 @@ theorem exists_increment_le_one_of_total {n : ℕ} {T : Task (Fin n)}
       have hagree : ∀ g ∈ T.goal, g.var ≠ a.eff.var → (run T.init π').Sat g := by
         intro g hg hgv
         have h1 : (run T.init (π' ++ [a])).Sat g := hgoalsat g hg
-        rw [run_append_singleton] at h1
+        rw [run_append_singleton'] at h1
         exact (sat_set_of_ne (l := a.eff) hgv).1 h1
       -- the prefix does not already satisfy the last literal
       have hkey : (run T.init π') a.eff.var ≠ a.eff.val := by
@@ -797,14 +797,14 @@ theorem exists_increment_le_one_of_total {n : ℕ} {T : Task (Fin n)}
               exact hv h)
             rw [h1, h2]
         have hval : T.Valid T.init (σ ++ [a]) := by
-          rw [valid_append_singleton]
+          rw [valid_append_singleton']
           refine ⟨hσvalid', ha, ?_⟩
           rw [hstate]; exact hpre
         have hgs : ∀ g ∈ T.goal, (run T.init (σ ++ [a])).Sat g := by
           intro g hg
           have h1 := hgoalsat g hg
-          rw [run_append_singleton, hstate]
-          rw [run_append_singleton] at h1
+          rw [run_append_singleton', hstate]
+          rw [run_append_singleton'] at h1
           exact h1
         have h1 : Witness.minLen T ≤ (σ ++ [a]).length := Witness.minLen_le ⟨hval, hgs⟩
         rw [List.length_append, List.length_singleton] at h1
@@ -994,8 +994,8 @@ end Strips11
 #print axioms Strips11.tokenCount_le_goal_card
 #print axioms Strips11.occupied_set_nonincreasing
 #print axioms Strips11.occupied_set_nonincreasing_count_preserved
-#print axioms Strips11.run_append_singleton
-#print axioms Strips11.valid_append_singleton
+#print axioms Strips11.run_append_singleton'
+#print axioms Strips11.valid_append_singleton'
 #print axioms Strips11.minLen_le_succ_of_usable_producer
 #print axioms Strips11.Witness.reach_spec
 #print axioms Strips11.Witness.solvesWithin_spec

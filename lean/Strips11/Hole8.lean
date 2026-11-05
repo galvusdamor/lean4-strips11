@@ -14,7 +14,7 @@ and it shows the *relocation* count itself reaches `0.79 n²` in the hole regime
 Everything is proved from `RelocPot.reloc_lower_bound` (the relocation potential method) plus
 a kernel-checked potential table.  No `sorry`; standard axioms only.
 -/
-import RelocPot
+import Strips11.RelocPot
 import Strips11.Bellman
 
 set_option maxRecDepth 1000000
