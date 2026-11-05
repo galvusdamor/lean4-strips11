@@ -8654,3 +8654,31 @@ source-consuming goal variable.
   max increment 5 at an annealed `n = 6` instance).  Structure of an add-run (exactly one split, not
   necessarily last): `e(X,λ) = 1 + min_{(Y,e)} [mv(X,Y) + mv(Y+e, X+λ)]`, two pebble-motion phases,
   giving `e ≤ 6n` for `|G| = 2`.
+
+### §48 addendum 42: the trap reduction; Lean attempt and its exact blocker
+
+**A proof of the existential GR_C only has to handle trapped literals.**  Let `T` be solvable and
+`l ∈ G`.  If `l` has a *usable producer* — an action `a = (p,l) ∈ A` with `p` a goal literal on a
+variable different from `var l` — then appending `a` to a shortest plan of `T−l` solves `T`, because
+`p` still holds after that plan (it is a goal literal on another variable, and `a` only changes
+`var l`) and every other goal literal is on yet another variable.  Hence
+
+      inc_T(l) ≤ 1        whenever l has a usable producer,
+
+which is the mechanical half of m9's localisation.  Consequently the existential quantifier only has
+to succeed on the **trapped** literals (no usable producer, no flip arc), and by addendum 40 the cost
+there is one closed-trap-SCC circulation per source-consuming goal variable.  So
+
+      GR_C   ⇐   (number of source-consuming goal variables inside one closed trap SCC) ≤ C′,
+
+which is the statement to prove: **the trap SCC contains O(1) source-consuming goal variables.**
+
+**Lean.**  The two supporting lemmas were written and the first one proved
+(`run_append_singleton : run s (pi ++ [a]) = (run s pi).set a.eff`, by induction on `pi`, compiles).
+`valid_append_singleton` (`T.Valid s (pi ++ [a]) ↔ T.Valid s pi ∧ a ∈ T.acts ∧ (run s pi).Sat a.pre`)
+is the blocker: `Task.Valid` associates its conjunction as `a ∈ acts ∧ (s.Sat a.pre ∧ Valid …)` and
+the rewrite under that association fights `Iff.rfl`; the fix is to state the lemma with the
+association `a ∈ T.acts ∧ s.Sat a.pre ∧ T.Valid …` and close each case with `tauto`-style
+bookkeeping.  The block was reverted to keep `lean/check.sh` green (`all files elaborated`), so the
+development is intact and only this bookkeeping lemma remains before
+`minLen_le_succ_of_producer` (and hence the trap reduction) is machine-checked.
