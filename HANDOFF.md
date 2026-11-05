@@ -9221,3 +9221,137 @@ inequality that has resisted roughly 120 judged reports.
 * Consequence for the strategy: no argument of the form "the extremal instance must fall into a
   known class" can work at `n = 6`; the remaining route is a direct counting argument on the
   long-path instances, which is where the open problem now sits.
+
+### §48 addendum 66: growth data at n ≤ 8, and a MAPF lead for the upper bound
+
+**Growth data (exact BFS; action-set search).** The maximum of `minLen` over ALL n-variable
+instances is the number to watch. Known: n=5: 29 (proved optimal by SAT, Edelkamp et al.),
+n=6: 39 (proved optimal), n=7: >= 50 (no upper bound).  Ratios 1.16, 1.08, 1.02 — falling, i.e.
+the data are consistent with `n^2/2 + O(n)`, and there is no sign of super-quadratic growth.
+
+Searches run in this session (`pathsearch.c`, `seedsa.c` = the same annealer seeded from the
+previous n, which makes the sequence monotone):
+* cold start: n=5: 25, n=6: 39, n=7: 32/29/39 (three seeds), n=8: 33 (two seeds);
+* seeded: 39 (n=6) -> **44** (n=7) -> n=8 running.
+So the annealer finds the proved optimum at n=6 but is well below the known 50 at n=7; it is not
+a tool for the frontier, only for the shape.
+
+**Structural finding: the extremals are not regular.** In the n=6 record instance (`Path6`) every
+one of the 12 literals is both a precondition and an effect, with in/out-degrees 1..3 (average 2).
+Restricting the search to *functional* literal digraphs (one effect per literal, so exactly n
+enabled actions at every state) caps out at 17 at n=6; *2-out regular* digraphs reach only 27,
+against 39 unrestricted. So no low-degree/regular family can be the extremal mechanism.
+
+**Why n² is the natural scale (heuristic, not a theorem).** A single precondition literal reads one
+bit, so a plan's "control state" must sit in one variable — at best a token on a track of n
+positions. That gives O(n) control states at O(n) per traversal: O(n²). Beating n² needs many
+tokens (k ~ n/2, C(n,k)2^k configurations) AND a forced long path through that graph.
+
+**A lead for the upper bound: the token game is pebble motion, and pebble motion on strongly
+connected digraphs has POLYNOMIAL plans.** The token game (TG.lean) is exactly a pebble-motion
+game on the *literal digraph* (2n nodes, arcs = actions): a token on literal (v,b) means variable v
+holds b, a step slides a token along an arc into a free variable, and a split adds a token at a
+free variable. The extra constraint is "at most one token per *variable*" (twin literals cannot
+both be occupied). Now:
+* Nebel, *The Small Solution Hypothesis for MAPF on Strongly Connected Directed Graphs Is True*
+  (ICAPS 2023, Theorem 18): diMAPF on strongly connected digraphs has polynomial-length plans,
+  with simple moves and with rotations.  The mechanism is in the paper's own summary: *each agent
+  enters and leaves each SCC only linearly often*, so an acyclic condensation reduces the problem
+  to the strongly connected case; inside an SCC an inverse move costs O(|V|²) (cycle rotations).
+* Ardizzoni et al. (Artif. Intell. 2025) give an explicit bound O(k·n²·c) on strongly connected
+  digraphs.
+So a proof of PolyPlans could be attempted as: (1) decompose the literal digraph into SCCs — the
+condensation is a DAG, so in a shortest run each token crosses each boundary at most once;
+(2) inside an SCC, adapt the cycle-rotation/inverse-move lemma to the twin constraint ("at most one
+token per variable"); (3) charge the splits separately (there are at most |G| <= n of them).
+Step (2) is where the twin constraint bites: a MAPF plan may put tokens on both twins, which is
+illegal here. That is the precise open sub-problem, and it is the most promising upper-bound route
+on record.
+
+### §48 addendum 67: why the naive doubling fails (and what a super-quadratic family would have to defeat)
+
+Goal: a family with `minLen` = omega(n^2). The natural construction is a doubling: T' on n+O(1)
+variables whose shortest plan must "solve T twice". The obvious version fails, and the reason is
+exact.
+
+*Construction.*  Let T be a task on X with goal G and minLen L.  Add a variable y and the action
+`(not g, y=1)` for one `g in G`; set the goal to `G + {y=1}`.  To set y the plan must have g FALSE,
+while the final state must have g TRUE, so the plan must both break and re-make g.
+*Why it gives nothing.*  A shortest plan simply **delays** satisfying g: it solves `G - g`
+(cost `L - Delta`, where `Delta` is the deletion increment of g), then sets y (g is still false, 1
+step), then derives g (cost `Delta`).  Total `L - Delta + 1 + Delta = L + 1`.  The two halves cancel
+identically, because repairing a goal literal costs exactly what it costs to make it the first time.
+This is the "no wasted work" principle in its sharpest form: **anything that must be broken and
+re-made can instead be made last**.
+*What a super-quadratic family must therefore defeat.*  A re-make is forced only if the literal has
+to be TRUE EARLIER for a reason that does not itself satisfy the goal - i.e. the plan needs g as a
+*means* to produce some h, and h's production destroys g.  Then g must be built, used, destroyed,
+and rebuilt, and the "make it last" escape is unavailable because h (a goal literal) needs it.
+So the object to build is a **dependency chain with destruction**: g_1 -> h_1 destroys g_1,
+g_2 -> h_2 destroys g_2, ... with the goals h_i and the means g_i interleaved, and each stage
+requiring the previous one's *witness* to be rebuilt.  With k stages, k x n variables would give
+k x the length.  Whether k such stages can be built with unary preconditions on n variables, and
+whether the plan can reorder them to avoid the rebuilds, is exactly the open question.
+
+*Empirical support for the failure mode.*  The deletion increments measured on the tree's extremal
+instance T8 are 0, 1 for the two non-trapped goal literals and 10..42 for the five trapped ones
+(addendum 61) - i.e. the cost of (re)making a trapped literal IS large, but as the computation
+above shows that cost cancels against the cheaper `G - g` plan.  So large increments alone do not
+give a doubling; the increment cancels.  This kills the whole family of "force a deletion and a
+repair" constructions, independently of the search.
+
+Data at n = 8 (this session, exact BFS with the annealer of `pathsearch.c` seeded from the n = 7
+winner): best 44, against the quadratic prediction ~62.  Cold starts: 33, 38.  So no super-quadratic
+instance is anywhere near the easy search space.
+
+### §48 addendum 68: the measured ladder 39 -> 44 -> 50, and two closed axes
+
+* **Growth ladder (exact BFS, this session).** Seeding the action-set annealer from the previous
+  dimension's winner gives a monotone sequence at n = 6, 7, 8: **39, 44, 50**.  The three points fit
+  `n^2/2 - 1.5n + 30` exactly (39, 44, 50 at n = 6, 7, 8), i.e. quadratic with a *fixed* constant.
+  The instances are in `.scratch/` (`seed7_44.txt`, `seed8.txt`); the n = 8 one has 30 actions,
+  253/256 states reachable and eccentricity 50 (verified twice, C and Python).  For reference the
+  *certified* Lean record at n = 8 is T8 = 51 (`Hole8.lean`), so nothing in the record improves.
+  Literature: 29 (n=5, proved optimal), 39 (n=6, proved optimal), >= 50 (n=7).
+* **The alphabet axis is closed** (m10, accepted).  In k-ary STRIPS-1-1 (n variables over Z_K) the
+  k-ary twisted cycle has exact eccentricity `~ K n^2/2` for K = 2,3,4,5 and n up to 9, and the
+  diagonal K = n grows like `n^3/2` *in n but with K also growing*; compiling a k-ary variable into K
+  one-hot Boolean bits turns D ~ Kn²/2 into `N^2/(2K)` Boolean steps on N = nK variables, which is
+  **sub-quadratic for every fixed K**.  So no alphabet choice, and no faithful one-hot compilation of
+  one, can produce super-quadratic Boolean plans: such growth would have to come from the Boolean
+  mirror mechanism at fixed alphabet.
+* **The free-witness lemma, and why it is vacuous at the extremum** (m10, verified independently
+  here).  A step is *free* if its precondition's face has exactly one reachable state with the
+  effect's variable off-value; for each (literal, variable) at most 2 steps are free, so
+  `minLen <= M + 2Kn²` with M the number of mirrored steps.  Independently recomputed on `Path6`:
+  the 39-step plan has **FREE = 0, MIRRORED = 39** (54 of 64 states reachable), so M = minLen there
+  and the bound carries no information.  Per-(literal, variable) counting is therefore dead at the
+  extremum — the quantified form of the tree's older "per-token"/"per-literal" dead ends.
+* Together with addendum 67 (the doubling obstruction), the closed axes now are: alphabet, doubling
+  by break-and-repair, per-(literal,variable) charging, functional and 2-regular digraphs, and the
+  rank-based classes.  What is left is the mirror mechanism with many tokens, which is what the
+  MAPF/SCC swarm (smw3iec0h) is attacking from the upper-bound side.
+
+### §48 addendum 69: freezing is dead, phase caps are >= 4.17n, and PolyPlans is at least as hard as general diMAPF
+
+* **The order-free freezing normal form is FALSE** (m6, `smw3iec0h/m6/AvoidFreeze.lean`, judged and
+  verified here: builds on `Strips11.Basic`, standard axioms, `orderFreeFreezing_false`).  Witness
+  `T5`: n = 5, init `0^5`, goal `{0=0, 2=0, 3=0, 4=1}`, 14 actions, minLen 3.  The only actions whose
+  effect variable is 4 read `(0,true)` or `(3,true)`, and both are false as long as the initially
+  correct variables 0, 3 are protected — so every solving plan must *destroy* an initially-correct
+  goal literal and repair it (`T5_every_plan_disturbs`).  "Do not disturb what is already right" is
+  therefore not a normal form, and any freezing/peeling proof has to pay for repairs.
+* **Phase lengths are large at the extremum** (m6; I re-ran `stripsfreeze.py` myself).  With the
+  last-write phase decomposition (|G| phases, one per goal literal), the phase-capped search on
+  `Path6` gives `None` for every cap <= 24 and 39 at cap 25.  So *every* solving plan of the n = 6
+  record has some last-write phase of length >= 25, i.e. >= 4.17n, and the natural "phase <= 2n"
+  bound is false.  `T8`: cap 12 impossible, 13 attains 51.  The total budget `2n|G|` survives
+  (39 <= 60, 51 <= 112) but per-phase bounds of order n do not.
+* **PolyPlans is at least as hard as the small-solution hypothesis for GENERAL diMAPF** (observation
+  of `smw3iec0h/m1`, recorded here because it bounds what any proof route can assume).  The token
+  game contains plain directed pebble motion: put an arbitrary digraph on the literals `(v,0)` and
+  leave the `(v,1)` inert, so twins are never both occupied and every pebble-motion plan is a legal
+  token-game run.  Hence a polynomial bound for STRIPS-1-1 would give one for diMAPF on arbitrary
+  digraphs.  Only the *strongly connected* case of that is settled (Nebel 2023); the general case is
+  open.  So the SCC/condensation route (addendum 66) cannot suffice on its own: it would have to
+  handle arbitrary condensations, which is exactly the open case.
