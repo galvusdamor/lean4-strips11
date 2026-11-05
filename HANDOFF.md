@@ -10577,3 +10577,53 @@ variable), so a walk of length `<= m` starting from a fresh child is free; only 
 
 **Conjecture now well supported (three independent ways):** the engine is the unique 5-variable hub
 with `rho_H = 6`.
+
+### §48 addendum 109: STOCK-TAKING — the one missing lemma, and the no-waste lemma
+
+**The chain is complete.**  Everything between the question and the answer is machine-checked except
+one statement:
+
+    MISSING LEMMA.  exists polynomial q, such that every solvable n-variable task has a plan pi with
+                    |pi| <= q(n).
+
+Equivalent forms, all machine-checked: `PolyPlans` (`lean/Strips11/Cost.lean`, `Witness.PolyPlans`)
+<=> `PolyReloc` <=> `PolyWrites` <=> `exists poly GRpoly` (`Marginal.lean`) <=> polynomial diameter
+from `0^n` <=> `HoleBound C` for some `C` (`HoleBound.lean`) <=> `PolyExc` with a polynomial bound
+(`Laps.lean`, `CountA3.polyPlans_of_excess_poly`, `Relax.polyPlans_iff_excessPoly`).  And
+`Witness.inNP_of_polyPlans` turns it into NP membership.  **So: prove `minLen <= poly`, and STRIPS-1-1
+is in NP; refute it, and STRIPS-1-1 is not in NP.**  There is nothing else to do.
+
+**What the evidence says.**  Maximum of `minLen` over ALL n-variable tasks: `3, 7, 15, 29, 39, 49, 59,
+62, 72` for `n = 2..10` (certified in Lean up to n = 8, exact search at n = 9, 10) -- i.e. about `n^2`,
+with the ratio `minLen/n^2` falling (1.08, 1.00, 0.92, 0.77, 0.72).  Nothing super-quadratic exists
+anywhere in the search space explored, and every mechanism that could give one is closed
+(`INTUITIONS.md` §2, 24 rows, each with the datum that killed it).  **So the answer is almost certainly
+YES, and the missing lemma is almost certainly true.**  But no proof survives, and the extremal
+families have no rank, no potential, no monotone quantity at all -- `L4Energy.path6_not_descends_reachable`
+is machine-checked: there is NO `Phi : State -> Nat` decreasing at every reachable step.  Any proof
+must be a *counting* argument, not a descent argument.
+
+**THE NO-WASTE LEMMA (new, this turn; verified on every instance I can compute).**  In a plan of
+minimum length, for every step `i` writing the literal `(w,c)`: either some later step reads `w`
+before `w` is written again, or `i` is the last write to `w` and `(w,c)` is a goal literal.  Proof, one
+line: otherwise delete step `i` -- no step in between reads `w`, so all of them stay valid, and the
+final value of `w` becomes the complement `(w,!c)`, which is exactly the goal value if `i` was the last
+write and `(w,c)` was not the goal literal.  Hence no no-op step (`Cfg` value unchanged) either.
+Verified: `Path6`, `Path7`, the engine family `n = 6..16`, and **230 random solvable tasks, zero
+exceptions** (`.scratch/causal.py`, `causal4.py`).  This is the first structural fact about *shortest*
+plans in the tree, and it is the natural formalisation target for the plan-level toolkit.
+
+**The causal forest, and why it does not close the gap.**  By the lemma, give each step a "user": the
+first later step reading its effect before the next write, or a goal literal if it is the last write.
+Each step has at most one user (it reads one literal), so the steps form a forest with `<= |G|` roots,
+and
+
+    |pi| = sum over roots of (chain length)   <=   |G| * (max causal depth).
+
+The chains are walks in the literal digraph.  Measured causal depth: `Path6` **17** at `n = 6` (2.8n),
+engine `7, 15, 15, 23, 23, 31, 31, 39, 39, 47, 47` for `n = 6..16` (**= 4n - 13**, so `depth/n -> 4`),
+random tasks `<= 0.83n`.  So if the depth is `O(n)` then `|pi| <= |G| * O(n) <= O(n^2)` and the missing
+lemma is PROVED.  **It is not a reduction, though**: a deepest chain on the engine at `n = 16` has
+length 47 and visits only **3 distinct literals** (one is read 23 times) -- the chain is a short cycle
+repeated, so the depth is `Theta(n)` *because* `|pi|` is `Theta(n)`, not independently.  The forest
+re-expresses the question; it does not answer it.
