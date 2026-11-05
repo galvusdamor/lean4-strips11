@@ -31,6 +31,7 @@ import Strips11.Hamming
 import Strips11.Hole6
 import Strips11.Hole8
 import Strips11.HoleBound
+import Strips11.Laps
 import Strips11.LastStep
 import Strips11.LitPotential
 import Strips11.M8RelocRefute

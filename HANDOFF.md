@@ -9753,3 +9753,31 @@ record and close an axis.
 * Operational notes worth keeping: warm starts dominate (n = 8 reaches 59 only after a 54), and for a
   `rho` certificate the states that cannot reach the goal need the GREATEST feasible `rho`, not 0,
   or the kernel rejects the table.
+
+### §48 addendum 85: (L') is now a FORMAL statement with a machine-checked route to the question
+
+`Laps.lean` (m4, judged, integrated into the tree) supplies what the development never had — token
+identities — and turns (L') into a theorem-shaped target.
+
+* Definitions: `LConf` (a configuration carrying token labels), `nxtMove` / `nxtSplit`, `RunOk`
+  (a legal labelled run), `pairsAll` (the set of distinct (token, variable) incidences, i.e. the
+  tree's `sum_v D_v`), and
+  `PolyExc C := every solvable n-variable task has a legal labelled run with length <= incidences + C n`.
+* Machine-checked: `runOk_toRun` (a labelled run projects to a `TGRun` of the same length);
+  `exists_labelled_run` (every `TGRun` lifts, so the hypothesis is not artificially strong);
+  `pairsAll_card_le` (`<= n * n` incidences per run);
+  **`polyPlans_of_polyExc : PolyExc C → PolyPlans`** (with `p n = n^2 + C n`) and
+  **`inNP_of_polyExc : PolyExc C → InNP`**.
+* So (L') is now in the same position `GRne` and `HoleBound` were: a single hypothesis about runs,
+  with a machine-checked chain to NP membership.  Any `C` works; the data say `C = 4` is enough
+  (max ratio 3.88, `Cert8b`).
+* m4's data reproduces this session's accounting to the digit (`Path7` E = 26 = 3.71n, `Cert8b`
+  E = 31 = 3.88n), which is an independent check on the definitions.
+* Precise form of the (R) refutation: `Path7` has 28 repeat entries against 23 distinct pairs, so
+  **no injection from revisits into first entries exists**; the extremal mechanism is yield-and-return
+  laps on short literal-digraph cycles (`Path7` token 2 laps 5->6->1->3->2->5 three times).  The charge
+  must therefore go from revisits to *splits and first entries in combination*, not to first entries
+  as such.
+* Fallback target, if the linear-excess form is too strong: over 36 recorded instances the maximum
+  (token, variable) multiplicity is 5 and `laps / first <= 2.39`, so
+  **`laps <= 3 * sum_v D_v`** would give `L <= 4 n|G| <= 4 n^2` — still polynomial, hence still enough.

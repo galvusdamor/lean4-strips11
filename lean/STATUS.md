@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 57 modules under `Strips11/`, 1109 theorems.
+* 58 modules under `Strips11/`, 1136 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -395,6 +395,13 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.polyPlans_of_holeBound` <- `Strips11.Witness.minLen_le_of_holeBound`, `Strips11.Witness.minLen_spec`
 * `Strips11.Witness.inNP_of_holeBound` <- `Strips11.Witness.inNP_of_polyPlans`, `Strips11.Witness.polyPlans_of_holeBound`
 * `Strips11.Witness.minLen_le_two_n_of_goal_card_le_one` <- `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.plan_of_reach`, `Strips11.Witness.reachSet_le_two_n`, `Strips11.Witness.reach_of_plan`
+
+**`Laps.lean`**
+
+* `M4Laps.pairsAll_card_le` <- (nothing of this development)
+* `M4Laps.exists_labelled_run` <- (nothing of this development)
+* `M4Laps.polyPlans_of_polyExc` <- (nothing of this development)
+* `M4Laps.inNP_of_polyExc` <- (nothing of this development)
 
 **`LastStep.lean`**
 
@@ -3832,6 +3839,223 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     minLen_le_two_n_of_goal_card_le_one {T : Task (Fin n)} (hsol : T.Solvable) (hgoal : T.goal.card ≤ 1)
     : minLen T ≤ 2 * n
+```
+
+
+### `Strips11/Laps.lean` (27 theorems)
+
+* `M4Laps.LConf.nxt_false`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt_false [Fintype V] (L : LConf V) (a : Action V) : nxt L a false = nxtMove L a
+```
+* `M4Laps.LConf.nxt_true`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt_true [Fintype V] (L : LConf V) (a : Action V) : nxt L a true = nxtSplit L a
+```
+* `M4Laps.LConf.val_eq_none`
+  * axioms: propext
+  * statement:
+
+```
+    val_eq_none {L : LConf V} {v : V} : L.val v = none ↔ L v = none
+```
+* `M4Laps.LConf.nxtMove_of_some`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtMove_of_some [Fintype V] {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (h : L a.pre.var = some
+    (b, t)) : nxtMove L a = fun x => if x = a.eff.var then some (a.eff.val, t) else if x = a.pre.var
+    then none else L x
+```
+* `M4Laps.LConf.nxtSplit_of_some`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtSplit_of_some [Fintype V] {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (h : L a.pre.var = some
+    (b, t)) : nxtSplit L a = fun x => if x = a.eff.var then some (a.eff.val, fresh L) else L x
+```
+* `M4Laps.LConf.nxtMove_apply`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtMove_apply [Fintype V] {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (h : L a.pre.var = some
+    (b, t)) (x : V) : nxtMove L a x = if x = a.eff.var then some (a.eff.val, t) else if x = a.pre.var
+    then none else L x
+```
+* `M4Laps.LConf.nxtSplit_apply`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtSplit_apply [Fintype V] {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (h : L a.pre.var = some
+    (b, t)) (x : V) : nxtSplit L a x = if x = a.eff.var then some (a.eff.val, fresh L) else L x
+```
+* `M4Laps.has_some_of_holds`
+  * axioms: propext
+  * statement:
+
+```
+    has_some_of_holds {L : LConf V} {l : Lit V} (h : L.holds l) : ∃ (b : Bool) (t : ℕ), L l.var = some
+    (b, t)
+```
+* `M4Laps.nxtMove_val`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtMove_val {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (h : L a.pre.var = some (b, t)) :
+    (LConf.nxtMove L a).val = (L.val.clear a.pre.var).set a.eff
+```
+* `M4Laps.nxtSplit_val`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxtSplit_val {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (h : L a.pre.var = some (b, t)) :
+    (LConf.nxtSplit L a).val = L.val.set a.eff
+```
+* `M4Laps.stepOk_toStep`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepOk_toStep {T : Strips11.Task V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a sp) :
+    TGStep T L.val a (LConf.nxt L a sp).val
+```
+* `M4Laps.runOk_toRun`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    runOk_toRun (T : Strips11.Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : TGRun T L.val
+    (s.map Prod.fst) (lfinal L s).val
+```
+* `M4Laps.mem_pairs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_pairs {L : LConf V} {t : ℕ} {v : V} : (t, v) ∈ LConf.pairs L ↔ ∃ b : Bool, L v = some (b, t)
+```
+* `M4Laps.mem_labels`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_labels {L : LConf V} {t : ℕ} : t ∈ LConf.labels L ↔ ∃ (v : V) (b : Bool), L v = some (b, t)
+```
+* `M4Laps.labels_nxtMove`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    labels_nxtMove {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b, t))
+    (hfree : a.pre.var = a.eff.var ∨ L a.eff.var = none) : LConf.labels (LConf.nxtMove L a) =
+    LConf.labels L
+```
+* `M4Laps.labels_nxtSplit`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    labels_nxtSplit {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b, t))
+    (hfree : L a.eff.var = none) : LConf.labels (LConf.nxtSplit L a) = insert (LConf.fresh L)
+    (LConf.labels L)
+```
+* `M4Laps.labels_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    labels_step {T : Strips11.Task V} {L : LConf V} {a : Action V} {sp : Bool} (h : StepOk T L a sp) :
+    LConf.labels L ⊆ LConf.labels (LConf.nxt L a sp)
+```
+* `M4Laps.labels_mono`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    labels_mono (T : Strips11.Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : LConf.labels L ⊆
+    LConf.labels (lfinal L s)
+```
+* `M4Laps.pairsAll_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_subset (T : Strips11.Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : pairsAll L s
+    ⊆ (LConf.labels (lfinal L s)) ×ˢ (Finset.univ : Finset V)
+```
+* `M4Laps.pairs_card_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_card_le (L : LConf V) : (LConf.pairs L).card ≤ Fintype.card V
+```
+* `M4Laps.labels_card_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    labels_card_le (L : LConf V) : (LConf.labels L).card ≤ Fintype.card V
+```
+* *`M4Laps.pairsAll_card_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairsAll_card_le (T : Strips11.Task V) (L : LConf V) (s : Script V) (h : RunOk T L s) : (pairsAll L
+    s).card ≤ Fintype.card V * Fintype.card V
+```
+* `M4Laps.ofCfg_val`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    ofCfg_val (P : Cfg V) : (ofCfg P).val = P
+```
+* `M4Laps.exists_labelled_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_labelled_step {T : Strips11.Task V} {P P' : Cfg V} {a : Action V} {L : LConf V} (hL : L.val =
+    P) (h : TGStep T P a P') : ∃ (sp : Bool) (M : LConf V), M = LConf.nxt L a sp ∧ M.val = P' ∧ StepOk T
+    L a sp
+```
+* *`M4Laps.exists_labelled_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_labelled_run (T : Strips11.Task V) : ∀ (s : List (Action V)) (P P' : Cfg V) (L : LConf V),
+    L.val = P → TGRun T P s P' → ∃ (sc : Script V) (M : LConf V), M.val = P' ∧ sc.map Prod.fst = s ∧
+    RunOk T L sc ∧ lfinal L sc = M
+```
+* *`M4Laps.polyPlans_of_polyExc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_polyExc (C : ℕ) (h : PolyExc C) : Witness.PolyPlans
+```
+* *`M4Laps.inNP_of_polyExc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    inNP_of_polyExc (C : ℕ) (h : PolyExc C) : Witness.InNP (fun n => {T : Strips11.Task (Fin n) |
+    T.Solvable})
 ```
 
 
@@ -9347,4 +9571,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1109 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1136 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

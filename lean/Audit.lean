@@ -463,6 +463,35 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.reachSet_le_two_n
 #print axioms Strips11.Witness.minLen_le_two_n_of_goal_card_le_one
 
+-- Laps.lean
+#print axioms M4Laps.LConf.nxt_false
+#print axioms M4Laps.LConf.nxt_true
+#print axioms M4Laps.LConf.val_eq_none
+#print axioms M4Laps.LConf.nxtMove_of_some
+#print axioms M4Laps.LConf.nxtSplit_of_some
+#print axioms M4Laps.LConf.nxtMove_apply
+#print axioms M4Laps.LConf.nxtSplit_apply
+#print axioms M4Laps.has_some_of_holds
+#print axioms M4Laps.nxtMove_val
+#print axioms M4Laps.nxtSplit_val
+#print axioms M4Laps.stepOk_toStep
+#print axioms M4Laps.runOk_toRun
+#print axioms M4Laps.mem_pairs
+#print axioms M4Laps.mem_labels
+#print axioms M4Laps.labels_nxtMove
+#print axioms M4Laps.labels_nxtSplit
+#print axioms M4Laps.labels_step
+#print axioms M4Laps.labels_mono
+#print axioms M4Laps.pairsAll_subset
+#print axioms M4Laps.pairs_card_le
+#print axioms M4Laps.labels_card_le
+#print axioms M4Laps.pairsAll_card_le
+#print axioms M4Laps.ofCfg_val
+#print axioms M4Laps.exists_labelled_step
+#print axioms M4Laps.exists_labelled_run
+#print axioms M4Laps.polyPlans_of_polyExc
+#print axioms M4Laps.inNP_of_polyExc
+
 -- LastStep.lean
 #print axioms Strips11.LastStep.run_concat
 #print axioms Strips11.LastStep.valid_concat
@@ -1411,6 +1440,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.polyPlans_of_holeBound
 #check @Strips11.Witness.inNP_of_holeBound
 #check @Strips11.Witness.minLen_le_two_n_of_goal_card_le_one
+
+-- Laps.lean
+#check @M4Laps.pairsAll_card_le
+#check @M4Laps.exists_labelled_run
+#check @M4Laps.polyPlans_of_polyExc
+#check @M4Laps.inNP_of_polyExc
 
 -- LastStep.lean
 #check @Strips11.LastStep.last_eff_mem_goal
