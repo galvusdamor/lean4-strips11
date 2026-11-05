@@ -11311,3 +11311,30 @@ the second half of m8's finding is the obstruction: **no per-cycle count can pay
 global, i.e. the excess.  Also quantified: "charge each traversal to a distinct literal" is FALSE in both
 usable forms — `Path7` needs `>= 15` arc-uses of its 5-cycle against `2n = 14`, `Cert8b` 18 against 16, and
 `Path6`'s shortest plan has 21 causal-chain repeats against `2n = 12`.
+
+### §48 addendum 129: `M_good` is the eccentricity of the good set, and the constant 6 is EXACT there
+
+m9 of swarm `smw41nhmq` (d7), judged; machine-checked (`RepairPoly.lean`, `RepairWitness.lean`).
+
+**(1) The linear hypothesis is unnecessary.**  `polyPlans_of_repairGoodPoly`: any polynomial repair bound
+`M <= C(n+1)^k` gives `PolyPlans` with `minLen <= Phi(init) * M_good <= n * C(n+1)^k`.
+
+**(2) The object identified.**  `repairBoundGood_of_coReachBound` + `exists_phi_drop_prefix`:
+**`M_good` is the directed eccentricity of the good set** -- `Phi` drops by exactly one when you take a
+step along a shortest plan, so `RepairBoundGood T M` holds iff every Good state reaches the goal in `<= M`
+steps.  That connects the repair route to the tree's diameter equivalence: `M_good <= poly` and `PolyPlans`
+are **equivalent** (Good is a subset of Reach, so a poly diameter gives `M_good <= poly`; and
+`minLen <= M_good` since `init` is Good).
+
+**(3) But it is NOT a plan-length quantity at the per-task level, and that is the point.**  `TW`: a
+6-variable task with `minLen TW = 1` (`minLen_one_repair_fifteen`) and `M_good = 15` -- a factor 15
+separation at `n = 6`.  So a proof of the repair bound cannot be a plan-length theorem for the same task;
+it must bound the eccentricity.  The other direction is the copy-ring family: `minLen ~ n^2/2` while
+`M_good = 2n - 1`.
+
+**(4) The constant 6 is essentially EXACT in this currency.**  Exact computation (`mgood.c`, reproducing
+`31, 35, 31, 43, 47` and the engine's `2n+9`): on all 17 extremal instances the maximiser has `Phi = 1`
+(so `M_good = M_1` there -- not in general: a 4-variable witness has `3 > 2`), and **the true maxima are
+`35 (n=6), 40 (n=7), 47 (n=8)`, i.e. `6n-1, 6n-2, 6n-1`**.  So `M_good <= 6n` is tight to within ONE and
+never exceeded.  A refutation of the repair route needs a `Path`-type instance with `M_good > 54` at
+`n = 9` -- that is now a sharp, finite target.
