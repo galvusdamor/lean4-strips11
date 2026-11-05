@@ -32,7 +32,8 @@ inventory (every theorem, statement, axioms, corollary graph).
 | `HoleBound 1` (one-hole tasks have plans `<= n^2`) | a 6-variable task with `|G| = 5` has `minLen = 39 > 36` (`Path6.lean`); every integral constant is `>= 2` |
 | `reloc <= n*|G|`, `n*|G|+n`, `n^2+2`, `n(n-1)`, `(|G|+1)n-3` | the same instance needs 39 relocations (`Path6`, `M8RelocRefute`) |
 | `GRne 2` | engine `n = 7`, `|G| = 4`: every deletion saves `>= 18 > 14` (`Grne2.lean`) |
-| `Witness.GR`, `Witness.Dichotomy`, `(KE)` goal-deletion, `RepairBound`, `RelocOneHole`, `RelocHoleSq` | unsatisfiable hypotheses (see `lean/STATUS.md` §3/§4); several were advertised as live targets and are now marked refuted |
+| `Witness.GR`, `Witness.Dichotomy`, `RepairBound`, `(KE)` goal-deletion, `RelocOneHole`, `RelocHoleSq` | unsatisfiable hypotheses (see `lean/STATUS.md` §3/§4); several were advertised as live targets and are now marked refuted. `RepairBound` fails because it demands progress from every *reachable* state, and reachable is not live (3-variable witness `T3`) |
+| `reloc`-currency: every surviving constant form | `n|G|`, `n|G|+n`, `n^2`, `n^2+2`, `n(n-1)`, `(|G|+1)n-3` all refuted by the same 39-relocation instance |
 | "the extremal instance is in a known class" | the `n = 6` refuting instance admits no rank at all (`Path6Classes.lean`) |
 
 ## Growth of the maximum (exact BFS; the number to watch)
@@ -56,6 +57,9 @@ explored, and every mechanism that could give one is closed:
 The upper bound, and only the mirror mechanism with many tokens. The sharpest fact about it: the
 token game **contains** general directed pebble motion, so `PolyPlans` would settle the
 small-solution hypothesis for general diMAPF, which is itself open (only the strongly connected
-case is known, Nebel, ICAPS 2023). The live targets are `HoleBoundExists` (`exists C`,
-`minLen <= C n^2` on one hole), `RelocBoundSharp` (`reloc <= n(|G|+2)`), `QuadWrites 2` (every
-variable written `<= 2n` times), and `GRne C` for a large enough constant.
+case is known, Nebel, ICAPS 2023). The live targets, in increasing order of what they assume: **(R)** `laps <= sum_v D_v` (every
+repeat entry charged to a first entry, giving `L <= 2n|G|+n`); **(C)** the capacity-2 to capacity-1
+conversion (every relaxed run of length m yields an honest run of length `<= q(n,m)`);
+`HoleBoundExists` (`exists C`, `minLen <= C n^2` on one hole); `RelocBoundSharp`
+(`reloc <= n(|G|+2)`); `QuadWrites 2`; `RepairBoundLive` with any polynomial; and `GRne C` for a
+large enough constant.
