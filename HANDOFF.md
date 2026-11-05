@@ -8824,3 +8824,29 @@ that already exist.
   usable-producer lemma of addendum 42/trap localisation, now machine-checked.
 * Extras: **`plan_length_eq_sum_writes`** (`|π| = Σ_v φ_v`, `φ_v ≤ L ≤ n·max φ_v` — the flip identity
   of addendum 33), `shortest_plan_no_noop`, `minLen_eq_zero_iff`.
+
+### §48 addendum 50: the residual in its WEAKEST form — HoleBound (m6, accepted, integrated)
+
+`lean/Strips11/HoleBound.lean` (no `sorry`, standard axioms, wired into `check.sh`/`Main.lean`;
+`./check.sh` prints *all files elaborated*):
+
+      **HoleBound C**:  every solvable `T` with `|goal| ≤ n−1` has  `minLen T ≤ C·n²`.
+
+Machine-checked chain: `minLen_le_succ_of_total_goal` (at a total goal some literal costs exactly 1),
+**`HoleBound C → minLen T ≤ C·n² + 1` for every solvable `T`**, `polyPlans_of_holeBound`,
+**`inNP_of_holeBound`**, and `holeBound_of_HoleGRne` (any proof of the nonempty-goal deletion residual
+still yields it).
+
+**So no increment analysis, no trap configuration and no κ-σ dichotomy is needed**: one unconditional
+statement about partial goals suffices, and its constant is measured at **≈0.81**, so `HoleBound 1` —
+*partial goals solved in at most `n²` steps* — fits every exact datum we have.  This subsumes the
+slope 1–2 increments (m8), the `C ≥ 2` lower bound (m3, for the weaker increment form), and reduces
+the trap machinery to optional infrastructure.
+
+Also proved there: `minLen_le_two_n_of_goal_card_le_one` (`|G| ≤ 1 ⇒ L ≤ 2n`) with a reusable support
+calculus (`WritesTo`, `reachSet`, `plan_of_reach`, `reach_of_plan`).  Reconfirmed: engine
+cube-sensitivity `10n−39` (`n = 6..21`, witness `d = 310`, `min_v d(t^v) = 139`), `P_n` `4n−3`
+(`n = 4..15`), engine hole optima `51/65/80` surviving every single-arc addition.
+
+**Correction (again mine to own)**: the "single-hole `2n²−6`" law is a *configuration distance*, not a
+plan length, and must not be used to bound `C`.

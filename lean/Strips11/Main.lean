@@ -34,6 +34,7 @@ import Strips11.Hamming
 import Strips11.Phi
 import Strips11.Sens
 import Strips11.Bounds
+import Strips11.HoleBound
 import Strips11.Residual
 
 namespace Strips11
@@ -68,6 +69,7 @@ end Witness
 #print axioms Witness.dichotomy_product_bound
 #print axioms Bounds.minLen_le_pow_goal_card
 #print axioms Bounds.inNP_of_GRrep
+#print axioms Witness.inNP_of_holeBound
 #print axioms Witness.phi_step_le_succ
 #print axioms Witness.phi_identity
 #print axioms Witness.fixes_eq
