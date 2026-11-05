@@ -9541,3 +9541,28 @@ Why the extremal instances hid this: they are "efficient" (laps/first = 20/21, 2
 plan alone — the charge must be injective on every shortest plan, and it can be off by one per
 instance.  This is recorded as a correction because the record had it wrong; the search code that
 found it is deterministic (seed 2024) and the witness is saved.
+
+### §48 addendum 77: stress-testing (R') — no counterexample, and the margin is small only where the plans are short
+
+After (R) fell (addendum 76), (R') `laps <= sum_v D_v + n` was attacked directly.  Summary of the
+search (all exact, `.scratch/`):
+
+* **Random instances**, 1129 at n = 4,5,6 with 4..19 actions: max `laps - first` = -1.
+* **Few-action instances** (plans long and forced), 4000 each at n = 6,7,8 with |A| between n and 2n:
+  max `laps - first` = -3, -4, -5.  Far below the `+n` needed to refute (R').
+* **Hill-climbing on `laps - first`** from the (R)-counterexamples and from the extremal records:
+  stalls at +1 at n = 6 and n = 7 (i.e. exactly the (R) violations, nothing more), and 6000
+  mutations from the n = 6 witness do not push it above +1.
+* **All structured families** are far inside: engine (laps, first) = (4,14), (16,24), (16,27),
+  (28,39), (28,44) for n = 6..10; P_n = (7,13), (6,25), (9,27), (9,41), (12,45) for n = 5..9;
+  the long-path ladder = (20,21), (22,23), (8,43), (6,57), (7,66) for n = 6..10.
+
+So (R') survives everything; the only instances that even approach it are the (R)-violators at n = 6
+and 7, which sit at `laps - first = +1` against an allowance of `+n`.  Where the plans are long the
+margin is *negative and large* (engine: -12 to -16; ladder: -35 to -59).
+
+The structural reason this matters: `laps - first = L + |P_0| - 2 * first`, so a counterexample to
+(R') needs `first < (L + |P_0| - n)/2`, i.e. a plan that is long while touching few distinct
+(token, variable) pairs - a lap-heavy plan.  Nothing in the search space produces one, and the
+families that are lap-heavy (the engine) have L ~ n^2 with first ~ 0.6 L, which is still far from
+half.  **(R') remains the target.**
