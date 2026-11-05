@@ -8787,3 +8787,20 @@ that already exist.
   machine-checked ranked/acyclic class (`supTask_solves` is cyclic and `supTask_not_rankable`), it
   contains the spawn class (`supplyCert_of_spawnCert`), and the bound is attained
   (`exTask_minLen = 1 = |goal|`).  All machine-checked in `Strips11/Hamming.lean` (737 lines).
+
+### §48 addendum 48: constant ≥ 2 (machine-checked); the Bellman toolkit (m3, accepted)
+
+* **The constant must be at least 2** (machine-checked, with a proper certificate): witness with 5
+  variables, 9 actions, init `00000`, goal `{x0,x1,x3}`, `minLen T = 12` proved both ways (explicit
+  12-action plan for `≤`; a 32-state distance-to-goal potential table `rho_goal`/`rho_step`/`rho_init`
+  by `decide` plus `rho_le_run` for `≥`), deletion optima `5, 3, 3` by explicit plans, so all three
+  increments are `7, 9, 9 > n = 5`.  Corollaries: `not_GR_one`, `not_GR_zero`, `not_GRne`,
+  `not_GRU`, `not_linear_bound_two` — **no constant `c ≤ 2` bounds plans by `c·n`**, and m5's `GRne`
+  repair does not rescue `C = 1`.  Also `sum_deletions_lt`: the single-deletion optima sum to `11 < 12
+  = L`, so summing deletion optima is not an upper bound (the chain must add increments).
+* **Bellman toolkit** (`Bellman.lean`): the exact recurrence for plan length over tasks —
+  `solves_cons_iff` (residual task `advance T a`), `minLen_eq_zero_iff`, `minLen_le_one_add` with
+  `exists_minLen_eq_one_add` (Bellman equation *with attainment*), `minLen_le_succ_iff`, the
+  non-conflating `minLenE : WithTop Nat`, a computable bounded-optimum test `bd`
+  (`bd_iff`, `bd_iff_minLen`, `minLen_eq_of_bd`), and decidable `Valid`/`Solves`.  This closes the gap
+  that cost several rounds: exact optima and non-solvability can now be certified *inside* Lean.
