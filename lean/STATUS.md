@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 58 modules under `Strips11/`, 1136 theorems.
+* 59 modules under `Strips11/`, 1153 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -304,6 +304,13 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.legal_step` <- `Strips11.Witness.flipAt_other`, `Strips11.Witness.flipAt_same`, `Strips11.Witness.set_of_eq`
 * `Strips11.Witness.dp_le_succ_of_legal` <- `Strips11.run_append_singleton`, `Strips11.valid_append_singleton`, `Strips11.Witness.legal_step`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`
 * `Strips11.Witness.exists_legal_of_dp_pos` <- `Strips11.run_append_singleton`, `Strips11.valid_append_singleton`, `Strips11.State.set_eq_self`, `Strips11.State.set_other`, `Strips11.State.set_same`, `Strips11.Witness.dp_le_succ_of_legal`, `Strips11.Witness.flipAt_other`, `Strips11.Witness.flipAt_same`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`, `Strips11.Witness.solves_padTask`
+
+**`Excess8.lean`**
+
+* `Strips11.Excess8.T_minLen` <- `Strips11.Excess8.T_minLen_ge`, `Strips11.Excess8.T_minLen_le`
+* `Strips11.Excess8.run_ok` <- (nothing of this development)
+* `Strips11.Excess8.pair_len` <- (nothing of this development)
+* `Strips11.Excess8.excess_summary` <- `Strips11.Excess8.T_goal_card`, `Strips11.Excess8.T_minLen`, `Strips11.Excess8.pair_len`, `Strips11.Excess8.pair_nodup`, `Strips11.Excess8.run_ok`
 
 **`FlipRank.lean`**
 
@@ -2332,6 +2339,132 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     exists_legal_of_dp_pos {T : Task (Fin n)} {z : State (Fin n)} (hsol : (padTask T z).Solvable) (hpos
     : 0 < dp T z) : ∃ w : Fin n, Legal T z w ∧ dp T z = 1 + dp T (flipAt z w)
+```
+
+
+### `Strips11/Excess8.lean` (17 theorems)
+
+* `Strips11.Excess8.encv_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    encv_lt (s : State (Fin 8)) : encv s < 256
+```
+* `Strips11.Excess8.rho_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_init : rho (enc T.init) = 56
+```
+* `Strips11.Excess8.rho_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_goal : ∀ s : State (Fin 8), (∀ l ∈ T.goal, s.Sat l) → rho (enc s) = 0
+```
+* `Strips11.Excess8.rho_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_step : ∀ (s : State (Fin 8)) (a : Action (Fin 8)), a ∈ actL → s.Sat a.pre → rho (enc s) ≤ 1 +
+    rho (enc (step s a))
+```
+* `Strips11.Excess8.length_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_lower_aux : ∀ (s : State (Fin 8)) (π : List (Action (Fin 8))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rho (enc s) ≤ π.length | s, [], hv, hg =>
+```
+* `Strips11.Excess8.plan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solves : T.Solves plan
+```
+* `Strips11.Excess8.plan_len`
+  * axioms: propext
+  * statement:
+
+```
+    plan_len : plan.length = 56
+```
+* `Strips11.Excess8.T_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solvable : T.Solvable
+```
+* `Strips11.Excess8.T_minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_le : minLen T ≤ 56
+```
+* `Strips11.Excess8.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : 56 ≤ minLen T
+```
+* *`Strips11.Excess8.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 56
+```
+* `Strips11.Excess8.T_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_goal_card : T.goal.card = 4
+```
+* *`Strips11.Excess8.run_ok`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    run_ok : RunOK
+```
+* `Strips11.Excess8.pair_nodup`
+  * axioms: propext
+  * statement:
+
+```
+    pair_nodup : pairList.dedup.Nodup
+```
+* *`Strips11.Excess8.pair_len`
+  * axioms: propext
+  * statement:
+
+```
+    pair_len : pairList.dedup.length = 21
+```
+* `Strips11.Excess8.excess_arith`
+  * axioms: none
+  * statement:
+
+```
+    excess_arith : 56 - 21 = 35 ∧ 4 * 8 < 35
+```
+* *`Strips11.Excess8.excess_summary`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_summary : minLen T = 56 ∧ RunOK ∧ pairList.dedup.Nodup ∧ pairList.dedup.length = 21 ∧
+    T.goal.card = 4 ∧ 4 * 8 < 35
 ```
 
 
@@ -9571,4 +9704,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1136 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1153 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

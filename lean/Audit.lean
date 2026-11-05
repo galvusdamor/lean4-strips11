@@ -249,6 +249,25 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.dp_le_succ_of_legal
 #print axioms Strips11.Witness.exists_legal_of_dp_pos
 
+-- Excess8.lean
+#print axioms Strips11.Excess8.encv_lt
+#print axioms Strips11.Excess8.rho_init
+#print axioms Strips11.Excess8.rho_goal
+#print axioms Strips11.Excess8.rho_step
+#print axioms Strips11.Excess8.length_lower_aux
+#print axioms Strips11.Excess8.plan_solves
+#print axioms Strips11.Excess8.plan_len
+#print axioms Strips11.Excess8.T_solvable
+#print axioms Strips11.Excess8.T_minLen_le
+#print axioms Strips11.Excess8.T_minLen_ge
+#print axioms Strips11.Excess8.T_minLen
+#print axioms Strips11.Excess8.T_goal_card
+#print axioms Strips11.Excess8.run_ok
+#print axioms Strips11.Excess8.pair_nodup
+#print axioms Strips11.Excess8.pair_len
+#print axioms Strips11.Excess8.excess_arith
+#print axioms Strips11.Excess8.excess_summary
+
 -- FlipRank.lean
 #print axioms Strips11.Witness.isFlipB_eq
 #print axioms Strips11.Witness.flip_reloc_compl
@@ -1358,6 +1377,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.legal_step
 #check @Strips11.Witness.dp_le_succ_of_legal
 #check @Strips11.Witness.exists_legal_of_dp_pos
+
+-- Excess8.lean
+#check @Strips11.Excess8.T_minLen
+#check @Strips11.Excess8.run_ok
+#check @Strips11.Excess8.pair_len
+#check @Strips11.Excess8.excess_summary
 
 -- FlipRank.lean
 #check @Strips11.Witness.flips_le_of_plan
