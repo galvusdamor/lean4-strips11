@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 79 modules under `Strips11/`, 1462 theorems.
+* 81 modules under `Strips11/`, 1492 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -240,6 +240,18 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Bellman.valid_mono` <- (nothing of this development)
 * `Strips11.Bellman.demo_minLen` <- `Strips11.Bellman.demo_solvable`, `Strips11.Bellman.minLen_eq_of_bd`
 
+**`Bipolar.lean`**
+
+* `Strips11.Bip.stretch_bound` <- `Strips11.Bip.run_take_apply_of_no_write`
+* `Strips11.Bip.two_le_filter_of_block` <- (nothing of this development)
+* `Strips11.Bip.filtered_le_card` <- `Strips11.Bip.two_le_filter_of_block`
+* `Strips11.Bip.count_aux` <- `Strips11.filter_eq_append_cons`, `Strips11.run_append`, `Strips11.Bip.inj_nat_of_inj_fin`, `Strips11.Bip.stretch_bound`
+* `Strips11.Bip.minLen_succ_le_of_sets` <- `Strips11.Bip.count_aux`, `Strips11.Bip.distinct_of_shortest`, `Strips11.Bip.filtered_le_card`, `Strips11.Bip.writes_le_one_of_unipolar`, `Strips11.DetEffect.noOpFree_of_shortest`, `Strips11.Witness.minLen_spec`
+* `Strips11.Bip.minLen_succ_le` <- `Strips11.Bip.mem_unipolarSet_iff`, `Strips11.Bip.mem_unipolar_union`, `Strips11.Bip.minLen_succ_le_of_sets`
+* `Strips11.Bip.minLen_le_of_no_bipolar` <- `Strips11.Bip.card_unipolar_add_bipolar`, `Strips11.Bip.minLen_succ_le`
+* `Strips11.Bip.minLen_le_quadratic_of_few_bipolar` <- `Strips11.Bip.minLen_le_pow_bipolar`
+* `Strips11.Bip.bound_sharp_at_zero` <- `Strips11.Bip.bipolarSet_chainTask`, `Strips11.Witness.chainTask_minLen`
+
 **`Bounds.lean`**
 
 * `Strips11.Bounds.isChain_splice` <- (nothing of this development)
@@ -284,6 +296,16 @@ and C directly", i.e. A is a corollary of B and C one step down.
 **`Cert8b.lean`**
 
 * `Strips11.Cert8b.T_minLen` <- `Strips11.Cert8b.T_minLen_ge`, `Strips11.Cert8b.T_minLen_le`
+
+**`CertChain.lean`**
+
+* `Strips11.M1Cert.cert_sound` <- (nothing of this development)
+* `Strips11.M1Cert.cert_complete` <- (nothing of this development)
+* `Strips11.M1Cert.solve_of_cert` <- `Strips11.M1Cert.cert_sound`
+* `Strips11.M1Cert.cert_of_solve` <- `Strips11.M1Cert.cert_complete`
+* `Strips11.M1Cert.minLen_le_certMinLen` <- `Strips11.M1Cert.cert_of_solve`, `Strips11.M1Cert.solve_of_cert`, `Strips11.SumTask.minLen_eq_zero_of_not_solvable`, `Strips11.SumTask.minLen_le`, `Strips11.SumTask.minLen_spec`
+* `Strips11.M1Cert.minLen_eq_certMinLen` <- `Strips11.M1Cert.certMinLen_le_minLen`, `Strips11.M1Cert.minLen_le_certMinLen`
+* `Strips11.M1Cert.polyCert_iff_polyPlans` <- `Strips11.M1Cert.minLen_eq_certMinLen`, `Strips11.SumTask.minLen_le`, `Strips11.SumTask.minLen_spec`
 
 **`ChainFamily.lean`**
 
@@ -1445,6 +1467,170 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/Bipolar.lean` (20 theorems)
+
+* `Strips11.Bip.run_take_apply_of_no_write`
+  * axioms: propext
+  * statement:
+
+```
+    run_take_apply_of_no_write {s : State (Fin n)} {π : List (Action (Fin n))} {v : Fin n} (hW : ∀ a ∈
+    π, a.eff.var ≠ v) (k : ℕ) : (run s (π.take k)) v = s v
+```
+* *`Strips11.Bip.stretch_bound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stretch_bound {B : Finset (Fin n)} {s : State (Fin n)} {π : List (Action (Fin n))} (hW : ∀ a ∈ π,
+    a.eff.var ∈ B) (hinj : Function.Injective (fun k : Fin (π.length + 1) => run s (π.take (k : ℕ)))) :
+    π.length + 1 ≤ 2 ^ B.card
+```
+* *`Strips11.Bip.two_le_filter_of_block`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    two_le_filter_of_block {π : List (Action (Fin n))} {v : Fin n} {π₁ σ π₂ : List (Action (Fin n))} {a
+    b : Action (Fin n)} (hdec : π = π₁ ++ a :: σ ++ b :: π₂) (ha : a.eff.var = v) (hb : b.eff.var = v) :
+    2 ≤ (π.filter (fun c => c.eff.var = v)).length
+```
+* *`Strips11.Bip.filtered_le_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    filtered_le_card : ∀ (U : Finset (Fin n)) (π : List (Action (Fin n))), (∀ v ∈ U, (π.filter (fun a =>
+    a.eff.var = v)).length ≤ 1) → (π.filter (fun a => a.eff.var ∈ U)).length ≤ U.card
+```
+* `Strips11.Bip.distinct_of_shortest`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    distinct_of_shortest {T : Task (Fin n)} {π : List (Action (Fin n))} (hπ : T.Solves π) (hlen :
+    π.length = Witness.minLen T) : Function.Injective (fun k : Fin (π.length + 1) => run T.init (π.take
+    (k : ℕ)))
+```
+* `Strips11.Bip.inj_nat_of_inj_fin`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    inj_nat_of_inj_fin {s : State (Fin n)} {π : List (Action (Fin n))} (hinj : Function.Injective (fun k
+    : Fin (π.length + 1) => run s (π.take (k : ℕ)))) : ∀ (a b : ℕ), a ≤ π.length → b ≤ π.length → run s
+    (π.take a) = run s (π.take b) → a = b
+```
+* *`Strips11.Bip.count_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    count_aux (U B : Finset (Fin n)) : ∀ (j : ℕ) (s : State (Fin n)) (π : List (Action (Fin n))), (∀ a ∈
+    π, a.eff.var ∈ U ∪ B) → (π.filter (fun a => a.eff.var ∈ U)).length ≤ j → Function.Injective (fun k :
+    Fin (π.length + 1) => run s (π.take (k : ℕ))) → π.length + 1 ≤ (j + 1) * 2 ^ B.card
+```
+* `Strips11.Bip.writes_le_one_of_unipolar`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_le_one_of_unipolar {T : Task (Fin n)} {π : List (Action (Fin n))} {v : Fin n} (hunip :
+    Unipolar T v) (hval : T.Valid T.init π) (hnoop : NoOpFree T.init π) : (π.filter (fun a => a.eff.var
+    = v)).length ≤ 1
+```
+* *`Strips11.Bip.minLen_succ_le_of_sets`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_succ_le_of_sets (T : Task (Fin n)) (hT : T.Solvable) {U B : Finset (Fin n)} (hcov : ∀ v, v ∈
+    U ∪ B) (hU : ∀ v ∈ U, Unipolar T v) : Witness.minLen T + 1 ≤ (U.card + 1) * 2 ^ B.card
+```
+* `Strips11.Bip.mem_unipolarSet_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_unipolarSet_iff {T : Task (Fin n)} {v : Fin n} : v ∈ unipolarSet T ↔ Unipolar T v
+```
+* `Strips11.Bip.mem_bipolarSet_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_bipolarSet_iff {T : Task (Fin n)} {v : Fin n} : v ∈ bipolarSet T ↔ ¬ Unipolar T v
+```
+* `Strips11.Bip.mem_unipolar_union`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_unipolar_union (T : Task (Fin n)) (v : Fin n) : v ∈ unipolarSet T ∪ bipolarSet T
+```
+* `Strips11.Bip.card_unipolar_add_bipolar`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_unipolar_add_bipolar (T : Task (Fin n)) : (unipolarSet T).card + (bipolarSet T).card = n
+```
+* *`Strips11.Bip.minLen_succ_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_succ_le (T : Task (Fin n)) (hT : T.Solvable) : Witness.minLen T + 1 ≤ ((unipolarSet T).card +
+    1) * 2 ^ (bipolarSet T).card
+```
+* `Strips11.Bip.minLen_le_pow_bipolar`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_pow_bipolar (T : Task (Fin n)) (hT : T.Solvable) : Witness.minLen T ≤ (n + 1) * 2 ^
+    (bipolarSet T).card
+```
+* *`Strips11.Bip.minLen_le_of_no_bipolar`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_of_no_bipolar (T : Task (Fin n)) (hT : T.Solvable) (h : bipolarSet T = ∅) : Witness.minLen
+    T ≤ n
+```
+* *`Strips11.Bip.minLen_le_quadratic_of_few_bipolar`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_quadratic_of_few_bipolar (T : Task (Fin n)) (hT : T.Solvable) (h : 2 ^ (bipolarSet T).card
+    ≤ n) : Witness.minLen T ≤ n * (n + 1)
+```
+* `Strips11.Bip.chainTask_unipolar`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    chainTask_unipolar (m : ℕ) (v : Fin (m + 1)) : Unipolar (Witness.chainTask m) v
+```
+* `Strips11.Bip.bipolarSet_chainTask`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    bipolarSet_chainTask (m : ℕ) : bipolarSet (Witness.chainTask m) = ∅
+```
+* *`Strips11.Bip.bound_sharp_at_zero`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    bound_sharp_at_zero (m : ℕ) : bipolarSet (Witness.chainTask m) = ∅ ∧ Witness.minLen
+    (Witness.chainTask m) = m + 1
+```
+
+
 ### `Strips11/Bounds.lean` (45 theorems)
 
 * `Strips11.Bounds.mem_supp`
@@ -2252,6 +2438,85 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ```
     T_goal_card : T.goal.card = 8
+```
+
+
+### `Strips11/CertChain.lean` (10 theorems)
+
+* `Strips11.M1Cert.valid_of_applies`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_of_applies {T : Task V} {s : State V} {π : List (Action V)} (ha : ∀ a ∈ π, a ∈ T.acts) (h :
+    Applies s π) : T.Valid s π
+```
+* `Strips11.M1Cert.applies_of_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    applies_of_valid {T : Task V} {s : State V} {π : List (Action V)} (h : T.Valid s π) : Applies s π
+```
+* *`Strips11.M1Cert.cert_sound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cert_sound {T : Task V} {P R : Cfg V} {π : List (Action V)} (h : CertChain T P π R) : ∀ s : State V,
+    R.agrees s → ∃ s0 : State V, P.agrees s0 ∧ T.Valid s0 π ∧ run s0 π = s
+```
+* *`Strips11.M1Cert.cert_complete`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cert_complete {T : Task V} {s0 : State V} {π : List (Action V)} (h : T.Valid s0 π) : ∃ R : Cfg V,
+    CertChain T (fun v => some (s0 v)) π R ∧ R.agrees (run s0 π)
+```
+* *`Strips11.M1Cert.solve_of_cert`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solve_of_cert {T : Task V} {π : List (Action V)} {P : Cfg V} (hc : CertChain T (fun v => some
+    (T.init v)) π P) (hg : MeetsGoal T P) : T.Solves π
+```
+* *`Strips11.M1Cert.cert_of_solve`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cert_of_solve {T : Task V} {π : List (Action V)} (h : T.Solves π) : ∃ P : Cfg V, CertChain T (fun v
+    => some (T.init v)) π P ∧ MeetsGoal T P
+```
+* *`Strips11.M1Cert.minLen_le_certMinLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_certMinLen (T : Task V) : SumTask.minLen T ≤ certMinLen T
+```
+* `Strips11.M1Cert.certMinLen_le_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    certMinLen_le_minLen (T : Task V) : certMinLen T ≤ SumTask.minLen T
+```
+* *`Strips11.M1Cert.minLen_eq_certMinLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_eq_certMinLen (T : Task V) : SumTask.minLen T = certMinLen T
+```
+* *`Strips11.M1Cert.polyCert_iff_polyPlans`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyCert_iff_polyPlans : PolyCert ↔ Witness.PolyPlans
 ```
 
 
@@ -12361,4 +12626,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1462 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1492 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

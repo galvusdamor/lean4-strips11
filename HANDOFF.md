@@ -10872,3 +10872,74 @@ shortestness does not force.  So the bound is a localisation, not the lemma.
    be a cycle at its start, and cycles are deletable.  Together with m3's negative ("a word valid on all
    of `S` and mapping `S` into `S` keeps its iterates in `S`") this closes the "short certificate as a
    compressed program" family from two sides.
+
+### §48 addendum 117: THE CERTIFICATE BRANCH IS CLOSED — a certificate of "abstracted trajectory" type is exactly a plan
+
+m1 of swarm `smw3zfbu4` (d15), judged; machine-checked in `lean/Strips11/CertChain.lean`
+(`Strips11.M1Cert`).
+
+**The notion.**  `CertChain T P pi R`: a chain of subcubes `P = P0, ..., Pd = R` (partial assignments)
+where each `P_{i+1}` contains the image of `P_i` under the corresponding legal action, and `R` meets the
+goal.  Strictly more general than a plan, and the natural poly-checkable non-plan witness.
+
+**The theorem.**  `cert_sound` carries a witness point backwards through the chain, so
+
+    solve_of_cert          :  a goal-meeting chain of length d yields a PLAN of length d
+    cert_of_solve          :  conversely (singletons)
+    minLen_eq_certMinLen   :  **the shortest certificate length EQUALS minLen**
+    polyCert_iff_polyPlans :  PolyCert  <=>  PolyPlans
+
+**Why.**  The chain abstracts the STATES but not the TRAJECTORY: it must carry one witness point per
+step backwards.  So it can never be shorter than the run it certifies.  Every
+trajectorial/derivational scheme -- `Witness.GR`, `Dichotomy`, `RepairBound`, `(KE)`, abstract plans,
+subcube derivations, compressed programmes `A.B^k.C` (addendum 116) -- is worthless here.
+
+**Consequence for the person's question.**  "Short plans OR short certificates" collapses: the
+certificate question and the plan question are *the same question* for every certificate notion this
+project has proposed.  A short certificate would have to be **non-trajectorial** -- an invariant, or
+something not of this shape at all -- and the four natural shapes are now closed:
+
+| shape | status |
+|---|---|
+| chain of subcubes / abstracted trajectory | length = minLen exactly (this addendum) |
+| compressed programme `A . B^k . C` | no weaker than plans: a powered block is a cycle at its start, cycles deletable (addendum 116) |
+| generator list + counts / SLP | a word valid on all of `S` mapping `S` into `S` keeps its iterates in `S` (addendum 115) |
+| inductive invariant | exponentially large (`Cert.blockTask_no_small_certificate`) |
+
+Data (m1): on the engine the subcube closure of the reachable set has `25 * 2^L` members (exponential in
+`n`) while `minLen` is quadratic -- the SET is exponential, the CHAIN is no better than a plan, which is
+exactly the distinction that kills the hope.
+
+### §48 addendum 118: ONLY BIPOLAR VARIABLES COST PLAN LENGTH — the third parameterised bound
+
+m4 of swarm `smw3zfbu4` (d17), judged; machine-checked in `lean/Strips11/Bipolar.lean` (`Strips11.Bip`).
+
+A variable is **unipolar** when every action writing it writes the same value; the rest are **bipolar**
+(the task can write them both ways).  With `k = #bipolar`, `u = n - k`:
+
+    minLen_succ_le_of_sets :  minLen T + 1  <=  (u + 1) * 2^k,   hence  minLen T <= (n+1) * 2^k,
+    k = 0  =>  minLen <= n   (DetEffect's class),      2^k <= n  =>  minLen <= n(n+1).
+
+Proof: a shortest plan has distinct prefix states, a stretch writing only the `k` bipolar variables has
+at most `2^k` states, and a unipolar variable is written **at most once** (`DetEffect.val_ne_of_block`:
+consecutive writes of a variable alternate in value).  Split at the first unipolar write and induct.
+Sharp at `k = 0` (the chain task: `k = 0`, `minLen = n`).
+
+**The three parameterised bounds now agree on a picture.**  A counterexample to `PolyPlans` needs:
+
+* `omega(log n)` **bipolar** variables (this addendum),
+* a **large SCC class** `c* = omega(log n)` (addendum 114),
+* **mostly sign-mixed guards** (addendum 113),
+
+i.e. the hard instances must be maximally flexible-looking: every variable writable both ways, every
+guard readable both ways, one large strongly connected core.  Every extremal instance in the tree is
+exactly like that (`Path6` `k = 5` of 6, `Record52` `k = 7` of 8, engine `k = n`), so none of the three
+classes covers the open case -- by construction, since a task that misses any of the three properties is
+already known to have polynomial plans.
+
+**Two side results, both recorded.**  (f15) The read-charging of "job 11" is **vacuous**: it sums to
+`|pi| <= relocCount pi + n`, counting only self-flips, because a step is one read and one write -- so
+per-variable step charging closes to an identity, and **the excess must be charged to incidences**.
+(f20) The all-plans minimum excess is attained by a **shortest** plan on `Path6` (18, over all 486
+shortest plans), `Path7` (26) and the engine, with only `Record52` gapping (22 vs 21): so a proof may
+restrict to shortest plans up to `O(1)`, with that exception named.

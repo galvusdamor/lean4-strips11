@@ -100,6 +100,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Bellman.demo_solvable
 #print axioms Strips11.Bellman.demo_minLen
 
+-- Bipolar.lean
+#print axioms Strips11.Bip.run_take_apply_of_no_write
+#print axioms Strips11.Bip.stretch_bound
+#print axioms Strips11.Bip.two_le_filter_of_block
+#print axioms Strips11.Bip.filtered_le_card
+#print axioms Strips11.Bip.distinct_of_shortest
+#print axioms Strips11.Bip.inj_nat_of_inj_fin
+#print axioms Strips11.Bip.count_aux
+#print axioms Strips11.Bip.writes_le_one_of_unipolar
+#print axioms Strips11.Bip.minLen_succ_le_of_sets
+#print axioms Strips11.Bip.mem_unipolarSet_iff
+#print axioms Strips11.Bip.mem_bipolarSet_iff
+#print axioms Strips11.Bip.mem_unipolar_union
+#print axioms Strips11.Bip.card_unipolar_add_bipolar
+#print axioms Strips11.Bip.minLen_succ_le
+#print axioms Strips11.Bip.minLen_le_pow_bipolar
+#print axioms Strips11.Bip.minLen_le_of_no_bipolar
+#print axioms Strips11.Bip.minLen_le_quadratic_of_few_bipolar
+#print axioms Strips11.Bip.chainTask_unipolar
+#print axioms Strips11.Bip.bipolarSet_chainTask
+#print axioms Strips11.Bip.bound_sharp_at_zero
+
 -- Bounds.lean
 #print axioms Strips11.Bounds.mem_supp
 #print axioms Strips11.Bounds.holds_ne
@@ -210,6 +232,18 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Cert8b.T_minLen_ge
 #print axioms Strips11.Cert8b.T_minLen
 #print axioms Strips11.Cert8b.T_goal_card
+
+-- CertChain.lean
+#print axioms Strips11.M1Cert.valid_of_applies
+#print axioms Strips11.M1Cert.applies_of_valid
+#print axioms Strips11.M1Cert.cert_sound
+#print axioms Strips11.M1Cert.cert_complete
+#print axioms Strips11.M1Cert.solve_of_cert
+#print axioms Strips11.M1Cert.cert_of_solve
+#print axioms Strips11.M1Cert.minLen_le_certMinLen
+#print axioms Strips11.M1Cert.certMinLen_le_minLen
+#print axioms Strips11.M1Cert.minLen_eq_certMinLen
+#print axioms Strips11.M1Cert.polyCert_iff_polyPlans
 
 -- ChainFamily.lean
 #print axioms Strips11.Witness.nxt_val_of_ne
@@ -1670,6 +1704,17 @@ import Lean.Util.FoldConsts
 #check @Strips11.Bellman.valid_mono
 #check @Strips11.Bellman.demo_minLen
 
+-- Bipolar.lean
+#check @Strips11.Bip.stretch_bound
+#check @Strips11.Bip.two_le_filter_of_block
+#check @Strips11.Bip.filtered_le_card
+#check @Strips11.Bip.count_aux
+#check @Strips11.Bip.minLen_succ_le_of_sets
+#check @Strips11.Bip.minLen_succ_le
+#check @Strips11.Bip.minLen_le_of_no_bipolar
+#check @Strips11.Bip.minLen_le_quadratic_of_few_bipolar
+#check @Strips11.Bip.bound_sharp_at_zero
+
 -- Bounds.lean
 #check @Strips11.Bounds.isChain_splice
 #check @Strips11.Bounds.exists_nodup_chain
@@ -1710,6 +1755,15 @@ import Lean.Util.FoldConsts
 
 -- Cert8b.lean
 #check @Strips11.Cert8b.T_minLen
+
+-- CertChain.lean
+#check @Strips11.M1Cert.cert_sound
+#check @Strips11.M1Cert.cert_complete
+#check @Strips11.M1Cert.solve_of_cert
+#check @Strips11.M1Cert.cert_of_solve
+#check @Strips11.M1Cert.minLen_le_certMinLen
+#check @Strips11.M1Cert.minLen_eq_certMinLen
+#check @Strips11.M1Cert.polyCert_iff_polyPlans
 
 -- ChainFamily.lean
 #check @Strips11.Witness.chainTask_solvable

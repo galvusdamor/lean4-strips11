@@ -53,6 +53,27 @@ explored, and every mechanism that could give one is closed:
   of the `n=6` record has a last-write phase `>= 25 = 4.17n` (m6, verified);
 * functional and 2-regular literal digraphs: 17 and 27 at `n = 6` against the record 39.
 
+## Three parameterised bounds, one picture (addenda 113/114/118)
+
+`minLen` is polynomial whenever any one of these holds:
+
+| parameter | bound | extremal instances have |
+|---|---|---|
+| `k` = #bipolar variables (writable both ways) | `minLen <= (n+1) 2^k` | `k = n-1` or `n` |
+| `c*` = largest SCC class of the literal digraph | `minLen <= (2n^2+n+1)(K 2^c* + 1)` | `c* = n` (Path6), `5` (engine) |
+| guard signs all mixed? | `minLen <= 2^k (2n+1)` | maximally mixed |
+
+So a counterexample needs `omega(log n)` bipolar variables, a large SCC class, and mostly sign-mixed
+guards -- the hard instances must be maximally flexible-looking, which every record is.  The engine is
+covered unconditionally by the middle row (`c* = 5`).
+
+## The certificate branch is closed (addendum 117)
+
+For every certificate notion proposed here, certificate length = plan length or worse: a chain of
+subcubes has `minLen_eq_certMinLen` exactly; a compressed programme `A.B^k.C` is no weaker than a plan;
+a generator-list/`SLP` certificate cannot leave the set it is valid on; an inductive invariant is
+exponentially large.  So "short plans OR short certificates" is one question, not two.
+
 ## Where a counterexample would have to live (addendum 114)
 
 Two variables are equivalent if some SCC of the literal digraph contains literals of both; `K` = the

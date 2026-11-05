@@ -14,10 +14,12 @@ import Strips11.AcycBridge
 import Strips11.Acyclic
 import Strips11.Basic
 import Strips11.Bellman
+import Strips11.Bipolar
 import Strips11.Bounds
 import Strips11.Canonical
 import Strips11.Cert
 import Strips11.Cert8b
+import Strips11.CertChain
 import Strips11.ChainFamily
 import Strips11.ClassWitness
 import Strips11.Condensation
