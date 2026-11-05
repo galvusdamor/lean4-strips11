@@ -53,6 +53,25 @@ explored, and every mechanism that could give one is closed:
   of the `n=6` record has a last-write phase `>= 25 = 4.17n` (m6, verified);
 * functional and 2-regular literal digraphs: 17 and 27 at `n = 6` against the record 39.
 
+## The one missing lemma, in five currencies (all machine-checked equivalences)
+
+Every one of these is *equivalent* to `PolyPlans`, so a proof of any one of them settles the question:
+
+| currency | quantity to bound polynomially | where |
+|---|---|---|
+| length | `|pi|` | `Witness.PolyPlans` |
+| excess | `|pi| - |pairsAll|` = returning moves - start tokens | `Relax.polyPlans_iff_excessPoly` |
+| repeats | `#REPEATS` = steps re-entering an occupied (token,var) pair | `ExcDecomp.polyPlans_iff_repeatBound` |
+| waste | `sum_v waste(v)` = writes that do not fix `v` to a reference value | `Waste.polyPlans_iff_polyWaste` |
+| good repair | `M_good`: steps to improve one wrong goal literal, staying on a solving path | `RepairGood.polyPlans_of_repairGood` |
+
+The last is the most promising: its hypothesis is *satisfiable* on every instance in the tree, *local*
+(one state, one short plan) and *measured* -- `M_good = 5.17n, 5.00n, 3.88n, 5.38n, 5.88n` on
+`Path6/Path7/Path8/Cert8b/Record52`, `2n+9` on the engine, and `<= 1.5n` with zero failures over 857
+random solvable tasks (addendum 121).  The excess constant and the `M_good` constant are the same number,
+**6 per goal literal**, two independent parameterisations agreeing -- the strongest numerical signal in
+the project.
+
 ## Three parameterised bounds, one picture (addenda 113/114/118)
 
 `minLen` is polynomial whenever any one of these holds:
