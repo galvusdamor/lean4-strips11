@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 48 files, 969 theorems.
+* 49 files, 976 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -239,10 +239,10 @@ and C directly", i.e. A is a corollary of B and C one step down.
 
 **`Canonical.lean`**
 
-* `Strips11.Witness.polyPlans_of_noFlipZeroTotalBound` <- (nothing of this development)
-* `Strips11.Witness.polyPlans_iff_noFlipZeroTotalBound` <- (nothing of this development)
-* `Strips11.Witness.relocCount_eq_length_canonical` <- (nothing of this development)
-* `Strips11.Witness.polyReloc_of_canonicalRelocBound` <- (nothing of this development)
+* `Strips11.Witness.polyPlans_of_noFlipZeroTotalBound` <- `Strips11.Witness.card_padTask`, `Strips11.Witness.compTask_minLen`, `Strips11.Witness.compTask_self_init`, `Strips11.Witness.compTask_solvable`, `Strips11.Witness.extState_allFalse`, `Strips11.Witness.extTask_noFlip`, `Strips11.Witness.isPoly_shift`, `Strips11.Witness.minLen_ext`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`, `Strips11.Witness.polyPlans_of_noFlip`, `Strips11.Witness.solvable_iff_ext`, `Strips11.Witness.solves_of_padTask`
+* `Strips11.Witness.polyPlans_iff_noFlipZeroTotalBound` <- `Strips11.Witness.noFlipZeroTotalBound_of_polyPlans`, `Strips11.Witness.polyPlans_of_noFlipZeroTotalBound`
+* `Strips11.Witness.relocCount_eq_length_canonical` <- `Strips11.Witness.relocCount_eq_length_of_noFlip`, `Strips11.Witness.valid_mem_acts`
+* `Strips11.Witness.polyReloc_of_canonicalRelocBound` <- `Strips11.relocCount_le_length`, `Strips11.Witness.card_padTask`, `Strips11.Witness.compTask_minLen`, `Strips11.Witness.compTask_self_init`, `Strips11.Witness.compTask_solvable`, `Strips11.Witness.extState_allFalse`, `Strips11.Witness.extTask_noFlip`, `Strips11.Witness.isPoly_shift`, `Strips11.Witness.minLen_ext`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`, `Strips11.Witness.relocCount_eq_length_of_noFlip`, `Strips11.Witness.solvable_iff_ext`, `Strips11.Witness.solves_of_padTask`, `Strips11.Witness.valid_mem_acts`
 
 **`Cert.lean`**
 
@@ -289,9 +289,9 @@ and C directly", i.e. A is a corollary of B and C one step down.
 
 **`Distance.lean`**
 
-* `Strips11.Witness.legal_step` <- (nothing of this development)
-* `Strips11.Witness.dp_le_succ_of_legal` <- (nothing of this development)
-* `Strips11.Witness.exists_legal_of_dp_pos` <- (nothing of this development)
+* `Strips11.Witness.legal_step` <- `Strips11.Witness.flipAt_other`, `Strips11.Witness.flipAt_same`, `Strips11.Witness.set_of_eq`
+* `Strips11.Witness.dp_le_succ_of_legal` <- `Strips11.run_append_singleton`, `Strips11.valid_append_singleton`, `Strips11.Witness.legal_step`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`
+* `Strips11.Witness.exists_legal_of_dp_pos` <- `Strips11.run_append_singleton`, `Strips11.valid_append_singleton`, `Strips11.State.set_eq_self`, `Strips11.State.set_other`, `Strips11.State.set_same`, `Strips11.Witness.dp_le_succ_of_legal`, `Strips11.Witness.flipAt_other`, `Strips11.Witness.flipAt_same`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.padTask_solves_iff`, `Strips11.Witness.solves_padTask`
 
 **`FlipRank.lean`**
 
@@ -440,15 +440,15 @@ and C directly", i.e. A is a corollary of B and C one step down.
 
 **`NoFlip.lean`**
 
-* `Strips11.Witness.extAction_not_self` <- (nothing of this development)
-* `Strips11.Witness.extState_set` <- (nothing of this development)
-* `Strips11.Witness.step_ext_of_sat` <- (nothing of this development)
-* `Strips11.Witness.step_ext_noop` <- (nothing of this development)
-* `Strips11.Witness.ext_sat_pre_triv` <- (nothing of this development)
-* `Strips11.Witness.minLen_ext` <- (nothing of this development)
-* `Strips11.Witness.relocCount_eq_length_of_noFlip` <- (nothing of this development)
-* `Strips11.Witness.minLen_le_of_noFlipReloc` <- (nothing of this development)
-* `Strips11.Witness.polyPlans_of_noFlip` <- (nothing of this development)
+* `Strips11.Witness.extAction_not_self` <- `Strips11.Witness.extAction_eff_copy`, `Strips11.Witness.extAction_eff_flip`, `Strips11.Witness.extAction_eff_triv`, `Strips11.Witness.extAction_pre_copy`, `Strips11.Witness.extAction_pre_flip`, `Strips11.Witness.extAction_pre_triv`
+* `Strips11.Witness.extState_set` <- `Strips11.Witness.extState_ext`, `Strips11.Witness.extState_orig`
+* `Strips11.Witness.step_ext_of_sat` <- `Strips11.State.set_eq_self`, `Strips11.Witness.extAction_eff_copy`, `Strips11.Witness.extAction_eff_flip`, `Strips11.Witness.extAction_eff_triv`, `Strips11.Witness.extState_ext`, `Strips11.Witness.extState_set`
+* `Strips11.Witness.step_ext_noop` <- `Strips11.State.set_eq_self`, `Strips11.Witness.extState_orig`
+* `Strips11.Witness.ext_sat_pre_triv` <- `Strips11.Witness.extAction_pre_triv`, `Strips11.Witness.extState_orig`
+* `Strips11.Witness.minLen_ext` <- `Strips11.Witness.exists_plan_of_ext_valid`, `Strips11.Witness.extState_orig`, `Strips11.Witness.minLen_eq_zero_of_not_solvable`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.solvable_iff_ext`, `Strips11.Witness.solves_ext`, `Strips11.Witness.valid_mem_acts`
+* `Strips11.Witness.relocCount_eq_length_of_noFlip` <- `Strips11.isRelocB_eq`
+* `Strips11.Witness.minLen_le_of_noFlipReloc` <- `Strips11.Witness.extTask_noFlip`, `Strips11.Witness.minLen_ext`, `Strips11.Witness.minLen_le`, `Strips11.Witness.relocCount_eq_length_of_noFlip`, `Strips11.Witness.solvable_iff_ext`, `Strips11.Witness.valid_mem_acts`
+* `Strips11.Witness.polyPlans_of_noFlip` <- `Strips11.Witness.minLen_le_of_noFlip`, `Strips11.Witness.minLen_spec`
 
 **`Normalize.lean`**
 
@@ -521,6 +521,13 @@ and C directly", i.e. A is a corollary of B and C one step down.
 
 * `Strips11.RefuteGoal.T6_reloc_lower` <- `Strips11.RefuteGoal.rho_goal`, `Strips11.RefuteGoal.rho_init`, `Strips11.RefuteGoal.rho_step`, `Strips11.RelocPot.reloc_lower_bound`
 * `Strips11.RefuteGoal.not_reloc_le_n_mul_goalCard` <- `Strips11.RefuteGoal.T6_reloc_lower`, `Strips11.RefuteGoal.T6_solvable`, `Strips11.RefuteGoal.goal6_card`
+
+**`RefuteHole.lean`**
+
+* `Strips11.Witness.not_relocHoleSq` <- `Strips11.Path6.T_goal_card`, `Strips11.Path6.T_minReloc`, `Strips11.Path6.T_solvable`
+* `Strips11.Witness.not_totalGoalBound_sq` <- `Strips11.Path6.not_holeBound_one`, `Strips11.Witness.holeBound_one_of_totalGoalBound_sq`
+* `Strips11.Witness.polyPlans_of_holeBoundExists` <- `Strips11.Witness.polyPlans_of_holeBound`
+* `Strips11.Witness.inNP_of_holeBoundExists` <- `Strips11.Witness.inNP_of_polyPlans`, `Strips11.Witness.polyPlans_of_holeBoundExists`
 
 **`Reloc.lean`**
 
@@ -1412,28 +1419,28 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ### `Strips11/Canonical.lean` (9 theorems)
 
 * `Strips11.Witness.extState_allFalse`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     extState_allFalse (n : ℕ) : extState (allFalse n) = allFalse (n + 1)
 ```
 * `Strips11.Witness.isPoly_shift`
-  * axioms: NOT AUDITED
+  * axioms: propext, Quot.sound
   * statement:
 
 ```
     isPoly_shift {p : ℕ → ℕ} (hp : IsPoly p) : IsPoly (fun m => p (m + 1))
 ```
 * `Strips11.Witness.noFlipZeroTotalBound_of_polyPlans`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     noFlipZeroTotalBound_of_polyPlans (h : PolyPlans) : ∃ p : ℕ → ℕ, IsPoly p ∧ NoFlipZeroTotalBound p
 ```
 * *`Strips11.Witness.polyPlans_of_noFlipZeroTotalBound`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -1441,14 +1448,14 @@ the exact statement as written (the kernel form of the headline theorems is Part
     PolyPlans
 ```
 * *`Strips11.Witness.polyPlans_iff_noFlipZeroTotalBound`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     polyPlans_iff_noFlipZeroTotalBound : PolyPlans ↔ ∃ p : ℕ → ℕ, IsPoly p ∧ NoFlipZeroTotalBound p
 ```
 * *`Strips11.Witness.relocCount_eq_length_canonical`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -1456,21 +1463,21 @@ the exact statement as written (the kernel form of the headline theorems is Part
     List (Action (Fin n))} (hπ : T.Valid T.init π) : relocCount π = π.length
 ```
 * `Strips11.Witness.canonicalRelocBound_of_polyReloc`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     canonicalRelocBound_of_polyReloc (h : PolyReloc) : ∃ q : ℕ → ℕ, IsPoly q ∧ CanonicalRelocBound q
 ```
 * *`Strips11.Witness.polyReloc_of_canonicalRelocBound`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     polyReloc_of_canonicalRelocBound {q : ℕ → ℕ} (hq : IsPoly q) (h : CanonicalRelocBound q) : PolyReloc
 ```
 * `Strips11.Witness.polyReloc_iff_canonicalRelocBound`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -2123,28 +2130,28 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ### `Strips11/Distance.lean` (9 theorems)
 
 * `Strips11.Witness.flipAt_same`
-  * axioms: NOT AUDITED
+  * axioms: propext
   * statement:
 
 ```
     flipAt_same (z : State (Fin n)) (w : Fin n) : flipAt z w w = !(z w)
 ```
 * `Strips11.Witness.flipAt_other`
-  * axioms: NOT AUDITED
+  * axioms: propext
   * statement:
 
 ```
     flipAt_other (z : State (Fin n)) {v w : Fin n} (h : v ≠ w) : flipAt z w v = z v
 ```
 * `Strips11.Witness.flipAt_flipAt`
-  * axioms: NOT AUDITED
+  * axioms: propext, Quot.sound
   * statement:
 
 ```
     flipAt_flipAt (z : State (Fin n)) (w : Fin n) : flipAt (flipAt z w) w = z
 ```
 * `Strips11.Witness.set_of_eq`
-  * axioms: NOT AUDITED
+  * axioms: propext, Quot.sound
   * statement:
 
 ```
@@ -2152,7 +2159,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     y.set (⟨w, b⟩ : Lit (Fin n)) = z
 ```
 * `Strips11.Witness.valid_padTask`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -2160,7 +2167,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     z).Valid T.init π) : T.Valid T.init π
 ```
 * `Strips11.Witness.solves_padTask`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -2168,7 +2175,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     T.init π) (hx : run T.init π = z) : (padTask T z).Solves π
 ```
 * *`Strips11.Witness.legal_step`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -2176,7 +2183,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (flipAt z w).Sat a.pre ∧ step (flipAt z w) a = z
 ```
 * *`Strips11.Witness.dp_le_succ_of_legal`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -2184,7 +2191,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (padTask T (flipAt z w)).Solvable) : dp T z ≤ 1 + dp T (flipAt z w)
 ```
 * *`Strips11.Witness.exists_legal_of_dp_pos`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4645,49 +4652,49 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ### `Strips11/NoFlip.lean` (30 theorems)
 
 * `Strips11.Witness.extLit_var`
-  * axioms: NOT AUDITED
+  * axioms: none
   * statement:
 
 ```
     extLit_var (l : Lit (Fin n)) : (extLit l).var = origVar l.var
 ```
 * `Strips11.Witness.extLit_val`
-  * axioms: NOT AUDITED
+  * axioms: none
   * statement:
 
 ```
     extLit_val (l : Lit (Fin n)) : (extLit l).val = l.val
 ```
 * `Strips11.Witness.extLit_inj`
-  * axioms: NOT AUDITED
+  * axioms: propext
   * statement:
 
 ```
     extLit_inj {l l' : Lit (Fin n)} (h : extLit l = extLit l') : l = l'
 ```
 * `Strips11.Witness.extState_orig`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     extState_orig (s : State (Fin n)) (v : Fin n) : extState s (origVar v) = s v
 ```
 * `Strips11.Witness.extState_ext`
-  * axioms: NOT AUDITED
+  * axioms: propext, Quot.sound
   * statement:
 
 ```
     extState_ext (s : State (Fin n)) : extState s (extVar n) = false
 ```
 * `Strips11.Witness.extAction_pre_triv`
-  * axioms: NOT AUDITED
+  * axioms: propext
   * statement:
 
 ```
     extAction_pre_triv {a : Action (Fin n)} (h : a.pre = a.eff) : (extAction a).pre = extLit a.pre
 ```
 * `Strips11.Witness.extAction_eff_triv`
-  * axioms: NOT AUDITED
+  * axioms: propext
   * statement:
 
 ```
@@ -4695,7 +4702,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     : Lit (Fin (n + 1)))
 ```
 * `Strips11.Witness.extAction_pre_flip`
-  * axioms: NOT AUDITED
+  * axioms: propext
   * statement:
 
 ```
@@ -4703,7 +4710,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (extAction a).pre = (⟨extVar n, false⟩ : Lit (Fin (n + 1)))
 ```
 * `Strips11.Witness.extAction_eff_flip`
-  * axioms: NOT AUDITED
+  * axioms: propext
   * statement:
 
 ```
@@ -4711,7 +4718,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (extAction a).eff = extLit a.eff
 ```
 * `Strips11.Witness.extAction_pre_copy`
-  * axioms: NOT AUDITED
+  * axioms: propext
   * statement:
 
 ```
@@ -4719,7 +4726,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     a.pre
 ```
 * `Strips11.Witness.extAction_eff_copy`
-  * axioms: NOT AUDITED
+  * axioms: propext
   * statement:
 
 ```
@@ -4727,14 +4734,14 @@ the exact statement as written (the kernel form of the headline theorems is Part
     a.eff
 ```
 * *`Strips11.Witness.extAction_not_self`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     extAction_not_self (a : Action (Fin n)) : (extAction a).pre.var ≠ (extAction a).eff.var
 ```
 * *`Strips11.Witness.extState_set`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4742,7 +4749,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     l)
 ```
 * *`Strips11.Witness.step_ext_of_sat`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4750,7 +4757,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (extAction a) = extState (step s a)
 ```
 * *`Strips11.Witness.step_ext_noop`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4758,7 +4765,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     a.eff.var) (hs : ¬ s.Sat a.pre) : step (extState s) (extAction a) = extState s
 ```
 * *`Strips11.Witness.ext_sat_pre_triv`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4766,7 +4773,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (extAction a).pre ↔ s.Sat a.pre
 ```
 * `Strips11.Witness.ext_sat_pre_copy`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4774,7 +4781,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     s).Sat (extAction a).pre ↔ s.Sat a.pre
 ```
 * `Strips11.Witness.ext_sat_pre_of_sat`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4782,14 +4789,14 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (extAction a).pre
 ```
 * `Strips11.Witness.extTask_noFlip`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     extTask_noFlip (T : Task (Fin n)) : ∀ a ∈ (extTask T).acts, a.pre.var ≠ a.eff.var
 ```
 * `Strips11.Witness.valid_ext`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4797,7 +4804,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (extTask T).Valid (extState s) (π.map extAction)
 ```
 * `Strips11.Witness.run_ext`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4805,7 +4812,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (extState s) (π.map extAction) = extState (run s π)
 ```
 * `Strips11.Witness.valid_mem_acts`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4813,7 +4820,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     ∀ a ∈ π, a ∈ T.acts
 ```
 * `Strips11.Witness.solves_ext`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4821,7 +4828,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (π.map extAction)
 ```
 * `Strips11.Witness.exists_plan_of_ext_valid`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4830,21 +4837,21 @@ the exact statement as written (the kernel form of the headline theorems is Part
     n)), T.Valid s π' ∧ π'.length ≤ σ.length ∧ run (extState s) σ = extState (run s π')
 ```
 * `Strips11.Witness.solvable_iff_ext`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     solvable_iff_ext (T : Task (Fin n)) : T.Solvable ↔ (extTask T).Solvable
 ```
 * *`Strips11.Witness.minLen_ext`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
     minLen_ext (T : Task (Fin n)) : minLen (extTask T) = minLen T
 ```
 * *`Strips11.Witness.relocCount_eq_length_of_noFlip`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4852,7 +4859,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     relocCount π = π.length
 ```
 * *`Strips11.Witness.minLen_le_of_noFlipReloc`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4861,7 +4868,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     (Fin n)) (hT : T.Solvable) : minLen T ≤ q (n + 1)
 ```
 * `Strips11.Witness.minLen_le_of_noFlip`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -4870,7 +4877,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
     1)
 ```
 * *`Strips11.Witness.polyPlans_of_noFlip`
-  * axioms: NOT AUDITED
+  * axioms: propext, Classical.choice, Quot.sound
   * statement:
 
 ```
@@ -6445,6 +6452,60 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     not_len_le_n_mul_goalCard : ¬ ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → ∃ π : List (Action (Fin
     n)), T.Solves π ∧ π.length ≤ n * T.goal.card
+```
+
+
+### `Strips11/RefuteHole.lean` (7 theorems)
+
+* *`Strips11.Witness.not_relocHoleSq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocHoleSq : ¬ RelocHoleSq
+```
+* *`Strips11.Witness.not_totalGoalBound_sq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_totalGoalBound_sq : ¬ TotalGoalBound (fun m => m * m)
+```
+* `Strips11.Witness.holeBound_const_ge_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    holeBound_const_ge_two : ∀ C : ℕ, HoleBound C → 2 ≤ C
+```
+* *`Strips11.Witness.polyPlans_of_holeBoundExists`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_holeBoundExists (h : HoleBoundExists) : PolyPlans
+```
+* *`Strips11.Witness.inNP_of_holeBoundExists`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    inNP_of_holeBoundExists (h : HoleBoundExists) : InNP (fun n => {T : Task (Fin n) | T.Solvable})
+```
+* `Strips11.Witness.holeBoundExists_suffices`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    holeBoundExists_suffices : HoleBoundExists → PolyPlans
+```
+* `Strips11.Witness.partialGoalBound_of_holeBoundExists`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    partialGoalBound_of_holeBoundExists (h : HoleBoundExists) : ∃ p : ℕ → ℕ, IsPoly p ∧ PartialGoalBound
+    p
 ```
 
 
@@ -8250,4 +8311,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  921 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  976 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

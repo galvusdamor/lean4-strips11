@@ -9179,3 +9179,31 @@ inequality that has resisted roughly 120 judged reports.
   `GRpoly f` bounds only the **cheapest single deletion** by `f n`. The constant and the linearity of
   `GRne C` are used nowhere, so proving *any* polynomial increment settles the question; the universal
   form `GRpolyU` is equivalent as well. `not_polyPlans_iff` records the exact failure mode.
+
+### §48 addendum 64: copy-rank boundary corrected; `n|G|` and `n|G|+n` refuted; `|G| ≤ 1` sharpened to `n` (m5, m14, m2, accepted)
+
+* **The copy-rank hypothesis was stated backwards** (`RelocCycle.lean`, m5). Addendum 59 and the header
+  of `FlipRank.lean` say a counterexample needs "a cycle through a copy action". The correct boundary is
+  **acyclicity of the relocation digraph** (`exists_rank_iff_no_relCycle`, both directions), giving the
+  class theorem `exists_plan_length_le_of_no_relCycle : ¬ HasRelCycle T → solvable → plan ≤ 4n² + 2n`
+  *with no rank parameter*, and the corrected necessary condition `relCycle_of_long`. Every rank-style
+  argument in the notes should be re-stated against this boundary.
+* **`reloc ≤ n|G|` and `reloc ≤ n|G| + n` are both false** (`RelocRefute.lean`, m14;
+  `HoleSix.not_reloc_le_n_mul_goalCard`, m5), machine-checked in the strong per-plan form
+  `¬ ∀ n T π, T.Solves π → relocCount π ≤ …`. Witnesses: the twisted cycle at `n = 8`, `|G| = 3`
+  (minReloc 29 > 24) and T8's action set with the goal cut to 6 literals (51 > 48); the `+n` form
+  fails at 33 > 32. **Live replacement target**: `RelocBoundSharp` = `reloc ≤ n(|G| + 2)`
+  (`inNP_of_relocBoundSharp`, m14) — not refuted by any datum, including Path6 (42 ≥ 39).
+* **`|G| ≤ 1` is exactly `n`** (`minLen_le_card_of_goal_card_le_one`, m2): the sharp form, attained for
+  every `n` by `chainTask` (`chainTask_minLen : minLen (chainTask m) = m + 1`). This supersedes the
+  `2n` of addendum 53 and the `2n − 1` of m9's `minLen_eq_reachSet`.
+* **`LitPotential.litPotential_le_length`** (m2): a literal potential `ρ` with `ρ = 0` on the initial
+  literals and `ρ a.eff ≤ ρ a.pre + 1` lower-bounds every plan that ends at `l` by `ρ l`. This is the
+  dual of `IsRank` and a table-certificate format for lower bounds that needs no BFS — the right tool
+  for the next extremal family.
+* Bookkeeping: the certified one-hole constant is now **39/36 = 1.083** (`Path6`, addendum 62),
+  superseding 0.797 (T8), 5/6 (`Pn6`) and 0.805 (`Pn6`'s one-hole goal). `ClassWitness.lean` supplies
+  the satisfiability witnesses `IsRank` and `EffectsDetermined` lacked.
+* Retraction to note: m14's claim that `(|G|+1)n − 3` is refuted *by its own witness* is wrong — at
+  `n = 8`, `|G| = 3` that bound is 29 and its `minReloc` is 29 (equality). The bound is false, but the
+  witness is `Path6.not_hasReloc_33`.

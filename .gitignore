@@ -10,3 +10,4 @@ a.out
 .scratch/
 lean/.check/
 lean/*.olean
+lean/.stale.txt

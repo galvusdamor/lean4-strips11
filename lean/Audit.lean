@@ -830,6 +830,15 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.RefuteGoal.not_relocGoalBound
 #print axioms Strips11.RefuteGoal.not_len_le_n_mul_goalCard
 
+-- RefuteHole.lean
+#print axioms Strips11.Witness.not_relocHoleSq
+#print axioms Strips11.Witness.not_totalGoalBound_sq
+#print axioms Strips11.Witness.holeBound_const_ge_two
+#print axioms Strips11.Witness.polyPlans_of_holeBoundExists
+#print axioms Strips11.Witness.inNP_of_holeBoundExists
+#print axioms Strips11.Witness.holeBoundExists_suffices
+#print axioms Strips11.Witness.partialGoalBound_of_holeBoundExists
+
 -- Reloc.lean
 #print axioms Strips11.valid_cons
 #print axioms Strips11.run_append
@@ -1377,6 +1386,12 @@ import Lean.Util.FoldConsts
 -- RefuteGoal.lean
 #check @Strips11.RefuteGoal.T6_reloc_lower
 #check @Strips11.RefuteGoal.not_reloc_le_n_mul_goalCard
+
+-- RefuteHole.lean
+#check @Strips11.Witness.not_relocHoleSq
+#check @Strips11.Witness.not_totalGoalBound_sq
+#check @Strips11.Witness.polyPlans_of_holeBoundExists
+#check @Strips11.Witness.inNP_of_holeBoundExists
 
 -- Reloc.lean
 #check @Strips11.no_irrelevant_block

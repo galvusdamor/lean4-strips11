@@ -24,9 +24,9 @@ The four equivalences `polyPlans_iff_polyReloc`, `polyPlans_iff_partialGoalBound
   implications `polyReloc_of_relocGoalBound`, `holeBound_one_of_relocGoalBound`,
   `polyPlans_of_relocGoalBound`, `inNP_of_relocGoalBound` below are therefore true but vacuous
   and are kept only as a record of the chain and to pin the exact strength of the (false)
-  conjecture.  The *repair* is `RelocHoleSq` (this file): `reloc ≤ n(n-1)` in the hole regime,
-  which is still sharp enough for the constant-1 one-hole form (`holeBound_one_of_relocHoleSq`),
-  and which `Hole8.T8` attains at `51/56 > 0.91`.
+  conjecture.  The repair `RelocHoleSq` (this file): `reloc ≤ n(n-1)` in the hole regime -- is **also
+  false**, refuted by `Path6`'s `n = 6` task (`RefuteHole.not_relocHoleSq`; it needs
+  `39 > 30 = 6·5` relocations).  Both are kept only as records of the chain.
 * `T8_reloc_nG`: the certified `n = 8` datum of `Hole8.lean` has `|G| = n - 1` and needs at
   least `51` relocations, while `n·|G| = 56`; so the surviving conjecture has at most `9%`
   slack at `n = 8` in the hole regime (the notes quote `0.80` from the total-goal regime).
@@ -122,9 +122,10 @@ theorem inNP_of_relocGoalBound (h : RelocGoalBound) :
 
 /-! ### The repair: `reloc ≤ n(n-1)` in the hole regime -/
 
-/-- **The repaired concrete conjecture.**  Every solvable task with `|G| ≤ n - 1` has a solving
-plan with at most `n(n-1)` relocations.  It is still sharp enough for the constant-1 one-hole
-form (`holeBound_one_of_relocHoleSq`), and `Hole8.T8` attains `51/56 > 0.91` of it. -/
+/-- **The repaired concrete conjecture — also false.**  Every solvable task with `|G| ≤ n - 1`
+has a solving plan with at most `n(n-1)` relocations.  `Hole8.T8` attains `51/56 > 0.91` of it,
+but `Path6`'s `n = 6` task needs `39 > 30 = 6·5` relocations, so the statement is refuted
+(`RefuteHole.not_relocHoleSq`).  Kept as the record of what the `n·|G|` idea would have given. -/
 def RelocHoleSq : Prop :=
   ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → T.goal.card ≤ n - 1 →
     ∃ π : List (Action (Fin n)), T.Solves π ∧ relocCount π ≤ n * (n - 1)
@@ -243,11 +244,9 @@ theorem T8_reloc_nG : 8 * Hole8.T8.goal.card = 56 ∧
   rw [Hole8.plan51_len] at h3
   omega
 
-/-- **The open target, in one line.**  The whole development reduces to `HoleBound 1`: every
-solvable task with `|G| ≤ n - 1` has a plan of length `≤ n²`.  With it,
-`polyPlans_of_holeBound` gives `p n = n² + 1` and `inNP_of_holeBound` gives NP membership; by
-`le_of_holeBound` no smaller constant in the hole regime is possible.  This is a corollary of
-the surviving conjecture `RelocGoalBound` (`holeBound_one_of_relocGoalBound`). -/
+/-- **The constant-1 target — refuted.**  `HoleBound 1` is false (`Path6.not_holeBound_one`:
+`n = 6` needs `39 > 36`), so this implication is vacuous.  The live target is
+`RefuteHole.HoleBoundExists` (`∃ C, HoleBound C`), the smallest possible constant being `2`. -/
 theorem open_target (h : HoleBound 1) : InNP (fun n => {T : Task (Fin n) | T.Solvable}) :=
   inNP_of_holeBound 1 h
 
