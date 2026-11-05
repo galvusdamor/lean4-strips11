@@ -11141,3 +11141,45 @@ instances and nothing in the tree bounds it**, while the engine's quadratic grow
 the one-way cap.  A counterexample, if it exists, must therefore be `Path6`-like -- one class, big SCCs,
 almost all steps internal -- rather than track-like.  That is the sharpest targeting statement the
 project has, and it is the single-SCC case of the new swarm's job 2.
+
+### §48 addendum 125: |G| does not carry the difficulty; the c* bound is NOT machine-checked; the "6 per goal literal" reading is wrong
+
+m7 of swarm `smw41nhmq` (d8), judged.  Three corrections, one of them to my own record.
+
+**(1) `|G|` does not carry the difficulty.**  `TwoGoal8.lean` machine-checks an 8-variable task with
+**exactly two goal literals** (`x3 = 0`, `x4 = 1`, `Cert8b`'s action set trimmed to 18 actions) with
+
+    rho_init = 25,  plan_len = 25,  T_solvable   =>   minLen = 25  >  3n = 24
+
+(256-entry `rho` table + explicit plan, standard axioms).  The only bound in the tree at `|G| = 2` is
+`(2n+1)^2`; exact search gives `<= ~3.1n` for `n = 4..11`, and this instance is above `3n`.  So a small
+goal does **not** make a task short, and the difficulty is not indexed by the number of goal literals.
+
+**(2) CORRECTION to addendum 121 (mine).**  I wrote that the excess constant and the `M_good` constant are
+"the same number, 6 per goal literal".  That reading is wrong: both constants are `6` **per variable**
+(`excess <= 6n`, `M_good <= 6n`), and they coincide with a per-goal-literal reading only on the engine
+family, where `|G| = n`.  m7's profile data show the per-literal increment is not constant (`Path6`:
+hard(2) = 14 -> hard(3) = 27, an increment of 13).  **Corrected statement: the two constants are both
+linear in `n`; that they are numerically equal is a coincidence of the extremal family, not a mechanism.**
+This does not weaken the *conjecture* `M_good <= C n` (which is stated in `n`, not in `|G|`), but it does
+remove the "cost per goal literal" story I attached to it.
+
+**(3) CORRECTION to addendum 114 / RESULTS.md.**  `lean/Strips11/CoreComm.lean` contains ONLY the
+commutation lemmas (`Indep`, `set_comm`, `step_comm`, `sat_step_other`, `run_swap`, `valid_swap`,
+`solves_swap`); **no theorem mentions `c*` or the variable classes**, so
+
+    minLen T  <=  (2 n^2 + n + 1) * (K * 2^c* + 1)
+
+is **not machine-checked** -- it is prose verified by a re-simulating script on `Path6`, the engine
+`L = 1..5` and 3565 random tasks.  The statement in `RESULTS.md` must be read that way, and the *proof
+obligation* is exactly the window bound (a short induction from `run_swap`/`valid_swap`).  The independent
+audit (`Audit.lean`) confirms that every headline theorem and the five records use standard axioms only,
+and reproduces `39 / 49 / 59 / 52 / 65`.
+
+**(4) The support-closure algorithm cannot be run greedily.**  `SingleGoal.lean`'s support closure fails
+greedily: `Path6` and `Record52` oscillate after 3-4 rounds, and `Path7`/`Cert8b` get *trapped* -- a
+remaining goal literal becomes unreachable (in the literal digraph) from the state reached, although the
+task is solvable.  Lookahead does not help.  So any proof must land on a state that is still on a solving
+path: **`M_good`'s "Good" requirement is forced, not a convenience.**
+
+**(5)** arXiv API, 2026-11-05: `2602.08708` still leaves the question open.
