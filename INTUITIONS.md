@@ -46,13 +46,17 @@ marked "killed by" has a machine-checked or exactly-computed witness; see `HANDO
 | goal deletion at the configuration level (KE) | infeasible at |G| = 2 on a solvable task |
 | alphabet (k-ary) axis | K n^2/2 becomes N^2/(2K) after one-hot, sub-quadratic |
 | SAT search for the optimum | misses the known n=6, L=39 instance in 5 min (two independent encodings) |
+| (L') with C <= 5 | engine family: E = 6n-c exactly, E/n = 4.13 at n=15, -> 6 |
 | witness GR / Dichotomy / RepairBound / RelocOneHole | unsatisfiable hypotheses (vacuous) |
 
 ## 3. What the data say
 
 * Maxima over ALL n-variable tasks: 3, 7, 15, 29, **39, 49, 52** (certified, n = 2..8), and 62, 72
   (exact search, n = 9,10).  Ratios to n^2: 1.08, 1.00, 0.81 at n = 6,7,8.
-* `L - sum_v D_v` divided by n: at most **3.71** over every datum; typically 0.5-3.
+* `L - sum_v D_v` divided by n: **at most 4.35** over the data computed here, and it is **not bounded by
+  a small constant**: on the engine family `E = 6n - 28` (n odd) / `6n - 34` (n even) exactly for
+  n = 6..17, so `E/n -> 6`.  Any universal constant in (L') is therefore **>= 6**, and 6 is attained
+  asymptotically.  (Earlier versions of this file said 3.88 / C = 4 -- that read only n <= 10.)
 * The engine family (laps 65 at n=15) and the long-path records (laps 28 at n=7) reach n^2 by
   OPPOSITE splits of the same ledger, so no argument may assume either shape.
 

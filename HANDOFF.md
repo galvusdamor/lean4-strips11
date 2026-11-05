@@ -9806,3 +9806,35 @@ aim to define the excess intrinsically - e.g. as a function of the literal digra
 bound that, instead of arguing about an arbitrary optimal plan.  Nothing in the tree does this yet.
 
 The constant is unaffected: max ratio is still 3.875 (`Cert8b`), so `C = 4` covers every datum.
+
+### §48 addendum 87: CORRECTION — the constant in (L') is 6, not 4; the engine saturates it
+
+Addenda 85-86 and INTUITIONS.md said "max ratio 3.88, C = 4 covers everything".  **Wrong**: the
+engine family was only carried to n = 10 there (E/n = 2.60).  m8 (judged) extended it, and I
+verified the extension with my own BFS and my own accounting:
+
+| n | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| L | 16 | 38 | 41 | 65 | 70 | 96 | 103 | 131 | 140 | 170 | 181 | 213 |
+| `sum_v D_v` | 14 | 24 | 27 | 39 | 44 | 58 | 65 | 81 | 90 | 108 | 119 | 139 |
+| **E** | 2 | 14 | 14 | 26 | 26 | 38 | 38 | 50 | 50 | **62** | 62 | **74** |
+| E/n | 0.33 | 2.00 | 1.75 | 2.89 | 2.60 | 3.45 | 3.17 | 3.85 | 3.57 | **4.13** | 3.88 | **4.35** |
+
+The closed form **`E = 6n - 28` (n odd), `E = 6n - 34` (n even)** matches every one of those twelve
+values exactly.  Consequences:
+
+* **C = 4 is FALSE** (n = 15 already gives 4.13), so `L <= n^2 + 4n` is false.
+* **C = 5 is FALSE** too: `6n - 28 > 5n` exactly when `n > 28`.
+* So every universal constant satisfies **`C >= 6`**, and since `E/n -> 6` from below, the engine
+  family **saturates (L') at 6**.  The sharp statement is `L - sum_v D_v <= 6n`, and it is tight
+  asymptotically on the engine.
+
+The lesson for the record is the same one as for `HoleBound 1`: a constant fitted on n <= 10 is not
+evidence about the family.  The engine's excess is linear in n but with slope 6, and every earlier
+table in this file that quoted "max 3.88" was reading a window that stopped before the slope showed.
+
+**Structure of the saturation** (m8): at n = 15 only the five hub variables carry excess
+(`E_v = 0, 11, 16, 5, 32`) and every track variable has multiplicity 1.  So `E` is
+(width of the multiplicity-2 region) x (excess per variable).  Since the width is at most n, a
+counterexample to (L') would need the *excess per variable* to grow with n, not the width.  That is
+the precise shape of what a refutation would have to build.
