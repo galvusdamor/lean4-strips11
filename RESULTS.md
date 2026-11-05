@@ -38,9 +38,9 @@ inventory (every theorem, statement, axioms, corollary graph).
 ## Growth of the maximum (exact BFS; the number to watch)
 
 Maximum of `minLen` over **all** `n`-variable tasks: 3, 7, 15, 29, 39, `>= 50`, and, measured here,
-**44 (n=7), 50 (n=8), 62 (n=9)**. `L - n^2/2` is 21.0, 19.5, 18.0, 21.5, i.e. quadratic with a
-linear excess; the ratio `L/n^2` falls 1.08, 0.90, 0.78, 0.77. Coverage of the cube collapses
-100% (n=4), 62%, 34%, 20%, 12%. No super-quadratic instance exists anywhere in the search space
+**44 (n=7), 50 (n=8), 62 (n=9), 72 (n=10)**. `L - n^2/2` is 21.0, 19.5, 18.0, 21.5, 22.0,
+i.e. quadratic with a linear excess; the ratio `L/n^2` falls 1.08, 0.90, 0.78, 0.77, 0.72. Coverage of the cube collapses
+100% (n=4), 62%, 34%, 20%, 12%, 7%. No super-quadratic instance exists anywhere in the search space
 explored, and every mechanism that could give one is closed:
 
 * alphabet: `k`-ary gives `Kn^2/2`, one-hot compilation gives `N^2/(2K)` — sub-quadratic (m10);

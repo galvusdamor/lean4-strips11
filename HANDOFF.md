@@ -9455,3 +9455,8 @@ Why (R) is the right shape: it is a *per-variable* injection statement, so it do
 tokens to be distinguishable, does not need the plan to be short, and does not assume anything about
 the literal digraph's connectivity — unlike every route refuted in addenda 62-71.  It is also exactly
 the "revisits <= first entries" statement that the lap decomposition of the notes pointed at.
+
+* **Ladder extended to n = 10: 72** (43 actions, 1021/1024 reachable, exact BFS on the full
+  1024-state cube).  So the sequence is 39, 44, 50, 62, 72 at n = 6..10, and `L - n^2/2` is
+  21.0, 19.5, 18.0, 21.5, 22.0 — the quadratic-with-linear-excess picture holds one more step, with
+  the ratio now 0.72.  `.scratch/seed10.txt`.
