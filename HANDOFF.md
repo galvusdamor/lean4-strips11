@@ -10943,3 +10943,37 @@ per-variable step charging closes to an identity, and **the excess must be charg
 (f20) The all-plans minimum excess is attained by a **shortest** plan on `Path6` (18, over all 486
 shortest plans), `Path7` (26) and the engine, with only `Record52` gapping (22 vs 21): so a proof may
 restrict to shortest plans up to `O(1)`, with that exception named.
+
+### §48 addendum 119: independent verification of the hub/automaton numbers, and the "growing hub" negative
+
+m11 of swarm `smw3zfbu4` (d4), judged.  No new mathematics; three verification facts and one negative,
+all worth having because they harden numbers the project relies on.
+
+**A third independent implementation.**  `exc.c`: exact minimum excess over ALL legal labelled runs (all
+start labellings, all MOVE/SPLIT choices, all lengths, partial or total goal) by 0-1 BFS on
+`(configuration, per-token visited set)`, cost 1 iff no new `(token,variable)` incidence, start charged
+`-|P0|`, **no hub projection**.  Validated by (a) replaying the Lean-certified `Engine7` script
+(38 steps / 24 incidences / excess 14), (b) engine `n = 6 -> 2`, `n = 7 -> 14`, (c) `Path6 -> 18`
+(10.3M states).  Third independent route to those values, after m1's raw-token-game BFS (addendum 104)
+and my own tagged-configuration Dijkstra.
+
+**The projection theorem checked outside the engine family.**  The labelled hub automaton and the
+task-level search agree **15/15** on five solvable NON-engine `m = 3` hubs at `L = 1, 2, 3` plus the
+engine at `L = 1, 2`.  Addendum 107's projection theorem had only ever been tested on the engine.
+
+**A tool trap, recorded so nobody repeats it.**  `hubrho` prints `mincost = -1` for *unreachable* and its
+EXCESS column is then `-1 - J`; any automated table that does not filter `mincost >= 0` reports fake
+mismatches.  (This project has already lost time to two bugs of exactly this kind: addenda 95 and 103.)
+
+**The "growing hub" amplification is dead, in the direction it can be tested.**  The inert 6-variable
+extension gives `A_H(2) - |P0| = 13` against the 5-variable engine's `14`: adding hub variables **lowers**
+the absolute excess at a fixed emission count, so only the *slope* `rho_H` can grow.  A 150-evaluation
+greedy search on `A_H(4) - |P0|` at `m = 5` never beat 26, and 300 random `m = 3` hubs gave 5 solvable,
+all with excess `<= 0`.  Open: `rho > 6` at `m >= 6`, which the automaton's table size blocks --
+a resource limit, not a mathematical wall.
+
+**One framing correction.**  "The excess is not monotone under adding a goal literal" (`Path6` 18, and 17
+with `x0 = 1` added to the goal) is a statement about **two different tasks**, because adding a goal
+literal changes `goalCfg`.  It must not be conflated with addendum 98's withdrawn claim about a fixed
+task and a free end configuration (`IsGoal` forbids that).  It is also consistent with the parity
+theorem of addendum 111: adding `x0 = 1` makes `|D| = 4`, so the new task's shortest length must be even.
