@@ -9082,3 +9082,22 @@ through a **copy action** (addendum 59).  Nothing in seven swarms produced a cou
 nothing produced a proof; the formal base is machine-checked (Theorem A, verifier, `PolyPlans ⇒ InNP`,
 the classes, the chains, the equivalences, the negative results), and the honest residue is one
 inequality that has resisted roughly 120 judged reports.
+
+### §48 addendum 61: the relocation-currency chains; all-trapped is inhabited (m10, accepted)
+
+* **`RelocGR C ⇒ PolyReloc ⇒ InNP`** (`hasReloc_le_of_relocGR`, `inNP_of_relocGR`): the deletion chain
+  in the currency the data speak — RelocGR pays only when deleting a literal actually **saves
+  relocations**.
+* Concrete targets, machine-checked: `reloc ≤ n|G| ⇒ InNP` (`inNP_of_relocConj`); one-hole
+  `|G| = n−1 ∧ reloc ≤ n² ⇒ InNP` (`inNP_of_oneHole`, `inNP_of_oneHoleSharp`);
+  `relocPartialConj_iff_oneHole`; `holeBound_two_of_oneHole`; and the bridge
+  **`relocStep_of_totalGoal`** (at a total goal the deletion increment is ≤ **1 relocation**), which
+  is what makes one hole cover `|G| = n` — replacing my earlier conflation.
+* `Increment.GRne C ⇒ RelocGR (C+1)`: the older residual still lands, one constant higher.
+* **Localisation**: usable, self-flip and stable producers are all ≤ 1 relocation cheap, so a
+  counterexample must sit at a **partial goal all of whose literals are trapped**
+  (`relocGR_of_trapped_partial`); inert variables are irrelevant (`hasReloc_flipAt_init`).
+* **Certified negative that closes a tempting route**: T8's dichotomy is sharp (non-trapped increments
+  0, 1; trapped 10..42) and the worst one-hole goals of `P_n` (`n = 5..8`) have **all** literals
+  trapped — the all-trapped region is inhabited by both extremal families, so
+  `relocGR_one_of_no_allTrapped` is not a proof route.
