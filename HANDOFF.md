@@ -8873,3 +8873,19 @@ plan length, and must not be used to bound `C`.
   action yet is unsolvable — the "each goal is producible" heuristic is parametrically refuted.  And
   the solvable sibling has `minLen = n−1` exactly with the same `2^n−1` reachable states
   (`plan_shorter_than_reachability`).
+
+### §48 addendum 52: the question is EXACTLY "polynomially many relocations" — second independent characterisation
+
+* **`polyPlans_iff_polyReloc`** (machine-checked, plan side): **PolyPlans ⟺ ∃ poly q, every solvable
+  task has a solving plan with ≤ `q(n)` *relocations*** (steps writing a variable other than the one
+  they read).  Together with addendum 51's peel-side characterisation
+  (`polyPlans_iff_peelRelocPoly`) the open question is now known — by two machine-checked theorems in
+  two different formalisms — to be *exactly* the relocation bound, not merely implied by it.
+* Supporting calculus (machine-checked): `run_append`, `valid_append`, `valid_append_singleton`;
+  `exists_min_noOpFree`; **`no_irrelevant_block`** (a shortest plan has no `a :: σ ++ b` writing one
+  variable `v` with `σ` neither reading nor writing `v`; deleting both keeps validity, the final state
+  and the relocation budget, and shortens by 2) with `exists_vRel_between`; the write-count inequality
+  **`writes_le_reloc_read`** (`#writes of v ≤ 1 + #steps reading v and writing another variable`);
+  and **`length_le_relocCount_add`** (`|π| ≤ relocCount π + n`) — a plan is at most `n` longer than its
+  relocation count.  Plus `inNP_of_polyReloc` and `minLen_le_card_of_selfFlip` (all actions
+  self-reading ⇒ `minLen ≤ n`).
