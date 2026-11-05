@@ -24,6 +24,7 @@ import Strips11.DetEffect
 import Strips11.Dichotomy
 import Strips11.Distance
 import Strips11.Excess8
+import Strips11.ExcessLocal
 import Strips11.FlipRank
 import Strips11.FormDict
 import Strips11.GRneAlias

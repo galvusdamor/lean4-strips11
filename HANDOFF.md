@@ -10049,3 +10049,38 @@ Consequence: the earlier `|P_0|` and split counts are too small (e.g. `Path6` wa
 The INCIDENCE totals are unaffected (`Path6` 21, `Cert8b` 28, `Excess8` 30/35, engine `6n - 28` /
 `6n - 34`): both implementations agree on those, which is the quantity the target uses, so `PolyExc 6`
 and the constant `C >= 6` stand.
+
+### §48 addendum 96: the excess is LOCAL — PolyExc becomes a bound on RETURNING MOVES
+
+`ExcessLocal.lean` (m13, judged, integrated; namespace Strips11.M13, standard axioms) is the
+structural step the target needed.  Per step:
+
+* a legal **SPLIT** always contributes a genuinely new (token, variable) incidence -- the fresh label
+  is not live anywhere yet (`fresh_pair_not_mem_pairs`, `pairs_nxtSplit`);
+* a legal **MOVE** contributes at most one (`pairs_nxtMove_subset`).
+
+Hence, for EVERY legal labelled run (`excess_identity`):
+
+    |pairsAll| + #(repeat steps) = |pairs L| + length,
+
+so **excess = #(repeat steps) - #(start tokens)**, and since a split never repeats, **every repeat step
+is a MOVE** (`excess_le_moves`).  Consequently (`polyExc_iff_repeat`)
+
+    PolyExc C  <=>  every solvable task has a legal run with #(repeat steps) <= |start tokens| + C n,
+
+and a plan with no moves at all has excess <= 0 (`split_only_no_excess`).
+
+So the residual is no longer a comparison of two global counts: it is a **per-step** question -- how
+many *returning moves* (a token moving into a variable it has already occupied) can a shortest run
+have?  That is the form a counting proof can attack, and it is the right companion to addendum 94:
+(Reg-min) says the regression minimises splits, and this says the excess counts exactly the returning
+moves, so the two together say the regression also minimises returning moves.
+
+**L7 (transformation semigroups / Cerny) — no transfer**, with the failing hypothesis named: MOVE
+letters are arcs of the arc-generated semigroup `<D_L>` on the 2n literals, and Howie-Iwahori give
+`2n-1` (rank-1 words) and `3n-2` for `K_{2n}` -- LINEAR in n -- while `minLen` is `Theta(n^2)`
+(39 > 36 already at n = 6), so even if the bound applied it is the wrong order.  And it cannot apply: a
+semigroup word acts on EVERY subset, so it never sees `twin(e) notin A`; the clash is a state-space
+restriction that no arc-generated-semigroup theorem covers.  Cerny (poly in `q = 2^n`), Vorel's
+careful-subset synchronisation (`2^Omega(q)`), and diMAPF (needs reversibility) each fail on a named
+hypothesis.

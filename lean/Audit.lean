@@ -273,6 +273,25 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Excess8.excess_arith
 #print axioms Strips11.Excess8.excess_summary
 
+-- ExcessLocal.lean
+#print axioms Strips11.M13.fresh_gt
+#print axioms Strips11.M13.fresh_not_mem_labels
+#print axioms Strips11.M13.fresh_pair_not_mem_pairs
+#print axioms Strips11.M13.pairs_nxtMove_subset
+#print axioms Strips11.M13.pairs_nxtSplit
+#print axioms Strips11.M13.exists_cand
+#print axioms Strips11.M13.card_union_self_add
+#print axioms Strips11.M13.label_mem_of_mem_pairs
+#print axioms Strips11.M13.pairs_subset_pairsAll
+#print axioms Strips11.M13.countMoves_cons_true
+#print axioms Strips11.M13.countMoves_cons_false
+#print axioms Strips11.M13.acc_spec
+#print axioms Strips11.M13.acc_pairs_eq
+#print axioms Strips11.M13.excess_identity
+#print axioms Strips11.M13.excess_le_moves
+#print axioms Strips11.M13.split_only_no_excess
+#print axioms Strips11.M13.polyExc_iff_repeat
+
 -- FlipRank.lean
 #print axioms Strips11.Witness.isFlipB_eq
 #print axioms Strips11.Witness.flip_reloc_compl
@@ -1416,6 +1435,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.Excess8.run_ok
 #check @Strips11.Excess8.pair_len
 #check @Strips11.Excess8.excess_summary
+
+-- ExcessLocal.lean
+#check @Strips11.M13.excess_identity
+#check @Strips11.M13.excess_le_moves
+#check @Strips11.M13.polyExc_iff_repeat
 
 -- FlipRank.lean
 #check @Strips11.Witness.flips_le_of_plan

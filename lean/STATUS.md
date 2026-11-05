@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 61 modules under `Strips11/`, 1178 theorems.
+* 62 modules under `Strips11/`, 1195 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -316,6 +316,12 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Excess8.run_ok` <- (nothing of this development)
 * `Strips11.Excess8.pair_len` <- (nothing of this development)
 * `Strips11.Excess8.excess_summary` <- `Strips11.Excess8.T_goal_card`, `Strips11.Excess8.T_minLen`, `Strips11.Excess8.pair_len`, `Strips11.Excess8.pair_nodup`, `Strips11.Excess8.run_ok`
+
+**`ExcessLocal.lean`**
+
+* `Strips11.M13.excess_identity` <- `Strips11.M13.acc_pairs_eq`, `Strips11.M13.acc_spec`, `Strips11.M13.label_mem_of_mem_pairs`
+* `Strips11.M13.excess_le_moves` <- `Strips11.M13.acc_pairs_eq`, `Strips11.M13.acc_spec`, `Strips11.M13.label_mem_of_mem_pairs`
+* `Strips11.M13.polyExc_iff_repeat` <- `Strips11.M13.excess_identity`
 
 **`FlipRank.lean`**
 
@@ -2509,6 +2515,147 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     excess_summary : minLen T = 56 ∧ RunOK ∧ pairList.dedup.Nodup ∧ pairList.dedup.length = 21 ∧
     T.goal.card = 4 ∧ 4 * 8 < 35
+```
+
+
+### `Strips11/ExcessLocal.lean` (17 theorems)
+
+* `Strips11.M13.fresh_gt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    fresh_gt {L : LConf V} {t : ℕ} (h : t ∈ LConf.labels L) : t < LConf.fresh L
+```
+* `Strips11.M13.fresh_not_mem_labels`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    fresh_not_mem_labels (L : LConf V) : LConf.fresh L ∉ LConf.labels L
+```
+* `Strips11.M13.fresh_pair_not_mem_pairs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    fresh_pair_not_mem_pairs (L : LConf V) (v : V) : (LConf.fresh L, v) ∉ LConf.pairs L
+```
+* `Strips11.M13.pairs_nxtMove_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxtMove_subset {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b,
+    t)) : LConf.pairs (LConf.nxtMove L a) ⊆ insert (t, a.eff.var) (LConf.pairs L)
+```
+* `Strips11.M13.pairs_nxtSplit`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_nxtSplit {L : LConf V} {a : Action V} {b : Bool} {t : ℕ} (hb : L a.pre.var = some (b, t))
+    (hfree : L a.eff.var = none) : LConf.pairs (LConf.nxtSplit L a) = insert (LConf.fresh L, a.eff.var)
+    (LConf.pairs L)
+```
+* `Strips11.M13.exists_cand`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_cand {T : Strips11.Task V} {L : LConf V} {a : Action V} {sp : Bool} {P : Finset (ℕ × V)}
+    (hstep : StepOk T L a sp) (hmono : LConf.pairs L ⊆ P) : ∃ c : ℕ × V, LConf.pairs (LConf.nxt L a sp)
+    ⊆ insert c P
+```
+* `Strips11.M13.card_union_self_add`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_union_self_add {P S : Finset (ℕ × V)} {c : ℕ × V} (hS : S ⊆ insert c P) : (P ∪ S).card + (if S
+    ⊆ P then 1 else 0) = P.card + 1
+```
+* `Strips11.M13.label_mem_of_mem_pairs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    label_mem_of_mem_pairs {L : LConf V} {p : ℕ × V} (hp : p ∈ LConf.pairs L) : p.1 ∈ LConf.labels L
+```
+* `Strips11.M13.pairs_subset_pairsAll`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairs_subset_pairsAll (L : LConf V) (s : Script V) : LConf.pairs L ⊆ pairsAll L s
+```
+* `Strips11.M13.countMoves_cons_true`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    countMoves_cons_true (a : Action V) (rest : Script V) : countMoves ((a, true) :: rest) = countMoves
+    rest
+```
+* `Strips11.M13.countMoves_cons_false`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    countMoves_cons_false (a : Action V) (rest : Script V) : countMoves ((a, false) :: rest) =
+    countMoves rest + 1
+```
+* `Strips11.M13.acc_spec`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    acc_spec (T : Strips11.Task V) : ∀ (s : Script V) (L : LConf V) (P : Finset (ℕ × V)) (r : ℕ),
+    LConf.pairs L ⊆ P → (∀ p ∈ P, p.1 ∈ LConf.labels L) → RunOk T L s → pairsAll L s ⊆ (acc L P r s).2.1
+    ∧ (acc L P r s).2.1 ⊆ P ∪ pairsAll L s ∧ (acc L P r s).2.1.card + (acc L P r s).2.2 = P.card + r +
+    s.length ∧ (∀ p ∈ (acc L P r s).2.1, p.1 ∈ LConf.labels (acc L P r s).1) ∧ (acc L P r s).2.2 ≤ r +
+    countMoves s ∧ P ⊆ (acc L P r s).2.1
+```
+* `Strips11.M13.acc_pairs_eq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    acc_pairs_eq (T : Strips11.Task V) (L : LConf V) (s : Script V) (hok : RunOk T L s) : (acc L
+    (LConf.pairs L) 0 s).2.1 = pairsAll L s
+```
+* *`Strips11.M13.excess_identity`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_identity (T : Strips11.Task V) (L : LConf V) (s : Script V) (hok : RunOk T L s) : (pairsAll L
+    s).card + (acc L (LConf.pairs L) 0 s).2.2 = (LConf.pairs L).card + s.length
+```
+* *`Strips11.M13.excess_le_moves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    excess_le_moves (T : Strips11.Task V) (L : LConf V) (s : Script V) (hok : RunOk T L s) : s.length +
+    (LConf.pairs L).card ≤ (pairsAll L s).card + countMoves s
+```
+* `Strips11.M13.split_only_no_excess`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    split_only_no_excess (T : Strips11.Task V) (L : LConf V) (s : Script V) (hok : RunOk T L s) (hmoves
+    : countMoves s = 0) : s.length ≤ (pairsAll L s).card
+```
+* *`Strips11.M13.polyExc_iff_repeat`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyExc_iff_repeat (C : ℕ) : PolyExc C ↔ ∀ (n : ℕ) (T : Strips11.Task (Fin n)), T.Solvable → ∃ (s :
+    Script (Fin n)) (L : LConf (Fin n)), RunOk T L s ∧ L.val.agrees T.init ∧ IsGoal T (lfinal L s).val ∧
+    (acc L (LConf.pairs L) 0 s).2.2 ≤ (LConf.pairs L).card + C * n
 ```
 
 
@@ -9928,4 +10075,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1178 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1195 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
