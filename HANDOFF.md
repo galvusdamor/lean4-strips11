@@ -9608,3 +9608,41 @@ So `L <= n|G| + n` is refuted by the same instance that refutes `reloc <= n|G|`
 strictly empirical observation of addendum 75 (`L - sum_v D_v` is 18, 20, 7, 5, 6 at n = 6..10, i.e.
 `L <= sum_v D_v + O(1)` on the extremals) — but that is a measurement, not a consequence of (R'),
 and the (R)-counterexample already shows `L - sum_v D_v` can be positive (18 at n = 6).
+
+### §48 addendum 80: the sharper target is LINEAR laps, not laps-vs-first
+
+With the arithmetic corrected (addendum 79), (R') is only HoleBound-2 strength.  But the measured lap
+counts are small in ABSOLUTE terms, which gives a strictly better target:
+
+| family | n | L | first `sum_v D_v` | laps | laps/n | (L-first)/n |
+|---|---|---|---|---|---|---|
+| long-path ladder | 6 | 39 | 21 | 20 | 3.33 | 3.00 |
+| | 7 | 43 | 23 | 22 | 3.14 | 2.86 |
+| | 8 | 50 | 43 | 8 | 1.00 | 0.88 |
+| | 9 | 62 | 57 | 6 | 0.67 | 0.56 |
+| | 10 | 72 | 66 | 7 | 0.70 | 0.60 |
+| engine | 6 | 16 | 14 | 4 | 0.67 | 0.33 |
+| | 7 | 38 | 24 | 16 | 2.29 | 2.00 |
+| | 8 | 41 | 27 | 16 | 2.00 | 1.75 |
+| | 9 | 65 | 39 | 28 | 3.11 | 2.89 |
+| | 10 | 70 | 44 | 28 | 2.80 | 2.60 |
+| `P_n` | 5 | 19 | 13 | 7 | 1.40 | 1.20 |
+| | 6 | 30 | 25 | 6 | 1.00 | 0.83 |
+| | 7 | 35 | 27 | 9 | 1.29 | 1.14 |
+| | 8 | 49 | 41 | 9 | 1.12 | 1.00 |
+| | 9 | 56 | 45 | 12 | 1.33 | 1.22 |
+
+Max `laps/n` over all fifteen data points is **3.33**; the checkpoint's engine datum at n = 15
+(laps 65) is 4.33.  So the target to aim at is
+
+> **(L) `laps <= C n` for a universal constant `C`** (data: `C <= 4.5` suffices),
+
+which gives `L <= sum_v D_v + C n - |P_0| <= n|G| + C n <= n^2 + C n` — **HoleBound-1 strength**, a
+strictly better conclusion than (R')'s `2 n^2 + n`.  (R') and (L) are incomparable as statements
+(for small `sum_v D_v`, (R') is stronger; for large, (L) is), and both are implied by neither; the
+honest target is the conjunction, and (L) is the one that yields the good constant.
+
+Why (L) is plausible: a lap is a revisit, and a revisit requires that the variable changed in
+between, i.e. a write by another token; the classical intuition is that each token can be made to
+"wait" only a bounded number of times per variable.  That is the same intuition that made the
+per-token charging dead ends fail, so (L) is a target, not a consequence of anything in the tree.
