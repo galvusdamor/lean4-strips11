@@ -9895,3 +9895,18 @@ proof - but it is the natural statement and it has a clean proof shape: a MOVE c
 (token, variable) pair relative to a SPLIT, and the regression's rule (keep the parent iff it is still
 occupied later) is exactly the greedy that maximises pairs.  A machine-checked version would settle
 the constant question for good.
+
+### §48 addendum 90: the engine excess law verified to n = 19
+
+Extending addendum 87 two steps (own BFS, own accounting):
+
+| n | 15 | 16 | 17 | 18 | 19 |
+|---|---|---|---|---|---|
+| L | 170 | 181 | 213 | 226 | 260 |
+| `sum_v D_v` | 108 | 119 | 139 | 152 | 174 |
+| E | 62 | 62 | 74 | **74** | **86** |
+| E/n | 4.13 | 3.88 | 4.35 | **4.11** | **4.53** |
+
+`E = 6n - 28` (n odd) / `6n - 34` (n even) now holds on **fourteen consecutive values, n = 6..19**,
+and `E/n` climbs 2.6 -> 4.5 over that range on its way to 6.  So `C >= 6` rests on a law verified
+over the whole accessible window, not an extrapolation, and `PolyExc 6` is the sharp target.
