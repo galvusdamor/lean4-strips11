@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 78 modules under `Strips11/`, 1452 theorems.
+* 79 modules under `Strips11/`, 1462 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -769,6 +769,15 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Rounds.polyPlans_iff_polyWrites` <- `Strips11.Rounds.polyPlans_of_polyWrites`, `Strips11.Rounds.polyWrites_of_polyPlans`
 * `Strips11.Rounds.polyPlans_of_quadWrites` <- `Strips11.Rounds.polyPlans_of_polyWrites`
 * `Strips11.Rounds.length_le_acts_card_mul` <- (nothing of this development)
+
+**`SegBound.lean`**
+
+* `Strips11.M9Seg.run_take_invariant` <- `Strips11.M9Seg.run_take_succ`
+* `Strips11.M9Seg.segment_bound` <- `Strips11.Bounds.exists_shorter_of_run_eq`, `Strips11.M9Seg.mem_wseg`, `Strips11.M9Seg.run_take_invariant`, `Strips11.Witness.minLen_le`
+* `Strips11.M9Seg.minLen_exists_two_pow_written` <- `Strips11.M9Seg.segment_bound`, `Strips11.Witness.minLen_spec`
+* `Strips11.M9Seg.minLen_le_two_pow_split` <- `Strips11.M9Seg.segment_bound`, `Strips11.Witness.minLen_spec`
+* `Strips11.M9Seg.minLen_le_two_pow_pred` <- `Strips11.M9Seg.mem_acts_of_valid`, `Strips11.M9Seg.mem_wseg`, `Strips11.M9Seg.segment_bound`, `Strips11.Witness.minLen_spec`
+* `Strips11.M9Seg.minLen_le_two_pow_of_cut` <- `Strips11.M9Seg.segment_bound`
 
 **`SelfReturn.lean`**
 
@@ -10967,6 +10976,92 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/SegBound.lean` (10 theorems)
+
+* `Strips11.M9Seg.mem_wseg`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_wseg {π : List (Action (Fin n))} {k₁ k₂ : ℕ} {v : Fin n} : v ∈ wseg π k₁ k₂ ↔ ∃ j : ℕ, ∃ hj : j
+    < π.length, k₁ ≤ j ∧ j < k₂ ∧ (π.get ⟨j, hj⟩).eff.var = v
+```
+* `Strips11.M9Seg.run_var_of_forall`
+  * axioms: propext
+  * statement:
+
+```
+    run_var_of_forall (s : State (Fin n)) (σ : List (Action (Fin n))) (w : Fin n) (h : ∀ a ∈ σ,
+    a.eff.var ≠ w) : run s σ w = s w
+```
+* `Strips11.M9Seg.run_take_succ`
+  * axioms: propext
+  * statement:
+
+```
+    run_take_succ (s : State (Fin n)) (σ : List (Action (Fin n))) (j : ℕ) (hj : j < σ.length) : run s
+    (σ.take (j + 1)) = step (run s (σ.take j)) (σ.get ⟨j, hj⟩)
+```
+* *`Strips11.M9Seg.run_take_invariant`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    run_take_invariant (T : Task (Fin n)) (π : List (Action (Fin n))) (w : Fin n) : ∀ (d k₁ : ℕ), k₁ + d
+    ≤ π.length → (∀ j : ℕ, ∀ hj : j < π.length, k₁ ≤ j → j < k₁ + d → (π.get ⟨j, hj⟩).eff.var ≠ w) → run
+    T.init (π.take (k₁ + d)) w = run T.init (π.take k₁) w
+```
+* *`Strips11.M9Seg.segment_bound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    segment_bound (T : Task (Fin n)) {π : List (Action (Fin n))} (hπ : T.Solves π) (hlen : π.length =
+    minLen T) {k₁ k₂ : ℕ} (h12 : k₁ ≤ k₂) (hk₂ : k₂ ≤ π.length) : k₂ - k₁ ≤ 2 ^ (wseg π k₁ k₂).card
+```
+* *`Strips11.M9Seg.minLen_exists_two_pow_written`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_exists_two_pow_written (T : Task (Fin n)) (h : T.Solvable) : ∃ π : List (Action (Fin n)),
+    T.Solves π ∧ minLen T ≤ 2 ^ (wseg π 0 π.length).card
+```
+* *`Strips11.M9Seg.minLen_le_two_pow_split`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_two_pow_split (T : Task (Fin n)) (h : T.Solvable) : ∃ π : List (Action (Fin n)), T.Solves
+    π ∧ ∀ k : ℕ, k ≤ π.length → minLen T ≤ 2 ^ (wseg π 0 k).card + 2 ^ (wseg π k π.length).card
+```
+* `Strips11.M9Seg.mem_acts_of_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_acts_of_valid {T : Task (Fin n)} {s : State (Fin n)} {π : List (Action (Fin n))} (h : T.Valid s
+    π) : ∀ a ∈ π, a ∈ T.acts
+```
+* *`Strips11.M9Seg.minLen_le_two_pow_pred`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_two_pow_pred (T : Task (Fin n)) (h : T.Solvable) (v : Fin n) (hv : ∀ a ∈ T.acts, a.eff.var
+    ≠ v) : minLen T ≤ 2 ^ (n - 1)
+```
+* *`Strips11.M9Seg.minLen_le_two_pow_of_cut`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_two_pow_of_cut (T : Task (Fin n)) (h : T.Solvable) (c : ℕ) (π : List (Action (Fin n))) (hπ
+    : T.Solves π) (hlen : π.length = minLen T) (k : ℕ) (hk : k ≤ π.length) (h1 : (wseg π 0 k).card ≤ c)
+    (h2 : (wseg π k π.length).card ≤ c) : minLen T ≤ 2 ^ (c + 1)
+```
+
+
 ### `Strips11/SelfReturn.lean` (6 theorems)
 
 * `Strips11.M12Sep.legal`
@@ -12266,4 +12361,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1452 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1462 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

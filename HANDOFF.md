@@ -10836,3 +10836,39 @@ the waste is concentrated -- that is where an attack should aim.
    loop/SLP repetition can never leave `S`: a short certificate cannot be a "generator list plus
    counts" object.  This is the sharpest obstruction to the compress-by-repetition certificate idea,
    and it applies to every scheme of that shape.
+
+### §48 addendum 116: a LOCAL state-counting bound — a segment writing w variables is at most 2^w long
+
+m9 of swarm `smw3zfbu4` (d16), judged; machine-checked in `lean/Strips11/SegBound.lean`
+(`Strips11.M9Seg`).
+
+**The object.**  `wseg pi k1 k2` = the set of variables written by the actions at positions
+`[k1, k2)` of `pi`.  Every variable outside that set keeps its value throughout the segment, so each
+state in the segment is determined by `|wseg|` bits.
+
+**The theorem.**  For a shortest solving plan (no repeated state, else delete the intervening stretch):
+
+    segment_bound      :  k2 - k1  <=  2 ^ |wseg pi k1 k2|
+    minLen_le_two_pow_split :  for EVERY cut k,
+                               minLen T  <=  2 ^ |wseg pi 0 k|  +  2 ^ |wseg pi k |pi||
+    minLen_le_two_pow_pred  :  if some variable is written by no action, minLen T <= 2 ^ (n-1)
+    (also `minLen_le_two_pow_written`, `minLen_le_two_pow_of_cut`, `run_take_invariant`)
+
+So the global `minLen <= 2^n` (the tree's existing bound, via the `3^n` state space) becomes **local**:
+each segment costs only the exponential of the number of variables it actually writes, and the plan is
+cheap exactly when some cut makes both halves write few variables.
+
+**The honest limit (and it is the useful half).**  First-write phases (`s = k`) and last-write phases
+(`t = r - k + 1`) both give only `2^(r+1) - 2`, so no phase decomposition of the tree's kind uses this;
+and a polynomial proof would need a cut whose two parts each write `O(log n)` variables, which
+shortestness does not force.  So the bound is a localisation, not the lemma.
+
+**Two dead ends, both worth recording.**
+
+1. The **flip-map balance law** (`sum over B_r of l <= sum over A_r of l + |A_r|`, from the bijection
+   `x |-> x[w:=c]` between `A_r = {x_v=b, x_w != c}` and `B_r = {x_v=b, x_w=c}`) is *necessary only*:
+   it telescopes trivially, so it carries no length information.
+2. **Compressed plan-program certificates `A . B^k . C` are no weaker than plans**: a powered block must
+   be a cycle at its start, and cycles are deletable.  Together with m3's negative ("a word valid on all
+   of `S` and mapping `S` into `S` keeps its iterates in `S`") this closes the "short certificate as a
+   compressed program" family from two sides.

@@ -78,6 +78,7 @@ import Strips11.RelocPot
 import Strips11.RelocSum
 import Strips11.Residual
 import Strips11.Rounds
+import Strips11.SegBound
 import Strips11.SelfReturn
 import Strips11.Sens
 import Strips11.SingleGoal

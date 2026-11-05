@@ -1439,6 +1439,18 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Rounds.length_le_acts_card_mul
 #print axioms Strips11.Rounds.polyReloc_of_quadWrites
 
+-- SegBound.lean
+#print axioms Strips11.M9Seg.mem_wseg
+#print axioms Strips11.M9Seg.run_var_of_forall
+#print axioms Strips11.M9Seg.run_take_succ
+#print axioms Strips11.M9Seg.run_take_invariant
+#print axioms Strips11.M9Seg.segment_bound
+#print axioms Strips11.M9Seg.minLen_exists_two_pow_written
+#print axioms Strips11.M9Seg.minLen_le_two_pow_split
+#print axioms Strips11.M9Seg.mem_acts_of_valid
+#print axioms Strips11.M9Seg.minLen_le_two_pow_pred
+#print axioms Strips11.M9Seg.minLen_le_two_pow_of_cut
+
 -- SelfReturn.lean
 #print axioms Strips11.M12Sep.legal
 #print axioms Strips11.M12Sep.goal
@@ -2126,6 +2138,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.Rounds.polyPlans_iff_polyWrites
 #check @Strips11.Rounds.polyPlans_of_quadWrites
 #check @Strips11.Rounds.length_le_acts_card_mul
+
+-- SegBound.lean
+#check @Strips11.M9Seg.run_take_invariant
+#check @Strips11.M9Seg.segment_bound
+#check @Strips11.M9Seg.minLen_exists_two_pow_written
+#check @Strips11.M9Seg.minLen_le_two_pow_split
+#check @Strips11.M9Seg.minLen_le_two_pow_pred
+#check @Strips11.M9Seg.minLen_le_two_pow_of_cut
 
 -- SelfReturn.lean
 #check @Strips11.M12Sep.selfs
