@@ -482,6 +482,30 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.reachSet_le_two_n
 #print axioms Strips11.Witness.minLen_le_two_n_of_goal_card_le_one
 
+-- L4Energy.lean
+#print axioms Strips11.M5L4.eff_valid
+#print axioms Strips11.M5L4.eff_length_le
+#print axioms Strips11.M5L4.exists_eff_of_valid
+#print axioms Strips11.M5L4.exists_plan_length_le_of_descends
+#print axioms Strips11.M5L4.cycState_sat
+#print axioms Strips11.M5L4.cycState_sat'
+#print axioms Strips11.M5L4.cycState_eff
+#print axioms Strips11.M5L4.cyc_step
+#print axioms Strips11.M5L4.cyc_ne
+#print axioms Strips11.M5L4.not_descends_of_conflict
+#print axioms Strips11.M5L4.run_append
+#print axioms Strips11.M5L4.valid_append
+#print axioms Strips11.M5L4.reachable_step
+#print axioms Strips11.M5L4.cycState_sat_step
+#print axioms Strips11.M5L4.not_descendsReach_of_conflict
+#print axioms Strips11.M5L4.p6a_mem
+#print axioms Strips11.M5L4.p6b_mem
+#print axioms Strips11.M5L4.path6_not_descends
+#print axioms Strips11.M5L4.p6_cycState_reachable
+#print axioms Strips11.M5L4.path6_not_descends_reachable
+#print axioms Strips11.M5L4.p6_init_two_cycle
+#print axioms Strips11.M5L4.p6_long_runs
+
 -- Laps.lean
 #print axioms Strips11.M4Laps.LConf.nxt_false
 #print axioms Strips11.M4Laps.LConf.nxt_true
@@ -1465,6 +1489,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.polyPlans_of_holeBound
 #check @Strips11.Witness.inNP_of_holeBound
 #check @Strips11.Witness.minLen_le_two_n_of_goal_card_le_one
+
+-- L4Energy.lean
+#check @Strips11.M5L4.eff_length_le
+#check @Strips11.M5L4.exists_plan_length_le_of_descends
+#check @Strips11.M5L4.not_descends_of_conflict
+#check @Strips11.M5L4.path6_not_descends
+#check @Strips11.M5L4.path6_not_descends_reachable
+#check @Strips11.M5L4.p6_long_runs
 
 -- Laps.lean
 #check @Strips11.M4Laps.pairsAll_card_le

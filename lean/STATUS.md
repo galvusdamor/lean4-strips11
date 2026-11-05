@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 59 modules under `Strips11/`, 1153 theorems.
+* 60 modules under `Strips11/`, 1175 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -402,6 +402,15 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.polyPlans_of_holeBound` <- `Strips11.Witness.minLen_le_of_holeBound`, `Strips11.Witness.minLen_spec`
 * `Strips11.Witness.inNP_of_holeBound` <- `Strips11.Witness.inNP_of_polyPlans`, `Strips11.Witness.polyPlans_of_holeBound`
 * `Strips11.Witness.minLen_le_two_n_of_goal_card_le_one` <- `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.Witness.plan_of_reach`, `Strips11.Witness.reachSet_le_two_n`, `Strips11.Witness.reach_of_plan`
+
+**`L4Energy.lean`**
+
+* `Strips11.M5L4.eff_length_le` <- (nothing of this development)
+* `Strips11.M5L4.exists_plan_length_le_of_descends` <- `Strips11.M5L4.eff_length_le`, `Strips11.M5L4.eff_valid`, `Strips11.M5L4.exists_eff_of_valid`
+* `Strips11.M5L4.not_descends_of_conflict` <- `Strips11.M5L4.cycState_sat`, `Strips11.M5L4.cycState_sat'`, `Strips11.M5L4.cyc_ne`, `Strips11.M5L4.cyc_step`, `Strips11.State.set_other`
+* `Strips11.M5L4.path6_not_descends` <- `Strips11.M5L4.not_descends_of_conflict`, `Strips11.M5L4.p6a_mem`, `Strips11.M5L4.p6b_mem`
+* `Strips11.M5L4.path6_not_descends_reachable` <- `Strips11.M5L4.not_descendsReach_of_conflict`, `Strips11.M5L4.p6_cycState_reachable`, `Strips11.M5L4.p6a_mem`, `Strips11.M5L4.p6b_mem`
+* `Strips11.M5L4.p6_long_runs` <- `Strips11.M5L4.p6_init_two_cycle`, `Strips11.M5L4.p6a_mem`, `Strips11.M5L4.p6b_mem`, `Strips11.M5L4.run_append`, `Strips11.M5L4.valid_append`
 
 **`Laps.lean`**
 
@@ -3972,6 +3981,186 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     minLen_le_two_n_of_goal_card_le_one {T : Task (Fin n)} (hsol : T.Solvable) (hgoal : T.goal.card ≤ 1)
     : minLen T ≤ 2 * n
+```
+
+
+### `Strips11/L4Energy.lean` (22 theorems)
+
+* `Strips11.M5L4.eff_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    eff_valid {T : Task V} {s : State V} {π : List (Action V)} (h : Eff T s π) : T.Valid s π
+```
+* *`Strips11.M5L4.eff_length_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    eff_length_le {T : Task V} {Φ : State V → ℕ} (hΦ : Descends T Φ) {s : State V} {π : List (Action V)}
+    (h : Eff T s π) : π.length ≤ Φ s
+```
+* `Strips11.M5L4.exists_eff_of_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_eff_of_valid {T : Task V} (s : State V) : ∀ (π : List (Action V)), T.Valid s π → ∃ π' : List
+    (Action V), Eff T s π' ∧ run s π' = run s π ∧ π'.length ≤ π.length | [], _ => ⟨[], Eff.nil s, rfl,
+    le_rfl⟩ | a :: t, h =>
+```
+* *`Strips11.M5L4.exists_plan_length_le_of_descends`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_plan_length_le_of_descends {T : Task V} {Φ : State V → ℕ} (hΦ : Descends T Φ) (h :
+    T.Solvable) : ∃ π : List (Action V), T.Solves π ∧ π.length ≤ Φ T.init
+```
+* `Strips11.M5L4.cycState_sat`
+  * axioms: none
+  * statement:
+
+```
+    cycState_sat (a a' : Action V) : (cycState a a').Sat a.pre
+```
+* `Strips11.M5L4.cycState_sat'`
+  * axioms: none
+  * statement:
+
+```
+    cycState_sat' {a a' : Action V} (h : a.pre.var ≠ a'.pre.var ∨ a.pre.val = a'.pre.val) : (cycState a
+    a').Sat a'.pre
+```
+* `Strips11.M5L4.cycState_eff`
+  * axioms: none
+  * statement:
+
+```
+    cycState_eff {a a' : Action V} (heff : a.eff.var = a'.eff.var) (hp : a.pre.var ≠ a.eff.var) (hp' :
+    a'.pre.var ≠ a'.eff.var) : cycState a a' a.eff.var = a'.eff.val
+```
+* `Strips11.M5L4.cyc_step`
+  * axioms: Quot.sound
+  * statement:
+
+```
+    cyc_step {a a' : Action V} (heff : a.eff.var = a'.eff.var) (hp : a.pre.var ≠ a.eff.var) (hp' :
+    a'.pre.var ≠ a'.eff.var) : step (step (cycState a a') a) a' = cycState a a'
+```
+* `Strips11.M5L4.cyc_ne`
+  * axioms: none
+  * statement:
+
+```
+    cyc_ne {a a' : Action V} (heff : a.eff.var = a'.eff.var) (hval : a.eff.val ≠ a'.eff.val) (hp :
+    a.pre.var ≠ a.eff.var) (hp' : a'.pre.var ≠ a'.eff.var) : step (cycState a a') a ≠ cycState a a'
+```
+* *`Strips11.M5L4.not_descends_of_conflict`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_descends_of_conflict {T : Task V} {a a' : Action V} (ha : a ∈ T.acts) (ha' : a' ∈ T.acts) (heff
+    : a.eff.var = a'.eff.var) (hval : a.eff.val ≠ a'.eff.val) (hp : a.pre.var ≠ a.eff.var) (hp' :
+    a'.pre.var ≠ a'.eff.var) (hcompat : a.pre.var ≠ a'.pre.var ∨ a.pre.val = a'.pre.val) : ¬ ∃ Φ : State
+    V → ℕ, Descends T Φ
+```
+* `Strips11.M5L4.run_append`
+  * axioms: none
+  * statement:
+
+```
+    run_append (s : State V) : ∀ (π τ : List (Action V)), run s (π ++ τ) = run (run s π) τ | [], _ =>
+    rfl | a :: π, τ => run_append (step s a) π τ /-- Glue two valid runs. -/ theorem valid_append {T :
+    Task V} (s : State V) : ∀ (π τ : List (Action V)), T.Valid s π → T.Valid (run s π) τ → T.Valid s (π
+    ++ τ) | [], τ, _, h2 =>
+```
+* `Strips11.M5L4.valid_append`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_append {T : Task V} (s : State V) : ∀ (π τ : List (Action V)), T.Valid s π → T.Valid (run s π)
+    τ → T.Valid s (π ++ τ) | [], τ, _, h2 =>
+```
+* `Strips11.M5L4.reachable_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    reachable_step {T : Task V} {s : State V} (h : Reachable T s) {a : Action V} (ha : a ∈ T.acts) (hp :
+    s.Sat a.pre) : Reachable T (step s a)
+```
+* `Strips11.M5L4.cycState_sat_step`
+  * axioms: propext
+  * statement:
+
+```
+    cycState_sat_step {a a' : Action V} (heff : a.eff.var = a'.eff.var) (hp' : a'.pre.var ≠ a'.eff.var)
+    (h : (cycState a a').Sat a'.pre) : (step (cycState a a') a).Sat a'.pre
+```
+* `Strips11.M5L4.not_descendsReach_of_conflict`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_descendsReach_of_conflict {T : Task V} {a a' : Action V} (hx : Reachable T (cycState a a')) (ha
+    : a ∈ T.acts) (ha' : a' ∈ T.acts) (heff : a.eff.var = a'.eff.var) (hval : a.eff.val ≠ a'.eff.val)
+    (hp : a.pre.var ≠ a.eff.var) (hp' : a'.pre.var ≠ a'.eff.var) (hcompat : a.pre.var ≠ a'.pre.var ∨
+    a.pre.val = a'.pre.val) : ¬ ∃ Φ : State V → ℕ, DescendsReach T Φ
+```
+* `Strips11.M5L4.p6a_mem`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    p6a_mem : p6a ∈ Path6.T.acts
+```
+* `Strips11.M5L4.p6b_mem`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    p6b_mem : p6b ∈ Path6.T.acts
+```
+* *`Strips11.M5L4.path6_not_descends`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    path6_not_descends : ¬ ∃ Φ : State (Fin 6) → ℕ, Descends Path6.T Φ
+```
+* `Strips11.M5L4.p6_cycState_reachable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    p6_cycState_reachable : Reachable Path6.T (cycState p6a p6b)
+```
+* *`Strips11.M5L4.path6_not_descends_reachable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    path6_not_descends_reachable : ¬ ∃ Φ : State (Fin 6) → ℕ, DescendsReach Path6.T Φ
+```
+* `Strips11.M5L4.p6_init_two_cycle`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    p6_init_two_cycle : step (step Path6.T.init p6b) p6a = Path6.T.init ∧ step Path6.T.init p6b ≠
+    Path6.T.init
+```
+* *`Strips11.M5L4.p6_long_runs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    p6_long_runs (k : ℕ) : ∃ π : List (Action (Fin 6)), Path6.T.Valid Path6.T.init π ∧ run Path6.T.init
+    π = Path6.T.init ∧ π.length = 2 * k
 ```
 
 
@@ -9704,4 +9893,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1153 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1175 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

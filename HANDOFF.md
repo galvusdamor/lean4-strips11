@@ -9959,3 +9959,38 @@ show the blocked case is compensated by the blocker's own incidences.  That is t
 is where a Lean proof has to do real work.
 
 Computed evidence only; nothing about this is machine-checked yet.
+
+### §48 addendum 93: literature area L4 (asynchronous Boolean networks) — no transfer, and why, machine-checked
+
+`L4Energy.lean` (m5, judged, integrated as `Strips11/L4Energy.lean`).
+
+**The translation is an identity, not an analogy.**  A STRIPS-1-1 task *is* an asynchronous Boolean
+automata network whose events are unary one-literal canalyzing controls (guard `x_{p.var} = p.val`,
+update `x_{e.var} := e.val`); plans are legal schedules, `minLen` is the shortest schedule, and the
+interaction graph is the variable projection of the literal digraph.  So the objects match.
+
+**The quantifier does not.**  Every length theorem in that literature (Robert 1980: acyclic ⇒ `f^n`
+constant; Shih-Dong local acyclicity; Goles-Olivos / Ruz energy ⇒ `O(|V|^2)`) has the shape
+
+    a potential Phi of polynomial range DECREASES AT EVERY STEP, hence EVERY run is short,
+
+whereas `PolyExc` needs SOME run short.  A universal-run theorem cannot give an existential-run
+bound, and Robert's acyclicity hypothesis is already `Witness.IsRank` (`2n^2`) in the tree.
+
+**And the obstruction is machine-checked, which is the real content.**
+
+* `eff_length_le` / `exists_plan_length_le_of_descends`: a descending `Φ` bounds every no-op-free run
+  by `Φ(init)`.
+* `not_descends_of_conflict` / `not_descendsReach_of_conflict`: two actions writing **opposite values
+  of the same variable** with compatible guards give an explicit 2-cycle, so **no** `Φ : State → ℕ`
+  decreasing at every step exists -- even restricted to reachable states.
+* `path6_not_descends_reachable : ¬ ∃ Φ : State (Fin 6) → ℕ, DescendsReach Path6.T Φ` -- and the
+  2-cycle is `0^6 ↔ 100000`, so the obstruction sits on the initial state itself.
+* Computed census: the engine family, which fixes the constant 6, has **14** such conflicting pairs
+  (12 on the hub), all with reachable cycle states, for n = 6..11.
+
+So the potential/energy method is not merely insufficient at the extremum, it is *impossible* there.
+That is stronger than `Path6Classes.T_not_rankable` (which was about ranks of the literal digraph);
+this rules out every `ℕ`-valued state potential.  It explains structurally why the constant is 6 and
+why every potential-based route in INTUITIONS.md failed: the excess is produced exactly where no
+potential can exist.
