@@ -193,6 +193,26 @@ have to break the `1/2` leading constant, which no construction here has approac
 quadratic cost is **entirely boundary** (`B = L(L+1)/2 + O(L)`, `I = O(n)`), so it probes nothing of the
 open case; the single-SCC family is the mechanism that is genuinely intra-SCC, and it is also quadratic.
 
+## The A/C trade-off — the shape of the sharp bound (addendum 150)
+
+Let `D` be the read→write dependency digraph (edge `v → w` when an action reads `v` and writes `w`), split
+the variables into `A` (outside cyclic `D`-SCCs) and `C`, and the length into `L = L_A + L_C`.  Measured on
+the engine `n = 6..21`, all five records and 1143 random tasks:
+
+* `L_A <= n_A(n_A+1)/2` **always**, and the engine **saturates** it (its track is exactly `L(L+1)/2`);
+* `L_A = 0` on every record — `Path6`, `Path7`, `Cert8b`, `Record52`, `SCC8` have every variable in a
+  cyclic `D`-SCC — yet their lengths are only `6.5n`–`7.4n`: the whole length is cyclic and linear;
+* a hub of `k` variables lapped `L` times costs `~kL`, so with `k + L = n` the total is `~kL + L^2/2`, whose
+  maximum over the split is `n^2/2` (at `L = n`).  So `L_C` is **not** `O(n)` in general.
+
+So the sharp conjecture is a **trade-off**:
+
+    L  <=  n_A (n_A + 1)/2  +  n_C * laps ,      n_A + n_C = n,
+
+which gives `PolyPlans` as soon as `laps <= poly(n)` and `minLen <= n^2/2 + Cn` if `laps <= Cn`.
+Measured `laps/n ≈ 2.2` on the engine (`depth = 4·laps + 2`, `laps = n-4/n-5`).  **`laps` is now the only
+quantity in the proof that is not either proved or capped.**
+
 ## What is left
 
 The upper bound, and only the mirror mechanism with many tokens.
