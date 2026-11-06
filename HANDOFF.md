@@ -11529,7 +11529,8 @@ i.e. the three targets of addendum 133 are `QuadWrites` (strongest), the depth b
 per-variable statement, so it survives even if `QuadWrites` fails, and it is a statement about a single
 object (one chain of dependencies) rather than about the whole plan.
 
-**(3) `depth <= 2 min_{v on the path} W_v + 1` is FALSE as a bound to aim at** -- the engine's deepest
-path has `min = 19` and depth 38 = 2·19, so it is tight, but `Path7` has `W_max = 10` and depth 18 >
-2·10·... : 18 <= 21 holds, while Path7's deepest path uses variables whose write counts are 10 and 8, so
-`W_(1)+W_(2) = 18 = depth` there too.  So the `W_(1) + W_(2)` form is the right one on the records.
+**(3) Check of the `W_(1) + W_(2)` form on the records.**  The engine's deepest path (n = 13) has
+`min_v W_v = 19` over its variables and depth 38 = 2·19, i.e. tight.  `Path7`: `W_max = 10`, depth 18, and
+`W_(1) + W_(2) = 10 + 8 = 18 = depth`, i.e. tight again.  `Path6`: depth 12; the rule `depth <= 2 W_max + 1`
+gives 21 and `W_(1)+W_(2)` gives 10 + 7 = 17, both consistent.  So the two forms agree on all the records,
+and the tight cases say the depth is genuinely a "sum of the top write counts" quantity.
