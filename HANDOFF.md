@@ -12287,3 +12287,73 @@ read and bipolar**.  The running list (RESULTS.md) is now:
 
 **Boundary, and it is the whole story**: on the records and on the engine `kernel = n`, so both classes and
 both rules are silent exactly where the conjecture is decided.
+
+### §48 addendum 154: **(AC) IS FALSE.**  The chain-lap count does not carry the cyclic half; the closed ring kills it at family scale and a 4-variable task kills it outright
+
+Swarm `smw52u8uw` member m5 (direction d5, judged and accepted).  Integrated as `lean/Strips11/ACRefute.lean`
+(namespace `Strips11.M5Refute`), axioms `[propext, Classical.choice, Quot.sound]`.  Gate green at
+**1858 theorems** (Kernel + Rules + ACRefute integrated; was 1810).
+
+**The target (AC), as stated in addendum 152, is false.**  (AC) reads
+
+    L  <=  n_A (n_A + 1) / 2  +  n_C * laps ,      n_A + n_C = n,
+
+`A` = variables outside the cyclic SCCs of the read→write digraph `D` (`v → w` when an action reads `v` and
+writes `w`), `C` the rest, `laps` = `Justify.laps` (chain length − distinct variables on the chain).
+
+**Small refutation, machine-checked.**  `ac_tradeoff_false` (`ACRefute.lean`): the negating ring
+`x_i = b → x_{i+1} := ¬b` (indices mod 4), `init = 0^4`, goal `x_1 = x_3 = true`.  `minLen_T4 : minLen = 2`;
+`every_var_on_cycle` : every variable has an outgoing `D`-edge and a path back, so `n_A = 0`, `n_C = 4`;
+`laps_plan4 : ∀ i, laps π i = 0` for the shortest plan (it writes each variable at most once, so each
+justification chain is a single variable).  Hence `tri(0) + 4·0 = 0 < 2 = L`.  **A repeat-free shortest plan
+gives the cyclic half no budget at all** — `laps` counts repeats along *one* chain, and a plan that writes
+each variable once has none however much cyclic work it does.
+
+**Family refutation, and it survives the `+2` of addendum 152.**  The closed-track ring (the engine's action
+set with the lane closed: `c_L → c_1`, `¬c_L → ¬c_1`; goal = hub all-true + alternating track).  Exact BFS,
+independently reproduced by the assistant with a from-scratch BFS and a from-scratch implementation of
+`lev`/`laps`/the SCC split (`n = 9..18`):
+
+| `n` | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `minLen` | 21 | 25 | 30 | 36 | 43 | 51 | 60 | 70 | 81 | 93 |
+| law `15 + L(L−1)/2` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `n_A` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `laps` (shortest plans) | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+| RHS `4n` | 36 | 40 | 44 | 48 | 52 | 56 | **60** | 64 | 68 | 72 |
+| `L − RHS` | −15 | −15 | −14 | −12 | −9 | −5 | **0** | 6 | 13 | 21 |
+
+`minLen = (n² − 11n + 60)/2`, the track is one nontrivial `D`-SCC and the five hub variables another, so
+`n_A = 0`, `n_C = n`; (AC) holds up to `n = 15` and **fails for every `n ≥ 16`**, with the gap growing
+linearly (m5's table extends the same law to `n = 27`: 246 vs 108).  Both readings die: the per-plan one
+directly, and the `laps := min over shortest plans` one because **one** shortest plan with `laps = 4` bounds
+that minimum by 4.  Even the `+2` repair `n_C(laps+2)` fails from `n = 21`.
+
+**Why, and what it means.**  The ring traverses its cyclic core ≈ `n/2` times, but that work is spread over
+`n` *short* justification chains (at `n = 27`: 106 steps, 19 chains, longest 16); the chain-lap count sees
+none of it.  So:
+
+* `laps` is **not** the number of traversals of the cyclic core, and no bound carried by `laps` can give the
+  sharp constant.  This is consistent with addendum 151 (`laps ≤ poly ⟺ PolyPlans`): a lap bound is not a
+  sub-goal, and now it is not even the right *coordinate* for the sharp constant.
+* `L_C` is genuinely `Θ(n²)` on entirely-cyclic families (`P_n`, closed ring), so "the cyclic half is linear"
+  is false; the engine's `L_C = 10n − 35` is the exception, not the rule.
+
+**What survives (all machine-checked or exact).**
+
+* `L_A ≤ n_A(n_A+1)/2` — m7's acyclic cap, and the engine **attains it with equality** at every `n = 6..29`
+  (`n_A = n − 5`, `L_A = tri(n_A)`, `L_C = 10n − 35`), so the split `L = L_A + L_C` is exact on the engine.
+* `L_C ≤ n_C · W_max` (trivial, and attained up to a factor ≈ 2 in every family).
+* `sharp_bound_of_write_bound` (`ACRefute.lean`): `2L_A ≤ n_A(n_A+1)`, `L_C ≤ n_C W`, `n_A + n_C = n`,
+  `2W ≤ n` ⟹ `2L ≤ n(n+1)`.
+
+**Correction, recorded so it is not repeated.**  m5's headline claim that "the sharp bound is *equivalent* to
+a write bound `W ≤ n/2`" is **wrong**, and its own data refute it: the engine has `W_max = 4n − 13`, so
+`2W ≤ n` fails on the engine from `n = 7` on (at `n = 21`: 71 > 10.5).  The implication is arithmetic with a
+hypothesis false on every recorded family — **not** a characterisation.  And a bound on `W_max` is *strictly
+stronger* than `PolyPlans` (`Σ_v W_v² ≤ poly` is the tree's equivalent form), so it is not a route to it.
+
+**Net effect on the programme.**  The A/C trade-off is closed as a route: `L_A ≤ tri(n_A)` is a real cap and
+is saturated, but the cyclic half cannot be paid for by chain laps.  The live necessary condition is
+`W_max = ω(n)` for a super-quadratic `L` (since `L = Σ_v W_v ≤ n·W_max`), which is `PolyPlans` restated in
+the "one hot variable" coordinate — and, like `laps`, an equivalent form, not a sub-goal.

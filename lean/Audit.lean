@@ -16,6 +16,31 @@ import Lean.Util.FoldConsts
 /-! ### Part 1: axioms of every theorem -/
 
 
+-- ACRefute.lean
+#print axioms Strips11.M5Refute.plan4_length
+#print axioms Strips11.M5Refute.plan4_valid
+#print axioms Strips11.M5Refute.plan4_solves
+#print axioms Strips11.M5Refute.minLen_T4_le
+#print axioms Strips11.M5Refute.not_solves_nil
+#print axioms Strips11.M5Refute.no_one_step
+#print axioms Strips11.M5Refute.minLen_T4_ge
+#print axioms Strips11.M5Refute.minLen_T4
+#print axioms Strips11.M5Refute.e01
+#print axioms Strips11.M5Refute.e12
+#print axioms Strips11.M5Refute.e23
+#print axioms Strips11.M5Refute.e30
+#print axioms Strips11.M5Refute.every_var_on_cycle
+#print axioms Strips11.M5Refute.preAt_plan4_one
+#print axioms Strips11.M5Refute.wvar_i0
+#print axioms Strips11.M5Refute.justR_i0
+#print axioms Strips11.M5Refute.justR_i1
+#print axioms Strips11.M5Refute.lev_i0
+#print axioms Strips11.M5Refute.lev_i1
+#print axioms Strips11.M5Refute.laps_plan4
+#print axioms Strips11.M5Refute.ac_tradeoff_false
+#print axioms Strips11.M5Refute.ac_rhs_is_zero
+#print axioms Strips11.M5Refute.sharp_bound_of_write_bound
+
 -- Abelian.lean
 #print axioms Strips11.L6.not_commuting
 #print axioms Strips11.L6.not_commuting_witness
@@ -888,6 +913,27 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Justify.justDepth_le_depth
 #print axioms Strips11.Justify.polyPlans_of_lapBound
 
+-- Kernel.lean
+#print axioms Strips11.M1Kernel.writes_le_one_of_unread
+#print axioms Strips11.M1Kernel.mem_readSet_iff
+#print axioms Strips11.M1Kernel.not_mem_readSet_iff
+#print axioms Strips11.M1Kernel.kernelSet_subset_bipolar
+#print axioms Strips11.M1Kernel.kernelSet_subset_read
+#print axioms Strips11.M1Kernel.minLen_succ_le_of_writeBound
+#print axioms Strips11.M1Kernel.minLen_succ_le_kernel
+#print axioms Strips11.M1Kernel.kernelSet_card_le
+#print axioms Strips11.M1Kernel.minLen_le_pow_kernel
+#print axioms Strips11.M1Kernel.minLen_le_pow_bipolar_of_kernel
+#print axioms Strips11.M1Kernel.minLen_le_quadratic_of_few_read
+#print axioms Strips11.M1Kernel.writes_le_one_of_notMem_kernel
+#print axioms Strips11.M1Kernel.mem_kernel_of_two_le_writes
+#print axioms Strips11.M1Kernel.exTask_solvable
+#print axioms Strips11.M1Kernel.exTask_readSet
+#print axioms Strips11.M1Kernel.exTask_bipolarSet
+#print axioms Strips11.M1Kernel.exTask_kernelSet
+#print axioms Strips11.M1Kernel.exTask_kernel_card
+#print axioms Strips11.M1Kernel.exTask_bipolar_card
+
 -- L4Energy.lean
 #print axioms Strips11.M5L4.eff_valid
 #print axioms Strips11.M5L4.eff_length_le
@@ -1744,6 +1790,14 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Rounds.length_le_acts_card_mul
 #print axioms Strips11.Rounds.polyReloc_of_quadWrites
 
+-- Rules.lean
+#print axioms Strips11.M1Rules.valid_mono_acts
+#print axioms Strips11.M1Rules.valid_of_mem_acts
+#print axioms Strips11.M1Rules.solves_mono_acts
+#print axioms Strips11.M1Rules.minLen_congr_of_acts
+#print axioms Strips11.M1Rules.minLen_filter_noopActs
+#print axioms Strips11.M1Rules.minLen_filter_deadGuard
+
 -- SCC8.lean
 #print axioms Strips11.SCC8.scc_closure
 #print axioms Strips11.SCC8.cyc_pre
@@ -2014,6 +2068,13 @@ import Lean.Util.FoldConsts
 
 /-! ### Part 2: exact statements of the headline theorems -/
 
+
+-- ACRefute.lean
+#check @Strips11.M5Refute.minLen_T4
+#check @Strips11.M5Refute.every_var_on_cycle
+#check @Strips11.M5Refute.laps_plan4
+#check @Strips11.M5Refute.ac_tradeoff_false
+#check @Strips11.M5Refute.sharp_bound_of_write_bound
 
 -- Abelian.lean
 #check @Strips11.L6.not_commuting
@@ -2318,6 +2379,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.Justify.depth_le_n_add
 #check @Strips11.Justify.polyPlans_of_lapBound
 
+-- Kernel.lean
+#check @Strips11.M1Kernel.writes_le_one_of_unread
+#check @Strips11.M1Kernel.minLen_succ_le_of_writeBound
+#check @Strips11.M1Kernel.minLen_succ_le_kernel
+#check @Strips11.M1Kernel.minLen_le_pow_kernel
+#check @Strips11.M1Kernel.minLen_le_quadratic_of_few_read
+#check @Strips11.M1Kernel.writes_le_one_of_notMem_kernel
+
 -- L4Energy.lean
 #check @Strips11.M5L4.eff_length_le
 #check @Strips11.M5L4.exists_plan_length_le_of_descends
@@ -2609,6 +2678,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.Rounds.polyPlans_iff_polyWrites
 #check @Strips11.Rounds.polyPlans_of_quadWrites
 #check @Strips11.Rounds.length_le_acts_card_mul
+
+-- Rules.lean
+#check @Strips11.M1Rules.minLen_congr_of_acts
+#check @Strips11.M1Rules.minLen_filter_noopActs
+#check @Strips11.M1Rules.minLen_filter_deadGuard
 
 -- SCC8.lean
 #check @Strips11.SCC8.scc_closure

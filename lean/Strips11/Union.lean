@@ -9,6 +9,7 @@ builds it, so a duplicate declaration between two modules fails the build.
 **Generated** by `tools/gen_audit.py`; do not edit by hand.  It carries no
 mathematics of its own.
 -/
+import Strips11.ACRefute
 import Strips11.Abelian
 import Strips11.AcycBridge
 import Strips11.Acyclic
@@ -50,6 +51,7 @@ import Strips11.Hole8
 import Strips11.HoleBound
 import Strips11.HubCert
 import Strips11.Justify
+import Strips11.Kernel
 import Strips11.L4Energy
 import Strips11.Laps
 import Strips11.LapsAppend
@@ -89,6 +91,7 @@ import Strips11.RelocSum
 import Strips11.RepairGood
 import Strips11.Residual
 import Strips11.Rounds
+import Strips11.Rules
 import Strips11.SCC8
 import Strips11.SegBound
 import Strips11.SelfReturn

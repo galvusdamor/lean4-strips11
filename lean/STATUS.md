@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 94 modules under `Strips11/`, 1810 theorems.
+* 97 modules under `Strips11/`, 1858 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -202,6 +202,14 @@ development constants its *statement or proof term* mentions directly, taken fro
 kernel by `#deps` in Part 4 of `Audit.lean`.  Read "A <- B, C" as "the proof of A uses B
 and C directly", i.e. A is a corollary of B and C one step down.
 
+
+**`ACRefute.lean`**
+
+* `Strips11.M5Refute.minLen_T4` <- `Strips11.M5Refute.minLen_T4_ge`, `Strips11.M5Refute.minLen_T4_le`
+* `Strips11.M5Refute.every_var_on_cycle` <- `Strips11.M5Refute.e01`, `Strips11.M5Refute.e12`, `Strips11.M5Refute.e23`, `Strips11.M5Refute.e30`
+* `Strips11.M5Refute.laps_plan4` <- `Strips11.Justify.chainVars_length`, `Strips11.M5Refute.lev_i0`, `Strips11.M5Refute.lev_i1`
+* `Strips11.M5Refute.ac_tradeoff_false` <- `Strips11.M5Refute.every_var_on_cycle`, `Strips11.M5Refute.laps_plan4`, `Strips11.M5Refute.minLen_T4`, `Strips11.M5Refute.plan4_length`, `Strips11.M5Refute.plan4_solves`
+* `Strips11.M5Refute.sharp_bound_of_write_bound` <- (nothing of this development)
 
 **`Abelian.lean`**
 
@@ -545,6 +553,15 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Justify.depth_le_n_add` <- `Strips11.Justify.lev_le_n_add_laps`
 * `Strips11.Justify.polyPlans_of_lapBound` <- `Strips11.Justify.depth_le_n_add`, `Strips11.Justify.justDepth_le_depth`, `Strips11.Justify.polyPlans_of_polyDepth`
 
+**`Kernel.lean`**
+
+* `Strips11.M1Kernel.writes_le_one_of_unread` <- `Strips11.agreeOff_self_step`, `Strips11.filter_eq_append_cons`, `Strips11.run_agreeOff`, `Strips11.run_append`, `Strips11.valid_append`, `Strips11.valid_congr`, `Strips11.valid_cons`, `Strips11.DetEffect.exists_two_cons`, `Strips11.State.set_other`, `Strips11.State.set_same`, `Strips11.Witness.minLen_le`, `Strips11.Witness.valid_imp_mem_acts`
+* `Strips11.M1Kernel.minLen_succ_le_of_writeBound` <- `Strips11.Bip.count_aux`, `Strips11.Bip.distinct_of_shortest`, `Strips11.Bip.filtered_le_card`, `Strips11.Witness.minLen_spec`
+* `Strips11.M1Kernel.minLen_succ_le_kernel` <- `Strips11.Bip.mem_bipolarSet_iff`, `Strips11.Bip.writes_le_one_of_unipolar`, `Strips11.DetEffect.noOpFree_of_shortest`, `Strips11.M1Kernel.minLen_succ_le_of_writeBound`, `Strips11.M1Kernel.not_mem_readSet_iff`, `Strips11.M1Kernel.writes_le_one_of_unread`
+* `Strips11.M1Kernel.minLen_le_pow_kernel` <- `Strips11.M1Kernel.minLen_succ_le_kernel`
+* `Strips11.M1Kernel.minLen_le_quadratic_of_few_read` <- `Strips11.M1Kernel.kernelSet_subset_read`, `Strips11.M1Kernel.minLen_le_pow_kernel`
+* `Strips11.M1Kernel.writes_le_one_of_notMem_kernel` <- `Strips11.Bip.mem_bipolarSet_iff`, `Strips11.Bip.writes_le_one_of_unipolar`, `Strips11.DetEffect.noOpFree_of_shortest`, `Strips11.M1Kernel.not_mem_readSet_iff`, `Strips11.M1Kernel.writes_le_one_of_unread`
+
 **`L4Energy.lean`**
 
 * `Strips11.M5L4.eff_length_le` <- (nothing of this development)
@@ -874,6 +891,12 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Rounds.polyPlans_of_quadWrites` <- `Strips11.Rounds.polyPlans_of_polyWrites`
 * `Strips11.Rounds.length_le_acts_card_mul` <- (nothing of this development)
 
+**`Rules.lean`**
+
+* `Strips11.M1Rules.minLen_congr_of_acts` <- `Strips11.M1Rules.solves_mono_acts`, `Strips11.M1Rules.valid_of_mem_acts`, `Strips11.Witness.minLen_eq_zero_of_not_solvable`, `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`
+* `Strips11.M1Rules.minLen_filter_noopActs` <- `Strips11.valid_append`, `Strips11.valid_cons`, `Strips11.DetEffect.noOpFree_of_shortest`, `Strips11.M1Rules.minLen_congr_of_acts`, `Strips11.Witness.valid_imp_mem_acts`
+* `Strips11.M1Rules.minLen_filter_deadGuard` <- `Strips11.run_apply_of_no_write`, `Strips11.valid_append`, `Strips11.valid_cons`, `Strips11.M1Rules.minLen_congr_of_acts`, `Strips11.Witness.valid_imp_mem_acts`
+
 **`SCC8.lean`**
 
 * `Strips11.SCC8.scc_closure` <- (nothing of this development)
@@ -978,6 +1001,174 @@ Starred entries are the headline theorems of §6 (docstring opening with a bold
 sentence).  The statement is the source text of the declaration after its name, i.e.
 the exact statement as written (the kernel form of the headline theorems is Part 2 of
 `Audit.lean`).
+
+
+### `Strips11/ACRefute.lean` (23 theorems)
+
+* `Strips11.M5Refute.plan4_length`
+  * axioms: propext
+  * statement:
+
+```
+    plan4_length : plan4.length = 2
+```
+* `Strips11.M5Refute.plan4_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan4_valid : T4.Valid T4.init plan4
+```
+* `Strips11.M5Refute.plan4_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan4_solves : T4.Solves plan4
+```
+* `Strips11.M5Refute.minLen_T4_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_T4_le : minLen T4 ≤ 2
+```
+* `Strips11.M5Refute.not_solves_nil`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_solves_nil : ¬ T4.Solves []
+```
+* `Strips11.M5Refute.no_one_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    no_one_step : ∀ a ∈ acts4, T4.init.Sat a.pre → ¬ (∀ l ∈ goal4, (step T4.init a).Sat l)
+```
+* `Strips11.M5Refute.minLen_T4_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_T4_ge : 2 ≤ minLen T4
+```
+* *`Strips11.M5Refute.minLen_T4`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_T4 : minLen T4 = 2
+```
+* `Strips11.M5Refute.e01`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    e01 : edge T4 0 1
+```
+* `Strips11.M5Refute.e12`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    e12 : edge T4 1 2
+```
+* `Strips11.M5Refute.e23`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    e23 : edge T4 2 3
+```
+* `Strips11.M5Refute.e30`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    e30 : edge T4 3 0
+```
+* *`Strips11.M5Refute.every_var_on_cycle`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    every_var_on_cycle : ∀ v : Fin 4, ∃ w : Fin 4, edge T4 v w ∧ Relation.ReflTransGen (edge T4) w v
+```
+* `Strips11.M5Refute.preAt_plan4_one`
+  * axioms: propext
+  * statement:
+
+```
+    preAt_plan4_one : preAt plan4 1 = some 2
+```
+* `Strips11.M5Refute.wvar_i0`
+  * axioms: propext
+  * statement:
+
+```
+    wvar_i0 : wvar plan4 i0 = 1
+```
+* `Strips11.M5Refute.justR_i0`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR_i0 : justR plan4 i0 = none
+```
+* `Strips11.M5Refute.justR_i1`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR_i1 : justR plan4 i1 = none
+```
+* `Strips11.M5Refute.lev_i0`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lev_i0 : lev plan4 i0 = 1
+```
+* `Strips11.M5Refute.lev_i1`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lev_i1 : lev plan4 i1 = 1
+```
+* *`Strips11.M5Refute.laps_plan4`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    laps_plan4 : ∀ i : Fin plan4.length, laps plan4 i = 0
+```
+* *`Strips11.M5Refute.ac_tradeoff_false`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    ac_tradeoff_false : ∃ (T : Task (Fin 4)) (π : List (Action (Fin 4))), T.Solves π ∧ π.length = minLen
+    T ∧ (∀ v : Fin 4, ∃ w : Fin 4, edge T v w ∧ Relation.ReflTransGen (edge T) w v) ∧ (∀ i : Fin
+    π.length, laps π i = 0) ∧ (0 : ℕ) < minLen T
+```
+* `Strips11.M5Refute.ac_rhs_is_zero`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    ac_rhs_is_zero : (0 : ℕ) * (0 + 1) / 2 + 4 * 0 < minLen T4
+```
+* *`Strips11.M5Refute.sharp_bound_of_write_bound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sharp_bound_of_write_bound {nA nC LA LC W L n : ℕ} (hsum : nA + nC = n) (hL : L = LA + LC) (hA : 2 *
+    LA ≤ nA * (nA + 1)) (hC : LC ≤ nC * W) (hW : 2 * W ≤ n) : 2 * L ≤ n * (n + 1)
+```
 
 
 ### `Strips11/Abelian.lean` (20 theorems)
@@ -7215,6 +7406,155 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/Kernel.lean` (19 theorems)
+
+* *`Strips11.M1Kernel.writes_le_one_of_unread`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_le_one_of_unread {T : Task (Fin n)} {π : List (Action (Fin n))} {v : Fin n} (hunread : ∀ a ∈
+    T.acts, a.pre.var ≠ v) (hπ : T.Solves π) (hlen : π.length = Witness.minLen T) : (π.filter (fun a =>
+    a.eff.var = v)).length ≤ 1
+```
+* `Strips11.M1Kernel.mem_readSet_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_readSet_iff {T : Task (Fin n)} {v : Fin n} : v ∈ readSet T ↔ ∃ a ∈ T.acts, a.pre.var = v
+```
+* `Strips11.M1Kernel.not_mem_readSet_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_mem_readSet_iff {T : Task (Fin n)} {v : Fin n} : v ∉ readSet T ↔ ∀ a ∈ T.acts, a.pre.var ≠ v
+```
+* `Strips11.M1Kernel.kernelSet_subset_bipolar`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    kernelSet_subset_bipolar (T : Task (Fin n)) : kernelSet T ⊆ Bip.bipolarSet T
+```
+* `Strips11.M1Kernel.kernelSet_subset_read`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    kernelSet_subset_read (T : Task (Fin n)) : kernelSet T ⊆ readSet T
+```
+* *`Strips11.M1Kernel.minLen_succ_le_of_writeBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_succ_le_of_writeBound (T : Task (Fin n)) (hT : T.Solvable) {U B : Finset (Fin n)} (hcov : ∀
+    v, v ∈ U ∪ B) (hU : ∀ v ∈ U, ∀ π : List (Action (Fin n)), T.Solves π → π.length = Witness.minLen T →
+    (π.filter (fun a => a.eff.var = v)).length ≤ 1) : Witness.minLen T + 1 ≤ (U.card + 1) * 2 ^ B.card
+```
+* *`Strips11.M1Kernel.minLen_succ_le_kernel`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_succ_le_kernel (T : Task (Fin n)) (hT : T.Solvable) : Witness.minLen T + 1 ≤ ((Finset.univ \
+    kernelSet T).card + 1) * 2 ^ (kernelSet T).card
+```
+* `Strips11.M1Kernel.kernelSet_card_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    kernelSet_card_le (T : Task (Fin n)) : (kernelSet T).card ≤ n
+```
+* *`Strips11.M1Kernel.minLen_le_pow_kernel`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_pow_kernel (T : Task (Fin n)) (hT : T.Solvable) : Witness.minLen T ≤ (n + 1) * 2 ^
+    (kernelSet T).card
+```
+* `Strips11.M1Kernel.minLen_le_pow_bipolar_of_kernel`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_pow_bipolar_of_kernel (T : Task (Fin n)) (hT : T.Solvable) : Witness.minLen T ≤ (n + 1) *
+    2 ^ (Bip.bipolarSet T).card
+```
+* *`Strips11.M1Kernel.minLen_le_quadratic_of_few_read`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_quadratic_of_few_read (T : Task (Fin n)) (hT : T.Solvable) (h : 2 ^ (readSet T).card ≤ n)
+    : Witness.minLen T ≤ n * (n + 1)
+```
+* *`Strips11.M1Kernel.writes_le_one_of_notMem_kernel`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_le_one_of_notMem_kernel {T : Task (Fin n)} {π : List (Action (Fin n))} {v : Fin n} (hv : v ∉
+    kernelSet T) (hπ : T.Solves π) (hlen : π.length = Witness.minLen T) : (π.filter (fun a => a.eff.var
+    = v)).length ≤ 1
+```
+* `Strips11.M1Kernel.mem_kernel_of_two_le_writes`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_kernel_of_two_le_writes {T : Task (Fin n)} {π : List (Action (Fin n))} {v : Fin n} (hπ :
+    T.Solves π) (hlen : π.length = Witness.minLen T) (h2 : 2 ≤ (π.filter (fun a => a.eff.var =
+    v)).length) : v ∈ kernelSet T
+```
+* `Strips11.M1Kernel.exTask_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_solvable : exTask.Solvable
+```
+* `Strips11.M1Kernel.exTask_readSet`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_readSet : readSet exTask = {0}
+```
+* `Strips11.M1Kernel.exTask_bipolarSet`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_bipolarSet : Bip.bipolarSet exTask = {1}
+```
+* `Strips11.M1Kernel.exTask_kernelSet`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_kernelSet : kernelSet exTask = ∅
+```
+* `Strips11.M1Kernel.exTask_kernel_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_kernel_card : (kernelSet exTask).card = 0
+```
+* `Strips11.M1Kernel.exTask_bipolar_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exTask_bipolar_card : (Bip.bipolarSet exTask).card = 1
+```
+
+
 ### `Strips11/L4Energy.lean` (22 theorems)
 
 * `Strips11.M5L4.eff_valid`
@@ -13341,6 +13681,58 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/Rules.lean` (6 theorems)
+
+* `Strips11.M1Rules.valid_mono_acts`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_mono_acts {T T' : Task (Fin n)} (h : T'.acts ⊆ T.acts) {s : State (Fin n)} : ∀ {π : List
+    (Action (Fin n))}, T'.Valid s π → T.Valid s π | [], _ => trivial | a :: t, hv =>
+```
+* `Strips11.M1Rules.valid_of_mem_acts`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_of_mem_acts {T T' : Task (Fin n)} {s : State (Fin n)} : ∀ {π : List (Action (Fin n))}, T.Valid
+    s π → (∀ a ∈ π, a ∈ T'.acts) → T'.Valid s π | [], _, _ => trivial | a :: t, hv, hm =>
+```
+* `Strips11.M1Rules.solves_mono_acts`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solves_mono_acts {T T' : Task (Fin n)} (hinit : T'.init = T.init) (hgoal : T'.goal = T.goal) (hsub :
+    T'.acts ⊆ T.acts) {π : List (Action (Fin n))} (h : T'.Solves π) : T.Solves π
+```
+* *`Strips11.M1Rules.minLen_congr_of_acts`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_congr_of_acts {T T' : Task (Fin n)} (hinit : T'.init = T.init) (hgoal : T'.goal = T.goal)
+    (hsub : T'.acts ⊆ T.acts) (hcover : ∀ π : List (Action (Fin n)), T.Solves π → π.length =
+    Witness.minLen T → ∀ a ∈ π, a ∈ T'.acts) : Witness.minLen T' = Witness.minLen T
+```
+* *`Strips11.M1Rules.minLen_filter_noopActs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_filter_noopActs (T : Task (Fin n)) : Witness.minLen { T with acts
+```
+* *`Strips11.M1Rules.minLen_filter_deadGuard`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_filter_deadGuard (T : Task (Fin n)) (l : Lit (Fin n)) (hinit : ¬ T.init.Sat l) (hnoW : ∀ a ∈
+    T.acts, a.eff.var ≠ l.var) : Witness.minLen { T with acts
+```
+
+
 ### `Strips11/SCC8.lean` (18 theorems)
 
 * *`Strips11.SCC8.scc_closure`
@@ -15219,4 +15611,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1810 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1858 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

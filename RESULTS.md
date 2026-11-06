@@ -219,13 +219,26 @@ the engine `n = 6..21`, all five records and 1143 random tasks:
 * a hub of `k` variables lapped `L` times costs `~kL`, so with `k + L = n` the total is `~kL + L^2/2`, whose
   maximum over the split is `n^2/2` (at `L = n`).  So `L_C` is **not** `O(n)` in general.
 
-So the sharp conjecture is a **trade-off**:
+So the sharp conjecture was proposed as a **trade-off**:
 
     L  <=  n_A (n_A + 1)/2  +  n_C * laps ,      n_A + n_C = n,
 
-which gives `PolyPlans` as soon as `laps <= poly(n)` and `minLen <= n^2/2 + Cn` if `laps <= Cn`.
-Measured `laps/n ≈ 2.2` on the engine (`depth = 4·laps + 2`, `laps = n-4/n-5`).  **`laps` is now the only
-quantity in the proof that is not either proved or capped.**
+which would give `PolyPlans` as soon as `laps <= poly(n)`.  **THE TRADE-OFF IS FALSE (addendum 154).**  The
+closed-track ring (`minLen = (n^2 - 11n + 60)/2`) has `n_A = 0`, `n_C = n` and `laps = 4` on shortest plans,
+so (AC) reads `n^2/2 - 5.5n + 30 <= 4n` and fails for every `n >= 16` (equality at `n = 15`); and a
+4-variable negating ring has `minLen = 2`, `n_A = 0`, `laps = 0`, so (AC) gives the cyclic half *zero*
+budget.  Machine-checked: `Strips11.M5Refute.ac_tradeoff_false` (`lean/Strips11/ACRefute.lean`) plus
+`minLen_T4`, `every_var_on_cycle`, `laps_plan4`.  The reason: `laps` counts repeats along **one** chain of
+the justification forest and cannot see that the cyclic core was traversed again — the ring's quadratic
+length is spread over `n` short chains.  (Consistent with addendum 151: a lap bound is *equivalent* to
+`PolyPlans`, so it is not a sub-goal either.)
+
+What survives: `L_A <= n_A(n_A+1)/2` (saturated with equality by the engine at every `n = 6..29`, where
+`n_A = n - 5`, `L_A = tri(n_A)`, `L_C = 10n - 35`), and the trivial `L_C <= n_C * W_max`.  The arithmetic
+`sharp_bound_of_write_bound` turns those plus `2W <= n` into `2L <= n(n+1)` — but `2W <= n` is **false** on
+every recorded family (engine `W_max = 4n - 13`), so that is a conditional, not a characterisation, and a
+bound on `W_max` is *strictly stronger* than `PolyPlans`.  The live necessary condition is `W_max = ω(n)`
+for a super-quadratic `L`, since `L = sum_v W_v <= n * W_max` — again an equivalent form, not a sub-goal.
 
 ## What is left
 
