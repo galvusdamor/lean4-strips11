@@ -160,6 +160,22 @@ The two targets are **logically independent**: the *negating ring* (`x_i = b -> 
 cycle) has depth `Theta(n)` with every write count `<= 5`, while the engine has both large.  Neither
 implies the other, and either settles the question.
 
+## The highest known lower bound for a family (addendum 148)
+
+`Strips11/QuadFamily.lean`, machine-checked for EVERY `n >= 2`:
+
+    (n - 2)(n - 1) / 2   <=   minLen (quadT n)   <=   n (n + 1) / 2
+
+(alternating goal on the first `n-1` variables driven by a one-way shift register; the lower bound is a
+run-boundary potential that rises at most one per step).  Plus `quad_no_linear_bound`: for every `C` some
+`n` has every solving plan longer than `C n`.  So `Theta(n^2)` with leading constant `1/2` is proved from
+both sides, for all `n`, on a family solvable for every `n`.
+
+Highest exact values (BFS, hence lower bounds at those `n`): the engine with the farthest-state goal gives
+`(n^2+11n-50)/2` for `n = 6..20` -- **285 at `n = 20`**, growth `n^2/2 + 5.5n - 25`; `P_n` gives
+`n^2/2 + 2.5n - O(1)` up to `n = 16`.  Highest Lean-certified value: **65 at `n = 9`** (`EngCert9`).
+Literature: 29 at `n = 5`, 39 at `n = 6` optimal by SAT; `>= 50` at `n = 7`.
+
 ## The sharpened target: `minLen <= n^2/2 + C n` (addendum 126)
 
 Every exact value known satisfies `minLen <= n^2/2 + 5.5 n`, and **all three known quadratic mechanisms
