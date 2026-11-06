@@ -11497,3 +11497,39 @@ A. longest justification path `<= C n`;  B. `W_max <= C n` (`QuadWrites C`, `C >
 C. `sum_v W_v^2 <= poly(n)` (Cauchy-Schwarz: `L <= sqrt(n * sum W^2)`);  D. the profile bound.
 
 Swarm `smw4rxx7z` (12 members) is on these.
+
+### §48 addendum 134: `QuadWrites` is STRICTLY STRONGER than `PolyPlans`, and the depth sits between them
+
+Two logical points about addendum 133's targets, which matter for how effort should be spent.
+
+**(1) `Rounds.QuadWrites C` implies `PolyPlans`, but is strictly stronger.**  `QuadWrites C` says
+`W_v <= C n` for every variable; then `L = sum_v W_v <= C n^2`.  But `L <= C n^2` does **not** give a
+per-variable bound: a task could have one variable written `Theta(n^2)` times while the total is
+`Theta(n^2)`.  So **`QuadWrites C` could in principle be false while `PolyPlans` is true**, and a failure
+of `QuadWrites 4` would not refute the missing lemma.  Recorded so that the route is not mistaken for an
+equivalence: it is a sufficient condition, and (from the data) a plausible one, not the question itself.
+
+**(2) The justification depth sits between them.**  Along a justification path, consecutive steps flip
+**different** variables (the witness of a write must come before the next write of that variable).  So the
+occurrences of any one variable along a path are non-adjacent, and
+
+    depth  =  sum over the variables v the path flips of occ(v)  <=  sum of their W_v.
+
+Since a path flips at least two variables (non-adjacency), the sharp form of this is
+
+    depth  <=  W_(1) + W_(2)      (the two largest write counts of the variables on that path)
+
+and, in particular, `depth <= 2 W_max`.  Measured: engine `n = 13`, `W = 39, 19, 19, ...`, deepest path
+38 (and its variables are exactly the top three, `W = 39, 19, 19`); so the bound is tight there.  So
+
+    QuadWrites C  ==>  depth <= 2 C n  ==>  L <= 2 C n^2 = PolyPlans,
+
+i.e. the three targets of addendum 133 are `QuadWrites` (strongest), the depth bound (middle) and
+`PolyPlans` (weakest).  **The depth bound is the right thing to attack**: it is weaker than the
+per-variable statement, so it survives even if `QuadWrites` fails, and it is a statement about a single
+object (one chain of dependencies) rather than about the whole plan.
+
+**(3) `depth <= 2 min_{v on the path} W_v + 1` is FALSE as a bound to aim at** -- the engine's deepest
+path has `min = 19` and depth 38 = 2·19, so it is tight, but `Path7` has `W_max = 10` and depth 18 >
+2·10·... : 18 <= 21 holds, while Path7's deepest path uses variables whose write counts are 10 and 8, so
+`W_(1)+W_(2) = 18 = depth` there too.  So the `W_(1) + W_(2)` form is the right one on the records.
