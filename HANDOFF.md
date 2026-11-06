@@ -11862,3 +11862,52 @@ records `<= 2.75n`, negating ring `Theta(n)`), could plausibly be `Theta(n^2)` f
 directory, against the swarm house rule.  The file is well-formed and does not clash with `Union`, and the
 whole gate was re-run separately, so it is kept — but the rule exists because a colliding member once cost
 this project a build.)*
+
+### §48 addendum 144: the NEIGHBOUR INEQUALITY, and the CLOCK cannot be built
+
+Two results from swarm `smw4rxx7z` (m4's d14), both checked by me.
+
+**(N) The neighbour inequality.**  For a variable `v` let `N(v)` be the set of variables written by
+actions that read `v`.  In a shortest plan, since each non-last write of `v` is witnessed by a step
+reading `v` (which flips some `w ∈ N(v)`):
+
+    W_v - 1  <=  sum_{w in N(v)} W_w                        (checked: 0 violations)
+
+and if `v ∉ N(v)` (no action both reads and writes `v`) then also `sum_{N(v)} W_w <= L - W_v`, hence
+
+    2 W_v  <=  L + 1                                        (checked: 0 violations)
+
+**with the side condition made explicit**: when some action both reads and writes `v`, `sum_{N(v)}`
+includes `W_v` and the middle inequality fails — I measured **1017 violations of it in 1429 random
+tasks**, all of that kind.  The general form is `2 W_v <= L + s_v + 1` where `s_v` counts the
+self-read-write steps of `v`, and since the total number of self-flips is `<= n` (an earlier count),
+
+    2 W_max  <=  L + n + 1.
+
+So no variable is written more than half the plan (up to the linear slack).  Checked on the engine
+`n = 6, 9, 13, 17`, `Path6`, `Path7`, `Record52`, `SCC8` and 1429 random tasks.  This is the first
+*balance* relation between write counts in the tree: a variable's writes are paid for by the writes of its
+readers.  On the engine `W_4 = 1 + W_1 + W_2` exactly (`39 = 1 + 19 + 19`) with `|N(4)| = 2`, so the
+concentration is **two reader actions used ~n times on a three-variable transposition** — the quantity to
+bound is single-action multiplicity, i.e. the excess, not `c*`.
+
+**(C) The clock cannot be built — refuting my own addendum 138 caution.**  `minLen(CLOCK k) = k + 1`
+exactly with `W_max = 1` (BFS `k <= 12`).  Reason: **a 1-1 action has ONE precondition literal, so a tick
+cannot both test the phase and be ordered behind the previous tick**; chained ticks leave the bus untested
+(their writes become no-ops and are deleted), and bus-gated ticks have only two phases, so same-phase ticks
+commute and batch.  Hence a "free-running clock on `m` variables ticking `L` times", which I had used
+(addendum 138) to argue the depth could be `Theta(n^2)`, **does not exist**; and a counterexample needs a
+*refill* of `omega(n)` forced progress events rather than a longer counter.  So `DepthBound` with a
+constant is back in play rather than demoted to a polynomial.
+
+**Plus three corrections, all accepted.**  (i) `sum_v W_v^2 <= poly` is **equivalent** to `PolyPlans`
+(`sum W^2 <= L^2`), so addendum 140's "strictly weaker" is wrong; only the specific `C n^3` form is weaker
+(it gives `minLen <= sqrt(C) n^{1.5}`).  (ii) `QuadWrites 3` first fails at `n = 15`, not 14
+(`W_max(13) = 39 = 3·13` holds; `W_max(15) = 47 > 45`).  (iii) A task has no intrinsic depth — two
+shortest `Path6` plans have depths 12 and 15 — so Target A must be the **min over shortest plans**, which
+is exactly how `Strips11.Justify.justDepth` is defined.
+
+**And two more negatives worth recording**: the deletion-descent induction has no base at the extremal
+instances (deleting ANY variable of `Path6` makes it unsolvable; the engine has exactly one deletable
+variable), so variable elimination cannot prove `PolyPlans`; and **closing the engine's track into a ring
+is cheaper**, with exact law `(n^2 - 11n + 60)/2`, so making the core cyclic gains nothing.
