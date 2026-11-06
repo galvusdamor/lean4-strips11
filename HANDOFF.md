@@ -13358,3 +13358,15 @@ inapplicable to the case that remains open, not merely loose.
 * **open, and only this**: a bound for one strongly connected class.  No rank certificate exists there
   (`P8_not_ranked`, `N4.not_ranked`), the run is not `O(1)` or `≤ n` (`Path6`), and the class attains `n(n−1)/2`
   exactly (`RingT`) while also exceeding `n²/2` with a falling ratio (closed track).
+
+**Addendum 172, note (verified, replacing an inspection).**  Addendum 165 asserted three structural claims
+"by inspection"; they are now computed (assistant's Tarjan on `D`, from the action sets as written):
+
+* **`RingT L` is single-`D`-SCC on all `n = L+1` variables**, `|E(D)| = n` — the cycle is `0→1→…→L→0`, with the
+  copy edges `i−1 → i` and the two gates reading the last variable and writing 0.  Checked at `L = 3, 5, 8, 12`
+  (`D`-SCC sizes `[n]` in every case).  So the exact all-`n` law `minLen = n(n−1)/2` lives in the *single-class*
+  case, as the swarm's directions 1 and 7 assume.
+* **The engine / `M11Ring` shape is one 5-element class plus `n−5` singleton track variables** (`[5, 1, 1, …]`),
+  i.e. exactly one nontrivial class and an acyclic track — so the quadratic there is carried by a *two-part*
+  structure, consistent with the `CloCert` collapse (`80 → 29` when the track reaches the hub).
+* The closed track (`RingMax`) is single-class by construction (every action `u → u+1` cyclically).
