@@ -12160,10 +12160,16 @@ reads `v` and writes `w`).  Let `A` = the variables outside cyclic `D`-SCCs, `C`
 
 **So the sharp conjecture, in its structural form, is**
 
-    L  <=  n_A (n_A + 1) / 2  +  n_C * (laps)      with n_A + n_C = n,
+    L  <=  n_A (n_A + 1) / 2  +  n_C * (laps + 2)      with n_A + n_C = n,
 
 i.e. *the acyclic half pays the triangular cap and the cyclic half pays `cycle-length x laps`, and the two
 share the variables.*  The extremal family uses the whole budget on the acyclic half.
+
+> **CORRECTION (addendum 152): the `+ 2` is needed** (the first pass over a cyclic variable is free; my
+> version is false at `n = 6`), and **a linear lap bound does NOT give `n^2/2 + Cn`**: `(AC) + laps <= C n`
+> gives only `L <= max(C n^2, n(n+1)/2)` (`ACTradeoff.endpoint`), and `laps <= C n_A` gives
+> `C^2/(4C-2) n^2`, which is `1/2` only at `C = 1` -- while the engine has `laps/n_A = 3.8-5.5`.  So (AC) is
+> a route to `PolyPlans`, not to the sharp constant.
 
 **CORRECTION to the sentence above, from m9 of the next swarm (addendum 151): a lap bound is NOT a
 cheaper sub-goal.**  Since `depth = #distinct + laps` and `minLen <= n * depth`, `laps <= poly(n)` is
@@ -12207,3 +12213,38 @@ variable that it reads later** — forced by the segment-deletion lemma, which f
 suffix's read-support rather than on the full configuration.  Together with "a clock cannot be built"
 (addendum 144) and "actions are fat subcubes / a nested pump needs a conjunctive guard" (addendum 146), that
 is the complete list of structural constraints any lap bound must use.
+
+### §48 addendum 152: (AC) corrected and delimited; and a family attaining the sharp constant exactly
+
+m8 of swarm `smw52u8uw` (d1), judged; machine-checked in `Strips11.ACTradeoff` (`ACArith.lean`) and
+`Strips11.HubTradeoff`.
+
+**(1) (AC) is FALSE as I stated it, and even corrected it does not give the sharp constant.**  Two separate
+defects, both mine:
+
+* **the `+ 2`**: the first pass over a cyclic variable is free, so the bound must be
+  `L <= n_A(n_A+1)/2 + n_C (laps + 2)` (tight at `n = 3`; explicit `n = 6` counterexample to my version);
+* **the constant**: `endpoint` (machine-checked) shows `(AC) + laps <= C'n` gives only
+  `L <= max(C' n^2, n(n+1)/2)`, i.e. `C n^2`, **not** `n^2/2 + Cn`.  `concave` gives the refinement
+  `laps <= C' n_A ==> L <= C'^2/(4C'-2) n^2 + O(n)`, which is `1/2` exactly at `C' = 1` and `2/3` at
+  `C' = 2`.  But the ENGINE has `laps/n_A = 3.8-5.5`, so even the per-`n_A` form does not give `1/2` there.
+
+So **(AC) is a sufficient route to `PolyPlans` (with a linear lap bound) but not to the sharp constant.**
+
+**(2) A family that ATTAINS the sharp constant with a small linear term** (`HubTradeoff.lean`).
+`T(t)` = a 2-variable cyclic emitter plus a `t`-variable two-lane track, `n_A = t`, `n_C = 2`, and the
+cyclic `D`-SCCs are **exactly** the two hub variables (`cyclic_vars`).  Machine-checked: `hub_forced`
+(every solving plan writes the hub `>= 12`), `track_forced` (`>= tri(t)`), `split_forced` / `length_forced`
+(every OPTIMAL plan has split exactly `(12, 21)` at `t = 6`).  Exact for `t = 2..8`:
+
+    L  =  n(n+1)/2 - 3  (t even)  /  n(n+1)/2 - 1  (t odd),
+
+i.e. **`n^2/2 + n/2 - O(1)`** -- a tighter linear term than the engine's `n^2/2 + 5.5n - 25`, and it shows
+the leading constant `1/2` is **attained exactly**, not merely approached.
+
+**(3) The obstruction, as a case analysis (not a theorem).**  In the model `L ~ tri(n_A) + c n_A n_C` with
+`c = laps/n_A`, the maximum over the split is `c^2/(4c-2) n^2`, so refuting `n^2/2 + Cn` needs
+**`n_C -> infinity` and `c > 1` simultaneously**.  Every measured family has one or the other: hub family
+`c = 1.25-1.9` but `n_C = 2`; engine `c ~ 4` but `n_C = 5`; records `n_A = 0`.  Caveat: the model is an
+approximation (it gives 196 against the engine's actual 131 at `n = 13`), so this bounds a model, not
+`minLen`.
