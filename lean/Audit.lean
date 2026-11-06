@@ -2164,6 +2164,24 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.inNP_of_repairGood
 #print axioms Strips11.Witness.repairBoundGood_of_repairBound
 
+-- RepairIff.lean
+#print axioms Strips11.Witness.valid_init_irrel
+#print axioms Strips11.Witness.solvable_reinit
+#print axioms Strips11.Witness.phi_reinit
+#print axioms Strips11.Witness.exists_phi_drop_prefix
+#print axioms Strips11.Witness.repairBoundGood_of_planBound
+#print axioms Strips11.Witness.polyRepairGood_of_polyPlans
+#print axioms Strips11.Witness.polyPlans_of_polyRepairGood
+#print axioms Strips11.Witness.polyRepairGood_iff_polyPlans
+#print axioms Strips11.Witness.repairBoundGood_of_coReachBound
+#print axioms Strips11.Witness.coReachBound_of_planBound
+#print axioms Strips11.Witness.polyCoReachGood_of_polyPlans
+#print axioms Strips11.Witness.polyPlans_of_polyCoReachGood
+#print axioms Strips11.Witness.polyCoReachGood_iff_polyPlans
+#print axioms Strips11.Witness.polyRepairGood_iff_polyCoReachGood
+#print axioms Strips11.Witness.minLen_le_n_mul_of_repairBoundGood
+#print axioms Strips11.Witness.minLen_le_of_polyRepairGood
+
 -- Residual.lean
 #print axioms Strips11.Witness.solvable_of_exists_len
 #print axioms Strips11.Witness.exists_len_of_solvable
@@ -3259,6 +3277,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.minLen_le_of_repairGood
 #check @Strips11.Witness.polyPlans_of_repairGood
 #check @Strips11.Witness.inNP_of_repairGood
+
+-- RepairIff.lean
+#check @Strips11.Witness.valid_init_irrel
+#check @Strips11.Witness.exists_phi_drop_prefix
+#check @Strips11.Witness.repairBoundGood_of_planBound
+#check @Strips11.Witness.polyRepairGood_of_polyPlans
+#check @Strips11.Witness.polyPlans_of_polyRepairGood
+#check @Strips11.Witness.polyRepairGood_iff_polyPlans
+#check @Strips11.Witness.repairBoundGood_of_coReachBound
+#check @Strips11.Witness.coReachBound_of_planBound
+#check @Strips11.Witness.polyCoReachGood_iff_polyPlans
+#check @Strips11.Witness.minLen_le_n_mul_of_repairBoundGood
 
 -- Residual.lean
 #check @Strips11.Witness.minLen_le_of_GR

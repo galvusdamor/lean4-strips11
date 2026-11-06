@@ -12977,3 +12977,48 @@ from bounding the within-class block by `O(1)`: on `RingT` the whole plan is one
 `RingT` is a *copy* ring with the goal separating every variable — which is `M7.cascade`, a prefix invariant.  So
 `B` is provably polynomial on at least one single-class family, by a technique that is not a rank; the open problem
 is to find the invariant for a general strongly connected class.
+
+### §48 addendum 166: the repair currency is an **equivalent** form, so that route is closed — and the meta-conclusion about "currencies"
+
+Swarm `smw53onkt` member m4 (direction d10), accepted; integrated as `lean/Strips11/RepairIff.lean`
+(extends `Strips11.Witness`), axioms `[propext, Classical.choice, Quot.sound]`, rebuilt by the assistant.
+
+**Machine-checked.**  `RepairGood.lean` had only the sufficient direction of the repair route.  Now both:
+
+    polyRepairGood_iff_polyPlans       :  PolyPlans  <->  ∃ p poly, ∀ solvable T, RepairBoundGood T (p n)
+    polyCoReachGood_iff_polyPlans      :  the same for the co-reach bound
+    polyRepairGood_iff_polyCoReachGood :  the two currencies coincide
+    minLen_le_n_mul_of_repairBoundGood :  M_good = M  ⟹  minLen T ≤ n·M
+    valid_init_irrel                   :  validity does not depend on the initial state
+
+The missing direction is **re-initialisation**: a good state `s` makes `⟨s, goal, acts⟩` a solvable task, so a
+plan bound applied to the shifted start yields a repair step.  That is correct, and its consequence is the
+**opposite of a gain**:
+
+> the repair currency is a *reformulation* of the question, not a weaker handle on it; no future work can get
+> leverage by proving a repair bound without proving the whole question.  **The repair route is CLOSED.**
+
+It also identifies `M_good` as the directed eccentricity of the good set, and `minLen ≤ n·M_good` shows the route is
+intrinsically quadratic **at best**: the sharp `n²/2` would need `M_good ≤ n/2`, against `6n−1` measured on the
+records and `2n+9` on the engine.  So even a linear repair constant gives `O(n²)` with constant 1, not `1/2`.
+
+**Measured** (member's code, spot-checked): `M_good = 35, 40, 47` at `n = 6, 7, 8`; 2·10⁷ annealing trials at
+`n = 6` never beat 35; `M_good ≤ 6n` is **unrefuted, not proved**.  One family-specific datum worth keeping with its
+qualifier: on the **engine's** action set a 3-literal goal gives max `minLen = n + 12` exactly for `n = 6..14`, i.e.
+the goal budget is what pays there.  It is **not** general — `Cert6Two` (`|G| = 2`, `minLen = tri(6) = 21`) and
+`TwoGoal8b` (`|G| = 2`, `minLen = tri(8) = 36`) show a goal budget of 2 suffices elsewhere.
+
+**THE META-CONCLUSION, which is now the most useful thing the record says about strategy.**  The tree has
+machine-checked by now that *every* natural currency is **equivalent** to `PolyPlans`, not weaker:
+
+`PolyPlans` / `PolyReloc` (+ `RelocCollapse`: equal to length on the no-nontrivial-self-read class) / `PolyWrites` /
+`PolyOcc` (+ `Occ`'s resetting lemma) / `GRpoly` / poly diameter from `0^n` / `HoleBound` / `PolyExc` / `RepeatBound`
+/ poly waste / `RepairBoundGood` (this addendum) / `d_min` / and `laps ≤ poly` and `depth ≤ poly`.  Two more were
+killed outright: `laps ≤ L − lev` and `2·depth ≤ L+n` (`NoFreeLap`), and the A/C trade-off (`M5Refute`).
+
+So **re-coordinatising the question cannot help**, and five of the last six accepted submissions have been
+route-closures of exactly that kind.  Progress has come only from a *structural* idea — the acyclic case, where a
+rank on variables through the action relation exists — and the remaining case needs the same kind of idea, not
+another currency.  That is why the current swarm (`smw55kcow`) is organised around the condensation reduction and a
+within-class invariant, and why `RingT`'s `M7.cascade` (a prefix invariant, neither a rank nor a descent) is the
+most promising template in the tree.

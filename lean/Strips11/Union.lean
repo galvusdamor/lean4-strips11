@@ -100,6 +100,7 @@ import Strips11.RelocNP
 import Strips11.RelocPot
 import Strips11.RelocSum
 import Strips11.RepairGood
+import Strips11.RepairIff
 import Strips11.Residual
 import Strips11.RingT
 import Strips11.Rounds
