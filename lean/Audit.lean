@@ -503,6 +503,45 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.flipTask_minLen
 #print axioms Strips11.Witness.flipTask_le_card
 
+-- CloCert10.lean
+#print axioms Strips11.CloCert10.encv_lt
+#print axioms Strips11.CloCert10.rho_init
+#print axioms Strips11.CloCert10.rho_goal
+#print axioms Strips11.CloCert10.rho_step_0
+#print axioms Strips11.CloCert10.rho_step_1
+#print axioms Strips11.CloCert10.rho_step_2
+#print axioms Strips11.CloCert10.rho_step_3
+#print axioms Strips11.CloCert10.rho_step_4
+#print axioms Strips11.CloCert10.rho_step_5
+#print axioms Strips11.CloCert10.rho_step_6
+#print axioms Strips11.CloCert10.rho_step_7
+#print axioms Strips11.CloCert10.rho_step_8
+#print axioms Strips11.CloCert10.rho_step_9
+#print axioms Strips11.CloCert10.rho_step_10
+#print axioms Strips11.CloCert10.rho_step_11
+#print axioms Strips11.CloCert10.rho_step_12
+#print axioms Strips11.CloCert10.rho_step_13
+#print axioms Strips11.CloCert10.rho_step_14
+#print axioms Strips11.CloCert10.rho_step_15
+#print axioms Strips11.CloCert10.rho_step_16
+#print axioms Strips11.CloCert10.rho_step_17
+#print axioms Strips11.CloCert10.rho_step_18
+#print axioms Strips11.CloCert10.rho_step_19
+#print axioms Strips11.CloCert10.rho_step_20
+#print axioms Strips11.CloCert10.rho_step_21
+#print axioms Strips11.CloCert10.rho_step_22
+#print axioms Strips11.CloCert10.rho_step_23
+#print axioms Strips11.CloCert10.mem_actL
+#print axioms Strips11.CloCert10.rho_step
+#print axioms Strips11.CloCert10.length_lower_aux
+#print axioms Strips11.CloCert10.plan_solves
+#print axioms Strips11.CloCert10.plan_len
+#print axioms Strips11.CloCert10.T_solvable
+#print axioms Strips11.CloCert10.T_minLen_le
+#print axioms Strips11.CloCert10.T_minLen_ge
+#print axioms Strips11.CloCert10.T_minLen
+#print axioms Strips11.CloCert10.T_goal_card
+
 -- Condensation.lean
 #print axioms Strips11.M6.arc_def
 #print axioms Strips11.M6.reach_single
@@ -1809,6 +1848,42 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Pn7.P7_goal_card
 #print axioms Strips11.Pn7.P7_sharper_than_add57
 
+-- PnCert10.lean
+#print axioms Strips11.PnCert10.encv_lt
+#print axioms Strips11.PnCert10.rho_init
+#print axioms Strips11.PnCert10.rho_goal
+#print axioms Strips11.PnCert10.rho_step_0
+#print axioms Strips11.PnCert10.rho_step_1
+#print axioms Strips11.PnCert10.rho_step_2
+#print axioms Strips11.PnCert10.rho_step_3
+#print axioms Strips11.PnCert10.rho_step_4
+#print axioms Strips11.PnCert10.rho_step_5
+#print axioms Strips11.PnCert10.rho_step_6
+#print axioms Strips11.PnCert10.rho_step_7
+#print axioms Strips11.PnCert10.rho_step_8
+#print axioms Strips11.PnCert10.rho_step_9
+#print axioms Strips11.PnCert10.rho_step_10
+#print axioms Strips11.PnCert10.rho_step_11
+#print axioms Strips11.PnCert10.rho_step_12
+#print axioms Strips11.PnCert10.rho_step_13
+#print axioms Strips11.PnCert10.rho_step_14
+#print axioms Strips11.PnCert10.rho_step_15
+#print axioms Strips11.PnCert10.rho_step_16
+#print axioms Strips11.PnCert10.rho_step_17
+#print axioms Strips11.PnCert10.rho_step_18
+#print axioms Strips11.PnCert10.rho_step_19
+#print axioms Strips11.PnCert10.rho_step_20
+#print axioms Strips11.PnCert10.mem_actL
+#print axioms Strips11.PnCert10.rho_step
+#print axioms Strips11.PnCert10.length_lower_aux
+#print axioms Strips11.PnCert10.plan_solves
+#print axioms Strips11.PnCert10.plan_len
+#print axioms Strips11.PnCert10.T_solvable
+#print axioms Strips11.PnCert10.T_minLen_le
+#print axioms Strips11.PnCert10.T_minLen_ge
+#print axioms Strips11.PnCert10.T_minLen
+#print axioms Strips11.PnCert10.T_goal_card
+
 -- Pump.lean
 #print axioms Strips11.M11Pump.stepTok_eq
 #print axioms Strips11.M11Pump.nxt_eff
@@ -2696,6 +2771,26 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
 #print axioms Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
 
+-- TwoGoal10.lean
+#print axioms Strips11.TwoGoal10.rho_init
+#print axioms Strips11.TwoGoal10.rho_goal
+#print axioms Strips11.TwoGoal10.rho_step_0
+#print axioms Strips11.TwoGoal10.rho_step_1
+#print axioms Strips11.TwoGoal10.rho_step_2
+#print axioms Strips11.TwoGoal10.rho_step_3
+#print axioms Strips11.TwoGoal10.rho_step
+#print axioms Strips11.TwoGoal10.length_lower_aux
+#print axioms Strips11.TwoGoal10.plan_solves
+#print axioms Strips11.TwoGoal10.plan_len
+#print axioms Strips11.TwoGoal10.T_solvable
+#print axioms Strips11.TwoGoal10.T_minLen_le
+#print axioms Strips11.TwoGoal10.T_minLen_ge
+#print axioms Strips11.TwoGoal10.T_minLen
+#print axioms Strips11.TwoGoal10.T_goal_card
+#print axioms Strips11.TwoGoal10.T_n
+#print axioms Strips11.TwoGoal10.T_minLen_eq_tri
+#print axioms Strips11.TwoGoal10.T_gt_half_square
+
 -- TwoGoal8.lean
 #print axioms Strips11.TwoGoal8.encv_lt
 #print axioms Strips11.TwoGoal8.rho_init
@@ -2725,6 +2820,22 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.TwoGoal8b.T_minLen
 #print axioms Strips11.TwoGoal8b.T_goal_card
 #print axioms Strips11.TwoGoal8b.T_n
+
+-- TwoGoal9.lean
+#print axioms Strips11.TwoGoal9.rho_init
+#print axioms Strips11.TwoGoal9.rho_goal
+#print axioms Strips11.TwoGoal9.rho_step
+#print axioms Strips11.TwoGoal9.length_lower_aux
+#print axioms Strips11.TwoGoal9.plan_solves
+#print axioms Strips11.TwoGoal9.plan_len
+#print axioms Strips11.TwoGoal9.T_solvable
+#print axioms Strips11.TwoGoal9.T_minLen_le
+#print axioms Strips11.TwoGoal9.T_minLen_ge
+#print axioms Strips11.TwoGoal9.T_minLen
+#print axioms Strips11.TwoGoal9.T_goal_card
+#print axioms Strips11.TwoGoal9.T_n
+#print axioms Strips11.TwoGoal9.T_minLen_eq_tri
+#print axioms Strips11.TwoGoal9.T_gt_half_square
 
 -- VCRed.lean
 #print axioms Strips11.VCRed.mem_acts_iff
@@ -3638,11 +3749,17 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
 #check @Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
 
+-- TwoGoal10.lean
+#check @Strips11.TwoGoal10.T_minLen
+
 -- TwoGoal8.lean
 #check @Strips11.TwoGoal8.T_minLen
 
 -- TwoGoal8b.lean
 #check @Strips11.TwoGoal8b.T_minLen
+
+-- TwoGoal9.lean
+#check @Strips11.TwoGoal9.T_minLen
 
 -- VCRed.lean
 #check @Strips11.VCRed.cover_of_solves

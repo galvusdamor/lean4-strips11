@@ -13199,3 +13199,63 @@ does and does not say, since an earlier draft of this addendum drew the wrong co
   case for it: it is the only family in the tree that sits *above* `n²/2` with a **single** `D`-class and a
   **total** goal.  There is no interval `[0.69, 1/2]`: the `0.69` is an `n = 8` value absorbed by the additive
   term, not a lower bound on the leading constant.
+
+### §48 addendum 170: the engine's quadratic is **destroyed by closing its track into its hub** (80→29 at n=10, `D` becomes one SCC), and the two-goal law is certified at n = 6, 8, 9, 10
+
+Two accepted submissions from swarm `smw55kcow`.  `lean/Strips11/TwoGoal9.lean` and `TwoGoal10.lean` integrated;
+the member's engine certificates are pending a successful build (see below).
+
+**(1) The most informative structural datum in the tree: closing the engine's track kills the quadratic.**
+Add two actions to the engine's action set — `(9,0) → (0,0)` and `(9,1) → (0,1)` at `n = 10`, i.e. let the last
+track slot write **hub variable 0** — and the read→write digraph becomes **one SCC on all `n` variables** while the
+optimum collapses.  Verified by the assistant's own BFS (`CloCert10` construction), engine = farthest-state
+eccentricity vs closed = same construction plus the two actions:
+
+| `n` | 9 | 10 | 11 | 12 | 13 | 14 |
+|---|---|---|---|---|---|---|
+| engine | 65 | 80 | 96 | 113 | 131 | 150 |
+| closed | **23** | **29** | **35** | **43** | **52** | **62** |
+| closed `D`-SCCs | `[n]` | `[n]` | `[n]` | `[n]` | `[n]` | `[n]` |
+
+So `80 → 29` at `n = 10`, a factor 2.8, and I get two points the member did not report (`23` at `n = 9`, `35` at
+`n = 11`).  **This is the sharpest statement in the tree about where the quadratic comes from**, and it corroborates
+addendum 158/163 independently and far more forcefully: the engine's quadratic part is exactly its **acyclic** half
+(`L_A = tri(n_A)`, equality in every row measured), and giving the track a route back into the hub removes the
+acyclic-fill mechanism.  Note it is *not* the reverse of the old "making the core cyclic is cheaper" observation —
+it is the same fact with a witness: the engine's two-class structure is what carries its `n²/2`.
+
+**Caveat, and it must travel with the table**: this says *the engine's* quadratic needs its two-class shape.  It does
+**not** say quadratic length needs two classes — `RingT` is single-SCC with `minLen = n(n−1)/2` **exactly**, and the
+closed track (`RingMax`) is single-SCC with `12, 19, 27, 34, 44` at `n = 4..8`, above `n²/2`.
+
+**(2) The two-goal law is certified at n = 6, 8, 9, 10.**
+
+| `n` | 6 | 8 | 9 | 10 |
+|---|---|---|---|---|
+| task | `Cert6Two` | `TwoGoal8b` | `TwoGoal9` | `TwoGoal10` |
+| `minLen` | 21 | 36 | **45** | **55** |
+| `tri(n)` | 21 | 36 | 45 | 55 |
+| `\|G\|` | 2 | 2 | 2 | 2 |
+| `D` | one SCC | one SCC | **one SCC on all 9** | **one SCC on all 10** |
+
+The assistant re-derived 45 and 55 from the members' action and goal lists with its own BFS, and confirmed one SCC
+in each case.  So a goal budget of 2 attains the *full* triangular value at four points, and `minLen/(n²)` is
+`0.583, 0.5625, 0.5556, 0.55` — **falling toward `1/2`**, consistent with `n²/2 + Cn` and with `tri(n)`.
+
+**The mechanism is described but not proved, and that is the target.**  A permutation ρ plus one first-guard per
+sweep gives sweeps of lengths `n, n−1, …, 1`, hence a solving plan of length `tri(n)` **for every n**.  No
+declaration in the submission states this, so it is not a theorem.  If machine-checked it gives the first all-`n`
+**upper** bound with `|G| = 2`; combined with attainment at `n = 6, 8, 9, 10` it would pin the two-goal family's law
+at both ends, leaving only maximality over all two-goal tasks (which is not claimed and remains open).
+
+**(3) Certificates.**  The member also produced `EngCert10` (80, `n = 10`), `EngCert11` (96, `n = 11`),
+`EngCert12` (**113, `n = 12`** — the largest certified instance yet), `CertPn10` (`P_n`, **72 at `n = 10`**) and
+`CertClo10` (29, `n = 10`).  **Two are integrated**, both rebuilt by the assistant with clean axioms:
+`lean/Strips11/PnCert10.lean` (72 at `n = 10`, the first machine-checked `P_n` value above the search range, and it
+matches `n²/2 + 2.5n − 3`) and `lean/Strips11/CloCert10.lean` (29, the closed engine of (1)).  **Not integrated**:
+`EngCert10`, `EngCert11`, `EngCert12` — the `-o` build has been OOM-killed in every attempt (five across two
+sessions); their values are verified by the assistant's own BFS rather than by a rebuild, and `EngCert12 = 113` at
+`n = 12` would be the largest certified instance in the tree, so it is worth retrying on a quiet machine.
+**Warning for whoever integrates them**: `m9` of the same swarm independently produced `EngCert10`/`EngCert11` in
+the **same namespaces**; only one set may go into the tree, and the member's set is the superset (n = 12, `P_n`,
+the closed engine), so use it and take `m9`'s two-goal modules separately.

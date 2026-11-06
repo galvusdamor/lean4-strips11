@@ -29,6 +29,7 @@ import Strips11.CertChain
 import Strips11.ChainFamily
 import Strips11.ChainNoWaste
 import Strips11.ClassWitness
+import Strips11.CloCert10
 import Strips11.Condensation
 import Strips11.Consume
 import Strips11.CopyCore
@@ -83,6 +84,7 @@ import Strips11.Peel
 import Strips11.Phi
 import Strips11.Pn6
 import Strips11.Pn7
+import Strips11.PnCert10
 import Strips11.Pump
 import Strips11.QuadFamily
 import Strips11.QuadLaw
@@ -120,7 +122,9 @@ import Strips11.Sum2
 import Strips11.TG
 import Strips11.TargetForm
 import Strips11.TotalGoal
+import Strips11.TwoGoal10
 import Strips11.TwoGoal8
 import Strips11.TwoGoal8b
+import Strips11.TwoGoal9
 import Strips11.VCRed
 import Strips11.Waste
