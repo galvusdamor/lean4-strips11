@@ -11,8 +11,10 @@ mathematics of its own.
 -/
 import Strips11.ACRefute
 import Strips11.ACSplit
+import Strips11.ACap
 import Strips11.Abelian
 import Strips11.AcycBridge
+import Strips11.AcycCalib
 import Strips11.Acyclic
 import Strips11.Basic
 import Strips11.Bellman
@@ -20,6 +22,8 @@ import Strips11.Bipolar
 import Strips11.Bounds
 import Strips11.Canonical
 import Strips11.Cert
+import Strips11.Cert6Two
+import Strips11.Cert8Two
 import Strips11.Cert8b
 import Strips11.CertChain
 import Strips11.ChainFamily
@@ -67,6 +71,7 @@ import Strips11.Marginal
 import Strips11.Negative
 import Strips11.NetConfFree
 import Strips11.NoFlip
+import Strips11.NoFreeLap
 import Strips11.Normalize
 import Strips11.Occ
 import Strips11.Path6
@@ -87,6 +92,7 @@ import Strips11.RefuteHole
 import Strips11.RegUnique
 import Strips11.Relax
 import Strips11.Reloc
+import Strips11.RelocCollapse
 import Strips11.RelocCore
 import Strips11.RelocCycle
 import Strips11.RelocNP

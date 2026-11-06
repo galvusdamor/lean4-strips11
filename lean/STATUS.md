@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 104 modules under `Strips11/`, 2127 theorems.
+* 110 modules under `Strips11/`, 2270 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -234,6 +234,19 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.ACSplit.Witness6.plan_acyc_3` <- `Strips11.ACSplit.mem_of_reach_closed`, `Strips11.ACSplit.Witness6.closed_12`, `Strips11.ACSplit.Witness6.closed_123`
 * `Strips11.ACSplit.Witness6.cap_planBased_false` <- `Strips11.ACSplit.Witness6.A1_card`, `Strips11.ACSplit.Witness6.T_solves`, `Strips11.ACSplit.Witness6.plan_acyc_3`, `Strips11.ACSplit.Witness6.plan_cyc_0`, `Strips11.ACSplit.Witness6.plan_cyc_1`, `Strips11.ACSplit.Witness6.plan_cyc_2`, `Strips11.ACSplit.Witness6.plan_cyc_4`, `Strips11.ACSplit.Witness6.plan_cyc_5`, `Strips11.ACSplit.Witness6.plan_wcount`
 
+**`ACap.lean`**
+
+* `Strips11.ACap.rho_lt_justR` <- `Strips11.ACap.step_action_mem`, `Strips11.Justify.justR_spec`
+* `Strips11.ACap.card_level_le_terminals_rank` <- `Strips11.ACap.one_le_rho_wvar`, `Strips11.ACap.rho_add_le_rIter`, `Strips11.Justify.exists_term_iter`, `Strips11.Justify.rIter_inj`
+* `Strips11.ACap.length_le_sum_rho` <- `Strips11.ACap.card_level_le_terminals_rank`, `Strips11.ACap.mem_written`, `Strips11.Justify.card_eq_sum_lev`, `Strips11.Justify.effAt_getElem`, `Strips11.Justify.lev_le_depth`, `Strips11.Justify.nxt_le`, `Strips11.Justify.nxt_le_of_eff`
+* `Strips11.ACap.minLen_le_sum_rank` <- `Strips11.ACap.length_le_sum_rho`, `Strips11.ACap.mem_acts_of_valid`, `Strips11.ACap.mem_effVars`, `Strips11.ACap.mem_written`, `Strips11.Justify.exists_shortest_justified`
+* `Strips11.ACap.rhoStar_ranked` <- `Strips11.ACap.depReach_refl`, `Strips11.ACap.depReach_trans`, `Strips11.ACap.dep_no_cycle`, `Strips11.ACap.dep_single`, `Strips11.ACap.mem_effVars`, `Strips11.ACap.rhoStar_def`
+* `Strips11.ACap.sum_rhoStar_le` <- `Strips11.ACap.dep_no_cycle`, `Strips11.ACap.rhoStar_def`
+* `Strips11.ACap.exists_not_mem_effVars` <- `Strips11.ACap.mem_effVars`
+* `Strips11.ACap.card_effVars_le_pred` <- `Strips11.ACap.exists_not_mem_effVars`
+* `Strips11.ACap.minLen_le_tri_of_acyclic` <- `Strips11.ACap.minLen_le_sum_rank`, `Strips11.ACap.rhoStar_ranked`, `Strips11.ACap.sum_rhoStar_le`
+* `Strips11.ACap.minLen_le_pred_mul_of_acyclic` <- `Strips11.ACap.card_effVars_le_pred`, `Strips11.ACap.minLen_le_tri_of_acyclic`
+
 **`Abelian.lean`**
 
 * `Strips11.L6.not_commuting` <- (nothing of this development)
@@ -250,6 +263,17 @@ and C directly", i.e. A is a corollary of B and C one step down.
 
 * `Strips11.M8Acyc.exists_rank_of_causalOrder` <- (nothing of this development)
 * `Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder` <- `Strips11.M8Acyc.exists_rank_of_causalOrder`, `Strips11.Witness.exists_plan_length_le_two_n_sq`
+
+**`AcycCalib.lean`**
+
+* `Strips11.M1Acyc.actsN_forward` <- (nothing of this development)
+* `Strips11.M1Acyc.depN_forward` <- `Strips11.M1Acyc.actsN_forward`
+* `Strips11.M1Acyc.potential_le_length` <- (nothing of this development)
+* `Strips11.M1Acyc.phi_le_length` <- `Strips11.M1Acyc.phi_lipschitz`, `Strips11.M1Acyc.potential_le_length`
+* `Strips11.M1Acyc.minLenN` <- `Strips11.M1Acyc.minLenN_ge`, `Strips11.M1Acyc.minLenN_le`
+* `Strips11.M1Acyc.tri_attained` <- `Strips11.M1Acyc.TN_causalOrder`, `Strips11.M1Acyc.minLenN`, `Strips11.M1Acyc.planN_writes`
+* `Strips11.M1Acyc.minLen_partial_goal` <- (nothing of this development)
+* `Strips11.M1Acyc.minLen_partial` <- `Strips11.M1Acyc.minLen_partial_ge`, `Strips11.M1Acyc.minLen_partial_le`
 
 **`Acyclic.lean`**
 
@@ -323,6 +347,15 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Cert.barrier_blockTask` <- `Strips11.Cert.step_ne_allTrue`
 * `Strips11.Cert.certificate_formats_separated` <- `Strips11.Cert.barrier_blockTask`, `Strips11.Cert.blockTask_certificate_size`
 * `Strips11.Cert.plan_shorter_than_reachability` <- `Strips11.Cert.blockTaskP_plan`, `Strips11.Cert.blockTaskP_plan_length`, `Strips11.Cert.blockTask_certificate_size`
+
+**`Cert6Two.lean`**
+
+* `Strips11.Cert6Two.refute_two_goal_linear` <- `Strips11.Cert6Two.T_goal_card`, `Strips11.Cert6Two.T_minLen`, `Strips11.Cert6Two.T_solvable`
+* `Strips11.Cert6Two.refute_two_goal_half_square` <- `Strips11.Cert6Two.T_goal_card`, `Strips11.Cert6Two.T_minLen`, `Strips11.Cert6Two.T_solvable`
+
+**`Cert8Two.lean`**
+
+* `Strips11.Cert8Two.refute_two_goal_linear` <- `Strips11.Cert8Two.T_goal_card`, `Strips11.Cert8Two.T_minLen`, `Strips11.Cert8Two.T_solvable`
 
 **`Cert8b.lean`**
 
@@ -722,6 +755,17 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.minLen_le_of_noFlipReloc` <- `Strips11.Witness.extTask_noFlip`, `Strips11.Witness.minLen_ext`, `Strips11.Witness.minLen_le`, `Strips11.Witness.relocCount_eq_length_of_noFlip`, `Strips11.Witness.solvable_iff_ext`, `Strips11.Witness.valid_mem_acts`
 * `Strips11.Witness.polyPlans_of_noFlip` <- `Strips11.Witness.minLen_le_of_noFlip`, `Strips11.Witness.minLen_spec`
 
+**`NoFreeLap.lean`**
+
+* `Strips11.M5NoFreeLap.minLen2` <- `Strips11.Bellman.minLen_eq_of_bd`, `Strips11.M5NoFreeLap.bd_one`, `Strips11.M5NoFreeLap.bd_three`, `Strips11.M5NoFreeLap.bd_two`, `Strips11.M5NoFreeLap.bd_zero`, `Strips11.M5NoFreeLap.solvable2`
+* `Strips11.M5NoFreeLap.lev2_zero_ge` <- `Strips11.Justify.exists_rIter_none`, `Strips11.Justify.rIter_one`, `Strips11.Justify.rIter_zero`, `Strips11.M5NoFreeLap.justR2_zero`, `Strips11.M5NoFreeLap.rIter2_two_ne`
+* `Strips11.M5NoFreeLap.depth2_ge` <- `Strips11.Justify.lev_le_depth`, `Strips11.M5NoFreeLap.lev2_zero_ge`
+* `Strips11.M5NoFreeLap.lev2_one` <- `Strips11.Justify.exists_rIter_none`, `Strips11.Justify.lev_le_length`, `Strips11.Justify.rIter_one`, `Strips11.Justify.rIter_zero`, `Strips11.M5NoFreeLap.i1_val`, `Strips11.M5NoFreeLap.justR2_one_ne`, `Strips11.M5NoFreeLap.pi2_len`
+* `Strips11.M5NoFreeLap.depth2` <- `Strips11.Justify.depth_le_length`, `Strips11.M5NoFreeLap.depth2_ge`
+* `Strips11.M5NoFreeLap.laps2_zero_ge` <- `Strips11.Justify.dedup_chainVars_le`, `Strips11.Justify.lev_eq_distinct_add_laps`, `Strips11.M5NoFreeLap.lev2_zero_ge`
+* `Strips11.M5NoFreeLap.no_free_lap_inequality_false` <- `Strips11.M5NoFreeLap.hjust2`, `Strips11.M5NoFreeLap.laps2_zero_ge`, `Strips11.M5NoFreeLap.len2`, `Strips11.M5NoFreeLap.lev2_zero_ge`, `Strips11.M5NoFreeLap.noop2`, `Strips11.M5NoFreeLap.solves2`
+* `Strips11.M5NoFreeLap.two_mul_depth_inequality_false` <- `Strips11.M5NoFreeLap.depth2_ge`, `Strips11.M5NoFreeLap.hjust2`, `Strips11.M5NoFreeLap.len2`, `Strips11.M5NoFreeLap.noop2`, `Strips11.M5NoFreeLap.solves2`
+
 **`Normalize.lean`**
 
 * `Strips11.Witness.exists_allFalse_minLen_eq` <- `Strips11.Witness.compTask_minLen`, `Strips11.Witness.compTask_self_init`
@@ -885,6 +929,15 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.no_irrelevant_block` <- `Strips11.agreeOff_self_step`, `Strips11.agreeOff_symm`, `Strips11.prefix_run`, `Strips11.relocCount_erase_two`, `Strips11.run_agreeOff`, `Strips11.run_append`, `Strips11.run_append_assoc`, `Strips11.run_apply_of_no_write`, `Strips11.valid_append`, `Strips11.valid_congr`, `Strips11.valid_cons`, `Strips11.Bool.eq_of_ne_of_ne`, `Strips11.State.set_other`, `Strips11.State.set_same`
 * `Strips11.filter_writes_le` <- (nothing of this development)
 * `Strips11.exists_vRel_between` <- `Strips11.no_irrelevant_block`, `Strips11.vRelB_eq`
+
+**`RelocCollapse.lean`**
+
+* `Strips11.M1Reloc.filter_valid_run` <- `Strips11.M1Reloc.step_eq_self_of_pre_eq_eff`
+* `Strips11.M1Reloc.minLen_le_relocCount` <- `Strips11.M1Reloc.solves_filter`, `Strips11.M1Reloc.valid_mem_acts`, `Strips11.Witness.minLen_le`
+* `Strips11.M1Reloc.minLen_le_of_hasReloc` <- `Strips11.M1Reloc.minLen_le_relocCount`
+* `Strips11.M1Reloc.hasReloc_iff` <- `Strips11.relocCount_le_length`, `Strips11.M1Reloc.minLen_le_relocCount`, `Strips11.Witness.minLen_spec`
+* `Strips11.M1Reloc.not_relocGoalSharp` <- `Strips11.M1Reloc.twoGoal8b_minReloc`, `Strips11.TwoGoal8b.T_goal_card`, `Strips11.TwoGoal8b.T_solvable`
+* `Strips11.M1Reloc.not_relocGR` <- `Strips11.M1Reloc.hasReloc_restrict_one`, `Strips11.M1Reloc.hasReloc_restrict_two`, `Strips11.M1Reloc.twoGoal8b_not_hasReloc`, `Strips11.TwoGoal8b.T_solvable`
 
 **`RelocCore.lean`**
 
@@ -1930,6 +1983,207 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/ACap.lean` (25 theorems)
+
+* `Strips11.ACap.mem_effVars`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_effVars {T : Task (Fin n)} {v : Fin n} : v ∈ effVars T ↔ ∃ a ∈ T.acts, a.eff.var = v
+```
+* `Strips11.ACap.mem_acts_of_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_acts_of_valid {T : Task (Fin n)} : ∀ {s : State (Fin n)} {π : List (Action (Fin n))}, T.Valid s
+    π → ∀ a ∈ π, a ∈ T.acts
+```
+* `Strips11.ACap.step_action_mem`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    step_action_mem {T : Task (Fin n)} {s : State (Fin n)} {π : List (Action (Fin n))} (hval : T.Valid s
+    π) (i : Fin π.length) : (π[i.1]'i.2) ∈ T.acts
+```
+* `Strips11.ACap.one_le_rho_wvar`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    one_le_rho_wvar {T : Task (Fin n)} {rho : Fin n → ℕ} (hρ : Ranked T rho) {s : State (Fin n)} {π :
+    List (Action (Fin n))} (hval : T.Valid s π) (i : Fin π.length) : 1 ≤ rho (wvar π i)
+```
+* `Strips11.ACap.mem_written`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_written {π : List (Action (Fin n))} {v : Fin n} : v ∈ written π ↔ ∃ a ∈ π, a.eff.var = v
+```
+* *`Strips11.ACap.rho_lt_justR`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_lt_justR {T : Task (Fin n)} {rho : Fin n → ℕ} (hρ : Ranked T rho) {s : State (Fin n)} {π : List
+    (Action (Fin n))} (hval : T.Valid s π) {i j : Fin π.length} (h : justR π i = some j) : rho (wvar π
+    i) < rho (wvar π j)
+```
+* `Strips11.ACap.rho_add_le_rIter`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_add_le_rIter {T : Task (Fin n)} {rho : Fin n → ℕ} (hρ : Ranked T rho) {s : State (Fin n)} {π :
+    List (Action (Fin n))} (hval : T.Valid s π) : ∀ (k : ℕ) {i t : Fin π.length}, rIter π k i = some t →
+    rho (wvar π i) + k ≤ rho (wvar π t)
+```
+* *`Strips11.ACap.card_level_le_terminals_rank`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_level_le_terminals_rank {T : Task (Fin n)} {rho : Fin n → ℕ} (hρ : Ranked T rho) {s : State
+    (Fin n)} {π : List (Action (Fin n))} (hval : T.Valid s π) (k : ℕ) : (Finset.univ.filter (fun i : Fin
+    π.length => lev π i = k + 1)).card ≤ (Finset.univ.filter (fun t : Fin π.length => justR π t = none ∧
+    k + 1 ≤ rho (wvar π t))).card
+```
+* *`Strips11.ACap.length_le_sum_rho`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_le_sum_rho {T : Task (Fin n)} {rho : Fin n → ℕ} (hρ : Ranked T rho) {s : State (Fin n)} {π :
+    List (Action (Fin n))} (hval : T.Valid s π) (hjust : ∀ i : Fin π.length, nxt π i < π.length → justR
+    π i ≠ none) : π.length ≤ ∑ v ∈ written π, rho v
+```
+* *`Strips11.ACap.minLen_le_sum_rank`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_sum_rank (T : Task (Fin n)) (hT : T.Solvable) {rho : Fin n → ℕ} (hρ : Ranked T rho) :
+    Witness.minLen T ≤ ∑ v ∈ effVars T, rho v
+```
+* `Strips11.ACap.dep_single`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    dep_single {T : Task (Fin n)} {u v : Fin n} (h : Dep T u v) : DepReach T u v
+```
+* `Strips11.ACap.depReach_trans`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    depReach_trans {T : Task (Fin n)} {u v w : Fin n} (h1 : DepReach T u v) (h2 : DepReach T v w) :
+    DepReach T u w
+```
+* `Strips11.ACap.depReach_refl`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    depReach_refl (T : Task (Fin n)) (u : Fin n) : DepReach T u u
+```
+* `Strips11.ACap.rhoStar_def`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rhoStar_def (T : Task (Fin n)) (v : Fin n) : rhoStar T v = ((effVars T).filter (fun w => DepReach T
+    w v)).card
+```
+* `Strips11.ACap.dep_no_cycle`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    dep_no_cycle {T : Task (Fin n)} (hac : AcyclicD T) {u v : Fin n} (h1 : DepReach T u v) (h2 :
+    DepReach T v u) : u = v
+```
+* *`Strips11.ACap.rhoStar_ranked`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rhoStar_ranked {T : Task (Fin n)} (hac : AcyclicD T) : Ranked T (rhoStar T)
+```
+* `Strips11.ACap.ranked_of_acyclicD`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    ranked_of_acyclicD {T : Task (Fin n)} (hac : AcyclicD T) : ∃ rho : Fin n → ℕ, Ranked T rho
+```
+* `Strips11.ACap.dep_rank_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    dep_rank_lt {T : Task (Fin n)} {rho : Fin n → ℕ} (hρ : Ranked T rho) {x y : Fin n} (h : Dep T x y) :
+    rho x < rho y
+```
+* `Strips11.ACap.acyclicD_of_ranked`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    acyclicD_of_ranked {T : Task (Fin n)} {rho : Fin n → ℕ} (hρ : Ranked T rho) : AcyclicD T
+```
+* *`Strips11.ACap.sum_rhoStar_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sum_rhoStar_le {T : Task (Fin n)} (hac : AcyclicD T) : ∑ v ∈ effVars T, rhoStar T v ≤ (effVars
+    T).card * ((effVars T).card + 1) / 2
+```
+* *`Strips11.ACap.exists_not_mem_effVars`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    exists_not_mem_effVars {T : Task (Fin n)} (hac : AcyclicD T) (hn : 0 < n) : ∃ v : Fin n, v ∉ effVars
+    T
+```
+* *`Strips11.ACap.card_effVars_le_pred`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_effVars_le_pred {T : Task (Fin n)} (hac : AcyclicD T) (hn : 0 < n) : (effVars T).card ≤ n - 1
+```
+* *`Strips11.ACap.minLen_le_tri_of_acyclic`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_tri_of_acyclic (T : Task (Fin n)) (hT : T.Solvable) (hac : AcyclicD T) : Witness.minLen T
+    ≤ (effVars T).card * ((effVars T).card + 1) / 2
+```
+* `Strips11.ACap.minLen_le_tri_of_acyclic'`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_tri_of_acyclic' (T : Task (Fin n)) (hT : T.Solvable) (hac : AcyclicD T) : Witness.minLen T
+    ≤ n * (n + 1) / 2
+```
+* *`Strips11.ACap.minLen_le_pred_mul_of_acyclic`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_pred_mul_of_acyclic (T : Task (Fin n)) (hT : T.Solvable) (hac : AcyclicD T) (hn : 0 < n) :
+    Witness.minLen T ≤ n * (n - 1) / 2
+```
+
+
 ### `Strips11/Abelian.lean` (20 theorems)
 
 * *`Strips11.L6.not_commuting`
@@ -2115,6 +2369,206 @@ the exact statement as written (the kernel form of the headline theorems is Part
     exists_plan_length_le_two_n_sq_of_injective_order (T : Task (Fin n)) (sigma : Fin n → Fin n) (h : ∀
     a ∈ T.acts, sigma a.pre.var < sigma a.eff.var) : T.Solvable → ∃ π : List (Action (Fin n)), T.Solves
     π ∧ π.length ≤ 2 * n ^ 2
+```
+
+
+### `Strips11/AcycCalib.lean` (27 theorems)
+
+* *`Strips11.M1Acyc.actsN_forward`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    actsN_forward : ∀ a ∈ actsN, a.pre.var < a.eff.var
+```
+* *`Strips11.M1Acyc.depN_forward`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    depN_forward : ∀ p ∈ depN, p.1 < p.2
+```
+* `Strips11.M1Acyc.TN_causalOrder`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    TN_causalOrder : M8Acyc.IsCausalOrder TN (fun i : Fin 6 => (i : ℕ))
+```
+* `Strips11.M1Acyc.planN_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    planN_valid : TN.Valid TN.init planN
+```
+* `Strips11.M1Acyc.planN_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    planN_run : run TN.init planN = tgtN
+```
+* `Strips11.M1Acyc.planN_length`
+  * axioms: propext
+  * statement:
+
+```
+    planN_length : planN.length = 15
+```
+* `Strips11.M1Acyc.planN_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    planN_solves : TN.Solves planN
+```
+* `Strips11.M1Acyc.planN_writes`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    planN_writes : (planN.map (fun a => a.eff.var)).toFinset = {1, 2, 3, 4, 5}
+```
+* `Strips11.M1Acyc.planN_profile`
+  * axioms: propext
+  * statement:
+
+```
+    planN_profile : (planN.filter (fun a => a.eff.var = 1)).length = 5 ∧ (planN.filter (fun a =>
+    a.eff.var = 2)).length = 4 ∧ (planN.filter (fun a => a.eff.var = 3)).length = 3 ∧ (planN.filter (fun
+    a => a.eff.var = 4)).length = 2 ∧ (planN.filter (fun a => a.eff.var = 5)).length = 1
+```
+* `Strips11.M1Acyc.phi_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phi_init : phi initN = 15
+```
+* `Strips11.M1Acyc.phi_tgt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phi_tgt : phi tgtN = 0
+```
+* `Strips11.M1Acyc.phi_lipschitz`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phi_lipschitz (a : Action (Fin 6)) (ha : a ∈ actsN) : ∀ s : State (Fin 6), s.Sat a.pre → phi s ≤ phi
+    (step s a) + 1
+```
+* *`Strips11.M1Acyc.potential_le_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    potential_le_length (T : Task (Fin 6)) (hT : T.acts = actsN) (φ : State (Fin 6) → ℕ) (hφ : ∀ a ∈
+    actsN, ∀ s : State (Fin 6), s.Sat a.pre → φ s ≤ φ (step s a) + 1) : ∀ (π : List (Action (Fin 6))) (s
+    : State (Fin 6)), T.Valid s π → φ s ≤ π.length + φ (run s π)
+```
+* *`Strips11.M1Acyc.phi_le_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phi_le_length (π : List (Action (Fin 6))) (s : State (Fin 6)) (hv : TN.Valid s π) : phi s ≤ π.length
+    + phi (run s π)
+```
+* `Strips11.M1Acyc.run_eq_tgt_of_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    run_eq_tgt_of_solves {π : List (Action (Fin 6))} (h : TN.Solves π) : run TN.init π = tgtN
+```
+* `Strips11.M1Acyc.minLenN_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLenN_le : Witness.minLen TN ≤ 15
+```
+* `Strips11.M1Acyc.minLenN_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLenN_ge : 15 ≤ Witness.minLen TN
+```
+* *`Strips11.M1Acyc.minLenN`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLenN : Witness.minLen TN = 15
+```
+* *`Strips11.M1Acyc.tri_attained`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    tri_attained : Witness.minLen TN = 5 * (5 + 1) / 2 ∧ M8Acyc.IsCausalOrder TN (fun i : Fin 6 => (i :
+    ℕ)) ∧ (planN.map (fun a => a.eff.var)).toFinset = {1, 2, 3, 4, 5}
+```
+* `Strips11.M1Acyc.two_n_sq_bound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    two_n_sq_bound : ∃ π : List (Action (Fin 6)), TN.Solves π ∧ π.length ≤ 2 * 6 ^ 2
+```
+* *`Strips11.M1Acyc.minLen_partial_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_partial_goal : TP.Solves planP ∧ planP.length = 5
+```
+* `Strips11.M1Acyc.phiP_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phiP_init : phiP initN = 5
+```
+* `Strips11.M1Acyc.phiP_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phiP_goal : ∀ s : State (Fin 6), (∀ l ∈ goalP, s.Sat l) → phiP s = 0
+```
+* `Strips11.M1Acyc.phiP_lipschitz`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phiP_lipschitz : ∀ a ∈ actsN, ∀ s : State (Fin 6), s.Sat a.pre → phiP s ≤ phiP (step s a) + 1
+```
+* `Strips11.M1Acyc.minLen_partial_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_partial_le : Witness.minLen TP ≤ 5
+```
+* `Strips11.M1Acyc.minLen_partial_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_partial_ge : 5 ≤ Witness.minLen TP
+```
+* *`Strips11.M1Acyc.minLen_partial`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_partial : Witness.minLen TP = 5
 ```
 
 
@@ -3403,6 +3857,245 @@ the exact statement as written (the kernel form of the headline theorems is Part
     n).Solves π ∧ π.length = n - 1) ∧ (∀ π : List (Action (Fin n)), (blockTaskP n).Solves π → n - 1 ≤
     π.length) ∧ (∀ S : Finset (State (Fin n)), Closed (blockTask n) S → (∀ s ∈ S, ∃ l ∈ (blockTask
     n).goal, ¬ s.Sat l) → 2 ^ n - 1 ≤ S.card)
+```
+
+
+### `Strips11/Cert6Two.lean` (17 theorems)
+
+* `Strips11.Cert6Two.encv_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    encv_lt (s : State (Fin 6)) : encv s < 64
+```
+* `Strips11.Cert6Two.rho_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_init : rho (enc T.init) = 21
+```
+* `Strips11.Cert6Two.rho_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_goal : ∀ s : State (Fin 6), (∀ l ∈ T.goal, s.Sat l) → rho (enc s) = 0
+```
+* `Strips11.Cert6Two.rho_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_step : ∀ (s : State (Fin 6)) (a : Action (Fin 6)), a ∈ actL → s.Sat a.pre → rho (enc s) ≤ 1 +
+    rho (enc (step s a))
+```
+* `Strips11.Cert6Two.length_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_lower_aux : ∀ (s : State (Fin 6)) (π : List (Action (Fin 6))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rho (enc s) ≤ π.length | s, [], hv, hg =>
+```
+* `Strips11.Cert6Two.plan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solves : T.Solves plan
+```
+* `Strips11.Cert6Two.plan_len`
+  * axioms: propext
+  * statement:
+
+```
+    plan_len : plan.length = 21
+```
+* `Strips11.Cert6Two.T_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solvable : T.Solvable
+```
+* `Strips11.Cert6Two.T_minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_le : minLen T ≤ 21
+```
+* `Strips11.Cert6Two.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : 21 ≤ minLen T
+```
+* `Strips11.Cert6Two.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 21
+```
+* `Strips11.Cert6Two.T_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_goal_card : T.goal.card = 2
+```
+* `Strips11.Cert6Two.T_n`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_n : Fintype.card (Fin 6) = 6
+```
+* `Strips11.Cert6Two.T_gt_half_square`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_gt_half_square : minLen T > 6 * 6 / 2
+```
+* `Strips11.Cert6Two.T_gt_three_n`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_gt_three_n : minLen T > 3 * 6
+```
+* *`Strips11.Cert6Two.refute_two_goal_linear`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    refute_two_goal_linear : ¬ (∀ (m : ℕ) (T : Task (Fin m)), T.Solvable → T.goal.card = 2 → minLen T ≤
+    3 * m)
+```
+* *`Strips11.Cert6Two.refute_two_goal_half_square`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    refute_two_goal_half_square : ¬ (∀ (T : Task (Fin 6)), T.Solvable → T.goal.card = 2 → 2 * minLen T ≤
+    6 * 6)
+```
+
+
+### `Strips11/Cert8Two.lean` (15 theorems)
+
+* `Strips11.Cert8Two.encv_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    encv_lt (s : State (Fin 8)) : encv s < 256
+```
+* `Strips11.Cert8Two.rho_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_init : rho (enc T.init) = 27
+```
+* `Strips11.Cert8Two.rho_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_goal : ∀ s : State (Fin 8), (∀ l ∈ T.goal, s.Sat l) → rho (enc s) = 0
+```
+* `Strips11.Cert8Two.rho_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_step : ∀ (s : State (Fin 8)) (a : Action (Fin 8)), a ∈ actL → s.Sat a.pre → rho (enc s) ≤ 1 +
+    rho (enc (step s a))
+```
+* `Strips11.Cert8Two.length_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_lower_aux : ∀ (s : State (Fin 8)) (π : List (Action (Fin 8))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rho (enc s) ≤ π.length | s, [], hv, hg =>
+```
+* `Strips11.Cert8Two.plan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solves : T.Solves plan
+```
+* `Strips11.Cert8Two.plan_len`
+  * axioms: propext
+  * statement:
+
+```
+    plan_len : plan.length = 27
+```
+* `Strips11.Cert8Two.T_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solvable : T.Solvable
+```
+* `Strips11.Cert8Two.T_minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_le : minLen T ≤ 27
+```
+* `Strips11.Cert8Two.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : 27 ≤ minLen T
+```
+* `Strips11.Cert8Two.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 27
+```
+* `Strips11.Cert8Two.T_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_goal_card : T.goal.card = 2
+```
+* `Strips11.Cert8Two.T_n`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_n : Fintype.card (Fin 8) = 8
+```
+* `Strips11.Cert8Two.T_gt_three_n`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_gt_three_n : minLen T > 3 * 8
+```
+* *`Strips11.Cert8Two.refute_two_goal_linear`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    refute_two_goal_linear : ¬ (∀ (m : ℕ) (T : Task (Fin m)), T.Solvable → T.goal.card = 2 → minLen T ≤
+    3 * m)
 ```
 
 
@@ -11087,6 +11780,269 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/NoFreeLap.lean` (36 theorems)
+
+* `Strips11.M5NoFreeLap.pi2_len`
+  * axioms: propext
+  * statement:
+
+```
+    pi2_len : pi2.length = 3
+```
+* `Strips11.M5NoFreeLap.i0_val`
+  * axioms: propext
+  * statement:
+
+```
+    i0_val : (i0 : Fin pi2.length).1 = 0
+```
+* `Strips11.M5NoFreeLap.i1_val`
+  * axioms: propext
+  * statement:
+
+```
+    i1_val : (i1 : Fin pi2.length).1 = 1
+```
+* `Strips11.M5NoFreeLap.i2_val`
+  * axioms: propext
+  * statement:
+
+```
+    i2_val : (i2 : Fin pi2.length).1 = 2
+```
+* `Strips11.M5NoFreeLap.valid2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid2 : T2.Valid T2.init pi2
+```
+* `Strips11.M5NoFreeLap.goal2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    goal2 : ∀ l ∈ T2.goal, (run T2.init pi2).Sat l
+```
+* `Strips11.M5NoFreeLap.solves2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solves2 : T2.Solves pi2
+```
+* `Strips11.M5NoFreeLap.bd_zero`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    bd_zero : Bellman.bd 0 T2 = false
+```
+* `Strips11.M5NoFreeLap.bd_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    bd_one : Bellman.bd 1 T2 = false
+```
+* `Strips11.M5NoFreeLap.bd_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    bd_two : Bellman.bd 2 T2 = false
+```
+* `Strips11.M5NoFreeLap.bd_three`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    bd_three : Bellman.bd 3 T2 = true
+```
+* `Strips11.M5NoFreeLap.solvable2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solvable2 : T2.Solvable
+```
+* *`Strips11.M5NoFreeLap.minLen2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen2 : minLen T2 = 3
+```
+* `Strips11.M5NoFreeLap.len2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    len2 : pi2.length = minLen T2
+```
+* `Strips11.M5NoFreeLap.noop2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    noop2 : NoOpFree T2.init pi2
+```
+* `Strips11.M5NoFreeLap.nxt2_zero`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt2_zero : nxt pi2 i0 = 2
+```
+* `Strips11.M5NoFreeLap.nxt2_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt2_one : nxt pi2 i1 = 3
+```
+* `Strips11.M5NoFreeLap.nxt2_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    nxt2_two : nxt pi2 i2 = 3
+```
+* `Strips11.M5NoFreeLap.justR_eq_some_of`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR_eq_some_of {m : ℕ} {π : List (Action (Fin m))} {i j : Fin π.length} (h1 : i.1 < j.1) (h2 : j.1
+    < nxt π i) (h3 : preAt π j.1 = some (wvar π i)) (h4 : ∀ k, i.1 < k → k < j.1 → preAt π k ≠ some
+    (wvar π i)) : justR π i = some j
+```
+* `Strips11.M5NoFreeLap.justR_eq_none_of`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR_eq_none_of {m : ℕ} {π : List (Action (Fin m))} {i : Fin π.length} (h : ¬ ∃ k, i.1 < k ∧ k <
+    nxt π i ∧ preAt π k = some (wvar π i)) : justR π i = none
+```
+* `Strips11.M5NoFreeLap.justR2_zero`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR2_zero : justR pi2 i0 = some i1
+```
+* `Strips11.M5NoFreeLap.justR2_one_some`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR2_one_some : (justR pi2 i1).isSome
+```
+* `Strips11.M5NoFreeLap.justR2_one_ne`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR2_one_ne : justR pi2 i1 ≠ none
+```
+* `Strips11.M5NoFreeLap.rIter2_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rIter2_two : rIter pi2 2 i0 = justR pi2 i1
+```
+* `Strips11.M5NoFreeLap.rIter2_two_ne`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rIter2_two_ne : rIter pi2 2 i0 ≠ none
+```
+* *`Strips11.M5NoFreeLap.lev2_zero_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lev2_zero_ge : 3 ≤ lev pi2 i0
+```
+* *`Strips11.M5NoFreeLap.depth2_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    depth2_ge : 3 ≤ depth pi2
+```
+* `Strips11.M5NoFreeLap.justR2_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR2_two : justR pi2 i2 = none
+```
+* *`Strips11.M5NoFreeLap.lev2_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lev2_one : lev pi2 i1 = 2
+```
+* `Strips11.M5NoFreeLap.lev2_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lev2_two : lev pi2 i2 = 1
+```
+* `Strips11.M5NoFreeLap.lev2_zero`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lev2_zero : lev pi2 i0 = 3
+```
+* *`Strips11.M5NoFreeLap.depth2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    depth2 : depth pi2 = 3
+```
+* `Strips11.M5NoFreeLap.hjust2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    hjust2 : ∀ j : Fin pi2.length, nxt pi2 j < pi2.length → justR pi2 j ≠ none
+```
+* *`Strips11.M5NoFreeLap.laps2_zero_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    laps2_zero_ge : 1 ≤ laps pi2 i0
+```
+* *`Strips11.M5NoFreeLap.no_free_lap_inequality_false`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    no_free_lap_inequality_false : ∃ (n : ℕ) (T : Task (Fin n)) (π : List (Action (Fin n))) (i : Fin
+    π.length), T.Solves π ∧ π.length = minLen T ∧ NoOpFree T.init π ∧ (∀ j : Fin π.length, nxt π j <
+    π.length → justR π j ≠ none) ∧ π.length - lev π i < laps π i
+```
+* *`Strips11.M5NoFreeLap.two_mul_depth_inequality_false`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    two_mul_depth_inequality_false : ∃ (n : ℕ) (T : Task (Fin n)) (π : List (Action (Fin n))), T.Solves
+    π ∧ π.length = minLen T ∧ NoOpFree T.init π ∧ (∀ j : Fin π.length, nxt π j < π.length → justR π j ≠
+    none) ∧ π.length + n < 2 * depth π
+```
+
+
 ### `Strips11/Normalize.lean` (27 theorems)
 
 * `Strips11.Witness.xor_xor_self`
@@ -14474,6 +15430,183 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/RelocCollapse.lean` (23 theorems)
+
+* `Strips11.M1Reloc.step_eq_self_of_pre_eq_eff`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step_eq_self_of_pre_eq_eff {s : State (Fin n)} {a : Action (Fin n)} (h : a.pre = a.eff) (hs : s.Sat
+    a.pre) : step s a = s
+```
+* `Strips11.M1Reloc.valid_mem_acts`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_mem_acts (T : Task (Fin n)) : ∀ (l : List (Action (Fin n))) (s : State (Fin n)), T.Valid s l →
+    ∀ a ∈ l, a ∈ T.acts
+```
+* *`Strips11.M1Reloc.filter_valid_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    filter_valid_run (T : Task (Fin n)) : ∀ (l : List (Action (Fin n))) (s : State (Fin n)), T.Valid s l
+    → (∀ a ∈ l, isRelocB a = false → a.pre = a.eff) → T.Valid s (l.filter isRelocB) ∧ run s (l.filter
+    isRelocB) = run s l
+```
+* `Strips11.M1Reloc.solves_filter`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solves_filter (T : Task (Fin n)) {π : List (Action (Fin n))} (hπ : T.Solves π) (htriv : ∀ a ∈ π,
+    isRelocB a = false → a.pre = a.eff) : T.Solves (π.filter isRelocB)
+```
+* *`Strips11.M1Reloc.minLen_le_relocCount`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_relocCount (T : Task (Fin n)) (htriv : ∀ a ∈ T.acts, isRelocB a = false → a.pre = a.eff)
+    {π : List (Action (Fin n))} (hπ : T.Solves π) : minLen T ≤ relocCount π
+```
+* *`Strips11.M1Reloc.minLen_le_of_hasReloc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_of_hasReloc (T : Task (Fin n)) (htriv : ∀ a ∈ T.acts, isRelocB a = false → a.pre = a.eff)
+    {R : ℕ} (h : HasReloc T R) : minLen T ≤ R
+```
+* *`Strips11.M1Reloc.hasReloc_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    hasReloc_iff (T : Task (Fin n)) (htriv : ∀ a ∈ T.acts, isRelocB a = false → a.pre = a.eff) {R : ℕ} :
+    HasReloc T R ↔ T.Solvable ∧ minLen T ≤ R
+```
+* `Strips11.M1Reloc.not_hasReloc_of_lt_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_hasReloc_of_lt_minLen (T : Task (Fin n)) (htriv : ∀ a ∈ T.acts, isRelocB a = false → a.pre =
+    a.eff) {R : ℕ} (h : R < minLen T) : ¬ HasReloc T R
+```
+* `Strips11.M1Reloc.twoGoal8b_triv`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    twoGoal8b_triv : ∀ a ∈ TwoGoal8b.T.acts, isRelocB a = false → a.pre = a.eff
+```
+* `Strips11.M1Reloc.twoGoal8b_minReloc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    twoGoal8b_minReloc {π : List (Action (Fin 8))} (hπ : TwoGoal8b.T.Solves π) : 36 ≤ relocCount π
+```
+* *`Strips11.M1Reloc.not_relocGoalSharp`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocGoalSharp : ¬ M8.RelocGoalSharp
+```
+* `Strips11.M1Reloc.not_relocGoal_add`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocGoal_add (c : ℕ) (hc : c ≤ 2) : ¬ (∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → HasReloc T (n
+    * (T.goal.card + c)))
+```
+* `Strips11.M1Reloc.not_minLen_le_n_mul_goal_add`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_minLen_le_n_mul_goal_add (c : ℕ) (hc : c ≤ 2) : ¬ (∀ (n : ℕ) (T : Task (Fin n)), T.Solvable →
+    minLen T ≤ n * (T.goal.card + c))
+```
+* `Strips11.M1Reloc.twoGoal8b_datum`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    twoGoal8b_datum : Fintype.card (Fin 8) = 8 ∧ TwoGoal8b.T.goal.card = 2 ∧ (∀ π : List (Action (Fin
+    8)), TwoGoal8b.T.Solves π → 36 ≤ relocCount π) ∧ 8 * (TwoGoal8b.T.goal.card + 2) < 36
+```
+* `Strips11.M1Reloc.shortPlan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    shortPlan_solves : (restrictTask TwoGoal8b.T ⟨5, false⟩).Solves shortPlan
+```
+* `Strips11.M1Reloc.shortPlan_reloc`
+  * axioms: propext
+  * statement:
+
+```
+    shortPlan_reloc : relocCount shortPlan ≤ 5
+```
+* `Strips11.M1Reloc.hasReloc_restrict_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    hasReloc_restrict_one : HasReloc (restrictTask TwoGoal8b.T ⟨3, true⟩) 0
+```
+* `Strips11.M1Reloc.hasReloc_restrict_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    hasReloc_restrict_two : HasReloc (restrictTask TwoGoal8b.T ⟨5, false⟩) 5
+```
+* `Strips11.M1Reloc.twoGoal8b_not_hasReloc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    twoGoal8b_not_hasReloc {R : ℕ} (hR : R < 36) : ¬ HasReloc TwoGoal8b.T R
+```
+* *`Strips11.M1Reloc.not_relocGR`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_relocGR (C : ℕ) (hC : C ≤ 3) : ¬ RelocCore.RelocGR C
+```
+* `Strips11.M1Reloc.relocGR_frontier`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    relocGR_frontier : ∀ C : ℕ, C ≤ 3 → ¬ RelocCore.RelocGR C
+```
+* `Strips11.M1Reloc.path6_triv`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    path6_triv : ∀ a ∈ Path6.T.acts, isRelocB a = false → a.pre = a.eff
+```
+* `Strips11.M1Reloc.path6_hasReloc_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    path6_hasReloc_iff {R : ℕ} : HasReloc Path6.T R ↔ Path6.T.Solvable ∧ minLen Path6.T ≤ R
+```
+
+
 ### `Strips11/RelocCore.lean` (36 theorems)
 
 * `Strips11.RelocCore.hasReloc_mono`
@@ -17776,4 +18909,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  2125 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  2268 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

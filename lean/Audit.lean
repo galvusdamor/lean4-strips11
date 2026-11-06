@@ -129,6 +129,33 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.ACSplit.Witness6.A1_card
 #print axioms Strips11.ACSplit.Witness6.cap_planBased_false
 
+-- ACap.lean
+#print axioms Strips11.ACap.mem_effVars
+#print axioms Strips11.ACap.mem_acts_of_valid
+#print axioms Strips11.ACap.step_action_mem
+#print axioms Strips11.ACap.one_le_rho_wvar
+#print axioms Strips11.ACap.mem_written
+#print axioms Strips11.ACap.rho_lt_justR
+#print axioms Strips11.ACap.rho_add_le_rIter
+#print axioms Strips11.ACap.card_level_le_terminals_rank
+#print axioms Strips11.ACap.length_le_sum_rho
+#print axioms Strips11.ACap.minLen_le_sum_rank
+#print axioms Strips11.ACap.dep_single
+#print axioms Strips11.ACap.depReach_trans
+#print axioms Strips11.ACap.depReach_refl
+#print axioms Strips11.ACap.rhoStar_def
+#print axioms Strips11.ACap.dep_no_cycle
+#print axioms Strips11.ACap.rhoStar_ranked
+#print axioms Strips11.ACap.ranked_of_acyclicD
+#print axioms Strips11.ACap.dep_rank_lt
+#print axioms Strips11.ACap.acyclicD_of_ranked
+#print axioms Strips11.ACap.sum_rhoStar_le
+#print axioms Strips11.ACap.exists_not_mem_effVars
+#print axioms Strips11.ACap.card_effVars_le_pred
+#print axioms Strips11.ACap.minLen_le_tri_of_acyclic
+#print axioms Strips11.ACap.minLen_le_tri_of_acyclic'
+#print axioms Strips11.ACap.minLen_le_pred_mul_of_acyclic
+
 -- Abelian.lean
 #print axioms Strips11.L6.not_commuting
 #print axioms Strips11.L6.not_commuting_witness
@@ -155,6 +182,35 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Acyc.exists_rank_of_causalOrder
 #print axioms Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder
 #print axioms Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_injective_order
+
+-- AcycCalib.lean
+#print axioms Strips11.M1Acyc.actsN_forward
+#print axioms Strips11.M1Acyc.depN_forward
+#print axioms Strips11.M1Acyc.TN_causalOrder
+#print axioms Strips11.M1Acyc.planN_valid
+#print axioms Strips11.M1Acyc.planN_run
+#print axioms Strips11.M1Acyc.planN_length
+#print axioms Strips11.M1Acyc.planN_solves
+#print axioms Strips11.M1Acyc.planN_writes
+#print axioms Strips11.M1Acyc.planN_profile
+#print axioms Strips11.M1Acyc.phi_init
+#print axioms Strips11.M1Acyc.phi_tgt
+#print axioms Strips11.M1Acyc.phi_lipschitz
+#print axioms Strips11.M1Acyc.potential_le_length
+#print axioms Strips11.M1Acyc.phi_le_length
+#print axioms Strips11.M1Acyc.run_eq_tgt_of_solves
+#print axioms Strips11.M1Acyc.minLenN_le
+#print axioms Strips11.M1Acyc.minLenN_ge
+#print axioms Strips11.M1Acyc.minLenN
+#print axioms Strips11.M1Acyc.tri_attained
+#print axioms Strips11.M1Acyc.two_n_sq_bound
+#print axioms Strips11.M1Acyc.minLen_partial_goal
+#print axioms Strips11.M1Acyc.phiP_init
+#print axioms Strips11.M1Acyc.phiP_goal
+#print axioms Strips11.M1Acyc.phiP_lipschitz
+#print axioms Strips11.M1Acyc.minLen_partial_le
+#print axioms Strips11.M1Acyc.minLen_partial_ge
+#print axioms Strips11.M1Acyc.minLen_partial
 
 -- Acyclic.lean
 #print axioms Strips11.Witness.pot_update
@@ -331,6 +387,42 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Cert.blockTaskP_plan
 #print axioms Strips11.Cert.blockTaskP_plan_length
 #print axioms Strips11.Cert.plan_shorter_than_reachability
+
+-- Cert6Two.lean
+#print axioms Strips11.Cert6Two.encv_lt
+#print axioms Strips11.Cert6Two.rho_init
+#print axioms Strips11.Cert6Two.rho_goal
+#print axioms Strips11.Cert6Two.rho_step
+#print axioms Strips11.Cert6Two.length_lower_aux
+#print axioms Strips11.Cert6Two.plan_solves
+#print axioms Strips11.Cert6Two.plan_len
+#print axioms Strips11.Cert6Two.T_solvable
+#print axioms Strips11.Cert6Two.T_minLen_le
+#print axioms Strips11.Cert6Two.T_minLen_ge
+#print axioms Strips11.Cert6Two.T_minLen
+#print axioms Strips11.Cert6Two.T_goal_card
+#print axioms Strips11.Cert6Two.T_n
+#print axioms Strips11.Cert6Two.T_gt_half_square
+#print axioms Strips11.Cert6Two.T_gt_three_n
+#print axioms Strips11.Cert6Two.refute_two_goal_linear
+#print axioms Strips11.Cert6Two.refute_two_goal_half_square
+
+-- Cert8Two.lean
+#print axioms Strips11.Cert8Two.encv_lt
+#print axioms Strips11.Cert8Two.rho_init
+#print axioms Strips11.Cert8Two.rho_goal
+#print axioms Strips11.Cert8Two.rho_step
+#print axioms Strips11.Cert8Two.length_lower_aux
+#print axioms Strips11.Cert8Two.plan_solves
+#print axioms Strips11.Cert8Two.plan_len
+#print axioms Strips11.Cert8Two.T_solvable
+#print axioms Strips11.Cert8Two.T_minLen_le
+#print axioms Strips11.Cert8Two.T_minLen_ge
+#print axioms Strips11.Cert8Two.T_minLen
+#print axioms Strips11.Cert8Two.T_goal_card
+#print axioms Strips11.Cert8Two.T_n
+#print axioms Strips11.Cert8Two.T_gt_three_n
+#print axioms Strips11.Cert8Two.refute_two_goal_linear
 
 -- Cert8b.lean
 #print axioms Strips11.Cert8b.encv_lt
@@ -1398,6 +1490,44 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.minLen_le_of_noFlip
 #print axioms Strips11.Witness.polyPlans_of_noFlip
 
+-- NoFreeLap.lean
+#print axioms Strips11.M5NoFreeLap.pi2_len
+#print axioms Strips11.M5NoFreeLap.i0_val
+#print axioms Strips11.M5NoFreeLap.i1_val
+#print axioms Strips11.M5NoFreeLap.i2_val
+#print axioms Strips11.M5NoFreeLap.valid2
+#print axioms Strips11.M5NoFreeLap.goal2
+#print axioms Strips11.M5NoFreeLap.solves2
+#print axioms Strips11.M5NoFreeLap.bd_zero
+#print axioms Strips11.M5NoFreeLap.bd_one
+#print axioms Strips11.M5NoFreeLap.bd_two
+#print axioms Strips11.M5NoFreeLap.bd_three
+#print axioms Strips11.M5NoFreeLap.solvable2
+#print axioms Strips11.M5NoFreeLap.minLen2
+#print axioms Strips11.M5NoFreeLap.len2
+#print axioms Strips11.M5NoFreeLap.noop2
+#print axioms Strips11.M5NoFreeLap.nxt2_zero
+#print axioms Strips11.M5NoFreeLap.nxt2_one
+#print axioms Strips11.M5NoFreeLap.nxt2_two
+#print axioms Strips11.M5NoFreeLap.justR_eq_some_of
+#print axioms Strips11.M5NoFreeLap.justR_eq_none_of
+#print axioms Strips11.M5NoFreeLap.justR2_zero
+#print axioms Strips11.M5NoFreeLap.justR2_one_some
+#print axioms Strips11.M5NoFreeLap.justR2_one_ne
+#print axioms Strips11.M5NoFreeLap.rIter2_two
+#print axioms Strips11.M5NoFreeLap.rIter2_two_ne
+#print axioms Strips11.M5NoFreeLap.lev2_zero_ge
+#print axioms Strips11.M5NoFreeLap.depth2_ge
+#print axioms Strips11.M5NoFreeLap.justR2_two
+#print axioms Strips11.M5NoFreeLap.lev2_one
+#print axioms Strips11.M5NoFreeLap.lev2_two
+#print axioms Strips11.M5NoFreeLap.lev2_zero
+#print axioms Strips11.M5NoFreeLap.depth2
+#print axioms Strips11.M5NoFreeLap.hjust2
+#print axioms Strips11.M5NoFreeLap.laps2_zero_ge
+#print axioms Strips11.M5NoFreeLap.no_free_lap_inequality_false
+#print axioms Strips11.M5NoFreeLap.two_mul_depth_inequality_false
+
 -- Normalize.lean
 #print axioms Strips11.Witness.xor_xor_self
 #print axioms Strips11.Witness.xor_right_inj
@@ -1875,6 +2005,31 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.filter_writes_le
 #print axioms Strips11.writes_le_reloc_read
 #print axioms Strips11.exists_vRel_between
+
+-- RelocCollapse.lean
+#print axioms Strips11.M1Reloc.step_eq_self_of_pre_eq_eff
+#print axioms Strips11.M1Reloc.valid_mem_acts
+#print axioms Strips11.M1Reloc.filter_valid_run
+#print axioms Strips11.M1Reloc.solves_filter
+#print axioms Strips11.M1Reloc.minLen_le_relocCount
+#print axioms Strips11.M1Reloc.minLen_le_of_hasReloc
+#print axioms Strips11.M1Reloc.hasReloc_iff
+#print axioms Strips11.M1Reloc.not_hasReloc_of_lt_minLen
+#print axioms Strips11.M1Reloc.twoGoal8b_triv
+#print axioms Strips11.M1Reloc.twoGoal8b_minReloc
+#print axioms Strips11.M1Reloc.not_relocGoalSharp
+#print axioms Strips11.M1Reloc.not_relocGoal_add
+#print axioms Strips11.M1Reloc.not_minLen_le_n_mul_goal_add
+#print axioms Strips11.M1Reloc.twoGoal8b_datum
+#print axioms Strips11.M1Reloc.shortPlan_solves
+#print axioms Strips11.M1Reloc.shortPlan_reloc
+#print axioms Strips11.M1Reloc.hasReloc_restrict_one
+#print axioms Strips11.M1Reloc.hasReloc_restrict_two
+#print axioms Strips11.M1Reloc.twoGoal8b_not_hasReloc
+#print axioms Strips11.M1Reloc.not_relocGR
+#print axioms Strips11.M1Reloc.relocGR_frontier
+#print axioms Strips11.M1Reloc.path6_triv
+#print axioms Strips11.M1Reloc.path6_hasReloc_iff
 
 -- RelocCore.lean
 #print axioms Strips11.RelocCore.hasReloc_mono
@@ -2381,6 +2536,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.ACSplit.Witness6.plan_acyc_3
 #check @Strips11.ACSplit.Witness6.cap_planBased_false
 
+-- ACap.lean
+#check @Strips11.ACap.rho_lt_justR
+#check @Strips11.ACap.card_level_le_terminals_rank
+#check @Strips11.ACap.length_le_sum_rho
+#check @Strips11.ACap.minLen_le_sum_rank
+#check @Strips11.ACap.rhoStar_ranked
+#check @Strips11.ACap.sum_rhoStar_le
+#check @Strips11.ACap.exists_not_mem_effVars
+#check @Strips11.ACap.card_effVars_le_pred
+#check @Strips11.ACap.minLen_le_tri_of_acyclic
+#check @Strips11.ACap.minLen_le_pred_mul_of_acyclic
+
 -- Abelian.lean
 #check @Strips11.L6.not_commuting
 #check @Strips11.L6.firing_can_disable
@@ -2395,6 +2562,16 @@ import Lean.Util.FoldConsts
 -- AcycBridge.lean
 #check @Strips11.M8Acyc.exists_rank_of_causalOrder
 #check @Strips11.M8Acyc.exists_plan_length_le_two_n_sq_of_causalOrder
+
+-- AcycCalib.lean
+#check @Strips11.M1Acyc.actsN_forward
+#check @Strips11.M1Acyc.depN_forward
+#check @Strips11.M1Acyc.potential_le_length
+#check @Strips11.M1Acyc.phi_le_length
+#check @Strips11.M1Acyc.minLenN
+#check @Strips11.M1Acyc.tri_attained
+#check @Strips11.M1Acyc.minLen_partial_goal
+#check @Strips11.M1Acyc.minLen_partial
 
 -- Acyclic.lean
 #check @Strips11.Witness.tgRun_length_le_pot
@@ -2462,6 +2639,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.Cert.barrier_blockTask
 #check @Strips11.Cert.certificate_formats_separated
 #check @Strips11.Cert.plan_shorter_than_reachability
+
+-- Cert6Two.lean
+#check @Strips11.Cert6Two.refute_two_goal_linear
+#check @Strips11.Cert6Two.refute_two_goal_half_square
+
+-- Cert8Two.lean
+#check @Strips11.Cert8Two.refute_two_goal_linear
 
 -- Cert8b.lean
 #check @Strips11.Cert8b.T_minLen
@@ -2816,6 +3000,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.minLen_le_of_noFlipReloc
 #check @Strips11.Witness.polyPlans_of_noFlip
 
+-- NoFreeLap.lean
+#check @Strips11.M5NoFreeLap.minLen2
+#check @Strips11.M5NoFreeLap.lev2_zero_ge
+#check @Strips11.M5NoFreeLap.depth2_ge
+#check @Strips11.M5NoFreeLap.lev2_one
+#check @Strips11.M5NoFreeLap.depth2
+#check @Strips11.M5NoFreeLap.laps2_zero_ge
+#check @Strips11.M5NoFreeLap.no_free_lap_inequality_false
+#check @Strips11.M5NoFreeLap.two_mul_depth_inequality_false
+
 -- Normalize.lean
 #check @Strips11.Witness.exists_allFalse_minLen_eq
 #check @Strips11.Witness.polyPlans_of_zeroTotalBound
@@ -2960,6 +3154,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.no_irrelevant_block
 #check @Strips11.filter_writes_le
 #check @Strips11.exists_vRel_between
+
+-- RelocCollapse.lean
+#check @Strips11.M1Reloc.filter_valid_run
+#check @Strips11.M1Reloc.minLen_le_relocCount
+#check @Strips11.M1Reloc.minLen_le_of_hasReloc
+#check @Strips11.M1Reloc.hasReloc_iff
+#check @Strips11.M1Reloc.not_relocGoalSharp
+#check @Strips11.M1Reloc.not_relocGR
 
 -- RelocCore.lean
 #check @Strips11.RelocCore.hasReloc_succ_of_usable

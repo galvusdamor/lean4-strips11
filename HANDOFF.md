@@ -12470,7 +12470,7 @@ resetter 16 times).  So the missing lemma has a name now — *no action resetter
 than `O(1)` times* — and the engine's extremal `occMax` is `(3n−11)/2` / `(3n−14)/2` (`1.5n`) against the `2n+1`
 ceiling.  Random instances have `occMax = 1`: repetition is engineered, not generic.
 
-**(3) The no-free-lap inequality — new, prose-proved by m4, worth machine-checking.**
+**(3) The no-free-lap inequality — new, prose-proved by m4, worth machine-checking.**  [**RETRACTED — this is FALSE; see addendum 163.**  A 2-variable counterexample has `lev = [3,2,1]`, `laps = [1,0,0]`, so `laps <= L − lev` reads `1 <= 0`.  The injection `lap ↦ nxt(ch(k_r))` lands ON `ch(k_{r+1})`, not strictly between.]
 For a no-op-free plan `π` and a step `i` with justification chain `ch(0..lev−1)`: if a variable `v` occurs at chain
 positions `k_1 < … < k_m`, then `ch(k_{r+1})` is the next chain step *writing* `v`, so the plan write `nxt(ch(k_r))`
 lies strictly inside `(ch(k_r), ch(k_{r+1}))` and is **not** a chain step; the intervals for fixed `v` are disjoint
@@ -12809,3 +12809,80 @@ It establishes two things that matter here:
   is excluded;
 * the decision "`minLen <= T`" is NP-complete in a class where plan existence is trivial; the two questions must never
   be conflated in future write-ups.
+
+### §48 addendum 163: **THE ACYCLIC CAP IS A THEOREM** — `D` acyclic ⟹ `minLen ≤ tri(|effVars|) ≤ n(n−1)/2`, proved three times independently; plus two retractions and two route closures
+
+Seven accepted submissions, six modules integrated: `lean/Strips11/{ACap,NoFreeLap,RelocCollapse,AcycCalib,Cert6Two,Cert8Two}.lean`
+(axioms `[propext, Classical.choice, Quot.sound]` throughout; every file rebuilt by the assistant).
+
+**(1) THE THEOREM.**  `Strips11.ACap.minLen_le_tri_of_acyclic`:
+
+    T.Solvable  ->  AcyclicD T  ->  minLen T  <=  tri((effVars T).card),
+
+`AcyclicD T := ∀ v, ¬ TransGen (Dep T) v v` with `Dep T u v := ∃ a ∈ T.acts, a.pre.var = u ∧ a.eff.var = v`,
+and `effVars T` = the variables some action writes.  Since a `D`-source is never written, `|effVars T| ≤ n−1` for
+a fully acyclic task, so the class bound is **`n(n−1)/2 = n²/2 − n/2`, the sharp constant**.  The reusable form is
+
+    minLen_le_sum_rank :  Ranked T ρ  ->  minLen T <= Σ_{v ∈ effVars T} ρ v        (any rank certificate)
+
+and `ranked_of_acyclicD` / `acyclicD_of_ranked` show a strict action rank is **equivalent** to acyclicity of `D`.
+This retires the prose proof of addendum 157 (which had the weaker `tri(k)` over written variables and the wrong
+witness goal).  **Three independent machine-checked proofs** exist — `Strips11.ACap` (m3, `smw53onkt`, best-stated
+and the one integrated), `Strips11.AcycTri` (m2, `smw53tdna`), `Strips11.M5` (m5, `smw53tdna`) — which is genuine
+triangulation, not duplication of effort by accident: the three routes are ancestor-count + inclusion–exclusion,
+`rIter` rank monotonicity, and telescoping `wv − pt`.
+
+**Why it works, in one line, and why it was invisible for so long.**  `justR` sends a step to the first later step
+reading the variable it wrote; that variable's *rank* strictly increases along `justR` because the reader writes its
+own variable and `rank pre < rank eff`.  So a chain ending at rank `h` has at most `h` steps, chain ends are the
+last writes of distinct variables, and the ranks sum to at most `tri`.  **No state potential, no descent** — the
+tree's `path6_not_descends_reachable` never applied, because acyclicity yields a rank on *variables through the
+action relation*, not a potential on *states*.  That is the general lesson: the tree's polynomial classes were all
+descents, and this one is not.
+
+**(2) LIMIT — must be quoted with the theorem.**  `D` acyclic excludes **every** extremal task in the tree:
+`Path6`, `Path7`, `Cert8b`, `SCC8` (single `D`-SCC on all `n`, addendum 159), `P_n`, `TwoGoal8b` and both ring
+families all have cyclic `D`.  The class is settled; the question is untouched.  The next target is the same
+argument with a rank on the **SCC condensation** of `D` plus a within-class term — `minLen_le_sum_rank` is exactly
+the shape to generalise.
+
+**(3) RETRACTION — the "no-free-lap inequality" of addendum 156 is FALSE.**  I recorded m4's prose lemma
+(`laps ≤ L − lev`, hence `2·depth ≤ L + n`, `laps ≤ L/2`) and wrote that I had checked the proof.  It is wrong, and
+`lean/Strips11/NoFreeLap.lean` machine-checks the counterexample: `n = 2`, `(u=0)→v:=1`, `(v=1)→u:=1`, `(u=1)→v:=0`,
+`init = 0²`, goal `{u=1, v=0}`.  The shortest plan has `wvar = [v,u,v]`, `nxt = [2,3,3]`, `justR = [1,2,none]`,
+`lev = [3,2,1]`, `laps = [1,0,0]`, so `laps ≤ L − lev` reads `1 ≤ 0` and `2·depth = 6 > L + n = 5`.  I confirmed
+both by hand.  **The gap**: the injection `lap ↦ nxt(ch(k_r))` was claimed to land strictly between `ch(k_r)` and
+`ch(k_{r+1})`; in fact `nxt(ch(k_r)) ≤ ch(k_{r+1})` with equality possible, so it can land **on** the next chain
+occurrence — `nxt(ch(0)) = 2 = ch(2)` — which is a chain step.  Consequences: `L ≥ 2·depth − n` is dead with it, no
+`depth ≤ (L+n)/2` bound holds, and **no future argument may use any of these**.
+Measured survivors (searched, not proved): `2·laps ≤ L − 1`; and `depth` can equal the whole plan length
+(n = 4 relay, `L = depth = 7 = 2n−1`).
+
+**(4) THE RELOCATION CURRENCY COLLAPSES, and its last named bound is false.**
+`Strips11.M1Reloc.minLen_le_relocCount`: if no action is a non-trivial self-reading action (`pre.var = eff.var` but
+`pre ≠ eff`), every non-relocation step of a valid plan is a state-preserving no-op and is deletable, so
+**`minLen T ≤ relocCount π` for every solving plan** and `HasReloc T R ↔ T.Solvable ∧ minLen T ≤ R`.  On that class
+the relocation currency *is* the length currency — which explains why the relocation formulations could never be
+separated from length.  Consequently `M8.RelocGoalSharp` (`reloc ≤ n(|G|+2)`) is **FALSE**, witnessed by
+`TwoGoal8b.T` (`n = 8`, `|G| = 2`, `minLen = 36 > 8·4 = 32`), and with it the NP route through that bound; and
+`RelocCore.RelocGR C` is **FALSE for every `C ≤ 4`**.  The frontier is `c = 3`, `C = 4` — the smallest constants no
+certified datum refutes, and `RelocGR C` for `C ≥ 4` remains **open**, not dead.  (No datum is evidence *for* a
+constant, only against one.)
+
+**(5) THE ACYCLIC CAP IS SHARP, machine-checked, with two independent certificates.**
+`Strips11.M1Acyc.tri_attained : minLen TN = 15 = 5·6/2` on the 6-variable acyclic shift register, with
+`depN_forward` (every read→write edge strictly increases the index), `k = 5`, write profile `5,4,3,2,1`; upper bound
+from an explicit 15-step plan and lower bound from a 64-entry one-step potential verified by `decide`
+(`phi_lipschitz`, `potential_le_length`).  So "no `minLen ≤ c·k²` with `c < 1/2` on the acyclic class" is a
+theorem, not a fit.  Exhaustive support: `max minLen = tri(m)` for `m = 0..3` over **all** `2^18` action sets at
+`m = 3`, and `m = 4,5,6` over the chain-guarded family.
+
+**(6) ERRATUM CONFIRMED THREE TIMES.**  `minLen_partial`: the 6-variable datum with goal `x1 ∧ x3 ∧ x5` has
+`minLen = 5`; `minLenN`: 15 is the distance to the **total** goal.  My addendum 155 had it wrong; the correction is
+now machine-checked in two places, and it is precisely what the goal-count refinement `L ≤ mk − m(m−1)/2` predicts
+(`tri(k)` needs `m = k`, i.e. every written variable carries a goal literal).
+
+**(7) TWO-GOAL CERTIFICATES.**  `Cert6Two`: `|G| = 2`, `minLen = 21 = tri(6) > 6²/2 = 18` at `n = 6`;
+`Cert8Two`: `|G| = 2`, `minLen = 27` at `n = 8`.  These refute `minLen ≤ n²/2` **without** an additive term and
+`minLen ≤ 3n`, but not the sharp conjecture (`21 ≤ 18 + 6C` for `C ≥ 1/2`).  On present evidence the two-goal
+extremum is **triangular** at both `n = 6` (21) and `n = 8` (36, `TwoGoal8b`) — a sharper *conjecture*, not a result.
