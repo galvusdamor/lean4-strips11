@@ -12638,6 +12638,14 @@ and it is the case in which the justification chains must circulate inside one s
 escape.  `Record52` is the only certified extreme that is *not* single-SCC, and it is the one with the smallest
 length (`52` at `n = 8` against `59` for `Cert8b`).
 
+**How far the reduction reaches, exactly.**  Because `Path6`, `Path7` and `Cert8b` *are* the certified maxima at
+`n = 6, 7, 8`, restricting to a single strongly connected `D` **loses nothing at `n <= 8`**: the maxima there are
+39, 49, 59 and all three tasks have one `D`-SCC.  It does **not** extend to `n = 9`: `EngCert9` (the certified
+`minLen = 65`) has `D`-SCCs `{0,1,2,3,4}`, `{5}`, `{6}`, `{7}`, `{8}`, i.e. one nontrivial class of size 5 and
+`n_A = 4` (the four track variables `5..8` carry no `D`-cycle).  So the single-SCC reduction is a statement about
+`n <= 8` and about the *sharp-constant* families (`P_n`, `TwoGoal8b`), not a universal reduction — and note that
+`EngCert9` with `n_A = 4` is a counterexample to the (repeated) claim that "all the extremes have `n_A = 0`".
+
 **Sharpened live statement, replacing the vaguer "one cyclic SCC" wording of addenda 150/156**:
 
     (S)   D strongly connected on Fin n   ⟹   minLen <= Cn^2,
