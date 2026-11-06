@@ -942,6 +942,37 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.HubCert.hub_forced_attained
 #print axioms Strips11.HubCert.track_le_ten
 
+-- Interface.lean
+#print axioms Strips11.Interface.agree_refl
+#print axioms Strips11.Interface.Agree.symm
+#print axioms Strips11.Interface.Agree.trans
+#print axioms Strips11.Interface.sat_congr
+#print axioms Strips11.Interface.agree_step_self
+#print axioms Strips11.Interface.agree_step_in
+#print axioms Strips11.Interface.agree_step_out
+#print axioms Strips11.Interface.agree_run_of_noWrite
+#print axioms Strips11.Interface.agree_run_nil
+#print axioms Strips11.Interface.agree_run
+#print axioms Strips11.Interface.valid_of_agree
+#print axioms Strips11.Interface.agree_run_filter
+#print axioms Strips11.Interface.mem_sub_acts
+#print axioms Strips11.Interface.mem_sub_goal
+#print axioms Strips11.Interface.sub_acts_subset
+#print axioms Strips11.Interface.sub_init
+#print axioms Strips11.Interface.valid_mono
+#print axioms Strips11.Interface.valid_sub
+#print axioms Strips11.Interface.valid_filter
+#print axioms Strips11.Interface.length_filter_add
+#print axioms Strips11.Interface.filter_solves_sub
+#print axioms Strips11.Interface.minLen_le_add_of_plans
+#print axioms Strips11.Interface.le_minLen_add
+#print axioms Strips11.Interface.minLen_add_of_readOnly
+#print axioms Strips11.NoTruth.step_allFalse
+#print axioms Strips11.NoTruth.run_allFalse
+#print axioms Strips11.NoTruth.not_solvable_of_needsTrue
+#print axioms Strips11.NoTruth.not_solvable_of_fixed
+#print axioms Strips11.NoTruth.laneTask_not_solvable
+
 -- Justify.lean
 #print axioms Strips11.Justify.eq_take_getElem_take_getElem_drop
 #print axioms Strips11.Justify.exists_index_of_mem_take_drop
@@ -2521,6 +2552,14 @@ import Lean.Util.FoldConsts
 
 -- HubCert.lean
 #check @Strips11.HubCert.hub_forced
+
+-- Interface.lean
+#check @Strips11.Interface.minLen_le_add_of_plans
+#check @Strips11.Interface.le_minLen_add
+#check @Strips11.Interface.minLen_add_of_readOnly
+#check @Strips11.NoTruth.not_solvable_of_needsTrue
+#check @Strips11.NoTruth.not_solvable_of_fixed
+#check @Strips11.NoTruth.laneTask_not_solvable
 
 -- Justify.lean
 #check @Strips11.Justify.exists_read_between

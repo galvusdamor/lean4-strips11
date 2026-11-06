@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 100 modules under `Strips11/`, 1995 theorems.
+* 101 modules under `Strips11/`, 2024 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -552,6 +552,15 @@ and C directly", i.e. A is a corollary of B and C one step down.
 **`HubCert.lean`**
 
 * `Strips11.HubCert.hub_forced` <- `Strips11.HubCert.rw_init`, `Strips11.HubCert.wlength_lower_aux`
+
+**`Interface.lean`**
+
+* `Strips11.Interface.minLen_le_add_of_plans` <- `Strips11.Interface.agree_run`, `Strips11.Interface.agree_run_nil`, `Strips11.Interface.mem_sub_acts`, `Strips11.Interface.mem_sub_goal`, `Strips11.Interface.sat_congr`, `Strips11.Interface.sub_acts_subset`, `Strips11.Interface.valid_mono`, `Strips11.Interface.valid_of_agree`, `Strips11.SumTask.minLen_le`, `Strips11.SumTask.run_append`, `Strips11.SumTask.valid_append`, `Strips11.SumTask.valid_mem`
+* `Strips11.Interface.le_minLen_add` <- `Strips11.Interface.filter_solves_sub`, `Strips11.Interface.length_filter_add`, `Strips11.SumTask.minLen_le`, `Strips11.SumTask.minLen_spec`, `Strips11.SumTask.valid_mem`
+* `Strips11.Interface.minLen_add_of_readOnly` <- `Strips11.Interface.filter_solves_sub`, `Strips11.Interface.le_minLen_add`, `Strips11.Interface.minLen_le_add_of_plans`, `Strips11.SumTask.minLen_spec`, `Strips11.SumTask.valid_mem`
+* `Strips11.NoTruth.not_solvable_of_needsTrue` <- `Strips11.NoTruth.run_allFalse`
+* `Strips11.NoTruth.not_solvable_of_fixed` <- `Strips11.SumTask.valid_mem`
+* `Strips11.NoTruth.laneTask_not_solvable` <- `Strips11.NoTruth.not_solvable_of_needsTrue`
 
 **`Justify.lean`**
 
@@ -7672,6 +7681,244 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     track_le_ten (π : List (Action (Fin 9))) (h : EngCert9.T.Solves π) (hlen : π.length = 65) : π.length
     - (π.map w).sum ≤ 10
+```
+
+
+### `Strips11/Interface.lean` (29 theorems)
+
+* `Strips11.Interface.agree_refl`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    agree_refl (s : State V) (S : Finset V) : Agree s s S
+```
+* `Strips11.Interface.Agree.symm`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    symm {s t : State V} {S : Finset V} (h : Agree s t S) : Agree t s S
+```
+* `Strips11.Interface.Agree.trans`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    trans {s t r : State V} {S : Finset V} (h₁ : Agree s t S) (h₂ : Agree t r S) : Agree s r S
+```
+* `Strips11.Interface.sat_congr`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sat_congr {s t : State V} {S : Finset V} (h : Agree s t S) {l : Lit V} (hl : l.var ∈ S) : (s.Sat l ↔
+    t.Sat l)
+```
+* `Strips11.Interface.agree_step_self`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    agree_step_self {s : State V} {S : Finset V} {a : Action V} (he : a.eff.var ∉ S) : Agree s (step s
+    a) S
+```
+* `Strips11.Interface.agree_step_in`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    agree_step_in {s t : State V} {S : Finset V} (h : Agree s t S) {a : Action V} (he : a.eff.var ∈ S) :
+    Agree (step s a) (step t a) S
+```
+* `Strips11.Interface.agree_step_out`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    agree_step_out {s t : State V} {S : Finset V} (h : Agree s t S) {a : Action V} (he : a.eff.var ∉ S)
+    : Agree (step s a) (step t a) S
+```
+* `Strips11.Interface.agree_run_of_noWrite`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    agree_run_of_noWrite {s t : State V} {S : Finset V} (h : Agree s t S) : ∀ π : List (Action V), (∀ a
+    ∈ π, a.eff.var ∉ S) → Agree (run s π) (run t π) S | [], _ => h | a :: tl, hw =>
+```
+* `Strips11.Interface.agree_run_nil`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    agree_run_nil {s : State V} {S : Finset V} : ∀ (π : List (Action V)), (∀ a ∈ π, a.eff.var ∉ S) →
+    Agree (run s π) s S | [], _ => agree_refl s S | a :: tl, h =>
+```
+* `Strips11.Interface.agree_run`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    agree_run {s t : State V} {S : Finset V} : ∀ (π : List (Action V)), (∀ a ∈ π, a.pre.var ∈ S ∧
+    a.eff.var ∈ S) → Agree s t S → Agree (run s π) (run t π) S | [], _, h => h | a :: tl, hl, h =>
+```
+* `Strips11.Interface.valid_of_agree`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_of_agree {T : Task V} {s t : State V} {S : Finset V} : ∀ (π : List (Action V)), (∀ a ∈ π,
+    a.pre.var ∈ S ∧ a.eff.var ∈ S) → Agree s t S → (T.Valid s π ↔ T.Valid t π) | [], _, _ => Iff.rfl | a
+    :: tl, hl, h =>
+```
+* `Strips11.Interface.agree_run_filter`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    agree_run_filter {S : Finset V} (p : Action V → Bool) : ∀ (π : List (Action V)) (s : State V), (∀ a
+    ∈ π, p a = true → a.pre.var ∈ S ∧ a.eff.var ∈ S) → (∀ a ∈ π, p a = false → a.eff.var ∉ S) → Agree
+    (run s π) (run s (π.filter p)) S | [], s, _, _ => agree_refl s S | a :: tl, s, ht, hf =>
+```
+* `Strips11.Interface.mem_sub_acts`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_sub_acts {T : Task V} {S : Finset V} {a : Action V} : a ∈ (sub T S).acts ↔ a ∈ T.acts ∧
+    a.pre.var ∈ S ∧ a.eff.var ∈ S
+```
+* `Strips11.Interface.mem_sub_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_sub_goal {T : Task V} {S : Finset V} {l : Lit V} : l ∈ (sub T S).goal ↔ l ∈ T.goal ∧ l.var ∈ S
+```
+* `Strips11.Interface.sub_acts_subset`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sub_acts_subset (T : Task V) (S : Finset V) : (sub T S).acts ⊆ T.acts
+```
+* `Strips11.Interface.sub_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sub_init (T : Task V) (S : Finset V) : (sub T S).init = T.init
+```
+* `Strips11.Interface.valid_mono`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_mono {T T' : Task V} (h : T'.acts ⊆ T.acts) : ∀ {s : State V} {π : List (Action V)}, T'.Valid
+    s π → T.Valid s π | _, [], _ => trivial | s, a :: tl, hv =>
+```
+* `Strips11.Interface.valid_sub`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_sub {T : Task V} {S : Finset V} : ∀ {s : State V} {π : List (Action V)}, (∀ a ∈ π, a.pre.var ∈
+    S ∧ a.eff.var ∈ S) → T.Valid s π → (sub T S).Valid s π | _, [], _, _ => trivial | s, a :: tl, hl, hv
+    =>
+```
+* `Strips11.Interface.valid_filter`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_filter {T : Task V} {S : Finset V} (p : Action V → Bool) : ∀ {s : State V} {π : List (Action
+    V)}, (∀ a ∈ π, p a = true → a.pre.var ∈ S ∧ a.eff.var ∈ S) → (∀ a ∈ π, p a = false → a.eff.var ∉ S)
+    → T.Valid s π → T.Valid s (π.filter p) | _, [], _, _, _ => trivial | s, a :: tl, ht, hf, hv =>
+```
+* `Strips11.Interface.length_filter_add`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    length_filter_add (p : Action V → Bool) : ∀ π : List (Action V), (π.filter p).length + (π.filter
+    (fun a => !p a)).length = π.length | [] => rfl | a :: tl =>
+```
+* `Strips11.Interface.filter_solves_sub`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    filter_solves_sub {S : Finset V} (p : Action V → Bool) (htrue : ∀ a ∈ T.acts, p a = true → a.pre.var
+    ∈ S ∧ a.eff.var ∈ S) (hfalse : ∀ a ∈ T.acts, p a = false → a.eff.var ∉ S) {π : List (Action V)} (hπ
+    : T.Solves π) : (sub T S).Solves (π.filter p)
+```
+* *`Strips11.Interface.minLen_le_add_of_plans`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_add_of_plans (hact : ∀ a ∈ T.acts, (a.pre.var ∈ X ∧ a.eff.var ∈ X) ∨ (a.pre.var ∈ Y ∧
+    a.eff.var ∈ Y)) (hI : ∀ a ∈ T.acts, a.eff.var ∉ X ∩ Y) (hgoal : ∀ l ∈ T.goal, l.var ∈ X ∨ l.var ∈ Y)
+    {π₁ π₂ : List (Action V)} (h₁ : (sub T X).Solves π₁) (h₂ : (sub T Y).Solves π₂) : SumTask.minLen T ≤
+    π₁.length + π₂.length
+```
+* *`Strips11.Interface.le_minLen_add`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    le_minLen_add (hT : T.Solvable) (hact : ∀ a ∈ T.acts, (a.pre.var ∈ X ∧ a.eff.var ∈ X) ∨ (a.pre.var ∈
+    Y ∧ a.eff.var ∈ Y)) (hI : ∀ a ∈ T.acts, a.eff.var ∉ X ∩ Y) (hgoal : ∀ l ∈ T.goal, l.var ∈ X ∨ l.var
+    ∈ Y) : SumTask.minLen (sub T X) + SumTask.minLen (sub T Y) ≤ SumTask.minLen T
+```
+* *`Strips11.Interface.minLen_add_of_readOnly`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_add_of_readOnly (hT : T.Solvable) (hact : ∀ a ∈ T.acts, (a.pre.var ∈ X ∧ a.eff.var ∈ X) ∨
+    (a.pre.var ∈ Y ∧ a.eff.var ∈ Y)) (hI : ∀ a ∈ T.acts, a.eff.var ∉ X ∩ Y) (hgoal : ∀ l ∈ T.goal, l.var
+    ∈ X ∨ l.var ∈ Y) : SumTask.minLen T = SumTask.minLen (sub T X) + SumTask.minLen (sub T Y)
+```
+* `Strips11.NoTruth.step_allFalse`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    step_allFalse {a : Action V} (hp : a.pre.val = false → a.eff.val = false) (happ : (allFalse V).Sat
+    a.pre) : step (allFalse V) a = allFalse V
+```
+* `Strips11.NoTruth.run_allFalse`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    run_allFalse {T : Task V} (hinit : T.init = allFalse V) (hA : ∀ a ∈ T.acts, a.pre.val = false →
+    a.eff.val = false) : ∀ π, T.Valid T.init π → run T.init π = T.init | [], _ => rfl | a :: tl, hv =>
+```
+* *`Strips11.NoTruth.not_solvable_of_needsTrue`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_solvable_of_needsTrue {T : Task V} (hinit : T.init = allFalse V) (hA : ∀ a ∈ T.acts, a.pre.val =
+    false → a.eff.val = false) {v : V} (hg : (⟨v, true⟩ : Lit V) ∈ T.goal) : ¬ T.Solvable
+```
+* *`Strips11.NoTruth.not_solvable_of_fixed`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_solvable_of_fixed {T : Task V} {v : V} {b : Bool} (hfixed : ∀ a ∈ T.acts, a.eff.var ≠ v) (hg :
+    (⟨v, b⟩ : Lit V) ∈ T.goal) (hne : T.init v ≠ b) : ¬ T.Solvable
+```
+* *`Strips11.NoTruth.laneTask_not_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    laneTask_not_solvable (L : ℕ) : ¬ (laneTask L).Solvable
 ```
 
 
@@ -16708,4 +16955,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1993 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  2022 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

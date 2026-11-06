@@ -12660,3 +12660,83 @@ not the class, is the obstruction.
 **A caution, so this is not over-read.**  The census is about `D`, not about the literal digraph.  The old
 "Path6 has 2 literal-digraph SCCs (7 and 5 of 12)" (§48 addendum 124) is a statement about a *different* graph and
 does not contradict the single-SCC `D` above; both are correct and they must not be conflated in future write-ups.
+
+### §48 addendum 160: composition at a **read-only** interface (`minLen_add_of_readOnly`), and why the composition route is closed only in its harmless form
+
+Swarm `smw53onkt` member m12 (direction d4), judged and accepted; integrated as `lean/Strips11/Interface.lean`
+(namespaces `Strips11.Interface`, `Strips11.NoTruth`), axioms `[propext, Classical.choice, Quot.sound]`, rebuild
+verified by the assistant.
+
+**Proved.**  `Interface.minLen_add_of_readOnly`: if every action's two literals lie inside `X` or inside `Y`, **no
+action writes `X ∩ Y`**, the goal lies on `X ∪ Y`, and `T` is solvable, then
+    `minLen T = minLen (T|X) + minLen (T|Y)`,
+with `|X ∩ Y|` **arbitrary**.  This generalises `SumTask.minLen_sum` (the empty-interface case) and identifies the
+exact hypothesis: a shared interface is harmless **if nothing writes it**, because the two sides' actions commute.
+`Interface.minLen_le_add_of_plans` is the explicit upper half.  Companion certificates in `NoTruth`:
+`not_solvable_of_needsTrue` (all-false start + no action converts a false guard into a true effect ⟹ no positive
+goal literal is reachable), `not_solvable_of_fixed` (an unwritten variable keeps its start value), and
+`laneTask_not_solvable` (the engine's token lane is unsolvable at every length — independently corroborating
+addendum 156's "the naive scalable hub is dead").
+
+**The census, re-derived independently.**  The assistant wrote its own enumerator over (interface `I`, partition of
+`V∖I`) and its own projected-task construction, and reproduced m12's counts exactly:
+
+| task | |`I`| bound | faithful non-trivial splits | with **both** halves solvable |
+|---|---|---|---|---|
+| `Path6` (`n = 6`) | 3 | 6 | **0** |
+| engine `n = 7` | 2 | 14 | **0** |
+| engine `n = 8` | 2 | 30 | **0** |
+| engine `n = 9` | 2 | 52 | **0** |
+
+**What this does and does not close — stated precisely, because the wording matters.**
+* It closes the composition route **at a read-only interface**, which the theorem already showed to be harmless.
+* It does **not** close the composition route.  "Faithful" means *no action straddles `X` and `Y`*, which is exactly
+  the restriction an interface theorem allowing a **written** interface must remove.  So the correct summary is
+  "no faithful small-interface split exists on these families", not "composition cannot reach them".  The
+  written-interface case is open and is the only version the records could satisfy.
+* Only the **suffices** direction of "harmless iff nothing writes it" is a theorem.  The converse is illustrated by
+  the census, not proved, and no census of faithful splits can establish an `iff` over all tasks.
+* The statements are about `SumTask.minLen` on an arbitrary variable type `V`, **not** the tree's `Witness.minLen`
+  on `Fin n`; transporting them is not done (same status as `minLen_sum` in `Sum2.lean`).  Quote them with their
+  own `minLen`.
+
+**Net.**  Three composition-style routes are now settled at their honest level — variable-disjoint additivity
+(`minLen_sum`, k = 0), read-only interface additivity (this addendum, `k` arbitrary), and faithful-split
+decomposition (refuted by census) — and the one that remains open is the one all extremal families actually have:
+a shared interface that **is** written.
+
+### §48 addendum 161: the self-gated / remote-gated distinction does **not** cut the extremal families, and a remote-gated action is *forgetful*, not bidirectional
+
+Checked by the assistant while a live direction (`smw53onkt` d9, "the involution dichotomy") was being built on the
+opposite premise.  Counted directly from the `actL` lists (`x` = `pre.var == eff.var`, i.e. **self-gated**):
+
+| task | `n` | `\|A\|` | self-gated actions |
+|---|---|---|---|
+| `Path6` | 6 | 24 | 5 — and **all five are no-ops** (`x1=0→x1:=0`, `x2=0→x2:=0`, `x3=0→x3:=0`, `x3=1→x3:=1`, `x4=1→x4:=1`, i.e. `pre = eff`) |
+| `Path7` | 7 | 20 | **0** |
+| `Cert8b` | 8 | 23 | **0** |
+| `Record52` | 8 | 21 | **0** |
+| `SCC8` | 8 | 20 | **0** |
+| `P_n` (n = 6, 8, 10) | n | 13, 17, 21 | **0** |
+| closed ring (n = 10) | 10 | 24 | **0** |
+
+**So all five records are effectively remote-gated (Path6's five self-gated actions never change the state and
+cannot appear in a shortest plan), and so are `P_n` and the closed ring — which are QUADRATIC.**  The dichotomy
+therefore separates nothing among the extremal families: a class defined by "no self-gated action" contains the
+shift-register/rotor mechanism at `n^2/2` and cannot be tamed below the full conjecture.  It also shows that
+*reversibility is not the mechanism*: the only reversible 1-1 actions are the true flips `(v,b) → (v,¬b)`, and
+`P_n`, the closed ring and four of the five records have none.
+
+**And the structural statement behind the direction is wrong as usually phrased.**  For `a = (u = b → w := c)` with
+`u ≠ w`, `a` is enabled at `s` iff it is enabled at `s^w` (the flip of bit `w` does not touch `u`) — that part is
+right.  But `a` is then **2-to-1, not an involution**: both `s` and `s^w` are sent to the *same* state `s[w := c]`,
+and the reverse step `s[w:=c] → s` needs an action writing `w` back with its guard satisfied, which `a` is not (at
+`s[w:=c]`, `a` is a no-op).  So the correct reading is
+
+> **a remote-gated action is FORGETFUL**: it overwrites `w` with a value that does not depend on `w`'s previous
+> value.  All the information in bit `w` is destroyed by every step that writes it.
+
+That is a clean fact and it is the right form to build on — a shortest plan's difficulty must come from the order in
+which information is destroyed and must be re-created, not from reversibility.  Any argument resting on "the edge is
+bidirectional" / "plans reverse" is invalid; a two-action counterexample already kills it (`n = 2`, single action
+`x0=0 → x1:=1`, `init = 0^2`: `00 → 01` but not `01 → 00`).
