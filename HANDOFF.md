@@ -12080,3 +12080,48 @@ optimal by SAT, `>= 50` at `n = 7`.
 `n^2/2 + 5.5n - 25` (engine, `n <= 20`).**  Since the sharp conjecture is `minLen <= n^2/2 + Cn`, the record
 family sits within `5.5n` of it and the proved bound within `1.5n` — the two constants `11/2` and `3/2`
 bracket the question from below.
+
+### §48 addendum 149: what the paper already has — the quadratic family is THEIRS, and `quadT` does not beat it
+
+Checked at source (arXiv:2602.08708v1, 09 Feb 2026, Edelkamp–Fink–Gregor–Jonsson–Nebel; fetched).
+
+**(1) The quadratic family is published, and it is the tree's own `P_n`.**  The paper says: *"We recall a
+scaling system that leads to plans quadratic in the solution length"*, with the table
+
+    k   3  3  4  4  5  5  6   6   7   7   8
+    n   6  7  8  9 10 11 12  13  14  15  16
+    l  30 35 49 56 72 81 99 110 130 143 165
+
+and the fitted closed forms `l(k) = 2k^2 + 5k - 3` (n = 2k) and `2k^2 + 7k - 4` (n = 2k+1), i.e.
+`n^2/2 + 2.5n - 3` (even n) / `n^2/2 + 2.5n - 7` (odd n).  **That is exactly the law the tree records for
+`P_n`** (`Pn6.lean` `TT = 30`, `Pn7.lean` `P7_minLen = 35`, and the "Edelkamp–Jonsson scaling system" note),
+so the family is not ours and no credit attaches to rediscovering it.  They state `l(n) = Theta(n^2)`.
+
+**(2) So `quadT` is NOT better than the paper's family.**  `quadT`'s bounds are
+`(n-2)(n-1)/2 <= minLen <= n(n+1)/2`, i.e. between `n^2/2 - 1.5n` and `n^2/2 + n/2`, whereas `P_n` is
+`n^2/2 + 2.5n - O(1)` -- **`P_n` is longer**, by about `1.5n` to `4n`.  What `quadT` adds is **rigour, not
+magnitude**: the paper's `Theta(n^2)` for `P_n` is *inferred* from the observed differences
+(`d(k) - d(k-1) = 4`, "It was shown that the observed growth ... is at most quadratic"), whereas
+`quadT`'s two bounds are **proved for every `n`** (`Strips11/QuadFamily.lean`).
+
+**(3) Where the tree IS ahead of the paper's scaling system.**  Our engine-based records are longer than
+`P_n` at every `n >= 7`:
+
+    n            6    7    8    9   10    11    12    13    14
+    P_n         30   35   49   56   72    81    99   110   130     <- the paper's family
+    our record  39   49   59   65   80    96   113   131   150     <- engine + farthest goal (exact BFS)
+
+and asymptotically `n^2/2 + 5.5n - 25` against `n^2/2 + 2.5n - O(1)`: **the linear constant is 5.5 rather
+than 2.5**, with a machine-checked upper bound for every `n` (`EngineFamily.lean`) and exact values to
+`n = 20`.  That is the real improvement over the paper's scaling system, and it is a *linear-term*
+improvement, not a change of leading constant.
+
+**(4) Agreement at the small end.**  The paper's SAT work proves `29` actions optimal at `n = 5` and finds
+a `39`-action plan at `n = 6`; our `n = 6` record is the certified `minLen = 39` (`Path6.lean`), so the two
+agree exactly where both have proofs.  Note a plan of length `51` at `n = 7` (if that is the paper's claim)
+would be an *upper* bound for some task, not a lower bound, so it does not conflict with our certified
+`minLen(Path7) = 49`; but it does mean `49` is not known to be the MAXIMUM over all 7-variable tasks --
+that number was a search value, and the record table must keep saying so.
+
+**Corrected claim for the record: `quadT` is the first PROVED-for-all-`n` `Theta(n^2)` family in the tree,
+not the first quadratic family -- the paper's `P_n` came first and is longer.**
