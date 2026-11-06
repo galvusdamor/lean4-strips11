@@ -145,12 +145,16 @@ variable at most `C n` times, then `minLen <= C n^2`.  Needs `C >= 4` (machine-c
 `C = 2`; `C = 3` fails from `n = 14`), and `C = 4` holds on the engine, where the per-variable maximum is
 exactly `4n - 13`.
 
-**(ii) `DepthBound C`**: every solvable task has a plan whose **justification depth** is `<= C n`.  Every
-non-last write of a variable is witnessed by a read of it before the next write (delete the pair
-otherwise), so the steps split into *justification paths*, one per variable written, and
-`L <= (#variables written) x depth <= n x depth` -- hence `DepthBound C` gives `minLen <= C n^2`.
-Measured `depth/n`: engine rises to 3.33 and tends to 4 (`depth = 4n - 14` exactly there, so `C = 4` is
-tight), records 2.00-2.75, and **2993 random tasks show no violation of `depth <= 4n`**.
+**(ii) `DepthBound`** (`Strips11/Justify.lean`, addendum 143): let `d_min(T)` be the minimum, over
+**shortest** plans, of the plan's *justification depth*.  Every non-last write of a variable on a shortest
+plan is witnessed by a read of it before the next write (delete the pair otherwise), so the steps split
+into justification paths and `minLen <= n * d_min`; and `d_min <= minLen` trivially.  Hence
+`PolyPlans <=> d_min <= poly(n)` -- an **equivalent currency**, and `inNP_of_depthBound` is machine-checked.
+**The statement must be over shortest plans**: "some plan with small depth" is void, since the 1-variable
+task has plans of every length with depth 0 (addendum 147).  Measured `d_min`: records `<= 3.25 n`; the
+engine `1.17, 2.14, ... 3.33`; but a hub-cycle family (a `2k`-literal cycle ticked by a one-way chain of
+length `L`) has depth `k(L+1)`, i.e. `Theta(n^2)` at `k = L = n/2` -- so no *constant* `C` is expected, and
+`depth <= poly(n)` is the live target (`minLen <= n * depth` then gives `O(n^3)`).
 
 The two targets are **logically independent**: the *negating ring* (`x_i = b -> x_{i+1} := 1-b` around a
 cycle) has depth `Theta(n)` with every write count `<= 5`, while the engine has both large.  Neither
