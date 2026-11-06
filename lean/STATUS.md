@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 97 modules under `Strips11/`, 1858 theorems.
+* 100 modules under `Strips11/`, 1995 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -210,6 +210,29 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.M5Refute.laps_plan4` <- `Strips11.Justify.chainVars_length`, `Strips11.M5Refute.lev_i0`, `Strips11.M5Refute.lev_i1`
 * `Strips11.M5Refute.ac_tradeoff_false` <- `Strips11.M5Refute.every_var_on_cycle`, `Strips11.M5Refute.laps_plan4`, `Strips11.M5Refute.minLen_T4`, `Strips11.M5Refute.plan4_length`, `Strips11.M5Refute.plan4_solves`
 * `Strips11.M5Refute.sharp_bound_of_write_bound` <- (nothing of this development)
+
+**`ACSplit.lean`**
+
+* `Strips11.ACSplit.wcount_compl` <- (nothing of this development)
+* `Strips11.ACSplit.justR_edge` <- `Strips11.Justify.justR_spec`, `Strips11.Justify.preAt_getElem`
+* `Strips11.ACSplit.rIter_reach` <- `Strips11.ACSplit.justR_edge`, `Strips11.Justify.rIter_succ`
+* `Strips11.ACSplit.cyc_of_rIter_eq` <- `Strips11.ACSplit.rIter_edge`, `Strips11.ACSplit.rIter_reach`, `Strips11.ACSplit.rIter_some_of_le`
+* `Strips11.ACSplit.chainVars_nodup_of_acyc` <- `Strips11.ACSplit.chainVars_eq`, `Strips11.ACSplit.cyc_of_chainAt_eq`
+* `Strips11.ACSplit.laps_eq_zero_of_acyc` <- `Strips11.ACSplit.chainVars_nodup_of_acyc`, `Strips11.Justify.chainVars_length`
+* `Strips11.ACSplit.lev_le_nA` <- `Strips11.ACSplit.chainVars_nodup_of_acyc`, `Strips11.Justify.chainVars_length`
+* `Strips11.ACSplit.orb_of_some` <- `Strips11.ACSplit.range_succ_eq_insert`, `Strips11.ACSplit.si_rank`, `Strips11.ACSplit.si_succ_eq_bind`, `Strips11.ACSplit.zero_not_mem_image_succ`
+* `Strips11.ACSplit.card_repeats_le` <- `Strips11.ACSplit.mem_wsteps`, `Strips11.Justify.justR_inj`, `Strips11.Justify.justR_spec`, `Strips11.Justify.preAt_getElem`
+* `Strips11.ACSplit.writes_le_orb` <- `Strips11.ACSplit.orb_of_none`, `Strips11.ACSplit.orb_of_some`, `Strips11.ACSplit.writes_le_one`, `Strips11.ACSplit.writes_le_succ`
+* `Strips11.ACSplit.pairMap_injOn` <- `Strips11.ACSplit.fst_orbPairs`, `Strips11.ACSplit.pairMap_spec`, `Strips11.ACSplit.si_unique_step`
+* `Strips11.ACSplit.anc_antisymm` <- `Strips11.ACSplit.si_add`, `Strips11.ACSplit.si_rank`
+* `Strips11.ACSplit.two_mul_card_orbPairs_le` <- `Strips11.ACSplit.anc_antisymm`, `Strips11.ACSplit.anc_of_mem_orbPairs`, `Strips11.ACSplit.fst_orbPairs`, `Strips11.ACSplit.pairMap_injOn`, `Strips11.ACSplit.pairMap_mem_offDiag`
+* `Strips11.ACSplit.wcount_eq_sum_wsteps` <- (nothing of this development)
+* `Strips11.ACSplit.cap_functional` <- `Strips11.ACSplit.card_orbPairs`, `Strips11.ACSplit.two_mul_card_orbPairs_le`, `Strips11.ACSplit.wcount_eq_sum_wsteps`, `Strips11.ACSplit.writes_le_orb`
+* `Strips11.ACSplit.Witness5.T_minLen` <- `Strips11.Witness.minLen_le`, `Strips11.Witness.minLen_spec`, `Strips11.ACSplit.Witness5.T_minLen_ge`, `Strips11.ACSplit.Witness5.T_solves`
+* `Strips11.ACSplit.Witness5.T_acyc0` <- `Strips11.ACSplit.mem_of_treach_closed`, `Strips11.ACSplit.Witness5.T_edge_closed12`, `Strips11.ACSplit.Witness5.T_edge_out0`
+* `Strips11.ACSplit.Witness5.cap_taskBased_false` <- `Strips11.ACSplit.Witness5.A1_card`, `Strips11.ACSplit.Witness5.T_minLen`, `Strips11.ACSplit.Witness5.T_solves`, `Strips11.ACSplit.Witness5.plan_wcount`
+* `Strips11.ACSplit.Witness6.plan_acyc_3` <- `Strips11.ACSplit.mem_of_reach_closed`, `Strips11.ACSplit.Witness6.closed_12`, `Strips11.ACSplit.Witness6.closed_123`
+* `Strips11.ACSplit.Witness6.cap_planBased_false` <- `Strips11.ACSplit.Witness6.A1_card`, `Strips11.ACSplit.Witness6.T_solves`, `Strips11.ACSplit.Witness6.plan_acyc_3`, `Strips11.ACSplit.Witness6.plan_cyc_0`, `Strips11.ACSplit.Witness6.plan_cyc_1`, `Strips11.ACSplit.Witness6.plan_cyc_2`, `Strips11.ACSplit.Witness6.plan_cyc_4`, `Strips11.ACSplit.Witness6.plan_cyc_5`, `Strips11.ACSplit.Witness6.plan_wcount`
 
 **`Abelian.lean`**
 
@@ -686,6 +709,20 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Witness.reachBound_of_polyPlans` <- `Strips11.Witness.Sens.mem_fullGoal`
 * `Strips11.Witness.polyPlans_iff_reachBound` <- `Strips11.Witness.polyPlans_of_reachBound`, `Strips11.Witness.reachBound_of_polyPlans`
 
+**`Occ.lean`**
+
+* `Strips11.Witness.sum_occ_eq_length` <- `Strips11.Witness.occ_cons`
+* `Strips11.Witness.length_le_card_mul_occMax` <- `Strips11.Witness.occ_le_occMax`, `Strips11.Witness.sum_occ_eq_length`
+* `Strips11.Witness.length_le_four_mul` <- `Strips11.Witness.card_action`, `Strips11.Witness.length_le_card_mul_occMax`
+* `Strips11.Witness.polyPlans_of_polyOcc` <- `Strips11.Witness.isPoly_quad_mul`, `Strips11.Witness.length_le_four_mul`
+* `Strips11.Witness.polyPlans_iff_polyOcc` <- `Strips11.Witness.polyOcc_of_polyPlans`, `Strips11.Witness.polyPlans_of_polyOcc`
+* `Strips11.Witness.polyPlans_of_occBound` <- `Strips11.Witness.isPoly_quad_cubic`, `Strips11.Witness.length_le_four_mul`
+* `Strips11.Witness.polyPlans_of_repeatCeiling` <- `Strips11.Witness.isPoly_quad_lin`, `Strips11.Witness.length_le_four_mul`
+* `Strips11.Witness.occ_le_one_add_litCount` <- `Strips11.Lit.twin_ne`, `Strips11.State.sat_set`, `Strips11.State.set_other`, `Strips11.State.set_same`, `Strips11.Witness.litCount_append`, `Strips11.Witness.litCount_single`, `Strips11.Witness.occ_append`, `Strips11.Witness.occ_single`, `Strips11.Witness.run_append`, `Strips11.Witness.run_single`, `Strips11.Witness.stepwise_get`
+* `Strips11.Witness.valid_get` <- (nothing of this development)
+* `Strips11.Witness.stepwise_of_minLen` <- `Strips11.Witness.effective_of_minLen`, `Strips11.Witness.stepwise_of_valid`
+* `Strips11.Witness.occ_le_one_add_litCount_of_minLen` <- `Strips11.Witness.occ_le_one_add_litCount`, `Strips11.Witness.stepwise_of_minLen`
+
 **`Path6.lean`**
 
 * `Strips11.Path6.T_minLen` <- `Strips11.Path6.T_minLen_ge`, `Strips11.Path6.T_minLen_le`
@@ -987,6 +1024,10 @@ and C directly", i.e. A is a corollary of B and C one step down.
 
 * `Strips11.TwoGoal8.T_minLen` <- `Strips11.TwoGoal8.T_minLen_ge`, `Strips11.TwoGoal8.T_minLen_le`
 
+**`TwoGoal8b.lean`**
+
+* `Strips11.TwoGoal8b.T_minLen` <- `Strips11.TwoGoal8b.T_minLen_ge`, `Strips11.TwoGoal8b.T_minLen_le`
+
 **`Waste.lean`**
 
 * `Strips11.M3Waste.cnt_fix_le` <- `Strips11.M3Waste.cnt_cons`
@@ -1168,6 +1209,681 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
     sharp_bound_of_write_bound {nA nC LA LC W L n : ℕ} (hsum : nA + nC = n) (hL : L = LA + LC) (hA : 2 *
     LA ≤ nA * (nA + 1)) (hC : LC ≤ nC * W) (hW : 2 * W ≤ n) : 2 * L ≤ n * (n + 1)
+```
+
+
+### `Strips11/ACSplit.lean` (86 theorems)
+
+* *`Strips11.ACSplit.wcount_compl`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    wcount_compl (π : List (Action (Fin n))) (A : Finset (Fin n)) : wcount π A + wcount π (Finset.univ \
+    A) = π.length
+```
+* `Strips11.ACSplit.mem_of_reach_closed`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_of_reach_closed {π : List (Action (Fin n))} {S : Finset (Fin n)} (hS : ∀ a ∈ S, ∀ b, Edge π a b
+    → b ∈ S) {a b : Fin n} (h : Reach π a b) (ha : a ∈ S) : b ∈ S
+```
+* *`Strips11.ACSplit.justR_edge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR_edge {π : List (Action (Fin n))} {i j : Fin π.length} (h : justR π i = some j) : Edge π (wvar
+    π i) (wvar π j)
+```
+* `Strips11.ACSplit.rIter_edge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rIter_edge {π : List (Action (Fin n))} (i : Fin π.length) : ∀ (k : ℕ) {a b : Fin π.length}, rIter π
+    k i = some a → rIter π (k + 1) i = some b → Edge π (wvar π a) (wvar π b)
+```
+* `Strips11.ACSplit.rIter_some_of_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rIter_some_of_le {π : List (Action (Fin n))} {i : Fin π.length} : ∀ {k l : ℕ} {b : Fin π.length}, k
+    ≤ l → rIter π l i = some b → ∃ a, rIter π k i = some a
+```
+* *`Strips11.ACSplit.rIter_reach`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rIter_reach {π : List (Action (Fin n))} (i : Fin π.length) : ∀ {k l : ℕ} {a b : Fin π.length}, k ≤ l
+    → rIter π k i = some a → rIter π l i = some b → Reach π (wvar π a) (wvar π b)
+```
+* *`Strips11.ACSplit.cyc_of_rIter_eq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cyc_of_rIter_eq {π : List (Action (Fin n))} (i : Fin π.length) {k l : ℕ} (hkl : k < l) {a b : Fin
+    π.length} (ha : rIter π k i = some a) (hb : rIter π l i = some b) (hv : wvar π a = wvar π b) : Cyc π
+    (wvar π a)
+```
+* `Strips11.ACSplit.chainAt_var_eq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    chainAt_var_eq (π : List (Action (Fin n))) (i : Fin π.length) (k : Fin (lev π i)) : rIter π k.1 i =
+    some (chainAt π i k)
+```
+* `Strips11.ACSplit.chainVars_eq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    chainVars_eq (π : List (Action (Fin n))) (i : Fin π.length) : chainVars π i = List.ofFn (fun k : Fin
+    (lev π i) => wvar π (chainAt π i k))
+```
+* `Strips11.ACSplit.cyc_of_chainAt_eq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cyc_of_chainAt_eq {π : List (Action (Fin n))} (i : Fin π.length) {k l : Fin (lev π i)} (hkl : k.1 <
+    l.1) (hv : wvar π (chainAt π i k) = wvar π (chainAt π i l)) : Cyc π (wvar π (chainAt π i k))
+```
+* *`Strips11.ACSplit.chainVars_nodup_of_acyc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    chainVars_nodup_of_acyc (π : List (Action (Fin n))) (i : Fin π.length) (h : ∀ k : Fin (lev π i),
+    Acyc π (wvar π (chainAt π i k))) : (chainVars π i).Nodup
+```
+* *`Strips11.ACSplit.laps_eq_zero_of_acyc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    laps_eq_zero_of_acyc (π : List (Action (Fin n))) (i : Fin π.length) (h : ∀ k : Fin (lev π i), Acyc π
+    (wvar π (chainAt π i k))) : laps π i = 0
+```
+* *`Strips11.ACSplit.lev_le_nA`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lev_le_nA (π : List (Action (Fin n))) (i : Fin π.length) (A : Finset (Fin n)) (hacyc : ∀ v ∈ A, Acyc
+    π v) (h : ∀ k : Fin (lev π i), wvar π (chainAt π i k) ∈ A) : lev π i ≤ A.card
+```
+* `Strips11.ACSplit.si_zero`
+  * axioms: none
+  * statement:
+
+```
+    si_zero (s : Fin n → Option (Fin n)) : si s 0 = fun v => some v
+```
+* `Strips11.ACSplit.si_succ`
+  * axioms: none
+  * statement:
+
+```
+    si_succ (s : Fin n → Option (Fin n)) (k : ℕ) (v : Fin n) : si s (k + 1) v = (si s k v).bind s
+```
+* `Strips11.ACSplit.si_succ_eq_bind`
+  * axioms: propext
+  * statement:
+
+```
+    si_succ_eq_bind (s : Fin n → Option (Fin n)) : ∀ (j : ℕ) (v : Fin n), si s (j + 1) v = (s v).bind
+    (si s j)
+```
+* `Strips11.ACSplit.si_mem`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    si_mem {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈ A, ∀ w, s v =
+    some w → w ∈ A ∧ ρ w < ρ v) : ∀ (k : ℕ) {v w : Fin n}, v ∈ A → si s k v = some w → w ∈ A
+```
+* `Strips11.ACSplit.si_rank`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    si_rank {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈ A, ∀ w, s v =
+    some w → w ∈ A ∧ ρ w < ρ v) : ∀ (k : ℕ) {v w : Fin n}, v ∈ A → si s k v = some w → ρ w + k ≤ ρ v
+```
+* `Strips11.ACSplit.orb_of_none`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    orb_of_none {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {v : Fin n} (hv : s v = none) : orb s ρ v =
+    0
+```
+* `Strips11.ACSplit.range_succ_eq_insert`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    range_succ_eq_insert (k : ℕ) : Finset.range (k + 1) = insert 0 ((Finset.range k).image (fun j => j +
+    1))
+```
+* `Strips11.ACSplit.zero_not_mem_image_succ`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    zero_not_mem_image_succ (S : Finset ℕ) : 0 ∉ S.image (fun j => j + 1)
+```
+* *`Strips11.ACSplit.orb_of_some`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    orb_of_some {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈ A, ∀ w, s
+    v = some w → w ∈ A ∧ ρ w < ρ v) {v w : Fin n} (hvA : v ∈ A) (hv : s v = some w) : orb s ρ v = orb s
+    ρ w + 1
+```
+* `Strips11.ACSplit.si_add`
+  * axioms: none
+  * statement:
+
+```
+    si_add (s : Fin n → Option (Fin n)) (a b : ℕ) : ∀ v : Fin n, si s (a + b) v = (si s a v).bind (si s
+    b)
+```
+* `Strips11.ACSplit.mem_wsteps`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_wsteps {π : List (Action (Fin n))} {v : Fin n} {i : Fin π.length} : i ∈ wsteps π v ↔ wvar π i =
+    v
+```
+* `Strips11.ACSplit.card_last_le_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_last_le_one (π : List (Action (Fin n))) (v : Fin n) : ((wsteps π v).filter (fun i => ¬ nxt π i
+    < π.length)).card ≤ 1
+```
+* *`Strips11.ACSplit.card_repeats_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_repeats_le (π : List (Action (Fin n))) (A : Finset (Fin n)) (s : Fin n → Option (Fin n)) (hfun
+    : ∀ i : Fin π.length, (π[i.1]'i.2).pre.var ∈ A → s ((π[i.1]'i.2).pre.var) = some
+    ((π[i.1]'i.2).eff.var)) (hjust : ∀ i : Fin π.length, nxt π i < π.length → justR π i ≠ none) {v w :
+    Fin n} (hvA : v ∈ A) (hv : s v = some w) : ((wsteps π v).filter (fun i => nxt π i < π.length)).card
+    ≤ (wsteps π w).card
+```
+* `Strips11.ACSplit.writes_le_succ`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_le_succ (π : List (Action (Fin n))) (A : Finset (Fin n)) (s : Fin n → Option (Fin n)) (hfun :
+    ∀ i : Fin π.length, (π[i.1]'i.2).pre.var ∈ A → s ((π[i.1]'i.2).pre.var) = some
+    ((π[i.1]'i.2).eff.var)) (hjust : ∀ i : Fin π.length, nxt π i < π.length → justR π i ≠ none) {v w :
+    Fin n} (hvA : v ∈ A) (hv : s v = some w) : (wsteps π v).card ≤ 1 + (wsteps π w).card
+```
+* `Strips11.ACSplit.writes_le_one`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_le_one (π : List (Action (Fin n))) (A : Finset (Fin n)) (s : Fin n → Option (Fin n)) (hfun :
+    ∀ i : Fin π.length, (π[i.1]'i.2).pre.var ∈ A → s ((π[i.1]'i.2).pre.var) = some
+    ((π[i.1]'i.2).eff.var)) (hjust : ∀ i : Fin π.length, nxt π i < π.length → justR π i ≠ none) {v : Fin
+    n} (hvA : v ∈ A) (hv : s v = none) : (wsteps π v).card ≤ 1
+```
+* *`Strips11.ACSplit.writes_le_orb`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    writes_le_orb (π : List (Action (Fin n))) (A : Finset (Fin n)) (s : Fin n → Option (Fin n)) (ρ : Fin
+    n → ℕ) (hcl : ∀ v ∈ A, ∀ w, s v = some w → w ∈ A ∧ ρ w < ρ v) (hfun : ∀ i : Fin π.length,
+    (π[i.1]'i.2).pre.var ∈ A → s ((π[i.1]'i.2).pre.var) = some ((π[i.1]'i.2).eff.var)) (hjust : ∀ i :
+    Fin π.length, nxt π i < π.length → justR π i ≠ none) : ∀ (m : ℕ) {v : Fin n}, v ∈ A → ρ v ≤ m →
+    (wsteps π v).card ≤ 1 + orb s ρ v
+```
+* `Strips11.ACSplit.card_orbPairs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_orbPairs (s : Fin n → Option (Fin n)) (ρ : Fin n → ℕ) (A : Finset (Fin n)) : (orbPairs s ρ
+    A).card = ∑ v ∈ A, orb s ρ v
+```
+* `Strips11.ACSplit.fst_orbPairs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    fst_orbPairs {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} {x : (v : Fin n) × ℕ}
+    (hx : x ∈ orbPairs s ρ A) : x.1 ∈ A
+```
+* `Strips11.ACSplit.snd_orbPairs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    snd_orbPairs {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} {x : (v : Fin n) × ℕ}
+    (hx : x ∈ orbPairs s ρ A) : (si s (x.2 + 1) x.1).isSome = true
+```
+* `Strips11.ACSplit.pairMap_spec`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairMap_spec {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} {x : (v : Fin n) × ℕ}
+    (hx : x ∈ orbPairs s ρ A) : si s (x.2 + 1) x.1 = some (pairMap s x).2
+```
+* `Strips11.ACSplit.anc_of_mem_orbPairs`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    anc_of_mem_orbPairs {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} {x : (v : Fin
+    n) × ℕ} (hx : x ∈ orbPairs s ρ A) : Anc s x.1 (pairMap s x).2
+```
+* `Strips11.ACSplit.pairMap_snd_mem`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairMap_snd_mem {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈ A, ∀
+    w, s v = some w → w ∈ A ∧ ρ w < ρ v) {x : (v : Fin n) × ℕ} (hx : x ∈ orbPairs s ρ A) : (pairMap s
+    x).2 ∈ A
+```
+* `Strips11.ACSplit.pairMap_neq`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairMap_neq {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈ A, ∀ w, s
+    v = some w → w ∈ A ∧ ρ w < ρ v) {x : (v : Fin n) × ℕ} (hx : x ∈ orbPairs s ρ A) : (pairMap s x).2 ≠
+    x.1
+```
+* `Strips11.ACSplit.si_step_ne`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    si_step_ne {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈ A, ∀ w, s
+    v = some w → w ∈ A ∧ ρ w < ρ v) {w : Fin n} (hwA : w ∈ A) {m : ℕ} (hm : 1 ≤ m) (h : si s m w = some
+    w) : False
+```
+* `Strips11.ACSplit.si_unique_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    si_unique_step {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈ A, ∀
+    w, s v = some w → w ∈ A ∧ ρ w < ρ v) {v w : Fin n} (hvA : v ∈ A) {j j' : ℕ} (hj : si s j v = some w)
+    (hj' : si s j' v = some w) : j = j'
+```
+* *`Strips11.ACSplit.pairMap_injOn`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairMap_injOn {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈ A, ∀ w,
+    s v = some w → w ∈ A ∧ ρ w < ρ v) : Set.InjOn (pairMap s) ↑(orbPairs s ρ A)
+```
+* `Strips11.ACSplit.pairMap_mem_offDiag`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    pairMap_mem_offDiag {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈
+    A, ∀ w, s v = some w → w ∈ A ∧ ρ w < ρ v) {x : (v : Fin n) × ℕ} (hx : x ∈ orbPairs s ρ A) : pairMap
+    s x ∈ A.offDiag
+```
+* *`Strips11.ACSplit.anc_antisymm`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    anc_antisymm {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀ v ∈ A, ∀ w,
+    s v = some w → w ∈ A ∧ ρ w < ρ v) {v w : Fin n} (hvA : v ∈ A) (h1 : Anc s v w) (h2 : Anc s w v) :
+    False
+```
+* *`Strips11.ACSplit.two_mul_card_orbPairs_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    two_mul_card_orbPairs_le {s : Fin n → Option (Fin n)} {ρ : Fin n → ℕ} {A : Finset (Fin n)} (hcl : ∀
+    v ∈ A, ∀ w, s v = some w → w ∈ A ∧ ρ w < ρ v) : 2 * (orbPairs s ρ A).card ≤ A.offDiag.card
+```
+* *`Strips11.ACSplit.wcount_eq_sum_wsteps`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    wcount_eq_sum_wsteps (π : List (Action (Fin n))) (A : Finset (Fin n)) : wcount π A = ∑ v ∈ A,
+    (wsteps π v).card
+```
+* *`Strips11.ACSplit.cap_functional`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cap_functional (π : List (Action (Fin n))) (A : Finset (Fin n)) (s : Fin n → Option (Fin n)) (ρ :
+    Fin n → ℕ) (hcl : ∀ v ∈ A, ∀ w, s v = some w → w ∈ A ∧ ρ w < ρ v) (hfun : ∀ i : Fin π.length,
+    (π[i.1]'i.2).pre.var ∈ A → s ((π[i.1]'i.2).pre.var) = some ((π[i.1]'i.2).eff.var)) (hjust : ∀ i :
+    Fin π.length, nxt π i < π.length → justR π i ≠ none) : wcount π A ≤ A.card * (A.card + 1) / 2
+```
+* `Strips11.ACSplit.validB_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    validB_iff {n : ℕ} (T : Task (Fin n)) : ∀ (s : State (Fin n)) (π : List (Action (Fin n))), validB T
+    s π = true ↔ T.Valid s π | _, [] =>
+```
+* `Strips11.ACSplit.solvesB_iff`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    solvesB_iff {n : ℕ} (T : Task (Fin n)) (π : List (Action (Fin n))) : solvesB T π = true ↔ T.Solves π
+```
+* `Strips11.ACSplit.not_solvesB`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    not_solvesB {n : ℕ} (T : Task (Fin n)) (π : List (Action (Fin n))) (h : solvesB T π = false) : ¬
+    T.Solves π
+```
+* `Strips11.ACSplit.tcyc_of_two`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    tcyc_of_two {T : Task (Fin n)} {a b : Fin n} (h1 : TEdge T a b) (h2 : TEdge T b a) : TCyc T a
+```
+* `Strips11.ACSplit.mem_of_treach_closed`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    mem_of_treach_closed {T : Task (Fin n)} {S : Finset (Fin n)} (hS : ∀ a ∈ T.acts, a.pre.var ∈ S →
+    a.eff.var ∈ S) {a b : Fin n} (h : Relation.ReflTransGen (TEdge T) a b) (ha : a ∈ S) : b ∈ S
+```
+* `Strips11.ACSplit.Witness5.plan_solvesB`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solvesB : solvesB T plan = true
+```
+* `Strips11.ACSplit.Witness5.T_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solves : T.Solves plan
+```
+* `Strips11.ACSplit.Witness5.T_no_short`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_no_short : solvesB T [] = false ∧ (∀ a ∈ T.acts, solvesB T [a] = false) ∧ (∀ a ∈ T.acts, ∀ b ∈
+    T.acts, solvesB T [a, b] = false)
+```
+* `Strips11.ACSplit.Witness5.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : ∀ (π : List (Action (Fin 5))), π.length ≤ 2 → ¬ T.Solves π
+```
+* *`Strips11.ACSplit.Witness5.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 3
+```
+* `Strips11.ACSplit.Witness5.T_cyc1`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_cyc1 : TCyc T 1
+```
+* `Strips11.ACSplit.Witness5.T_cyc2`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_cyc2 : TCyc T 2
+```
+* `Strips11.ACSplit.Witness5.T_cyc3`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_cyc3 : TCyc T 3
+```
+* `Strips11.ACSplit.Witness5.T_cyc4`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_cyc4 : TCyc T 4
+```
+* `Strips11.ACSplit.Witness5.T_edge_out0`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_edge_out0 : ∀ a ∈ T.acts, a.pre.var = 0 → a.eff.var = 1
+```
+* `Strips11.ACSplit.Witness5.T_edge_closed12`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_edge_closed12 : ∀ a ∈ T.acts, a.pre.var ∈ ({1, 2} : Finset (Fin 5)) → a.eff.var ∈ ({1, 2} : Finset
+    (Fin 5))
+```
+* *`Strips11.ACSplit.Witness5.T_acyc0`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_acyc0 : ¬ TCyc T 0
+```
+* `Strips11.ACSplit.Witness5.A1_spec`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    A1_spec : ∀ v : Fin 5, v ∈ A1 ↔ ¬ TCyc T v
+```
+* `Strips11.ACSplit.Witness5.plan_wcount`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_wcount : wcount plan A1 = 2
+```
+* `Strips11.ACSplit.Witness5.A1_card`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    A1_card : A1.card * (A1.card + 1) / 2 = 1
+```
+* *`Strips11.ACSplit.Witness5.cap_taskBased_false`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cap_taskBased_false : ∃ π : List (Action (Fin 5)), T.Solves π ∧ π.length = minLen T ∧ A1.card *
+    (A1.card + 1) / 2 < wcount π A1
+```
+* `Strips11.ACSplit.Witness6.plan_solvesB`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solvesB : solvesB T plan = true
+```
+* `Strips11.ACSplit.Witness6.T_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solves : T.Solves plan
+```
+* `Strips11.ACSplit.Witness6.edge_1_2`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    edge_1_2 : Edge plan 1 2
+```
+* `Strips11.ACSplit.Witness6.edge_2_1`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    edge_2_1 : Edge plan 2 1
+```
+* `Strips11.ACSplit.Witness6.edge_4_5`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    edge_4_5 : Edge plan 4 5
+```
+* `Strips11.ACSplit.Witness6.edge_5_4`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    edge_5_4 : Edge plan 5 4
+```
+* `Strips11.ACSplit.Witness6.edge_0_5`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    edge_0_5 : Edge plan 0 5
+```
+* `Strips11.ACSplit.Witness6.edge_4_0`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    edge_4_0 : Edge plan 4 0
+```
+* `Strips11.ACSplit.Witness6.edge_3_2`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    edge_3_2 : Edge plan 3 2
+```
+* `Strips11.ACSplit.Witness6.closed_12`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    closed_12 : ∀ a ∈ ({1, 2} : Finset (Fin 6)), ∀ b, Edge plan a b → b ∈ ({1, 2} : Finset (Fin 6))
+```
+* `Strips11.ACSplit.Witness6.closed_123`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    closed_123 : ∀ a ∈ ({1, 2, 3} : Finset (Fin 6)), ∀ b, Edge plan a b → b ∈ ({1, 2, 3} : Finset (Fin
+    6))
+```
+* `Strips11.ACSplit.Witness6.plan_cyc_1`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    plan_cyc_1 : Cyc plan 1
+```
+* `Strips11.ACSplit.Witness6.plan_cyc_2`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    plan_cyc_2 : Cyc plan 2
+```
+* `Strips11.ACSplit.Witness6.plan_cyc_4`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    plan_cyc_4 : Cyc plan 4
+```
+* `Strips11.ACSplit.Witness6.plan_cyc_5`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    plan_cyc_5 : Cyc plan 5
+```
+* `Strips11.ACSplit.Witness6.plan_cyc_0`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    plan_cyc_0 : Cyc plan 0
+```
+* *`Strips11.ACSplit.Witness6.plan_acyc_3`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_acyc_3 : ¬ Cyc plan 3
+```
+* `Strips11.ACSplit.Witness6.plan_f1`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    plan_f1 : Edge plan 3 2 ∧ (plan.get ⟨7,
+```
+* `Strips11.ACSplit.Witness6.plan_wcount`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_wcount : wcount plan A1 = 2
+```
+* `Strips11.ACSplit.Witness6.A1_card`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    A1_card : A1.card * (A1.card + 1) / 2 = 1
+```
+* *`Strips11.ACSplit.Witness6.cap_planBased_false`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    cap_planBased_false : ∃ π : List (Action (Fin 6)), T.Solves π ∧ (¬ Cyc π 3) ∧ (∀ v : Fin 6, v ≠ 3 →
+    Cyc π v) ∧ A1.card * (A1.card + 1) / 2 < wcount π A1
 ```
 
 
@@ -9958,6 +10674,290 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/Occ.lean` (38 theorems)
+
+* `Strips11.Witness.card_lit`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_lit (n : ℕ) : Fintype.card (Lit (Fin n)) = 2 * n
+```
+* `Strips11.Witness.card_action`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    card_action (n : ℕ) : Fintype.card (Action (Fin n)) = 4 * n ^ 2
+```
+* `Strips11.Witness.occ_cons`
+  * axioms: propext
+  * statement:
+
+```
+    occ_cons (a b : Action (Fin n)) (π : List (Action (Fin n))) : occ a (b :: π) = occ a π + if b = a
+    then 1 else 0
+```
+* `Strips11.Witness.occ_nil`
+  * axioms: none
+  * statement:
+
+```
+    occ_nil (a : Action (Fin n)) : occ a ([] : List (Action (Fin n))) = 0
+```
+* `Strips11.Witness.occ_le_length`
+  * axioms: propext
+  * statement:
+
+```
+    occ_le_length (a : Action (Fin n)) (π : List (Action (Fin n))) : occ a π ≤ π.length
+```
+* `Strips11.Witness.occ_le_occMax`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    occ_le_occMax (a : Action (Fin n)) (π : List (Action (Fin n))) : occ a π ≤ occMax π
+```
+* `Strips11.Witness.occMax_le_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    occMax_le_length (π : List (Action (Fin n))) : occMax π ≤ π.length
+```
+* *`Strips11.Witness.sum_occ_eq_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sum_occ_eq_length (π : List (Action (Fin n))) : ∑ a : Action (Fin n), occ a π = π.length
+```
+* *`Strips11.Witness.length_le_card_mul_occMax`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_le_card_mul_occMax (π : List (Action (Fin n))) : π.length ≤ Fintype.card (Action (Fin n)) *
+    occMax π
+```
+* *`Strips11.Witness.length_le_four_mul`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_le_four_mul (π : List (Action (Fin n))) : π.length ≤ 4 * n ^ 2 * occMax π
+```
+* `Strips11.Witness.minLen_le_four_mul`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    minLen_le_four_mul {T : Task (Fin n)} {π : List (Action (Fin n))} (h : T.Solves π) : minLen T ≤ 4 *
+    n ^ 2 * occMax π
+```
+* `Strips11.Witness.isPoly_quad_mul`
+  * axioms: propext
+  * statement:
+
+```
+    isPoly_quad_mul {f : ℕ → ℕ} (hf : IsPoly f) : IsPoly (fun m => 4 * m ^ 2 * f m)
+```
+* `Strips11.Witness.isPoly_quad_lin`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    isPoly_quad_lin : IsPoly (fun m => 4 * m ^ 2 * (2 * m + 1))
+```
+* `Strips11.Witness.isPoly_quad_cubic`
+  * axioms: propext
+  * statement:
+
+```
+    isPoly_quad_cubic (C : ℕ) : IsPoly (fun m => 4 * m ^ 2 * (C * m))
+```
+* *`Strips11.Witness.polyPlans_of_polyOcc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_polyOcc (h : PolyOcc) : PolyPlans
+```
+* `Strips11.Witness.polyOcc_of_polyPlans`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyOcc_of_polyPlans (h : PolyPlans) : PolyOcc
+```
+* *`Strips11.Witness.polyPlans_iff_polyOcc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_iff_polyOcc : PolyPlans ↔ PolyOcc
+```
+* `Strips11.Witness.inNP_of_polyOcc`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    inNP_of_polyOcc (h : PolyOcc) : InNP (fun n => {T : Task (Fin n) | T.Solvable})
+```
+* *`Strips11.Witness.polyPlans_of_occBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_occBound (C : ℕ) (h : OccBound C) : PolyPlans
+```
+* `Strips11.Witness.inNP_of_occBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    inNP_of_occBound (C : ℕ) (h : OccBound C) : InNP (fun n => {T : Task (Fin n) | T.Solvable})
+```
+* *`Strips11.Witness.polyPlans_of_repeatCeiling`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_repeatCeiling (h : RepeatCeiling) : PolyPlans
+```
+* `Strips11.Witness.inNP_of_repeatCeiling`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    inNP_of_repeatCeiling (h : RepeatCeiling) : InNP (fun n => {T : Task (Fin n) | T.Solvable})
+```
+* `Strips11.Witness.litCount_cons`
+  * axioms: propext
+  * statement:
+
+```
+    litCount_cons (l : Lit (Fin n)) (x : Action (Fin n)) (π : List (Action (Fin n))) : litCount l (x ::
+    π) = litCount l π + if x.eff = l then 1 else 0
+```
+* `Strips11.Witness.occ_append`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    occ_append (a : Action (Fin n)) (p q : List (Action (Fin n))) : occ a (p ++ q) = occ a p + occ a q
+```
+* `Strips11.Witness.litCount_append`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    litCount_append (l : Lit (Fin n)) (p q : List (Action (Fin n))) : litCount l (p ++ q) = litCount l p
+    + litCount l q
+```
+* `Strips11.Witness.occ_single`
+  * axioms: propext
+  * statement:
+
+```
+    occ_single (a x : Action (Fin n)) : occ a [x] = if x = a then 1 else 0
+```
+* `Strips11.Witness.litCount_single`
+  * axioms: propext
+  * statement:
+
+```
+    litCount_single (l : Lit (Fin n)) (x : Action (Fin n)) : litCount l [x] = if x.eff = l then 1 else 0
+```
+* `Strips11.Witness.run_append`
+  * axioms: propext
+  * statement:
+
+```
+    run_append (s : State (Fin n)) (p q : List (Action (Fin n))) : run s (p ++ q) = run (run s p) q
+```
+* `Strips11.Witness.run_single`
+  * axioms: none
+  * statement:
+
+```
+    run_single (s : State (Fin n)) (x : Action (Fin n)) : run s [x] = step s x
+```
+* `Strips11.Witness.stepwise_get`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepwise_get (s : State (Fin n)) (π : List (Action (Fin n))) (hw : Stepwise s π) : ∀ (i : ℕ) (h : i
+    < π.length), (run s (π.take i)).Sat (π[i]).pre ∧ ¬ (run s (π.take i)).Sat (π[i]).eff
+```
+* *`Strips11.Witness.occ_le_one_add_litCount`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    occ_le_one_add_litCount (s : State (Fin n)) (π : List (Action (Fin n))) (hw : Stepwise s π) (a :
+    Action (Fin n)) : occ a π ≤ 1 + litCount a.eff.twin π
+```
+* *`Strips11.Witness.valid_get`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_get {T : Task (Fin n)} {s : State (Fin n)} {π : List (Action (Fin n))} (h : T.Valid s π) : ∀
+    (i : ℕ) (hi : i < π.length), (run s (π.take i)).Sat (π[i]).pre
+```
+* `Strips11.Witness.valid_of_noop`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_of_noop {T : Task (Fin n)} {s : State (Fin n)} {p q : List (Action (Fin n))} {x : Action (Fin
+    n)} (h : T.Valid s (p ++ x :: q)) (hx : step (run s p) x = run s p) : T.Valid s (p ++ q)
+```
+* `Strips11.Witness.run_of_noop`
+  * axioms: propext
+  * statement:
+
+```
+    run_of_noop {s : State (Fin n)} {p q : List (Action (Fin n))} {x : Action (Fin n)} (hx : step (run s
+    p) x = run s p) : run s (p ++ x :: q) = run s (p ++ q)
+```
+* `Strips11.Witness.effective_of_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    effective_of_minLen {T : Task (Fin n)} {π : List (Action (Fin n))} (hπ : T.Solves π) (hlen :
+    π.length = minLen T) (i : ℕ) (hi : i < π.length) : ¬ (run T.init (π.take i)).Sat (π[i]).eff
+```
+* `Strips11.Witness.stepwise_of_valid`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepwise_of_valid {T : Task (Fin n)} {s : State (Fin n)} {π : List (Action (Fin n))} (h : T.Valid s
+    π) (heff : ∀ (i : ℕ) (hi : i < π.length), ¬ (run s (π.take i)).Sat (π[i]).eff) : Stepwise s π
+```
+* *`Strips11.Witness.stepwise_of_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    stepwise_of_minLen {T : Task (Fin n)} {π : List (Action (Fin n))} (hπ : T.Solves π) (hlen : π.length
+    = minLen T) : Stepwise T.init π
+```
+* *`Strips11.Witness.occ_le_one_add_litCount_of_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    occ_le_one_add_litCount_of_minLen {T : Task (Fin n)} {π : List (Action (Fin n))} (hπ : T.Solves π)
+    (hlen : π.length = minLen T) (a : Action (Fin n)) : occ a π ≤ 1 + litCount a.eff.twin π
+```
+
+
 ### `Strips11/Path6.lean` (20 theorems)
 
 * `Strips11.Path6.encv_lt`
@@ -15539,6 +16539,103 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/TwoGoal8b.lean` (13 theorems)
+
+* `Strips11.TwoGoal8b.encv_lt`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    encv_lt (s : State (Fin 8)) : encv s < 256
+```
+* `Strips11.TwoGoal8b.rho_init`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_init : rho (enc T.init) = 36
+```
+* `Strips11.TwoGoal8b.rho_goal`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_goal : ∀ s : State (Fin 8), (∀ l ∈ T.goal, s.Sat l) → rho (enc s) = 0
+```
+* `Strips11.TwoGoal8b.rho_step`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    rho_step : ∀ (s : State (Fin 8)) (a : Action (Fin 8)), a ∈ actL → s.Sat a.pre → rho (enc s) ≤ 1 +
+    rho (enc (step s a))
+```
+* `Strips11.TwoGoal8b.length_lower_aux`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    length_lower_aux : ∀ (s : State (Fin 8)) (π : List (Action (Fin 8))), T.Valid s π → (∀ l ∈ T.goal,
+    (run s π).Sat l) → rho (enc s) ≤ π.length | s, [], hv, hg =>
+```
+* `Strips11.TwoGoal8b.plan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    plan_solves : T.Solves plan
+```
+* `Strips11.TwoGoal8b.plan_len`
+  * axioms: propext
+  * statement:
+
+```
+    plan_len : plan.length = 36
+```
+* `Strips11.TwoGoal8b.T_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_solvable : T.Solvable
+```
+* `Strips11.TwoGoal8b.T_minLen_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_le : minLen T ≤ 36
+```
+* `Strips11.TwoGoal8b.T_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen_ge : 36 ≤ minLen T
+```
+* *`Strips11.TwoGoal8b.T_minLen`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_minLen : minLen T = 36
+```
+* `Strips11.TwoGoal8b.T_goal_card`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_goal_card : T.goal.card = 2
+```
+* `Strips11.TwoGoal8b.T_n`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    T_n : Fintype.card (Fin 8) = 8
+```
+
+
 ### `Strips11/Waste.lean` (9 theorems)
 
 * `Strips11.M3Waste.valsOf_length`
@@ -15611,4 +16708,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1858 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1993 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

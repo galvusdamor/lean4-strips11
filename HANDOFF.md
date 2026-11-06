@@ -12430,3 +12430,69 @@ the task.
 (strictly larger than any current one: `quadT`'s core, the engine's track and the acyclic part of every record are
 outside every existing class), sharp, and with a proof route that is neither the dead local counting
 (`~5^n`) nor the peel.
+
+### §48 addendum 156: the A/C swarm closes solved (7 accepted); **two goal literals attain `T(n)`**; the occurrence coordinate; and the no-free-lap inequality `2·depth <= L + n`
+
+Swarm `smw52u8uw` ended solved with **7 accepted** (m1 Kernel+Rules, m5 the (AC) refutation, m8, m9, m2, m4, m7).
+Two of the submissions are integrated as tree modules: `lean/Strips11/Occ.lean` and
+`lean/Strips11/TwoGoal8b.lean`.
+
+**(1) Two goal literals attain the triangular bound — `TwoGoal8b.lean`, machine-checked.**
+`T_minLen : minLen T = 36` on `n = 8`, 26 distinct actions, `init = 0^8`, and `T_goal_card : T.goal.card = 2`
+(goal `x3 = 1`, `x5 = 0`).  `36 = n(n+1)/2`.  Independently re-derived by the assistant from the instance file:
+exact `minLen = 36`, a 36-step shortest plan, write profile `(x0..x7) = 3,5,4,7,2,8,1,6`, and a read→write
+digraph that is **one SCC on all 8 variables** (`n_A = 0`).  Consequences:
+
+* **The quadratic difficulty is not indexed by the goal size.**  The measured `minLen/(|G|·n)` on the extremal
+  2-literal instances is 1.75, 2.0, 2.25 at `n = 6, 7, 8` — i.e. `(n+1)/4`, growing — so **no goal-size currency
+  with a bounded constant exists**.  The earlier `laps <= K|G|` reading (job 4/d4) is dead for this reason.
+* The goal-size profile of the found extremal instances (exact over all `2^k` goals, `gprof.c`): `k = 1` gives
+  exactly `n` (the machine-checked single-goal law), `k = 2` jumps to `T(n)`, each further literal costs exactly
+  `1`; certified equality at `n = 6, 7, 8` only (`n = 9` search reaches 37 against `T(9) = 45`).
+* It is a **goal-poor witness of the entirely-cyclic phenomenon**: previously only the records (`|G| = 5..8`)
+  had `n_A = 0`.  And (AC) *holds with room* on it (`n_C·laps = 96 >= 36`), which is exactly why the records
+  never revealed that (AC) is false.
+
+**(2) The occurrence coordinate — `Occ.lean` (m2), machine-checked.**  `sum_occ_eq_length`,
+`length_le_four_mul` (`|π| <= 4n^2 occMax`), **`polyPlans_iff_polyOcc`**, `polyPlans_of_occBound`
+(`minLen <= 4Cn^3`), `polyPlans_of_repeatCeiling` (`<= 4n^2(2n+1)`).  `PolyOcc` is a **thirteenth equivalent
+form**, not a weaker statement (forward `occMax <= length`, backward `length <= 4n^2 occMax`) — do not cite it as
+progress.  What *is* new is the **resetting lemma at position level**:
+`occ_le_one_add_litCount_of_minLen` — every occurrence of `a` after the first is preceded by a step writing
+`a.eff.var` to the other value.  `2n+1` follows only if POSITIONS could be replaced by DISTINCT ACTIONS, and that
+is the whole question.  Measured gap `#positions − #distinct actions`: 1..4 on Path6/Path7/Cert8b/Record52/SCC8 and
+`quadT`, but **5, 11, 17, 23** on the engine at `n = 10, 13, 17, 21` (`~1.5n`; at `n = 21` one action is the
+resetter 16 times).  So the missing lemma has a name now — *no action resetters another action's occurrence more
+than `O(1)` times* — and the engine's extremal `occMax` is `(3n−11)/2` / `(3n−14)/2` (`1.5n`) against the `2n+1`
+ceiling.  Random instances have `occMax = 1`: repetition is engineered, not generic.
+
+**(3) The no-free-lap inequality — new, prose-proved by m4, worth machine-checking.**
+For a no-op-free plan `π` and a step `i` with justification chain `ch(0..lev−1)`: if a variable `v` occurs at chain
+positions `k_1 < … < k_m`, then `ch(k_{r+1})` is the next chain step *writing* `v`, so the plan write `nxt(ch(k_r))`
+lies strictly inside `(ch(k_r), ch(k_{r+1}))` and is **not** a chain step; the intervals for fixed `v` are disjoint
+and a step writes one variable, so `lap ↦ nxt(ch(k_r))` injects into the off-chain steps.  Hence
+
+    laps(π,i) <= π.length − lev(π,i)      and at the deepest chain:   2·depth <= L + n,   laps <= L/2.
+
+I checked the proof and it is correct.  It says depth and `L` are within a factor 2, so no super-linear depth can
+accompany a linear `L`, and `L >= 2·depth − n` is a nontrivial **lower** bound on `L`.  It does *not* compose with
+`L <= n·depth` into a length bound (`L <= n(L+n)/2` is vacuous for `n >= 3`).
+
+**(4) Two more negatives, both usable.**
+* **A justification chain repeats actions**: on the engine the deepest chain cycles 4 actions on variables
+  `4,1,4,2`, with 12, 20, 28, 36 repeated actions at `n = 7, 9, 11, 13`.  So "chain actions are distinct ⟹
+  `depth <= #action types <= 4n^2`" is **dead** — the cheapest remaining route through the depth currency.
+* **A clock is never forced, quantitatively**: the phase-ring + track family (one-hot ring, emissions gated at two
+  phases, fill-once track) has `laps = 0`, `depth = L − 1` and `minLen` **independent of the phase count `m`**, for
+  every `m <= 6`, `L <= 10`.  Mechanism: setting `z_{i+1} := 1` never clears `z_i`, so phases accumulate and are
+  free; the contrapositive of `Bipolar.writes_le_one_of_unipolar`.  A forced clock needs every phase literal
+  *destroyed* on use, which a 1-1 action cannot express.
+
+**(5) The shape of the question now.**  Four independent mechanisms each attain the leading constant `1/2`:
+the acyclic shift register (`tri(k)`, addendum 155), the engine (`tri(n_A) + 10n`), the closed ring (entirely
+cyclic, `(n^2−11n+60)/2`), and a two-goal task at `n = 8` (`T(8) = 36`).  Three candidate currencies are dead with
+killing data — chain `laps` (addendum 154), goal size (this addendum, `|G| = 2` suffices), and action multiplicity
+(this addendum, `PolyOcc` is an equivalent form and its natural ceiling fails by `1.5n`).  The live structural
+targets, in order of promise: **the acyclic cap `D` acyclic ⟹ `minLen <= tri(k)`** (sharp, attained, no class in
+the tree covers it); **`L_C` for a single cyclic `D`-SCC** (the case every record and `P_n` live in); and the
+**forcing** question (what a goal can force, now with the clock result quantitative).

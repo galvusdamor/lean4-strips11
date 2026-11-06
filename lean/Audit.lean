@@ -41,6 +41,94 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M5Refute.ac_rhs_is_zero
 #print axioms Strips11.M5Refute.sharp_bound_of_write_bound
 
+-- ACSplit.lean
+#print axioms Strips11.ACSplit.wcount_compl
+#print axioms Strips11.ACSplit.mem_of_reach_closed
+#print axioms Strips11.ACSplit.justR_edge
+#print axioms Strips11.ACSplit.rIter_edge
+#print axioms Strips11.ACSplit.rIter_some_of_le
+#print axioms Strips11.ACSplit.rIter_reach
+#print axioms Strips11.ACSplit.cyc_of_rIter_eq
+#print axioms Strips11.ACSplit.chainAt_var_eq
+#print axioms Strips11.ACSplit.chainVars_eq
+#print axioms Strips11.ACSplit.cyc_of_chainAt_eq
+#print axioms Strips11.ACSplit.chainVars_nodup_of_acyc
+#print axioms Strips11.ACSplit.laps_eq_zero_of_acyc
+#print axioms Strips11.ACSplit.lev_le_nA
+#print axioms Strips11.ACSplit.si_zero
+#print axioms Strips11.ACSplit.si_succ
+#print axioms Strips11.ACSplit.si_succ_eq_bind
+#print axioms Strips11.ACSplit.si_mem
+#print axioms Strips11.ACSplit.si_rank
+#print axioms Strips11.ACSplit.orb_of_none
+#print axioms Strips11.ACSplit.range_succ_eq_insert
+#print axioms Strips11.ACSplit.zero_not_mem_image_succ
+#print axioms Strips11.ACSplit.orb_of_some
+#print axioms Strips11.ACSplit.si_add
+#print axioms Strips11.ACSplit.mem_wsteps
+#print axioms Strips11.ACSplit.card_last_le_one
+#print axioms Strips11.ACSplit.card_repeats_le
+#print axioms Strips11.ACSplit.writes_le_succ
+#print axioms Strips11.ACSplit.writes_le_one
+#print axioms Strips11.ACSplit.writes_le_orb
+#print axioms Strips11.ACSplit.card_orbPairs
+#print axioms Strips11.ACSplit.fst_orbPairs
+#print axioms Strips11.ACSplit.snd_orbPairs
+#print axioms Strips11.ACSplit.pairMap_spec
+#print axioms Strips11.ACSplit.anc_of_mem_orbPairs
+#print axioms Strips11.ACSplit.pairMap_snd_mem
+#print axioms Strips11.ACSplit.pairMap_neq
+#print axioms Strips11.ACSplit.si_step_ne
+#print axioms Strips11.ACSplit.si_unique_step
+#print axioms Strips11.ACSplit.pairMap_injOn
+#print axioms Strips11.ACSplit.pairMap_mem_offDiag
+#print axioms Strips11.ACSplit.anc_antisymm
+#print axioms Strips11.ACSplit.two_mul_card_orbPairs_le
+#print axioms Strips11.ACSplit.wcount_eq_sum_wsteps
+#print axioms Strips11.ACSplit.cap_functional
+#print axioms Strips11.ACSplit.validB_iff
+#print axioms Strips11.ACSplit.solvesB_iff
+#print axioms Strips11.ACSplit.not_solvesB
+#print axioms Strips11.ACSplit.tcyc_of_two
+#print axioms Strips11.ACSplit.mem_of_treach_closed
+#print axioms Strips11.ACSplit.Witness5.plan_solvesB
+#print axioms Strips11.ACSplit.Witness5.T_solves
+#print axioms Strips11.ACSplit.Witness5.T_no_short
+#print axioms Strips11.ACSplit.Witness5.T_minLen_ge
+#print axioms Strips11.ACSplit.Witness5.T_minLen
+#print axioms Strips11.ACSplit.Witness5.T_cyc1
+#print axioms Strips11.ACSplit.Witness5.T_cyc2
+#print axioms Strips11.ACSplit.Witness5.T_cyc3
+#print axioms Strips11.ACSplit.Witness5.T_cyc4
+#print axioms Strips11.ACSplit.Witness5.T_edge_out0
+#print axioms Strips11.ACSplit.Witness5.T_edge_closed12
+#print axioms Strips11.ACSplit.Witness5.T_acyc0
+#print axioms Strips11.ACSplit.Witness5.A1_spec
+#print axioms Strips11.ACSplit.Witness5.plan_wcount
+#print axioms Strips11.ACSplit.Witness5.A1_card
+#print axioms Strips11.ACSplit.Witness5.cap_taskBased_false
+#print axioms Strips11.ACSplit.Witness6.plan_solvesB
+#print axioms Strips11.ACSplit.Witness6.T_solves
+#print axioms Strips11.ACSplit.Witness6.edge_1_2
+#print axioms Strips11.ACSplit.Witness6.edge_2_1
+#print axioms Strips11.ACSplit.Witness6.edge_4_5
+#print axioms Strips11.ACSplit.Witness6.edge_5_4
+#print axioms Strips11.ACSplit.Witness6.edge_0_5
+#print axioms Strips11.ACSplit.Witness6.edge_4_0
+#print axioms Strips11.ACSplit.Witness6.edge_3_2
+#print axioms Strips11.ACSplit.Witness6.closed_12
+#print axioms Strips11.ACSplit.Witness6.closed_123
+#print axioms Strips11.ACSplit.Witness6.plan_cyc_1
+#print axioms Strips11.ACSplit.Witness6.plan_cyc_2
+#print axioms Strips11.ACSplit.Witness6.plan_cyc_4
+#print axioms Strips11.ACSplit.Witness6.plan_cyc_5
+#print axioms Strips11.ACSplit.Witness6.plan_cyc_0
+#print axioms Strips11.ACSplit.Witness6.plan_acyc_3
+#print axioms Strips11.ACSplit.Witness6.plan_f1
+#print axioms Strips11.ACSplit.Witness6.plan_wcount
+#print axioms Strips11.ACSplit.Witness6.A1_card
+#print axioms Strips11.ACSplit.Witness6.cap_planBased_false
+
 -- Abelian.lean
 #print axioms Strips11.L6.not_commuting
 #print axioms Strips11.L6.not_commuting_witness
@@ -1262,6 +1350,46 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.reachBound_of_polyPlans
 #print axioms Strips11.Witness.polyPlans_iff_reachBound
 
+-- Occ.lean
+#print axioms Strips11.Witness.card_lit
+#print axioms Strips11.Witness.card_action
+#print axioms Strips11.Witness.occ_cons
+#print axioms Strips11.Witness.occ_nil
+#print axioms Strips11.Witness.occ_le_length
+#print axioms Strips11.Witness.occ_le_occMax
+#print axioms Strips11.Witness.occMax_le_length
+#print axioms Strips11.Witness.sum_occ_eq_length
+#print axioms Strips11.Witness.length_le_card_mul_occMax
+#print axioms Strips11.Witness.length_le_four_mul
+#print axioms Strips11.Witness.minLen_le_four_mul
+#print axioms Strips11.Witness.isPoly_quad_mul
+#print axioms Strips11.Witness.isPoly_quad_lin
+#print axioms Strips11.Witness.isPoly_quad_cubic
+#print axioms Strips11.Witness.polyPlans_of_polyOcc
+#print axioms Strips11.Witness.polyOcc_of_polyPlans
+#print axioms Strips11.Witness.polyPlans_iff_polyOcc
+#print axioms Strips11.Witness.inNP_of_polyOcc
+#print axioms Strips11.Witness.polyPlans_of_occBound
+#print axioms Strips11.Witness.inNP_of_occBound
+#print axioms Strips11.Witness.polyPlans_of_repeatCeiling
+#print axioms Strips11.Witness.inNP_of_repeatCeiling
+#print axioms Strips11.Witness.litCount_cons
+#print axioms Strips11.Witness.occ_append
+#print axioms Strips11.Witness.litCount_append
+#print axioms Strips11.Witness.occ_single
+#print axioms Strips11.Witness.litCount_single
+#print axioms Strips11.Witness.run_append
+#print axioms Strips11.Witness.run_single
+#print axioms Strips11.Witness.stepwise_get
+#print axioms Strips11.Witness.occ_le_one_add_litCount
+#print axioms Strips11.Witness.valid_get
+#print axioms Strips11.Witness.valid_of_noop
+#print axioms Strips11.Witness.run_of_noop
+#print axioms Strips11.Witness.effective_of_minLen
+#print axioms Strips11.Witness.stepwise_of_valid
+#print axioms Strips11.Witness.stepwise_of_minLen
+#print axioms Strips11.Witness.occ_le_one_add_litCount_of_minLen
+
 -- Path6.lean
 #print axioms Strips11.Path6.encv_lt
 #print axioms Strips11.Path6.rho_init
@@ -2055,6 +2183,21 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.TwoGoal8.T_goal_card
 #print axioms Strips11.TwoGoal8.T_n
 
+-- TwoGoal8b.lean
+#print axioms Strips11.TwoGoal8b.encv_lt
+#print axioms Strips11.TwoGoal8b.rho_init
+#print axioms Strips11.TwoGoal8b.rho_goal
+#print axioms Strips11.TwoGoal8b.rho_step
+#print axioms Strips11.TwoGoal8b.length_lower_aux
+#print axioms Strips11.TwoGoal8b.plan_solves
+#print axioms Strips11.TwoGoal8b.plan_len
+#print axioms Strips11.TwoGoal8b.T_solvable
+#print axioms Strips11.TwoGoal8b.T_minLen_le
+#print axioms Strips11.TwoGoal8b.T_minLen_ge
+#print axioms Strips11.TwoGoal8b.T_minLen
+#print axioms Strips11.TwoGoal8b.T_goal_card
+#print axioms Strips11.TwoGoal8b.T_n
+
 -- Waste.lean
 #print axioms Strips11.M3Waste.valsOf_length
 #print axioms Strips11.M3Waste.cnt_cons
@@ -2075,6 +2218,28 @@ import Lean.Util.FoldConsts
 #check @Strips11.M5Refute.laps_plan4
 #check @Strips11.M5Refute.ac_tradeoff_false
 #check @Strips11.M5Refute.sharp_bound_of_write_bound
+
+-- ACSplit.lean
+#check @Strips11.ACSplit.wcount_compl
+#check @Strips11.ACSplit.justR_edge
+#check @Strips11.ACSplit.rIter_reach
+#check @Strips11.ACSplit.cyc_of_rIter_eq
+#check @Strips11.ACSplit.chainVars_nodup_of_acyc
+#check @Strips11.ACSplit.laps_eq_zero_of_acyc
+#check @Strips11.ACSplit.lev_le_nA
+#check @Strips11.ACSplit.orb_of_some
+#check @Strips11.ACSplit.card_repeats_le
+#check @Strips11.ACSplit.writes_le_orb
+#check @Strips11.ACSplit.pairMap_injOn
+#check @Strips11.ACSplit.anc_antisymm
+#check @Strips11.ACSplit.two_mul_card_orbPairs_le
+#check @Strips11.ACSplit.wcount_eq_sum_wsteps
+#check @Strips11.ACSplit.cap_functional
+#check @Strips11.ACSplit.Witness5.T_minLen
+#check @Strips11.ACSplit.Witness5.T_acyc0
+#check @Strips11.ACSplit.Witness5.cap_taskBased_false
+#check @Strips11.ACSplit.Witness6.plan_acyc_3
+#check @Strips11.ACSplit.Witness6.cap_planBased_false
 
 -- Abelian.lean
 #check @Strips11.L6.not_commuting
@@ -2499,6 +2664,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.reachBound_of_polyPlans
 #check @Strips11.Witness.polyPlans_iff_reachBound
 
+-- Occ.lean
+#check @Strips11.Witness.sum_occ_eq_length
+#check @Strips11.Witness.length_le_card_mul_occMax
+#check @Strips11.Witness.length_le_four_mul
+#check @Strips11.Witness.polyPlans_of_polyOcc
+#check @Strips11.Witness.polyPlans_iff_polyOcc
+#check @Strips11.Witness.polyPlans_of_occBound
+#check @Strips11.Witness.polyPlans_of_repeatCeiling
+#check @Strips11.Witness.occ_le_one_add_litCount
+#check @Strips11.Witness.valid_get
+#check @Strips11.Witness.stepwise_of_minLen
+#check @Strips11.Witness.occ_le_one_add_litCount_of_minLen
+
 -- Path6.lean
 #check @Strips11.Path6.T_minLen
 #check @Strips11.Path6.not_holeBound_one
@@ -2761,6 +2939,9 @@ import Lean.Util.FoldConsts
 
 -- TwoGoal8.lean
 #check @Strips11.TwoGoal8.T_minLen
+
+-- TwoGoal8b.lean
+#check @Strips11.TwoGoal8b.T_minLen
 
 -- Waste.lean
 #check @Strips11.M3Waste.cnt_fix_le

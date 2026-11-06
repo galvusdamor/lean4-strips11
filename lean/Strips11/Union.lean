@@ -10,6 +10,7 @@ builds it, so a duplicate declaration between two modules fails the build.
 mathematics of its own.
 -/
 import Strips11.ACRefute
+import Strips11.ACSplit
 import Strips11.Abelian
 import Strips11.AcycBridge
 import Strips11.Acyclic
@@ -65,6 +66,7 @@ import Strips11.Negative
 import Strips11.NetConfFree
 import Strips11.NoFlip
 import Strips11.Normalize
+import Strips11.Occ
 import Strips11.Path6
 import Strips11.Path6Classes
 import Strips11.Path7
@@ -104,4 +106,5 @@ import Strips11.TG
 import Strips11.TargetForm
 import Strips11.TotalGoal
 import Strips11.TwoGoal8
+import Strips11.TwoGoal8b
 import Strips11.Waste
