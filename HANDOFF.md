@@ -13370,3 +13370,41 @@ inapplicable to the case that remains open, not merely loose.
   i.e. exactly one nontrivial class and an acyclic track — so the quadratic there is carried by a *two-part*
   structure, consistent with the `CloCert` collapse (`80 → 29` when the track reaches the hub).
 * The closed track (`RingMax`) is single-class by construction (every action `u → u+1` cyclically).
+
+### §48 addendum 173: three premise risks in the current swarm, recorded before the verdicts so they can be checked rather than argued
+
+Swarm `smw59yv3o` (10 members) is running on the one open statement.  Three of its registered directions rest on
+premises the record already contradicts; noting them now so each submission is judged against the tree rather than
+against its own framing.
+
+**(1) `d11` — "single-goal characterisation gives `minLen <= 2n`".**  The derivation (`#chains <= |G| = 1` forces a
+single chain, hence a literal-graph distance) is sound and it is a nice independent route, **but the bound is not
+new and it is not the best one in the tree**: `SingleGoal.minLen_le_card_of_goal_card_le_one` already gives
+**`minLen <= n`** for `|G| <= 1`, and `HoleBound.minLen_le_two_n_of_goal_card_le_one` gives `2n`.  So `2n` is a
+strictly weaker restatement.  The honest content would be the *characterisation* (single chain ⟹ literal-graph
+distance), not the constant.
+
+**(2) `d10` — "encode every task as `T'` with Boolean variables".**  The variables **already are Boolean**:
+`Basic.lean` has `Lit V = V × Bool`, `Task` over `Fin n`, state `= Fin n → Bool`.  There are exactly two literals
+per variable and no many-valued carrier.  A member of the same swarm abandoned the same misreading (`d9`,
+"there is no number of values per variable parameter").  If `d10` means "reduce to a *single goal literal*", then
+it collides with `d11` and with the existing `SingleGoal` results; if it means a many-valued-to-Boolean encoding,
+the premise is false.  Either way it needs restating before it can be accepted.
+
+**(3) `d5` — "an `n`-bit odometer whose actions guard on all lower bits, hence `minLen >= 2^n − 1`".**  A
+multi-literal precondition is **not expressible**: STRIPS-1-1 actions carry exactly ONE precondition literal.  The
+member flags this themselves ("if multi-literal actions are forbidden, build the counter from single-literal
+actions"), and the record already says the fallback cannot work as stated: `Counters ARE expressible` (copy,
+neg-copy, AND, OR, XOR, a 5-bit counter with orbit `0..31,0`) **but `minLen(CLOCK k) = k+1` with `W_max = 1`** —
+the gap is FORCING, not expressiveness.  So an odometer with a `2^n` orbit cannot be *forced* to run, and any claim
+of `minLen >= 2^n − 1` from this construction must exhibit the forcing, which is the whole open problem.
+
+**(4) The nine directions that are on solid ground**, for contrast, and they are the ones to watch: `d1` cascade
+generalisation (the lead idea — `M7.cascade` is the only working single-class technique and is neither a rank nor a
+descent), `d8` a second cascade-free proof of `RingT`'s exact law, `d2` `P_n` as an all-`n` upper bound, `d3` the
+two-goal all-`n` upper bound, `d4` an all-`n` upper bound for the closed track, `d6` `d_min` for a single class,
+`d7` a composed super-quadratic attempt.
+
+**The general rule this instantiates**, and it is worth carrying to every future swarm: each of (1)–(3) fails not on
+mathematics but on *not having read the tree* — a bound already proved stronger, a carrier type already fixed, and a
+gadget already known to be unforceable.  The gate cannot catch these; only a judge who greps the tree first can.
