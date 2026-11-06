@@ -12929,3 +12929,51 @@ so the whole question becomes one named case; the other directions attack that c
 that need only be strict on the edges shortest-plan chains traverse; a rank on the condensation plus a
 within-class potential; the forgetful-action information accounting; a super-quadratic refutation attempt; `P_n`
 and the two-goal family as theorems).
+
+### §48 addendum 165: the single-`D`-SCC class covers **every extremal family except the engine, its closed ring and `Record52`** — the census upgraded
+
+Computed by the assistant directly from the action lists (`Tarjan` on `D`; `.scratch` parse; `RingT` by inspection
+of `writeFrom`/`gateZero`, whose edges are `i−1 → i` and `L → 0`, a single cycle through all `L+1` variables):
+
+| family | `n` | `\|E(D)\|` | `D`-SCCs | class | `minLen` | single-SCC? |
+|---|---|---|---|---|---|---|
+| `Path6` | 6 | 19 | 1 | `{0..5}` | 39 | **yes** |
+| `Path7` | 7 | 20 | 1 | `{0..6}` | 49 | **yes** |
+| `Cert8b` | 8 | 23 | 1 | `{0..7}` | 59 | **yes** |
+| `SCC8` | 8 | 12 | 1 | `{0..7}` | 52 | **yes** |
+| `P_n` (n = 7,8,10,12) | n | 8,9,11,13 | 1 | all `n` | `n²/2 + 2.5n − O(1)` | **yes** |
+| `TwoGoal8b` | 8 | 23 | 1 | `{0..7}` | 36 = `tri(8)` | **yes** |
+| `Cert6Two` | 6 | 15 | 1 | `{0..5}` | 21 = `tri(6)` | **yes** |
+| `Cert8Two` | 8 | 18 | 1 | `{0..7}` | 27 | **yes** |
+| `RingT` (`L+1` vars) | `L+1` | `L+1` | 1 | all | `n(n−1)/2` **exact** | **yes** |
+| `Record52` | 8 | 17 | 2 | `{0,1,2,3,4}`, `{5,6,7}` | 52 | no |
+| engine | `5+L` | — | 2 | hub `{0..4}` + track | `≈ n²/2 + 5.5n` | no |
+| `M11Ring` | `5+L` | — | 2 | hub + track | `≥ 15 + L(L−1)/2` | no |
+| `EngCert9` | 9 | 15 | 5 | hub `{0..4}` + 4 singletons | 65 | no |
+
+**Upgrade over addendum 159.**  The single-strongly-connected-`D` class contains **every family in the tree that
+attains or is conjectured to attain the leading constant `1/2`, except three**: the engine, its closed-track ring
+`M11Ring`, and `Record52`.  In particular it contains *both* exact all-`n` laws at constant `1/2` that the tree now
+has (`RingT`, fully cyclic, `minLen = n(n−1)/2`; and the acyclic `quadT` is the acyclic counterpart), the published
+quadratic family `P_n`, all four single-class records, and **all three two-goal extremal tasks** — the two-goal
+extremals being single-SCC is new information and it means the "small goal" phenomenon is not a separate mechanism,
+it is the same one.
+
+**Consequence for the programme, and it is the reason the current swarm is organised as it is.**  Together with the
+condensation reduction (a justification chain's `D`-SCC sequence strictly increases in the condensation, so no class
+repeats and `depth ≤ Σ over traversed classes of the within-class block length`), a polynomial bound for **one
+strongly connected class** gives
+
+    L  <=  #chains × #classes × B  <=  n^2 · B,      B = max within-class chain block length,
+
+i.e. `PolyPlans ⟸ B ≤ poly`.  So the whole question is `B`, and `B` lives entirely inside one strongly connected
+class.  The three families outside the class are all *two*-class: the engine and `M11Ring` (hub + track, and their
+quadratic part is the `A`-side triangular fill, addendum 158) and `Record52` (5 + 3).  Those will need the
+cross-class handle, which is exactly the `L_A` question of addendum 158, not a new one.
+
+**A caution.**  `RingT`'s single SCC is a *cycle through all variables* and its length is `n(n−1)/2` — so a
+single-SCC proof cannot come from any use of the condensation's acyclicity (there is one class), and it cannot come
+from bounding the within-class block by `O(1)`: on `RingT` the whole plan is one class.  What it has to use is that
+`RingT` is a *copy* ring with the goal separating every variable — which is `M7.cascade`, a prefix invariant.  So
+`B` is provably polynomial on at least one single-class family, by a technique that is not a rank; the open problem
+is to find the invariant for a general strongly connected class.
