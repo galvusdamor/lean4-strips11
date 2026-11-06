@@ -11992,3 +11992,50 @@ fragment lacks and what `PLANSAT^2_1` has (and `2-1` is PSPACE-complete).  This 
 theorem, but it is the first structural reason -- rather than absence-of-evidence -- to expect `PolyPlans`
 to be TRUE, and it is consistent with addendum 145 (the counter is expressible, but a *nested* counter
 cannot be gated).
+
+### §48 addendum 147: CORRECTION — "some plan with small depth" bounds nothing; the depth target must be over SHORTEST plans
+
+m8 of swarm `smw4rxx7z` (d10), judged, and it voids a sentence of mine.  Reproduced here.
+
+**(1) The void form.**  The map `r` is total only where F1 holds, i.e. on plans where every non-last write
+has a read witness — which minimal plans do and arbitrary plans need not.  So `|pi| <= n * depth pi` fails
+in general.  Explicitly (computed here): the 1-variable task `A: x=0 -> x:=1`, `B: x=1 -> x:=0`, goal
+`x = 0`, has, for every `k`, the solving plan `(AB)^k` of length `2k` with **justification depth 0** and
+`2k-1` unwitnessed writes; the same holds on a 2-variable task not solved at init.  Hence the statement
+
+    "every solvable task has A PLAN whose justification depth is <= C n"
+
+**bounds no length at all** — a longer plan can have a smaller depth.  So addenda 133's and 135's phrasing
+("a plan") is void, and `DepthBound` must be the min over SHORTEST plans:
+
+    d_min(T)  =  min over shortest solving plans of depth
+
+**(2) The sound form, and its exact strength.**  For shortest plans F1 holds, so `#chains <= #written <= n`
+and `minLen T <= n * d_min T`; and `d_min T <= minLen T` trivially (depth <= length).  Hence
+
+    PolyPlans   <=>   d_min <= poly(n) ,
+
+i.e. the depth statement is an **equivalent currency**, not a weaker sufficient target.  Addendum 143's
+"the weakest sufficient condition" must read: *sufficient* (`Justify.inNP_of_depthBound`) **and** necessary.
+(The Lean development is unaffected — `Justify.justDepth` is defined as the min over shortest plans,
+`justDepth_spec` returning a plan with `pi.length = minLen T`.  It was my prose that was wrong.)
+
+**(3) `DepthBound` with a CONSTANT is FALSE, and my addendum-138 speculation was right after all.**  m8's
+family — a hub cycle of `2k` literals plus a one-way chain of length `L` — has shortest-plan depth
+`k (L + 1)`; with `k = L = n/2` that is `depth/n -> n/4` (`4.50` at `n = 16`, `5.67` at `n = 24`, against
+the engine's `3.33`), while `minLen` stays quadratic.  So the depth can grow (plausibly as `Theta(n^2)`),
+`minLen <= n * depth` gives only `O(n^3)`, and **the live form is `depth <= poly(n)`** — which is exactly
+addendum 138's fallback, and which m4's CLOCK result does *not* refute (that clock is ticked once; m8's hub
+is ticked `L` times; the engine is the `k = 5` case of m8's family).
+
+**(4) Exact `d_min`** (m8, `mindepth.py`): engine `n = 6..10`: `7, 15, 15, 23, 23`; `Path6` **15** over all
+486 shortest plans (my 12 was the BFS plan — the depth is not even monotone in the choice of shortest
+plan); `Path7` 21, `Cert8b` 26, `Record52` 19, `SCC8` 21; max `3.25 n`.  So the measured depth is
+`<= 3.3 n` on every record but can grow on the big-hub family.
+
+**(5) One claim rejected.**  "`#paths = #(vars written)` is FALSE (engine `n = 6`: 3 chains, 6 written
+vars)": under the `r`-map restricted to justified shortest plans the identity is a theorem (each last write
+is terminal, each chain has exactly one terminal, `r` injective on non-last writes), m12's Lean proves the
+`<=` half, and I measure equality on every instance (engine `n = 6`: 6 = 6).  A count of 3 < 6 cannot come
+from that map; it must use a chain definition that merges through a shared read literal, to which the length
+bound does not apply.
