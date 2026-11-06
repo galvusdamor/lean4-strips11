@@ -11790,3 +11790,39 @@ counterexample is now pinned from three sides.
 Caveat: the engine's membership is verified by a script (`corecheck.py`), not in the kernel; the Lean
 content is the general implication.  A Lean instance for a small engine (`n = 6`, `L = 1`) would close
 that gap with a few `decide` checks.
+
+### §48 addendum 142: WHY every class excludes the records — potentials versus counting
+
+A pattern that now has an explanation, and it constrains what a proof can look like.
+
+**Every machine-checked polynomial class in the tree is proved by a DESCENT.**  `Bipolar` descends on a
+state-plus-count (`Bip.count_aux`); `GuardDet` by deleting a block; `CopyCore` by the potential "core
+literals at `2n`, region literals at `2ρ`" (m2's proof); m13's `c*`-cut-down by shortening a window.  And
+every one of them *excludes the records* by construction: full copy core `= n`, all variables bipolar,
+`c* = n`.
+
+**That is not a coincidence, and the tree has the theorem.**  `L4Energy.path6_not_descends_reachable`:
+there is **NO** `Φ : State (Fin 6) → ℕ` that strictly decreases at every step reachable from `init` on the
+`n = 6` record (`Path6`), because `0^6 ↔ 100000` is a reachable 2-cycle.  The engine family has 14 such
+conflicting pairs.  So **no descent argument can ever cover `Path6`**, and since `Path6` is a record any
+proof of `PolyPlans` must handle it.
+
+**Consequence.**  A proof of the missing lemma cannot be a potential/energy argument; it must be a global
+**counting** argument (an injection or a moment bound), because that is the only kind that can be true at
+an instance where no potential exists.  This explains, in one line, why every class in this project is
+"maximally flexible-looking" instances excluded: the classes are descents, and the records are exactly
+where descents fail.
+
+**The live counting targets** (all machine-checked to be sufficient, all strictly weaker than `PolyPlans`
+itself, none refuted):
+
+| target | statement | status |
+|---|---|---|
+| B (`QuadWrites`) | `max_v W_v <= C n` | `C >= 4` necessary (refuted at 2); `C = 4` holds on the engine (`W_max = 4n-13/4n-17`) |
+| A (depth) | justification depth `<= poly(n)` | engine `4n - 14`, records `<= 2.75n`, ring `Theta(n)`; a large clock could plausibly make it `Theta(n^2)`, which still suffices |
+| C (moment) | `sum_v W_v^2 <= (3/2) n^3` | ratio in `[1/3, 1.26]` on everything computable; gives `minLen <= 1.23 n^2` |
+
+**And the necessary shape of a counterexample is now pinned from four sides**: `omega(log n)` bipolar
+variables (addendum 118), a large SCC class (114), `omega(log n)` variables outside any no-entry core
+(141), and a single big cycle with a full copy core (141).  Every record satisfies all four; the engine
+violates the fourth (its copy core is 5), which is why addendum 141 covers it.
