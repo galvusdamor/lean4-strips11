@@ -12609,3 +12609,46 @@ with the counting slack above — plausibly a theorem by the rank argument plus 
 (ii) `L_C` for a single cyclic `D`-SCC — the case every record, `P_n`, the closed ring and the engine's hub live in,
 and the only place where a superlinear-`laps` obstruction can survive.  Part (i) is where the rank proof already
 works and is where the next formalisation should go.
+
+### §48 addendum 159: **`D`-SCC census of the records — four of the five are a SINGLE strongly connected component**, and so are `P_n` and `TwoGoal8b`
+
+Computed by the assistant directly from the action lists in `lean/Strips11/{Path6,Path7,Cert8b,Record52,SCC8}.lean`
+(Tarjan on `D`: edge `v → w` when some action reads `v` and writes `w`; `.scratch` parse of `actL`):
+
+| record | `n` | actions | `|E(D)|` | `D`-SCCs | SCC sizes | `n_A` |
+|---|---|---|---|---|---|---|
+| `Path6` | 6 | 24 | 19 | **1** | `{0..5}` | 0 |
+| `Path7` | 7 | 20 | 20 | **1** | `{0..6}` | 0 |
+| `Cert8b` | 8 | 23 | 23 | **1** | `{0..7}` | 0 |
+| `Record52` | 8 | 21 | 17 | 2 | `{0,1,2,3,4}`, `{5,6,7}` | 0 |
+| `SCC8` | 8 | 20 | 12 | **1** | `{0..7}` | 0 |
+
+Together with what was already measured — `P_n`: one SCC on all `n` (`n_A = 0`, quadratic); `TwoGoal8b` (`n = 8`,
+`minLen = 36`): **one SCC on all 8** (addendum 156); the engine: 2 SCCs (hub 5 + track `n−5`); the closed ring:
+2 SCCs (hub 5 + track `n−5`) — this settles a question the programme has been carrying implicitly.
+
+**The reduction.**  Four of the five certified records, plus `P_n` and the `|G| = 2` extremal task, all have `D`
+**strongly connected on every variable** (`n_C = n`, one class, `k = n`).  So
+
+> **the single strongly connected `D` case contains every record but `Record52`, and it is the case where the
+> sharp constant `1/2` is attained with an essentially arbitrary `D`.**
+
+That is much narrower than "`n_A = 0`": single-SCC forbids the hub/track split which the engine and the ring rely on,
+and it is the case in which the justification chains must circulate inside one strongly connected structure with no
+escape.  `Record52` is the only certified extreme that is *not* single-SCC, and it is the one with the smallest
+length (`52` at `n = 8` against `59` for `Cert8b`).
+
+**Sharpened live statement, replacing the vaguer "one cyclic SCC" wording of addenda 150/156**:
+
+    (S)   D strongly connected on Fin n   ⟹   minLen <= Cn^2,
+
+and the extremal target `n^2/2 + Cn`.  Everything the tree knows about polynomial classes excludes (S): `Bipolar`,
+`GuardDet`, `CopyCore`, the kernel class, `CopyRank` all give a *descent*, and (S) is exactly the class where the
+records sit.  A proof of (S) would not by itself settle `PolyPlans` (the engine and the ring are two-SCC and
+quadratic), but combined with addendum 158's part (i) `L_A <= tri(k_A)` plus a control on the `A ↔ C` interface it
+would: `L = L_A + L_C <= tri(k_A) + (bound for one SCC)`, and the multi-SCC case is the one where the *interface*,
+not the class, is the obstruction.
+
+**A caution, so this is not over-read.**  The census is about `D`, not about the literal digraph.  The old
+"Path6 has 2 literal-digraph SCCs (7 and 5 of 12)" (§48 addendum 124) is a statement about a *different* graph and
+does not contradict the single-SCC `D` above; both are correct and they must not be conflated in future write-ups.
