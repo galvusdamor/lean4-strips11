@@ -2445,6 +2445,74 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.polyPlans_of_GR
 #print axioms Strips11.Witness.inNP_of_GR
 
+-- RingClass.lean
+#print axioms Strips11.M1Ring.ringG_acts
+#print axioms Strips11.M1Ring.ringG_init
+#print axioms Strips11.M1Ring.ringG_goal
+#print axioms Strips11.M1Ring.mem_goalOf
+#print axioms Strips11.M1Ring.mem_goalOf_iff
+#print axioms Strips11.M1Ring.agrees_of_goal
+#print axioms Strips11.M1Ring.valid_congr
+#print axioms Strips11.M1Ring.valid_mono
+#print axioms Strips11.M1Ring.planG_spec
+#print axioms Strips11.M1Ring.planG_len_two
+#print axioms Strips11.M1Ring.sweep_solves
+#print axioms Strips11.M1Ring.minLen_two_mul_le
+#print axioms Strips11.M1Ring.ringG_tgt_eq_ringT
+#print axioms Strips11.M1Ring.class_bound_attained
+#print axioms Strips11.M1Ring.sweep_solves_partial
+#print axioms Strips11.M1Ring.minLen_two_mul_le_partial
+#print axioms Strips11.M1Ring.ringG_acts_subset
+#print axioms Strips11.M1Ring.solves_of_ring_acts_subset
+#print axioms Strips11.M1Ring.planG_len_eq
+#print axioms Strips11.M1Ring.nxt_of_lt
+#print axioms Strips11.M1Ring.nxt_of_le
+#print axioms Strips11.M1Ring.nxt_val_of_lt
+#print axioms Strips11.M1Ring.dep_nxt
+#print axioms Strips11.M1Ring.transGen_zero
+#print axioms Strips11.M1Ring.not_acyclicD
+#print axioms Strips11.M1Ring.not_ranked
+#print axioms Strips11.M1Ring.depReach_from_zero
+#print axioms Strips11.M1Ring.oneClass
+#print axioms Strips11.M1Ring.ring_class_law
+#print axioms Strips11.M1Ring.ringT_solvable
+#print axioms Strips11.M1Ring.oneClass_ringT
+#print axioms Strips11.M1Ring.oneClass_ringG
+#print axioms Strips11.M1Ring.not_ranked_ringG
+#print axioms Strips11.M1Ring.shortRunBound_ge
+#print axioms Strips11.M1Ring.parT_last
+#print axioms Strips11.M1Ring.parT_ne
+#print axioms Strips11.M1Ring.bne_bne
+#print axioms Strips11.M1Ring.bne_right_inj
+#print axioms Strips11.M1Ring.twist_twist
+#print axioms Strips11.M1Ring.twistLit_var
+#print axioms Strips11.M1Ring.twistLit_val
+#print axioms Strips11.M1Ring.twistLit_twistLit
+#print axioms Strips11.M1Ring.twistAct_pre
+#print axioms Strips11.M1Ring.twistAct_eff
+#print axioms Strips11.M1Ring.twistAct_twistAct
+#print axioms Strips11.M1Ring.twistAct_inj
+#print axioms Strips11.M1Ring.twist_last_false
+#print axioms Strips11.M1Ring.sat_twist
+#print axioms Strips11.M1Ring.twist_step
+#print axioms Strips11.M1Ring.twist_run
+#print axioms Strips11.M1Ring.mem_acts_image
+#print axioms Strips11.M1Ring.valid_twist
+#print axioms Strips11.M1Ring.image_twistLit_image
+#print axioms Strips11.M1Ring.image_twistAct_image
+#print axioms Strips11.M1Ring.twistTask_twistTask
+#print axioms Strips11.M1Ring.solves_twist
+#print axioms Strips11.M1Ring.solves_of_twist
+#print axioms Strips11.M1Ring.solvable_twist
+#print axioms Strips11.M1Ring.minLen_twist
+#print axioms Strips11.M1Ring.bne_left_inj
+#print axioms Strips11.M1Ring.flip_reverses
+#print axioms Strips11.M1Ring.flip_class_law
+#print axioms Strips11.M1Ring.goalOf_twist
+#print axioms Strips11.M1Ring.flipTask_eq
+#print axioms Strips11.M1Ring.flip_class_law_apply
+#print axioms Strips11.M1Ring.flip_bound_attained
+
 -- RingMax.lean
 #print axioms Strips11.M8Ring.validB_eq_true_iff
 #print axioms Strips11.M8Ring.N4.encv_lt
@@ -3771,6 +3839,29 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.minLen_le_of_GR
 #check @Strips11.Witness.polyPlans_of_GR
 #check @Strips11.Witness.inNP_of_GR
+
+-- RingClass.lean
+#check @Strips11.M1Ring.planG_spec
+#check @Strips11.M1Ring.planG_len_two
+#check @Strips11.M1Ring.sweep_solves
+#check @Strips11.M1Ring.minLen_two_mul_le
+#check @Strips11.M1Ring.class_bound_attained
+#check @Strips11.M1Ring.sweep_solves_partial
+#check @Strips11.M1Ring.solves_of_ring_acts_subset
+#check @Strips11.M1Ring.dep_nxt
+#check @Strips11.M1Ring.not_acyclicD
+#check @Strips11.M1Ring.not_ranked
+#check @Strips11.M1Ring.oneClass
+#check @Strips11.M1Ring.ring_class_law
+#check @Strips11.M1Ring.shortRunBound_ge
+#check @Strips11.M1Ring.twist_step
+#check @Strips11.M1Ring.minLen_twist
+#check @Strips11.M1Ring.bne_left_inj
+#check @Strips11.M1Ring.flip_reverses
+#check @Strips11.M1Ring.flip_class_law
+#check @Strips11.M1Ring.flipTask_eq
+#check @Strips11.M1Ring.flip_class_law_apply
+#check @Strips11.M1Ring.flip_bound_attained
 
 -- RingMax.lean
 #check @Strips11.M8Ring.N4.not_ranked

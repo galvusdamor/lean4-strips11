@@ -13408,3 +13408,52 @@ two-goal all-`n` upper bound, `d4` an all-`n` upper bound for the closed track, 
 **The general rule this instantiates**, and it is worth carrying to every future swarm: each of (1)–(3) fails not on
 mathematics but on *not having read the tree* — a bound already proved stronger, a carrier type already fixed, and a
 gadget already known to be unforceable.  The gate cannot catch these; only a judge who greps the tree first can.
+
+### §48 addendum 174: the copy-ring licence class is **completely solved** (the first exact class maximum), and the run bound is **`Θ(n)` for all `n`**
+
+Swarm `smw59yv3o` member m1 (direction d6), accepted; integrated as `lean/Strips11/RingClass.lean`
+(`Strips11.M1Ring`), rebuilt by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.
+
+**(1) The first exact CLASS MAXIMUM in the tree.**
+
+    ring_class_law :  (∀ g s, g (lastV L) = false → s (lastV L) = false →
+                         2·minLen (ringG L g s) ≤ L(L+1))
+                      ∧  2·minLen (ringG L (tgt L) (fun _ ⇒ false)) = L(L+1)
+
+Every earlier result bounded **one task** (`RingT`, `M11Ring`) or **one task per `n`** (`quadT`, `P_n`).  This bounds
+every start state and every total goal in the copy-ring licence class — the last variable fixed `false` on both
+sides, which is exactly what makes the two gates usable, `4^L` instances — by the same `n(n−1)/2`, **and shows the
+bound is attained**.  So the class maximum is exactly `n(n−1)/2`, not merely bounded by it.  That is a different
+kind of statement from everything before it and it is the calibration the programme lacked: the copy-ring class is
+*completely* understood, not just its hardest member.
+
+**(2) The sharpest constraint yet on the one open statement.**
+
+    shortRunBound_ge :  ShortRunBound p  →  L ≤ 2·p(L+1)      for ALL L
+
+i.e. **`p n ≥ (n−1)/2` for every `n`**.  Combined with `minLen_le_of_oneClass` (`minLen ≤ n·p n`) the open question
+becomes a clean dichotomy:
+
+> `minLen ≤ Cn²` on a single class  ⟺  `p` is bounded by a constant, **and that constant is at least `1/2`**.
+
+So **no sub-linear run bound is possible**: any proposal that a maximal intra-class run is `O(1)`, `o(n)`, or even
+`≤ n/2` is now refutable in one line.  This supersedes the single instance `SCCRed.runBound_at_six` (`n = 6`) and it
+is an all-`n` statement — the first real constraint on the parameter of the reduction since the reduction was proved.
+
+**(3) The flip ring: `cascade` is not essentially about copying.**  Three results together:
+
+* `minLen_twist` — the alternating twist preserves `minLen`;
+* `flip_reverses` — on the conjugate **flip ring** every ring-edge action *reverses* the bit it reads, so
+  `M7.cascade`'s hypothesis (all writers of `y` copy `x`) **fails on every ring edge**;
+* `flip_class_law_apply` — yet the same `2·minLen ≤ L(L+1)` holds on the flip ring, with the same attained maximum.
+
+So the exact law on a single class is reachable by **at least two mechanisms**, and `cascade` is not essentially the
+copy operation — it is some property the copy ring and the flip ring share.  **Identifying that shared structure is
+now the most promising lead in the tree**, because `cascade` is the only technique that works on a strongly
+connected class and is neither a rank nor a descent (addenda 167/172).
+
+**Also in the module**: `not_ranked_ringG` (no rank certificate on the class — so the acyclic technology is
+inapplicable there too), `oneClass_ringT`/`oneClass_ringG` (single `D`-SCC), partial-goal versions
+(`minLen_two_mul_le_partial`), and `solves_of_ring_acts_subset` (the licence form: any task *containing* the ring
+actions inherits the bound).  Note `planG_len_eq` uses only `[propext, Quot.sound]`; everything else the standard
+three.
