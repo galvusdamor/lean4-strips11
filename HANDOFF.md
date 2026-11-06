@@ -13616,3 +13616,79 @@ side or a solved class (`quadT` this addendum, `RingT` `n(n−1)/2`, the whole c
 `M1Ring.ring_class_law`), the two-goal law pinned at both ends (`TwoGoalAll` upper for all `n`, attainment at four
 points), the certified ladder unbroken to `n = 12`, and on the single-class side `RingT`/flip-ring exact plus the
 closed track's `14, 19, 27, 34, 44` with `lev = n + laps`.
+
+### §48 addendum 178: **CORRECTIONS** — the run parameter is `p n ≥ n−1` (not `(n−1)/2`), `constant p` is much stronger than `PolyPlans`, and six audit findings against addenda 81–140
+
+A judgement turn with ten accepted submissions.  Two of them correct statements **I** put in the record, and an
+audit swarm found six more errors.  Recording all of it before anything else, because a false statement propagating
+is worse than a missing result.
+
+**(1) RETRACTED: "`p n ≥ (n−1)/2` for all `n`" (addendum 174).**  The correct bound is
+
+    shortRunBound_ge_succ :  ShortRunBound p  ->  L <= p (L+1)     i.e.  **p n >= n-1**  for every n
+    not_shortRunBound_half :  the recorded (n-1)/2 is unattainable
+
+Mechanism: `p` bounds a chain **run**, not a length; on the copy ring the shortest wave sweep `fullPlan L L` has a
+chain of level `L = n−1` (the first wave writes `0..L−1` in order, each step reading the previous write, nothing
+rewriting it), so `RunBoundFor` forces `p(L+1) ≥ L`.  With `p 4 ≥ 9` (`Closed14`) and `p 6 ≥ 17` (`Path6`), the
+constant is **`~3`, not `1/2`** — so the conjecture `p = 1/2 + o(1)` that I proposed is **refuted**, and
+`not_shortRunBound_three_sub_two` / `not_shortRunBound_linear (2n+4)` kill those two forms.
+
+**(2) RETRACTED: "`minLen ≤ Cn²` on a single class ⟺ `p` bounded by a constant" (addendum 174).**  That is wrong in
+one direction: a **constant** run bound forces **linear** plans (`minLen ≤ C·2n`), so constant-`p` is strictly
+stronger than `PolyPlans`.  The correct statement is the tree's own: `PolyPlans ⟺ IsPoly p`
+(`SCCRed.polyPlans_iff_shortRunBound`).  `p` is not a proxy for the sharp constant.  Related and also recorded:
+`Consume.minLen_le_goal_mul_justDepth` gives `minLen ≤ |G|·depth`, and on `Path6` that is `39 ≤ 6·17 = 102` — a
+factor 2.6 loss, so **the transfer from a run bound to a length bound has slack**, which is a separate and possibly
+easier place to gain.
+
+**(3) THE AUDIT FINDINGS (addenda 81–140), each a false statement in the record.**
+* **88/89/95 (most serious):** the `Excess8` figure "regression gives `Σ_v D_v = 26`, `E = 30`" is **false** — all
+  111,000 shortest plans give **21 incidences, `E = 35`**, which is what `Excess8.pair_len` and addendum 88's own
+  opening sentence say.  And `M15.run_unique` shows two decompositions **cannot** exist on that task, so the
+  "decomposition-dependent" reading of addendum 88 — which I propagated as "every constant is decomposition-relative"
+  — loses *this* evidence.  The conclusion may survive via the later SPLIT-heavy labelling, but the Excess8 route
+  to it does not.
+* **130/123:** the engine law `L(L+1)/2 + 10⌈L/2⌉ + 5` is wrong, and `10L+15` fails at odd `L`.  Truth (matching
+  `EngineFamily.lean`'s own docstring, hub `15 + 20⌊L/2⌋` plus `tri`-track): **`L(L+1)/2 + 15 + 20⌊L/2⌋`**.
+* **132/133:** `QuadWrites 3` first fails at **`n = 15`**, not 14 (`W_max = 4n−17` at even `n`, so `n = 14` gives
+  39 ≤ 42).
+* **103 (and `Relax.lean`'s docstring):** "every extremal family has `|goal| = n`" is **false** — `Path6` 5/6,
+  `Record52` 7/8, `Excess8` 4/8.
+* **97:** `Path6`'s "39-step shortest plan, 2 start tokens, 3 splits, 15 incidences" is false; over the 486 shortest
+  plans the counts are `(pairs, k0, splits) = (21,1,4)×162, (20,2,3)×270, (20,1,4)×54`.
+* **93:** "14 conflicting pairs (12 on the hub)" counts each twice — **7 (6)** unordered.  **108:** `12+1188+88 = 1288`,
+  not 1289.  **109:** the ladder "62, 72 at n = 9, 10" is stale (65, 80).  (Note: addendum 109's *causal depth*
+  `4n−17` at even `n` and `Justify.depth = 4n−13` uniformly are **different quantities** — do not conflate them.)
+* **118 (a claim about the record's reliability):** of the three "necessary conditions", **only the bipolar one is
+  machine-checked**; `c*` was conceded unproved in addendum 125 and `2^k(2n+1)` conceded prose in 113.  So
+  `RESULTS.md`'s heading "necessary conditions (each with a machine-checked class on its complement)" is **false as
+  written** and must say which one has a proof.
+* **Confirmed correct** by the same audit, and this matters as much: lengths 39/49/52/59, plan counts 29,760 and
+  9,092,160, the engine table to `n = 19`, the exact all-run excess minima 2/14/18, the hub automaton, the no-waste
+  lemma, the Nebel citation, and that **every Lean declaration named in 81–110 exists with the standard three
+  axioms**.
+
+**(4) New results from the same turn, all machine-checked.**
+* **The twist-free invariant, with arbitrary per-edge twists** (`Kernel.lean`): `kernel_cascade` needs only
+  `f : Bool → Bool`, read-dependence, `init` aligned and the goal anti-aligned — **copying is never used** — giving
+  `wc y + 1 ≤ wc x` in every shortest plan; and `level_law` gives `|π| ≥ m(m+1)/2` for **arbitrary per-edge
+  twists**.  So the exact law is a property of *alignment*.  Ceiling: the chain needs `m+1 ≤ n`, so the mechanism
+  never passes `tri(n−1)` — hence **alignment alone is provably insufficient on the closed track**.
+* **The first all-`n` upper bound for a closed-track class** (`GateTrack.lean`): `2·minLen ≤ (L+1)(L+4)`, i.e.
+  `minLen ≤ n(n+3)/2`, one `D`-class, **no action rank**, from one exact state invariant.  `gateT` is the copy ring
+  **plus one action at the gate** — so one licence changes the optimum from `n(n−1)/2` to at most `n(n+3)/2`, a
+  concrete instance of `Spread6`'s lesson.
+* **The shortest-plan restriction is load-bearing** (`Dense.lean`): the **all-valid-plans** form of the run bound is
+  FALSE at constant 9 on a 4-variable task (`Closed14.T` with a warm step plus 12 laps, `lev = 49 > 5·9 = 45`), while
+  `ShortRunBound` asks it only of shortest plans.  So no plan-independent structural run bound exists.
+* **The value-conserving class** (`Mono.lean`, `VCP7/8`): value conservation preserves a monochromatic state, so such
+  a task with monochromatic init is already solved (`minLen_eq_zero_of_mono`) — which makes **every chain/cascade
+  certificate vacuous there**, the real cost being to ROUTE the colours present.  Extremal values **30 at n = 7**
+  (`tri = 28`) and **39 at n = 8** (`tri = 36`, `n²/2 = 32`), one class, no rank.  Negatives: no copy chain has length
+  `≥ 2` (`chain_L_le_one`), and the boundary/particle count — sharp on both rings — **strictly grows** along these
+  optimal plans (2→11, 3→13), so it is the rings' special case, not the shared abstraction.  Computation (labelled):
+  the class maxima are `1, 5, 9, 15, 22, 30, 39, 50` at `n = 2..9` (exhaustive only to `n ≤ 5`), the class is
+  consistent with `n²/2 + O(n)`, and **the unique-source sub-class has maximum exactly `tri(n) − 1` (exhaustive
+  `n ≤ 7`) — so exceeding `tri(n)` REQUIRES a variable with at least two sources.**  That last sentence is the
+  cleanest structural criterion in the record for leaving the acyclic cap.
