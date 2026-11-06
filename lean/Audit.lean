@@ -3114,6 +3114,46 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
 #print axioms Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
 
+-- TransportChain.lean
+#print axioms Strips11.M8T.eq_not_of_ne
+#print axioms Strips11.M8T.difF_le_one
+#print axioms Strips11.M8T.difF_of_eq
+#print axioms Strips11.M8T.difF_of_ne
+#print axioms Strips11.M8T.difF_id_eq_dif
+#print axioms Strips11.M8T.step_difF
+#print axioms Strips11.M8T.pair_aux
+#print axioms Strips11.M8T.count_pair
+#print axioms Strips11.M8T.chain_bound
+#print axioms Strips11.M8T.minLen_chain_lower
+#print axioms Strips11.M8T.transport_chain_cap
+#print axioms Strips11.M8T.ringT_guard
+#print axioms Strips11.M8T.ringT_lower_transport
+#print axioms Strips11.M8T.parT_eq_tgt
+#print axioms Strips11.M8T.flipT_init
+#print axioms Strips11.M8T.flipT_goal_mem
+#print axioms Strips11.M8T.flipT_guard
+#print axioms Strips11.M8T.flipT_no_copy
+#print axioms Strips11.M8T.flipT_writer_mem
+#print axioms Strips11.M8T.flipT_writer_eff
+#print axioms Strips11.M8T.flipT_not_chainCount
+#print axioms Strips11.M8T.flipT_init_alt
+#print axioms Strips11.M8T.flipT_solvable
+#print axioms Strips11.M8T.flipT_lower
+#print axioms Strips11.M8T.flipT_minLen
+#print axioms Strips11.M8T.run_eq_const
+#print axioms Strips11.M8T.bool_const_of_not_inj
+#print axioms Strips11.M8T.bool_endomap_cases
+#print axioms Strips11.M8T.transport_injective
+#print axioms Strips11.M8T.transport_cases
+#print axioms Strips11.M8T.dep_twist
+#print axioms Strips11.M8T.depReach_twist
+#print axioms Strips11.M8T.effVars_twist
+#print axioms Strips11.M8T.flipT_oneClass
+#print axioms Strips11.M8T.ceiling_below_closedTrack
+#print axioms Strips11.M8T.no_transport_chain_sharp_closedTrack8
+#print axioms Strips11.M8T.N4_no_guard
+#print axioms Strips11.M8T.rings_guard_everywhere
+
 -- TwoGoal10.lean
 #print axioms Strips11.TwoGoal10.rho_init
 #print axioms Strips11.TwoGoal10.rho_goal
@@ -4201,6 +4241,26 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.polyPlans_of_totalGoalPeelRelocPoly
 #check @Strips11.Witness.totalGoalPeelRelocPoly_of_polyPlans
 #check @Strips11.Witness.polyPlans_iff_totalGoalPeelRelocPoly
+
+-- TransportChain.lean
+#check @Strips11.M8T.step_difF
+#check @Strips11.M8T.pair_aux
+#check @Strips11.M8T.count_pair
+#check @Strips11.M8T.chain_bound
+#check @Strips11.M8T.minLen_chain_lower
+#check @Strips11.M8T.transport_chain_cap
+#check @Strips11.M8T.ringT_lower_transport
+#check @Strips11.M8T.flipT_guard
+#check @Strips11.M8T.flipT_no_copy
+#check @Strips11.M8T.flipT_not_chainCount
+#check @Strips11.M8T.flipT_lower
+#check @Strips11.M8T.flipT_minLen
+#check @Strips11.M8T.run_eq_const
+#check @Strips11.M8T.transport_injective
+#check @Strips11.M8T.transport_cases
+#check @Strips11.M8T.flipT_oneClass
+#check @Strips11.M8T.no_transport_chain_sharp_closedTrack8
+#check @Strips11.M8T.N4_no_guard
 
 -- TwoGoal10.lean
 #check @Strips11.TwoGoal10.T_minLen

@@ -13564,3 +13564,55 @@ laps.  And the negative is sharp: the certified `RingMax.N4` (minLen 12) has a *
 175) shows chain bounds cap at `tri(n−1)` while the closed track's values **exceed** `tri(n)` (14 > 10, 19 > 15,
 27 > 21, 34 > 28, 44 > 36).  The member's own "cascade plus `#writes(injector) ≥ n+1`" proposal is refuted by the
 arithmetic of their own family, and I said so in the verdict.
+
+### §48 addendum 177: **the shared invariant of the copy and flip rings is `{id, ¬}`-guarded transport — and it is closed**; and `quadT` becomes an **exact all-`n` law**
+
+Two accepted submissions from the new swarm `smw5haei1`, integrated as `lean/Strips11/TransportChain.lean` and
+`lean/Strips11/QuadAll.lean`; both rebuilt by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.
+
+**(1) The lead is answered, and answered closed.**  With
+
+    difF f s x y  :=  if s y = f (s x) then 0 else 1
+    (x,y,f)-guarded:  every action writing y has pre.var = x and eff.val = f pre.val
+
+    pair_aux            :  difF f (run s π) x y + chg y <= chg x + difF f s x y    for EVERY valid plan
+    chain_bound         :  on a chain of such pairs,  L(L+1) <= 2|π|              for EVERY plan
+    flipT_minLen        :  the FLIP ring has minLen = n(n-1)/2, lower half from the SAME lemma
+    flipT_not_chainCount:  the untransported hypothesis fails on EVERY flip edge
+    transport_cases     :  guard + init agreement + a goal forcing `g y ≠ f (g x)`  =>  f = id or f = ¬
+    N4_no_guard         :  on the closed track, for EVERY x and f, the guard hypothesis FAILS
+
+So the shared structure of the copy ring and the flip ring is **guarded writing plus a transport**, not copying,
+and `transport_cases` **exhausts the mechanism at two functions** — there is no third transport.  Both rings get
+their exact law from one lemma rather than from two unrelated proofs, and the flip ring no longer needs the
+conjugacy of `minLen_twist`.
+
+**And it is closed for the case that matters**: on the closed track the guard hypothesis fails for every `(x, f)`
+(two actions read the same literal and write one variable with *different* values), and the cap is
+`tri(n−1) = 28 < 44` at `n = 8`.  So this cannot bound any family whose minimum exceeds `tri(n−1)`, and
+`ShortRunBound` is not settled by it.  **The last structural idea in the tree is now off the live list** — which is
+progress, but negative progress, and it must be recorded as a closure rather than as a technique.
+
+**(2) `quadT` is an exact all-`n` law at leading constant 1/2.**
+
+    quadT_minLen_even :  Even n, 2 <= n  ->  minLen (quadT n) = tri(n-1)
+    quadT_minLen_odd  :  Odd  n, 2 <= n  ->  minLen (quadT n) = tri(n-2)
+    quadT_lt_acyclic_cap :  minLen (quadT n) < tri n
+
+`QuadLaw` supplied the lower bounds and addendum 164 recorded the upper half as the remaining open half; the phase
+construction closes it (`ng = n−2` even / `n−3` odd, phases `j = ng … 0` writing `x_0..x_j` all `:= altVal j`
+ascending, `x_0` left at `!altVal j` so the `flipTo` fires, total `tri(ng+1)` = the lower bound).  The assistant's
+own BFS agrees at n = 3..18.
+
+`quadT_lt_acyclic_cap` is the sharper qualitative fact: the optimum is **strictly below** `tri n`, so `quadT`
+witnesses that the acyclic cap is **sharp but not saturated** — attained (`AcycCalib.tri_attained`, 15 at n = 6) only
+in the `m = k` goal-count regime.  That is a more precise description of the acyclic class than "sharp" alone.
+
+**Scope**: `quadT`'s `D` is a one-way path with `x_0` self-loops — the acyclic regime.  It pins the constant and the
+parity defect of `tri n` and is **not** a single-class result.
+
+**(3) The calibration bench, as it now stands.**  Three exact all-`n` laws at leading constant `1/2` on the acyclic
+side or a solved class (`quadT` this addendum, `RingT` `n(n−1)/2`, the whole copy-ring licence class
+`M1Ring.ring_class_law`), the two-goal law pinned at both ends (`TwoGoalAll` upper for all `n`, attainment at four
+points), the certified ladder unbroken to `n = 12`, and on the single-class side `RingT`/flip-ring exact plus the
+closed track's `14, 19, 27, 34, 44` with `lev = n + laps`.
