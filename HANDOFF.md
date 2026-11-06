@@ -12496,3 +12496,68 @@ killing data — chain `laps` (addendum 154), goal size (this addendum, `|G| = 2
 targets, in order of promise: **the acyclic cap `D` acyclic ⟹ `minLen <= tri(k)`** (sharp, attained, no class in
 the tree covers it); **`L_C` for a single cyclic `D`-SCC** (the case every record and `P_n` live in); and the
 **forcing** question (what a goal can force, now with the clock result quantitative).
+
+### §48 addendum 157: **PROOF OF THE ACYCLIC CAP** — `D` acyclic ⟹ `minLen <= tri(k) <= n(n+1)/2` (short proof, the tree has every ingredient)
+
+Found by the assistant, building on m8's chain decomposition (swarm `smw53tdna`, direction d3).  This is a **proof
+in prose, not yet machine-checked**; the point of writing it down is that it is short, uses only lemmas already in
+`Justify.lean`, and gives the tree its first polynomial class with the **sharp leading constant `1/2`**.
+
+**Statement.**  Let `T` be a solvable `n`-variable task whose read→write digraph `D` (edge `v → w` when some action
+reads `v` and writes `w`) is **acyclic**.  Let `k` = the number of variables that a shortest solving plan writes.
+Then
+    minLen T  <=  k(k+1)/2  =  tri(k)  <=  tri(n)  =  n(n+1)/2.
+Sharp: the 6-variable shift register of addendum 155 has `k = 5` and `minLen = 15 = tri(5)`.
+
+**Proof.**  Fix a shortest solving plan `π`, and let `W` be the set of variables `π` writes, `|W| = k`.
+
+1. *Rank.*  `D` acyclic ⇒ choose a topological order of `D`; relabelling within `W` gives
+   `rank : W → {1,…,k}` with `rank v < rank w` whenever `edge v w`.
+2. *`justR` raises the rank.*  `justR_inj` and `justR_spec` (`Justify.lean`) give: `justR π i = some j` iff `j` is
+   the first index after `i` reading `wvar π i` before the next write of `wvar π i`, and then
+   `preAt π j = some (wvar π i)`.  Step `j`'s action therefore **reads `wvar π i` and writes `wvar π j`**, so
+   `edge (wvar π i) (wvar π j)`, hence
+       **`rank (wvar π i) < rank (wvar π j)` whenever `justR π i = some j`.**
+   *This is the only place acyclicity is used, and it is exactly what the general case lacks.*
+3. *Chains.*  `justR` is injective (`justR_inj`) and moves strictly right, so the steps split into `justR`-chains
+   (no cycles).  Along a chain the ranks strictly increase by 2, and all ranks are `>= 1`, so
+   **a chain ending at a step of rank `h` has length `<= h`** (its ranks are `h` distinct integers in `{1,…,h}`).
+4. *Ends are last writes, one per variable.*  If `wvar π e` were written again at some `nxt π e < π.length`, then
+   F1 / `no_irrelevant_block` supplies a reader strictly between `e` and that write, so `justR π e ≠ none`.  Hence
+   `justR π e = none` **iff** the step `e` is the last write of its variable.  So the chain ends are exactly the
+   last writes of `π`, one per variable of `W` — `k` ends, at `k` **distinct** variables, hence with `k` distinct
+   ranks.
+5. *Add up.*  Two equivalent ways; the second is the one to formalise, because `Justify.lean` already has both
+   halves.
+   * *Chain form*: `π.length = Σ_{chains} (chain length)`, and a chain ending at rank `h` has length `≤ h`, and the
+     ends are at `k` distinct variables with distinct ranks, so `π.length ≤ Σ_{ends e} rank (wvar π e) ≤ tri(k)`.
+   * *Level form (preferred — it matches `card_eq_sum_lev` and `card_level_le_terms` verbatim)*: write
+     `π.length = Σ_{k=1}^{depth} #{i : lev π i = k}` (`card_eq_sum_lev`).  A step at level `k` has a chain of `k`
+     steps above it and the chain's ranks strictly increase, so the chain's **terminal** `t(i)` has
+     `rank (wvar t(i)) >= k`; and `i ↦ t(i)` is injective on level-`k` steps (`rIter_inj`, the same argument as
+     `card_level_le_terms`).  Hence `#{i : lev i = k} <= #{terminals t : rank (wvar t) >= k}`, and summing over
+     `k` gives `π.length <= Σ_{terminals t} rank (wvar t) <= 1 + 2 + … + k = tri(k)`, because the terminals are
+     exactly the last writes, one per written variable, with `k` distinct ranks in `{1,…,k}`.
+   Then `minLen T = π.length <= tri(k) <= tri(n)`.  ∎
+
+**Why this is the right result.**  `tri(n) = n^2/2 + n/2` is **the sharp constant** — the same leading `1/2` as the
+engine, the closed ring and `quadT` — so this is the first class in the tree that *attains* the conjectured order
+rather than being a separate polynomial corner.  It strictly contains: every task with acyclic `D`, in particular
+the acyclic shift register (addendum 155), `quadT`'s acyclic core, and the acyclic half of the engine.  It does not
+contain `Path6`, `P_n`, the closed ring or the engine (all have cyclic `D`).
+
+**What the general case must add.**  Only step 2 fails when `D` has cycles: `edge (wvar π i) (wvar π j)` no longer
+forces `rank` to increase, and a chain may traverse a `D`-cycle.  So the whole remaining problem is precisely:
+
+> **bound the number of times a `justR`-chain can traverse a cycle of `D`,**
+
+i.e. `laps` — which addendum 151 already identified as equivalent to `PolyPlans`.  What is new here is that the
+*acyclic* part of the argument is complete and sharp, and that the missing ingredient is localised to a single
+strict-inequality.  A natural programme: contract the `D`-SCCs to get a DAG of classes; a chain's rank is then
+`(class, index-within-class)`, and the cost of the contract is exactly the laps.
+
+**Caveats.**  (i) `k` is a property of the plan, so the theorem is stated for a shortest plan and yields
+`minLen <= tri(k)`; if one wants a statement in `n` alone, `k <= n` gives `tri(n)`.  (ii) Step 4 uses that a
+shortest plan admits `justR` at every step whose variable is rewritten later — that is F1, machine-checked in
+`Justify.lean` (`justR_isSome`); do not restate it by hand.  (iii) The formalisation should aim at
+`minLen <= tri(k)` (sharp) rather than `minLen <= tri(n)`.
