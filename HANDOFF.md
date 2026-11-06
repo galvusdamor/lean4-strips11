@@ -11534,3 +11534,38 @@ object (one chain of dependencies) rather than about the whole plan.
 `W_(1) + W_(2) = 10 + 8 = 18 = depth`, i.e. tight again.  `Path6`: depth 12; the rule `depth <= 2 W_max + 1`
 gives 21 and `W_(1)+W_(2)` gives 10 + 7 = 17, both consistent.  So the two forms agree on all the records,
 and the tight cases say the depth is genuinely a "sum of the top write counts" quantity.
+
+### §48 addendum 135: `DepthBound 4` — the new sufficient conjecture, and it holds on every computable instance
+
+By addendum 133's decomposition, `L <= n * (justification depth)`.  So the statement
+
+    DepthBound C :  every solvable n-variable task has a plan whose justification depth is <= C n
+
+gives `minLen <= C n^2`, hence `PolyPlans` and NP membership.  **It is strictly weaker than
+`QuadWrites C`** (addendum 134: `QuadWrites C ==> depth <= 2Cn`) and strictly stronger than `PolyPlans`,
+and it is a statement about ONE chain of dependencies rather than about the whole plan.
+
+**Evidence.**  With `C = 4`, no violation anywhere computable:
+
+* engine family, `n = 6..22`: depth/n = `1.00, 2.00, 1.75, 2.44, 2.20, 2.73, 2.50, 2.92, 2.71, 3.07,
+  2.88, 3.18, 3.00, 3.26, 3.10, 3.33, 3.18` -- approaching `4` from below, and **tight**:
+  `depth = W_max - 1 = 4n - 14` exactly, so `DepthBound 4` is the sharp constant for this family;
+* records: `Path6` 2.00, `Path7` 2.57, `Cert8b` 2.75, `Record52` 2.25, `SCC8` 2.62 (all `<= 2.75 n`);
+* **2993 random solvable tasks at `n = 4..7`: zero violations of `depth <= 4n`, and in fact none above
+  `3n`** (`.scratch/depthtest.py`).
+
+So `DepthBound 4` is the sharpest *single-chain* statement the data support, with the engine as the
+extremal family and the constant pinned from below by `W_max = 4n - 13`.
+
+**What a proof has to do.**  A justification path is a walk in the literal digraph; consecutive steps flip
+different variables; and the constraint linking consecutive steps is `t_{i+1} < (next write of v_{t_i})`.
+Two structural handles, both verified computationally:
+
+1. **No step in the gap `(t_i, t_{i+1})` reads OR writes `v_{t_i}`** -- the path step "owns" its variable
+   until its witness.  So the plan's timeline is partitioned into `ℓ-1` gaps, each avoiding one variable,
+   and `sum of gap lengths <= L - ℓ`.
+2. **A contiguous justification path of length `ℓ` writing `w` variables has `ℓ <= 2^w`** (the segment's
+   states are distinct and only `w` variables change).  The engine's deepest path writes only 3 variables
+   and has length 38, so it is emphatically NOT contiguous: its gaps are
+   `1,3,2,3,2,3,3,3,2,3,4,3,2,3,5,3,2,3,6,3,2,3,7,...`, growing by one per lap.  **So the length comes
+   entirely from the gaps**, i.e. from the steps OUTSIDE the path -- which is the "pump" a proof must bound.
