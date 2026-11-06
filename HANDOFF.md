@@ -12561,3 +12561,51 @@ strict-inequality.  A natural programme: contract the `D`-SCCs to get a DAG of c
 shortest plan admits `justR` at every step whose variable is rewritten later — that is F1, machine-checked in
 `Justify.lean` (`justR_isSome`); do not restate it by hand.  (iii) The formalisation should aim at
 `minLen <= tri(k)` (sharp) rather than `minLen <= tri(n)`.
+
+### §48 addendum 158: the engine's laws re-derived independently; **`L_A = tri(k_A)` with equality**, and what the rank proof does and does not reach
+
+The assistant recomputed the engine family from scratch (own BFS, own A/C split, own `Justify.lev`/`laps`;
+`.scratch/judge/engine_check.py`), engine + farthest-state goal (`goal = empty`, so the value is the
+eccentricity of `init`), `n = 6..18`:
+
+| `n` | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `ecc = minLen` | 26 | 38 | 51 | 65 | 80 | 96 | 113 | 131 | 150 | 170 | 191 | 213 | 236 |
+| law `(n²+11n−50)/2` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `n_A` | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+| `k` (written) | n | n | n | n | n | n | n | n | n | n | n | n | n |
+| `L_A` | 1 | 3 | 6 | 10 | 15 | 21 | 28 | 36 | 45 | 55 | 66 | 78 | 91 |
+| `tri(n_A)` | 1 | 3 | 6 | 10 | 15 | 21 | 28 | 36 | 45 | 55 | 66 | 78 | 91 |
+| `L_C` | 25 | 35 | 45 | 55 | 65 | 75 | 85 | 95 | 105 | 115 | 125 | 135 | 145 |
+| `depth` | 11 | 15 | 19 | 23 | 27 | 31 | 35 | 39 | 43 | 47 | 51 | 55 | 59 |
+| `laps` | 8 | 12 | 16 | 20 | 24 | 28 | 32 | 36 | 40 | 44 | 48 | 52 | 56 |
+
+So `n_A = n−5`, **`L_A = tri(n_A)` with equality in every row**, `L_C = 10n−35`, `depth = 4n−13`,
+`laps = 4n−16 = 4(n−4)`.  This independently confirms m5's and m4's engine tables, and m7's cap being
+*saturated* rather than merely satisfied.  (The `minLen` of the engine's *own* goal is a different, smaller
+sequence — 16, 38, 41, 65, 70, 96, … — because that goal is one specific state, not the farthest one.)
+
+**What this says about the rank proof of addendum 157, and it is a sharpening, not a defect.**  My proof gives
+`D` acyclic ⟹ `minLen <= tri(k)`.  It does **not** give `L_A <= tri(k_A)` when `D` has cycles elsewhere, because
+step 2 needs a *global* topological rank: a chain that starts on an `A`-variable and continues into a
+`C`-variable has no rank comparison across that edge.  And such chains exist — m4 measured 5 of 1188 on the random
+corpus.  Yet the engine attains `L_A = tri(k_A)` **exactly**, with a cyclic hub present.  Therefore:
+
+> **The right target is `L_A <= tri(k_A)` in general (`A` = variables outside cyclic `D`-SCCs, `k_A` = written
+> `A`-variables), not merely the fully-acyclic case — and it is sharp.**
+
+The obstacle is exactly the chains that leave `A`.  Each such chain can be charged: an `A`-chain has strictly
+increasing `A`-ranks until it crosses into `C`, so its length is at most `k_A` up to the crossing, and after the
+crossing it is part of the `C`-world.  This gives the natural refined statement to formalise and to test:
+
+    L_A  <=  tri(k_A)  +  k_A · (#A-chains that leave A),
+
+with the engine having `#leaving = 0` (its track chains all end on the track), hence equality.  That separates the
+acyclic bound from the cyclic feedback in exactly the way addendum 150 wanted but could not state, and the slack
+term is *countable* — which `laps` never was.
+
+**Consequence for the programme.**  A proof of `PolyPlans` now has a clear two-part shape: (i) `L_A <= tri(k_A)`
+with the counting slack above — plausibly a theorem by the rank argument plus a charge for each leaving chain;
+(ii) `L_C` for a single cyclic `D`-SCC — the case every record, `P_n`, the closed ring and the engine's hub live in,
+and the only place where a superlinear-`laps` obstruction can survive.  Part (i) is where the rank proof already
+works and is where the next formalisation should go.
