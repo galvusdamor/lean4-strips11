@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 93 modules under `Strips11/`, 1765 theorems.
+* 93 modules under `Strips11/`, 1773 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -540,6 +540,10 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.Justify.polyPlans_of_polyDepth` <- `Strips11.Justify.justDepth_spec`, `Strips11.Justify.minLen_le_n_mul_justDepth`
 * `Strips11.Justify.polyPlans_of_depthBound` <- `Strips11.Justify.polyDepth_of_depthBound`, `Strips11.Justify.polyPlans_of_polyDepth`
 * `Strips11.Justify.inNP_of_depthBound` <- `Strips11.Justify.polyPlans_of_depthBound`, `Strips11.Witness.inNP_of_polyPlans`
+* `Strips11.Justify.lev_eq_distinct_add_laps` <- `Strips11.Justify.chainVars_length`
+* `Strips11.Justify.lev_le_n_add_laps` <- `Strips11.Justify.dedup_chainVars_le`, `Strips11.Justify.lev_eq_distinct_add_laps`
+* `Strips11.Justify.depth_le_n_add` <- `Strips11.Justify.lev_le_n_add_laps`
+* `Strips11.Justify.polyPlans_of_lapBound` <- `Strips11.Justify.depth_le_n_add`, `Strips11.Justify.justDepth_le_depth`, `Strips11.Justify.polyPlans_of_polyDepth`
 
 **`L4Energy.lean`**
 
@@ -6753,7 +6757,7 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
-### `Strips11/Justify.lean` (49 theorems)
+### `Strips11/Justify.lean` (57 theorems)
 
 * `Strips11.Justify.eq_take_getElem_take_getElem_drop`
   * axioms: propext, Quot.sound
@@ -7135,6 +7139,68 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ```
     inNP_of_depthBound (C : ℕ) (h : DepthBound C) : InNP (fun n => {T : Task (Fin n) | T.Solvable})
+```
+* `Strips11.Justify.justR_wvar_ne`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justR_wvar_ne {π : List (Action (Fin n))} {i j : Fin π.length} (h : justR π i = some j) : wvar π j ≠
+    wvar π i
+```
+* `Strips11.Justify.chainVars_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    chainVars_length (π : List (Action (Fin n))) (i : Fin π.length) : (chainVars π i).length = lev π i
+```
+* `Strips11.Justify.dedup_chainVars_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    dedup_chainVars_le (π : List (Action (Fin n))) (i : Fin π.length) : (chainVars π i).dedup.length ≤ n
+```
+* *`Strips11.Justify.lev_eq_distinct_add_laps`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lev_eq_distinct_add_laps (π : List (Action (Fin n))) (i : Fin π.length) : lev π i = (chainVars π
+    i).dedup.length + laps π i
+```
+* *`Strips11.Justify.lev_le_n_add_laps`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    lev_le_n_add_laps (π : List (Action (Fin n))) (i : Fin π.length) : lev π i ≤ n + laps π i
+```
+* *`Strips11.Justify.depth_le_n_add`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    depth_le_n_add (π : List (Action (Fin n))) (D : ℕ) (hD : ∀ i, laps π i ≤ D) : depth π ≤ n + D
+```
+* `Strips11.Justify.justDepth_le_depth`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    justDepth_le_depth {T : Task (Fin n)} (hT : T.Solvable) {π : List (Action (Fin n))} (hsol : T.Solves
+    π) (hlen : π.length = minLen T) (hjust : ∀ i : Fin π.length, nxt π i < π.length → justR π i ≠ none)
+    : justDepth T ≤ depth π
+```
+* *`Strips11.Justify.polyPlans_of_lapBound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    polyPlans_of_lapBound (C : ℕ) (h : ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → ∃ π : List (Action
+    (Fin n)), ∃ D : ℕ, T.Solves π ∧ π.length = minLen T ∧ (∀ i : Fin π.length, nxt π i < π.length →
+    justR π i ≠ none) ∧ (∀ i : Fin π.length, laps π i ≤ D) ∧ D ≤ C * (n + 1)) : PolyPlans
 ```
 
 
@@ -14857,4 +14923,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1765 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1773 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
