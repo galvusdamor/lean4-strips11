@@ -103,6 +103,7 @@ import Strips11.RelocSum
 import Strips11.RepairGood
 import Strips11.RepairIff
 import Strips11.Residual
+import Strips11.RingMax
 import Strips11.RingT
 import Strips11.Rounds
 import Strips11.Rules
@@ -114,6 +115,7 @@ import Strips11.Sens
 import Strips11.SignedDep
 import Strips11.SingleGoal
 import Strips11.SingleSCC6
+import Strips11.Spread6
 import Strips11.Sum2
 import Strips11.TG
 import Strips11.TargetForm

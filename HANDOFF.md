@@ -13132,3 +13132,62 @@ modules were spot-checked after this and are intact (`ACap`, `NoFreeLap`, `Reloc
 its imports and its namespace lines), and the gate's own count ("N theorems in the sources, M audited") is the
 safety net that would have caught a silent loss of declarations.  It is the reason the helper's bug cost one file
 and not the tree.
+
+### §48 addendum 169: **`minLen` is not a function of `D`-structure** (licence spread), and the **closed track** is a single-cycle family exceeding both `n²/2` and `tri(n)`
+
+Two accepted negatives from swarm `smw55kcow`, integrated as `lean/Strips11/Spread6.lean` and
+`lean/Strips11/RingMax.lean`; both rebuilt by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.
+
+**(1) Licence spread: `minLen` is not determined by `(D, goal, init)`.**
+
+    Spread6.minLen_not_function_of_D :  no f satisfies  minLen T = f (D T) T.goal T.init
+    Spread6.ringT5_minLen            :  the closed-ring shape at n = 6 has minLen = 15
+    Spread6.satT_minLen_le           :  the SATURATED-licence task on the same shape has minLen <= 6
+
+Same `D`-edge set, same alternating total goal, same `init = 0^6`; the only difference is how many actions
+realise each edge (two — copy both values — versus all four).  The assistant checked the saturated side
+independently: with all four `(u,b) → (u+1,c)` actions per edge, setting `x_0, x_1, …, x_{n−1}` in order works
+because each write is gated on the predecessor having *some* value, so `minLen ≤ n`; at `n = 6` that is ≤ 6
+against 15.  The spread is `Θ(n)` in the ratio.
+
+**What it kills, stated exactly, because the report's own phrasing overreached.**  It kills any **sharp lower
+bound or exact characterisation** whose only task input is `D`-structure — variable rank, defect edge set,
+condensation class sizes, chain counts.  It does **not** touch upper bounds: `ACap.minLen_le_tri_of_acyclic` has a
+rank hypothesis derived from `D` and concludes an upper bound valid for *every* task with that `D`, and that is
+correct and sharp, because upper bounds aggregate over licences.  Nor does it weaken
+`SCCReduction.polyPlans_iff_shortRunBound`, which quantifies over shortest plans of the **task**, not over `D`.
+
+**(2) The closed track: one directed `n`-cycle, exact certified optima, and it beats `n²/2`.**
+
+    ClosedTrack T  :=  every action is `u → u+1` cyclically  AND  every variable is read
+    M8Ring.N4..N8.T_minLen :  minLen = 12, 19, 27, 34, 44      at n = 4, 5, 6, 7, 8
+    M8Ring.N4.not_ranked   :  no ρ with ρ pre < ρ eff exists  ⟹  ACap is INAPPLICABLE, not weak
+    closedTrack_not_tri, _not_halfSquare, _not_three_n, _not_four_n, _not_five_n
+
+Each optimum is proved **twice** — an explicit plan (upper) and an exact backward-BFS distance table with
+`rho_init`/`rho_goal`/`rho_step` discharged by `decide` plus a potential induction (lower) — so no search output
+enters a proof.  The assistant reproduced all five values by its own BFS from the definitions.  **`initS` is a
+custom state (e.g. `1011` at `n = 4`), not `0^n`** — assuming `0^n` gives `minLen = 1`, which is why the initial
+state is what makes the family hard; a reader will get it wrong without that note.
+
+**Consequences, and they are sharper than the member claimed:**
+
+* `12 > 10, 19 > 15, 27 > 21, 34 > 28, 44 > 36` — the family exceeds **both** `n²/2` and `tri(n)` at every
+  `n = 4..8`.  So in a condensation reduction the per-class bounds `tri(|C|)` and `|C|²/2` are **FALSE**; a bound
+  for one strongly connected class must be at least `0.69 n²`.
+* `not_ranked` is the exact complement to `ACap`: on a closed track no strict rank exists at all, so the acyclic
+  theorem is *inapplicable* rather than merely weak.  That is the boundary, machine-checked.
+
+**One claim refuted.**  The member wrote that the family "is consistent with `~0.7 n²`".  Its own ratios
+`minLen/n²` are **0.750, 0.760, 0.750, 0.694, 0.688** at `n = 4..8` — *falling*.  A constant `0.7 n²` law would
+**refute** the sharp conjecture `n²/2 + Cn`; the observed decline instead supports it with the additive term
+`1.0, 1.3, 1.5, 1.36, 1.5`, i.e. `n²/2 + Cn` with `C ≤ 1.5`.  So this family must **not** be quoted as evidence for
+a `0.7` constant.  (And the engine at `n = 8` is still higher at 51, so this family does not displace it as the
+worst known.)  The `6, 12, 19, 27, 34, 44` table is a **lower bound** on the class maximum — the instances are
+chosen hardest, and the class admits any subset of the `4n` possible actions.
+
+**Where this leaves the single-class problem.**  With `RingT` (`n(n−1)/2`, exact) and `M11Ring`
+(`≥ 15 + L(L−1)/2`) on one side and the closed track (`≥ 0.69 n²`, exact at `n ≤ 8`) on the other, the single
+strongly connected class is now known to contain **both** mechanisms, and its bound must be at least `0.69 n²` while
+the sharp conjecture allows `n²/2 + Cn`.  So the within-class constant is somewhere in `[0.69, 1/2 + o(1)]`
+— a genuinely narrow window, and the first time the programme has had an interval for it.

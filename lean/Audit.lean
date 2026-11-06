@@ -2219,6 +2219,105 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.polyPlans_of_GR
 #print axioms Strips11.Witness.inNP_of_GR
 
+-- RingMax.lean
+#print axioms Strips11.M8Ring.validB_eq_true_iff
+#print axioms Strips11.M8Ring.N4.encv_lt
+#print axioms Strips11.M8Ring.N4.rho_init
+#print axioms Strips11.M8Ring.N4.rho_goal
+#print axioms Strips11.M8Ring.N4.rho_step
+#print axioms Strips11.M8Ring.N4.length_lower_aux
+#print axioms Strips11.M8Ring.N4.plan_valid
+#print axioms Strips11.M8Ring.N4.plan_goal
+#print axioms Strips11.M8Ring.N4.plan_solves
+#print axioms Strips11.M8Ring.N4.plan_len
+#print axioms Strips11.M8Ring.N4.T_solvable
+#print axioms Strips11.M8Ring.N4.T_minLen_le
+#print axioms Strips11.M8Ring.N4.T_minLen_ge
+#print axioms Strips11.M8Ring.N4.T_minLen
+#print axioms Strips11.M8Ring.N4.closedTrack_edges
+#print axioms Strips11.M8Ring.N4.closedTrack_reads
+#print axioms Strips11.M8Ring.N4.noSelfFlip
+#print axioms Strips11.M8Ring.N4.closedTrack_T
+#print axioms Strips11.M8Ring.N4.not_ranked
+#print axioms Strips11.M8Ring.N5.encv_lt
+#print axioms Strips11.M8Ring.N5.rho_init
+#print axioms Strips11.M8Ring.N5.rho_goal
+#print axioms Strips11.M8Ring.N5.rho_step
+#print axioms Strips11.M8Ring.N5.length_lower_aux
+#print axioms Strips11.M8Ring.N5.plan_valid
+#print axioms Strips11.M8Ring.N5.plan_goal
+#print axioms Strips11.M8Ring.N5.plan_solves
+#print axioms Strips11.M8Ring.N5.plan_len
+#print axioms Strips11.M8Ring.N5.T_solvable
+#print axioms Strips11.M8Ring.N5.T_minLen_le
+#print axioms Strips11.M8Ring.N5.T_minLen_ge
+#print axioms Strips11.M8Ring.N5.T_minLen
+#print axioms Strips11.M8Ring.N5.closedTrack_edges
+#print axioms Strips11.M8Ring.N5.closedTrack_reads
+#print axioms Strips11.M8Ring.N5.noSelfFlip
+#print axioms Strips11.M8Ring.N5.closedTrack_T
+#print axioms Strips11.M8Ring.N5.not_ranked
+#print axioms Strips11.M8Ring.N6.encv_lt
+#print axioms Strips11.M8Ring.N6.rho_init
+#print axioms Strips11.M8Ring.N6.rho_goal
+#print axioms Strips11.M8Ring.N6.rho_step
+#print axioms Strips11.M8Ring.N6.length_lower_aux
+#print axioms Strips11.M8Ring.N6.plan_valid
+#print axioms Strips11.M8Ring.N6.plan_goal
+#print axioms Strips11.M8Ring.N6.plan_solves
+#print axioms Strips11.M8Ring.N6.plan_len
+#print axioms Strips11.M8Ring.N6.T_solvable
+#print axioms Strips11.M8Ring.N6.T_minLen_le
+#print axioms Strips11.M8Ring.N6.T_minLen_ge
+#print axioms Strips11.M8Ring.N6.T_minLen
+#print axioms Strips11.M8Ring.N6.closedTrack_edges
+#print axioms Strips11.M8Ring.N6.closedTrack_reads
+#print axioms Strips11.M8Ring.N6.noSelfFlip
+#print axioms Strips11.M8Ring.N6.closedTrack_T
+#print axioms Strips11.M8Ring.N6.not_ranked
+#print axioms Strips11.M8Ring.N7.encv_lt
+#print axioms Strips11.M8Ring.N7.rho_init
+#print axioms Strips11.M8Ring.N7.rho_goal
+#print axioms Strips11.M8Ring.N7.rho_step
+#print axioms Strips11.M8Ring.N7.length_lower_aux
+#print axioms Strips11.M8Ring.N7.plan_valid
+#print axioms Strips11.M8Ring.N7.plan_goal
+#print axioms Strips11.M8Ring.N7.plan_solves
+#print axioms Strips11.M8Ring.N7.plan_len
+#print axioms Strips11.M8Ring.N7.T_solvable
+#print axioms Strips11.M8Ring.N7.T_minLen_le
+#print axioms Strips11.M8Ring.N7.T_minLen_ge
+#print axioms Strips11.M8Ring.N7.T_minLen
+#print axioms Strips11.M8Ring.N7.closedTrack_edges
+#print axioms Strips11.M8Ring.N7.closedTrack_reads
+#print axioms Strips11.M8Ring.N7.noSelfFlip
+#print axioms Strips11.M8Ring.N7.closedTrack_T
+#print axioms Strips11.M8Ring.N7.not_ranked
+#print axioms Strips11.M8Ring.N8.encv_lt
+#print axioms Strips11.M8Ring.N8.rho_init
+#print axioms Strips11.M8Ring.N8.rho_goal
+#print axioms Strips11.M8Ring.N8.rho_step
+#print axioms Strips11.M8Ring.N8.length_lower_aux
+#print axioms Strips11.M8Ring.N8.plan_valid
+#print axioms Strips11.M8Ring.N8.plan_goal
+#print axioms Strips11.M8Ring.N8.plan_solves
+#print axioms Strips11.M8Ring.N8.plan_len
+#print axioms Strips11.M8Ring.N8.T_solvable
+#print axioms Strips11.M8Ring.N8.T_minLen_le
+#print axioms Strips11.M8Ring.N8.T_minLen_ge
+#print axioms Strips11.M8Ring.N8.T_minLen
+#print axioms Strips11.M8Ring.N8.closedTrack_edges
+#print axioms Strips11.M8Ring.N8.closedTrack_reads
+#print axioms Strips11.M8Ring.N8.noSelfFlip
+#print axioms Strips11.M8Ring.N8.closedTrack_T
+#print axioms Strips11.M8Ring.N8.not_ranked
+#print axioms Strips11.M8Ring.closedTrack_not_tri
+#print axioms Strips11.M8Ring.closedTrack_not_halfSquare
+#print axioms Strips11.M8Ring.closedTrack_not_three_n
+#print axioms Strips11.M8Ring.closedTrack_not_four_n
+#print axioms Strips11.M8Ring.closedTrack_not_five_n
+#print axioms Strips11.M8Ring.closedTrack_table
+
 -- RingT.lean
 #print axioms Strips11.M7.wc_nil
 #print axioms Strips11.M7.wc_cons
@@ -2456,6 +2555,16 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.SingleSCC6.T_litSC
 #print axioms Strips11.SingleSCC6.not_singleSCC_35
 #print axioms Strips11.SingleSCC6.single_scc_gap
+
+-- Spread6.lean
+#print axioms Strips11.Spread6.satT_goal_eq
+#print axioms Strips11.Spread6.satT_D_eq
+#print axioms Strips11.Spread6.satT_init_eq
+#print axioms Strips11.Spread6.satT_solves
+#print axioms Strips11.Spread6.satT_minLen_le
+#print axioms Strips11.Spread6.ringT5_minLen
+#print axioms Strips11.Spread6.licence_spread
+#print axioms Strips11.Spread6.minLen_not_function_of_D
 
 -- Sum2.lean
 #print axioms Strips11.SumTask.minLen_spec
@@ -3390,6 +3499,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.polyPlans_of_GR
 #check @Strips11.Witness.inNP_of_GR
 
+-- RingMax.lean
+#check @Strips11.M8Ring.N4.not_ranked
+#check @Strips11.M8Ring.N5.not_ranked
+#check @Strips11.M8Ring.N6.not_ranked
+#check @Strips11.M8Ring.N7.not_ranked
+#check @Strips11.M8Ring.N8.not_ranked
+#check @Strips11.M8Ring.closedTrack_table
+
 -- RingT.lean
 #check @Strips11.M7.step_dj
 #check @Strips11.M7.cascade_aux
@@ -3483,6 +3600,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.SingleSCC6.T_minLen
 #check @Strips11.SingleSCC6.not_singleSCC_35
 #check @Strips11.SingleSCC6.single_scc_gap
+
+-- Spread6.lean
+#check @Strips11.Spread6.satT_minLen_le
+#check @Strips11.Spread6.licence_spread
+#check @Strips11.Spread6.minLen_not_function_of_D
 
 -- Sum2.lean
 #check @Strips11.SumTask.minLen_sum
