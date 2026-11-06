@@ -11678,3 +11678,53 @@ and the polynomial form is the only live one.
 **(3) What is NOT in doubt**: the implication `depth <= D(n) ==> minLen <= n * D(n)` (addendum 133), and
 `QuadWrites C ==> minLen <= C n^2` (`Rounds`), which is independent of the depth (addendum 137).  Both are
 sufficient; either with a polynomial bound settles the question.
+
+### §48 addendum 139: CORRECTION — `W_max` on the engine is `4n-13` (odd n) / `4n-17` (even n); and Target C's tightness
+
+m11 of swarm `smw4rxx7z` (d5), judged; machine-checked profile in `Strips11.M11`.
+
+**(1) CORRECTION to addendum 133 (F3).**  I wrote "`W_max = 4n - 13` EXACTLY, engine, `n = 6..22`".  The
+*values* in that addendum (`7, 15, 15, 23, 23, 31, ...`) are right, the *formula* is not: it is
+
+    W_max  =  4 n - 13   (n odd)   /   4 n - 17   (n even)
+
+(checked against my own table: `n = 6, 8, 10, 12` give `7, 15, 23, 31 = 4n-17`; `n = 7, 9, 11` give
+`15, 23, 31 = 4n-13`).  The machine-checked write vector of the engine's explicit plan (`L = 2m`,
+`n = L + 5`) is
+
+    W(h4) = 8m + 7,   W(h1) = W(h2) = 4m + 3,   W(h0) = W(h3) = 2m + 1,
+    W(t_0) = L,       W(t_i) = L - i,
+
+from which `QuadWrites 4` holds on the engine and `W_max/n -> 4`.
+
+**(3) Target C is the weakest sufficient target with real support, and it is nearly tight.**  On the
+engine,
+
+    sum_v W_v^2  =  n^3/3 + 26 n^2 + O(n)      (track: L^3/3 with L = n-5; hub: (4n)^2 + 2(2n)^2 + 2n^2)
+
+so `sum W^2 = poly(n)` holds there with a CUBIC bound, and Cauchy-Schwarz (`L <= sqrt(n * sum W^2)`) gives
+`n^2/sqrt(3)` against the true `n^2/2` -- **tight to 13%**.  Since `QuadWrites C` gives
+`sum W^2 <= C^2 n^3`, Target C is *strictly weaker* than Target B, so it is the best fallback we have.
+
+**(4) `n = 6` is min-max optimal**: the engine's explicit plan attains `max_v W_v = 7 = 4n - 17` exactly,
+so (at `n = 6`) no plan of that task does better.  At `n = 7` the exact value is `>= 10`.
+
+**(2) A claim I do not accept, with the reason.**  m11 also reports that addendum 133's
+"`#paths = #(variables written)` EXACTLY" fails (11 chains against 13 variables on the engine's explicit
+plan).  That cannot hold for the relation I defined: `r(i)` is the first read of the flipped variable
+**strictly before its next write**, so every last write has no `r`-successor (hence is a chain end) and
+every chain has exactly one end, giving `#chains >= #vars`; with injectivity of `r` and totality of `r` on
+non-last writes (F1) we get `#chains = L - (L - #vars) = #vars` **exactly**.  Verified numerically on
+~4000 instances (0 orphans).  m11's count is consistent with dropping the "before the next write" clause,
+which makes last writes non-terminal and lets chains merge through a shared literal.  **The reduction
+`L <= n * (depth + 1)` is unaffected either way** (it only needs `#chains <= n`), and that is the part
+that matters.
+
+**(5) A real caveat m11 adds**: the depth (and the depth profile) **depends on the chosen shortest plan**,
+so Target D ("the profile") must be stated existentially -- there is no canonical profile.  Recorded.
+
+**Where the weakest targets now stand** (both polynomial-bound statements, both much weaker than
+`QuadWrites`):
+* **C**: `sum_v W_v^2 <= poly(n)`  ==>  `L <= sqrt(n * poly(n))`;
+* **A**: `depth <= poly(n)`        ==>  `L <= n * poly(n)`.
+Either settles the question.
