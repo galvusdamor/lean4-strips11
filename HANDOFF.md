@@ -13187,7 +13187,15 @@ worst known.)  The `6, 12, 19, 27, 34, 44` table is a **lower bound** on the cla
 chosen hardest, and the class admits any subset of the `4n` possible actions.
 
 **Where this leaves the single-class problem.**  With `RingT` (`n(n−1)/2`, exact) and `M11Ring`
-(`≥ 15 + L(L−1)/2`) on one side and the closed track (`≥ 0.69 n²`, exact at `n ≤ 8`) on the other, the single
-strongly connected class is now known to contain **both** mechanisms, and its bound must be at least `0.69 n²` while
-the sharp conjecture allows `n²/2 + Cn`.  So the within-class constant is somewhere in `[0.69, 1/2 + o(1)]`
-— a genuinely narrow window, and the first time the programme has had an interval for it.
+(`≥ 15 + L(L−1)/2`) on one side and the closed track (`minLen = 12, 19, 27, 34, 44` at `n = 4..8`, exact) on the
+other, the single strongly connected class is now known to contain **both** mechanisms.  What the closed track
+does and does not say, since an earlier draft of this addendum drew the wrong conclusion:
+
+* it **refutes `n²/2` as a bare bound** (`44 > 32` at `n = 8`), and it refutes `tri(n)`, `3n`, `4n`, `5n`;
+* it is **exactly consistent with `n²/2 + 1.5n`**, which is tight at `n = 6` (`27 = 18 + 9`) and `n = 8`
+  (`44 = 32 + 12`) — so it does **not** refute the sharp conjecture;
+* its ratios `minLen/n²` are `0.750, 0.760, 0.750, 0.694, 0.688`, **falling**.  Whether they fall to `1/2` — i.e.
+  whether `n²/2 + Cn` holds for one class — is exactly the open question, and this family is the sharpest test
+  case for it: it is the only family in the tree that sits *above* `n²/2` with a **single** `D`-class and a
+  **total** goal.  There is no interval `[0.69, 1/2]`: the `0.69` is an `n = 8` value absorbed by the additive
+  term, not a lower bound on the leading constant.
