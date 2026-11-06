@@ -8,10 +8,45 @@ unary-STRIPS reachability set from `0^n` polynomial? It is open; NP-hardness is 
 the state of the art (Edelkamp-Fink-Gregor-Jonsson-Nebel, arXiv:2602.08708, Feb 2026) says so
 explicitly.
 
-**Machine-checked base.** `lean/` — 52 modules, `cd lean && ./check.sh` builds all of them, then
+**Machine-checked base.** `lean/` — 127 modules, `cd lean && ./check.sh` builds all of them, then
 `Union.lean` (all in one file) and `Audit.lean`. Every theorem depends only on
 `propext`, `Classical.choice`, `Quot.sound`; no `sorry`. `lean/STATUS.md` is the generated
-inventory (every theorem, statement, axioms, corollary graph).
+inventory (every theorem, statement, axioms, corollary graph).  Gate at the last commit:
+**2969 theorems, 0 non-standard axioms.**
+
+> ## STATUS AS OF ADDENDUM 176 — read this before any section below
+>
+> Several sections of this file are **superseded**.  The current state, all machine-checked unless marked:
+>
+> * **The acyclic case is SETTLED and sharp**: `minLen T <= tri(|effVars T|) <= n(n-1)/2` for acyclic `D`
+>   (`Strips11.ACap`, three independent proofs, attained).  The mechanism is a rank on *variables* through the
+>   action relation — not a state potential, which is why every earlier polynomial class (all descents) had
+>   excluded the records.  **Supersedes** the "necessary conditions" framing insofar as the acyclic half is no
+>   longer part of the open problem.
+> * **The question is REDUCED, not merely re-coordinatised**: `PolyPlans ⟺ ShortRunBound`
+>   (`Strips11.SCCRed`, both directions) — bound one maximal intra-`D`-SCC run of a justification chain for a
+>   `D` strongly connected on `effVars`.  That single statement is now the whole problem.
+> * **The ladder below is out of date.**  It now runs **3, 7, 15, 29, 39, 49, 59, 65, 80, 96, 113 at n = 2..12**,
+>   all certified in Lean (addenda 168/171/172), with `P_n` certified at n = 8, 9, 10 (`49, 56, 72`).
+> * **Exact all-`n` laws at leading constant 1/2**: `RingT` gives `minLen = n(n-1)/2` **exactly** (`M7Ring`);
+>   the *whole copy-ring licence class* is exactly solved (`M1Ring.ring_class_law`); `M11Ring` bounds the
+>   closed-track ring by `15 + L(L-1)/2`; `quadT`'s lower bound is `n^2/2 - n/2` at even `n` (`QuadLaw`).
+>   The two-goal law is pinned at both ends: `minLen(T n) <= n(n+1)/2` for all `n` with `|G| = 2`
+>   (`TwoGoalAll`), attained at n = 6, 8, 9, 10.
+> * **Closed by machine-checked negatives** (each with its witness): state potentials/ranks; every bound carried
+>   by chain `laps`; `laps <= L - lev` and `2*depth <= L+n` (`NoFreeLap`); the A/C trade-off (`M5Refute`);
+>   the repair currency (`RepairIff` — an EQUIVALENT form, so no leverage); **`minLen` is not a function of
+>   `D`-structure at all** (`Spread6`); **cascade / copy-chain** (`ChainCount.chain_bound_cap` caps chain bounds
+>   at `tri(n-1)`; `Copy6` shows the value-conserving class EXCEEDS `tri(n)`); per-class `tri(|C|)` and
+>   `|C|^2/2` (`RingMax`, `Closed14`).
+> * **Constraints on the survivor**: the run bound is `p n >= (n-1)/2` for ALL `n` (`shortRunBound_ge`), so no
+>   sub-linear run bound is possible, and `minLen <= Cn^2` on one class ⟺ `p` bounded by a constant `>= 1/2`.
+>   On a closed track `lev = n + laps` exactly (`ClosedChain`), and a shortest plan there has `lev = 7 > n = 4`.
+> * **A counterexample must therefore** be single-class, have no rank, be non-cascade, use `omega(log n)`
+>   non-unipolar variables, and reach above `tri(n)` (which the closed track and `Copy6` both do).
+>
+> The sections below are retained for history.  Where they conflict with the above, **the above wins**; the
+> authoritative narrative is `HANDOFF.md` §48, addenda 154–176.
 
 ## What is proved
 
