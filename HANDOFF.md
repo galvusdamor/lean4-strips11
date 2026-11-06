@@ -11569,3 +11569,35 @@ Two structural handles, both verified computationally:
    and has length 38, so it is emphatically NOT contiguous: its gaps are
    `1,3,2,3,2,3,3,3,2,3,4,3,2,3,5,3,2,3,6,3,2,3,7,...`, growing by one per lap.  **So the length comes
    entirely from the gaps**, i.e. from the steps OUTSIDE the path -- which is the "pump" a proof must bound.
+
+### §48 addendum 136: the depth handles, verified — and a speculative structural pattern refuted
+
+Checked the load-bearing claims of addenda 133/135 numerically on the engine (`n = 6, 9, 13, 17`),
+`Path6`, `Path7`, `Record52` and 721 random solvable tasks (`.scratch/handles.py`).
+
+**(H1) The gap after a path step avoids its variable — 0 failures.**  For a justification path's
+consecutive steps `t_i < t_{i+1}`, no step in `(t_i, t_{i+1})` reads OR writes `v_{t_i}`.  (By
+construction: `t_{i+1}` is the FIRST read of `v_{t_i}`, and the next write of `v_{t_i}` is after it.)
+
+**(H2) A contiguous run of a path has length `<= 2^{w-1}` — 0 failures.**  If the path's steps are
+consecutive over a stretch, the stretch's states are distinct and only the `w` path variables move, so its
+length is `<= 2^w - 1`.  So a long path needs nonempty gaps, hence steps outside itself.
+
+**(R) A path of length `ℓ` writing `w` variables satisfies `ℓ <= 2^w + (number of steps flipping a variable
+outside the path's variable set)` — 0 failures.**  (Revisiting a value of the projection to the path's `w`
+variables requires a state difference outside them, hence an outside step.)  Equivalently
+**`span >= 2ℓ - 2^w`**: a long path must span at least `2ℓ - 2^w` steps of the plan.  The engine's deepest
+path attains the pattern (`ℓ = 38`, `w = 3`, span 127, outside-in-gaps 50) with slack, so (R) is a true
+but loose handle.
+
+**(S) REFUTED speculation.**  I had noticed that on the engine and on every record the deepest path's
+variables are exactly the LAST-settled ones (`engine n = 13`: `V_P = {1,2,4}`, settle order ends
+`1,2,4`; `Record52`: `V_P = {1,2,4}`, settle order ends `1,2,4`).  That pattern **fails on 404 of 721
+random tasks**, so it is an artefact of the extremal families, not a theorem.  Recorded so nobody builds
+on it -- this project has lost time to exactly this kind of small-sample pattern before (the excess
+constant `C = 4`, the `3.88n` ratio, the "extremal is a long path" reading).
+
+**Where the depth bound stands.**  `DepthBound 4` holds on everything computable and is tight, but the
+proof has to explain why a path's length comes from the gaps while the gaps are themselves bounded by the
+plan's length -- and every inequality I can derive from (H1), (H2), (R) collapses to `L <= n * depth` or
+weaker.  The gap is real; swarm `smw4rxx7z` is on it (12 members, targets A-D of addendum 133).
