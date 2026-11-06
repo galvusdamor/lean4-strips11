@@ -12248,3 +12248,42 @@ the leading constant `1/2` is **attained exactly**, not merely approached.
 `c = 1.25-1.9` but `n_C = 2`; engine `c ~ 4` but `n_C = 5`; records `n_A = 0`.  Caveat: the model is an
 approximation (it gives 196 against the engine's actual 131 at `n = 13`), so this bounds a model, not
 `minLen`.
+
+### §48 addendum 153: the KERNEL class — the fifth necessary condition, and a new quadratic-bound class
+
+m1 of swarm `smw52u8uw` (d10), judged; machine-checked (`Strips11.*`, importing `Strips11.Bipolar`).
+
+**The kernel.**  `kernelSet T := bipolarSet T ∩ readSet T` — the variables that are *both* two-way writable
+*and* actually guarded on.  Then
+
+    minLen_succ_le_kernel :  minLen T + 1  <=  (n - k + 1) * 2^k ,      k = |kernelSet T|
+    mem_kernel_of_two_le_writes :  every variable written >= 2 times by a shortest plan is in the kernel,
+
+so the kernel is exactly where the work happens, and `k = O(log n)` gives `minLen <= n(n+1)`.  This is
+strictly stronger than the tree's `Bipolar` bound (kernel ⊆ bipolar;
+`minLen_le_pow_bipolar_of_kernel` re-derives `Bip.minLen_le_pow_bipolar`).
+
+**A new class with a QUADRATIC bound.**  `minLen_le_quadratic_of_few_read`:
+
+    2^|readSet T| <= n   ==>   minLen T  <=  n(n + 1),
+
+i.e. few GUARD variables give quadratic plans however many variables are two-way writable.  The class is
+incomparable with `Bipolar` (`exTask`: kernel 0, bipolar 1).  **The tree previously had no
+quadratic-bound class indexed by the read set**, so this is a real addition, and it matches the structural
+reading of addenda 145/146: what matters is how many variables are *guarded on*, not how many are writable
+both ways.
+
+**Reduction rules** (`Rules.lean`): `minLen_filter_noopActs`, `minLen_filter_deadGuard` — `minLen`-exact
+deletions of no-op actions and dead guards, via `minLen_congr_of_acts`.
+
+**The fifth necessary condition for a counterexample**: `omega(log n)` variables must be **simultaneously
+read and bipolar**.  The running list (RESULTS.md) is now:
+
+1. `omega(log n)` bipolar variables (addendum 118);
+2. a large SCC class `c* = omega(log n)` (114);
+3. `omega(log n)` variables outside any no-entry core (141);
+4. a single big cycle with a full copy core (141);
+5. **`omega(log n)` variables that are both read and bipolar** (this addendum).
+
+**Boundary, and it is the whole story**: on the records and on the engine `kernel = n`, so both classes and
+both rules are silent exactly where the conjecture is decided.

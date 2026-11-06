@@ -193,6 +193,20 @@ have to break the `1/2` leading constant, which no construction here has approac
 quadratic cost is **entirely boundary** (`B = L(L+1)/2 + O(L)`, `I = O(n)`), so it probes nothing of the
 open case; the single-SCC family is the mechanism that is genuinely intra-SCC, and it is also quadratic.
 
+## Necessary conditions for a counterexample (the list so far)
+
+A counterexample family to `PolyPlans` must have, simultaneously:
+
+1. `omega(log n)` **bipolar** variables, i.e. writable both ways (add. 118);
+2. a **large SCC class** `c* = omega(log n)` of the literal digraph (add. 114);
+3. `omega(log n)` variables **outside any no-entry core** (add. 141);
+4. a **single big cycle with a full copy core** (add. 141);
+5. `omega(log n)` variables that are **both read and bipolar** — the *kernel* (add. 153), whose size `k`
+   gives `minLen <= (n-k+1) 2^k`.
+
+Every record satisfies all five; the engine violates 4 (its copy core is 5), which is why it is covered by
+`CopyCore`.  Each condition comes with a machine-checked class on its complement.
+
 ## The A/C trade-off — the shape of the sharp bound (addendum 150)
 
 Let `D` be the read→write dependency digraph (edge `v → w` when an action reads `v` and writes `w`), split
