@@ -11728,3 +11728,26 @@ so Target D ("the profile") must be stated existentially -- there is no canonica
 * **C**: `sum_v W_v^2 <= poly(n)`  ==>  `L <= sqrt(n * poly(n))`;
 * **A**: `depth <= poly(n)`        ==>  `L <= n * poly(n)`.
 Either settles the question.
+
+### §48 addendum 140: Target C quantified — `sum_v W_v^2 <= (3/2) n^3` holds on every computable instance
+
+The weakest sufficient target with real support, now with a constant (`.scratch/second_moment.py`).  Since
+Cauchy-Schwarz gives `L <= sqrt(n * sum_v W_v^2)`,
+
+    sum_v W_v^2  <=  (3/2) n^3      ==>      minLen  <=  1.23 n^2      ==>  PolyPlans.
+
+Measured `sum_v W_v^2 / n^3`:
+
+    engine   n = 6, 9, 13, 17, 21:   0.32, 1.17, 1.19, 1.11, 1.03   (-> 1/3 from above)
+    Path6 1.255 | Path7 1.093 | Cert8b 0.928 | Record52 1.117 | SCC8 0.695
+    2500 random solvable tasks at n = 4..7: worst 0.22
+
+So the ratio sits between 1/3 and 1.26 on everything computable, and `3/2` is a comfortable constant.
+Structurally: a *triangular* write profile (`W = n, n-1, ..., 1`) gives `n^3/3`; a *flat* one
+(`W_v ~ n` for all `v`) gives `~n^3`; the records are flat-ish (`Path6` 1.255) and the engine is
+triangular (`-> 1/3`).  So the conjecture says: **the write counts are bounded in `L^2` by the flat
+profile**, i.e. no concentration beyond what `n` variables at `~n` writes each already gives.
+
+What it does **not** say: it allows one variable to be written `n^{1.5}` times, so it is strictly weaker
+than `QuadWrites` (whose `C n` per variable gives `sum W^2 <= C^2 n^3`, the same order).  It is the best
+fallback: to refute it one needs a task whose write counts concentrate in `L^2` beyond `1.5 n^3`.

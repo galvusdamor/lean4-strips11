@@ -482,11 +482,73 @@ theorem card_terms_le (π : List (Action (Fin n)))
         omega
   simpa using hmain
 
+/-- **The variables written by the plan.** -/
+def written (π : List (Action (Fin n))) : Finset (Fin n) :=
+  Finset.univ.filter (fun v => 0 < (π.filter (fun a => a.eff.var = v)).length)
+
+theorem card_written_le (π : List (Action (Fin n))) : (written π).card ≤ n := by
+  have h : (written π).card ≤ (Finset.univ : Finset (Fin n)).card := Finset.card_le_card (by
+    intro v _; exact Finset.mem_univ v)
+  simpa using h
+
+/-- **Terminal steps inject into the set of written variables** (the exact form: a terminal is the
+last write of its own variable). -/
+theorem card_terms_le_written (π : List (Action (Fin n)))
+    (hjust : ∀ i : Fin π.length, nxt π i < π.length → justR π i ≠ none) :
+    (Finset.univ.filter (fun t : Fin π.length => justR π t = none)).card ≤ (written π).card := by
+  have key : ∀ t : Fin π.length, justR π t = none → nxt π t = π.length := by
+    intro t ht
+    by_contra hne
+    have hlt : nxt π t < π.length := by have := nxt_le π t; omega
+    exact hjust t hlt ht
+  refine Finset.card_le_card_of_injOn (fun t : Fin π.length => wvar π t) ?_ ?_
+  · intro t _
+    show wvar π t ∈ written π
+    have hmem : (π[t.1]'t.2) ∈ π.filter (fun a => a.eff.var = wvar π t) :=
+      List.mem_filter.mpr ⟨List.getElem_mem t.2, by simp [wvar]⟩
+    simp only [written, Finset.mem_filter, Finset.mem_univ, true_and]
+    have hne : π.filter (fun a => a.eff.var = wvar π t) ≠ [] := by
+      intro h
+      rw [h] at hmem
+      simp at hmem
+    exact List.length_pos_iff.mpr hne
+  · intro t ht t' ht' heq
+    have hnt : nxt π t = π.length := key t (by simpa using ht)
+    have hnt' : nxt π t' = π.length := key t' (by simpa using ht')
+    have heff : effAt π t.1 = effAt π t'.1 := by
+      rw [effAt_getElem t.2, effAt_getElem t'.2]
+      exact congrArg some heq
+    rcases lt_trichotomy t.1 t'.1 with hlt | heq' | hgt
+    · have hle := nxt_le_of_eff π t hlt heff.symm
+      omega
+    · exact Fin.ext heq'
+    · have hle := nxt_le_of_eff π t' hgt heff
+      omega
+
+/-- **Sanity check on the level**: a chain uses indices that strictly increase, so its length is
+bounded by the number of steps from its first step to the end. -/
+theorem lev_le_length (π : List (Action (Fin n))) (i : Fin π.length) :
+    lev π i ≤ π.length - i.1 := by
+  have hk : lev π i = (lev π i - 1) + 1 := by have := lev_pos π i; omega
+  obtain ⟨t, ht, _⟩ := exists_term_iter π (lev π i - 1) i hk
+  have h1 := rIter_le (π := π) (lev π i - 1) ht
+  omega
+
 /-- The justification depth of a plan: the length of its longest justification chain. -/
 noncomputable def depth (π : List (Action (Fin n))) : ℕ := Finset.univ.sup (lev π)
 
 theorem lev_le_depth (π : List (Action (Fin n))) (i : Fin π.length) : lev π i ≤ depth π :=
   Finset.le_sup (Finset.mem_univ i)
+
+/-- The depth of a plan is at most its length. -/
+theorem depth_le_length (π : List (Action (Fin n))) : depth π ≤ π.length := by
+  refine Finset.sup_le (fun i _ => ?_)
+  have h := lev_le_length π i
+  omega
+
+/-- A nonempty plan has depth at least one. -/
+theorem one_le_depth (π : List (Action (Fin n))) (h : 0 < π.length) : 1 ≤ depth π :=
+  le_trans (lev_pos π ⟨0, h⟩) (lev_le_depth π _)
 
 /-- **THE DEPTH BOUND.**  In a plan in which every write that is followed by another write of the
 same variable has a justification witness, the length is at most `n` times the justification
@@ -517,6 +579,30 @@ theorem length_le_n_mul_depth (π : List (Action (Fin n)))
         omega
     _ ≤ depth π * n := Nat.mul_le_mul_left _ (card_terms_le π hjust)
     _ = n * depth π := Nat.mul_comm _ _
+
+/-- **THE SHARP DEPTH BOUND (F2).**  The plan length is at most the number of *variables written*
+times the justification depth -- the form that makes `#chains <= #(variables written)` explicit. -/
+theorem length_le_written_mul_depth (π : List (Action (Fin n)))
+    (hjust : ∀ i : Fin π.length, nxt π i < π.length → justR π i ≠ none) :
+    π.length ≤ (written π).card * depth π := by
+  have hD : ∀ i, lev π i ≤ depth π := lev_le_depth π
+  rw [card_eq_sum_lev π (depth π) hD]
+  have hstep : ∀ k ∈ Finset.Icc 1 (depth π),
+      (Finset.univ.filter (fun i : Fin π.length => lev π i = k)).card ≤ (written π).card := by
+    intro k hk
+    obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp hk
+    have hk' : k = (k - 1) + 1 := by omega
+    rw [hk']
+    exact le_trans (card_level_le_terms π (k - 1)) (card_terms_le_written π hjust)
+  calc ∑ k ∈ Finset.Icc 1 (depth π),
+        (Finset.univ.filter (fun i : Fin π.length => lev π i = k)).card
+      ≤ ∑ _k ∈ Finset.Icc 1 (depth π), (written π).card := Finset.sum_le_sum hstep
+    _ = depth π * (written π).card := by
+        rw [Finset.sum_const, smul_eq_mul]
+        congr 1
+        rw [Nat.card_Icc]
+        omega
+    _ = (written π).card * depth π := Nat.mul_comm _ _
 
 /-! ### From depth to plan length -/
 
@@ -621,6 +707,11 @@ theorem inNP_of_depthBound (C : ℕ) (h : DepthBound C) :
 #print axioms card_level_le_terms
 #print axioms card_terms_le
 #print axioms length_le_n_mul_depth
+#print axioms length_le_written_mul_depth
+#print axioms card_terms_le_written
+#print axioms lev_le_length
+#print axioms depth_le_length
+#check @length_le_written_mul_depth
 #print axioms minLen_le_n_mul_justDepth
 #print axioms polyPlans_of_depthBound
 #print axioms inNP_of_depthBound
