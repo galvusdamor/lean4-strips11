@@ -11652,3 +11652,29 @@ addendum 136's (R), the "pump" family of arguments is closed.
 is a bound on the number of LAPS of a chain, which is what the engine's `4n - 14` measures.  m6's own
 summary of what a refutation would need: a **nested clock/resource hierarchy** (a single clock gives only
 `depth = Theta(n)`; `L <= prod_i L(L_i)` collapses to `2^n`).
+
+### §48 addendum 138: caution — the DEPTH can plausibly be `Theta(n^2)`, so the target is `depth <= poly(n)`
+
+Addendum 135 proposed `DepthBound 4`.  Two reasons to treat the *constant* with suspicion (the
+*polynomial* claim is what matters, and it is what suffices).
+
+**(1) A structured argument that the depth can be quadratic.**  Decompose a justification chain as
+`depth = #(distinct variables visited) + LAPS` (m6's identity).  Now take a **balanced hub+track**: a
+free-running clock on `m` variables ticking once per emission, and a track of `L` variables.  Each lap of
+the chain traverses the clock, i.e. `~m` steps, and the number of laps is the number of emissions `~L`.  So
+
+    depth  ~  m * L ,     n = m + L   =>   depth ~ n^2/4  at  m = L = n/2 ,
+
+while the length of such a task is `~ L^2/2 + mL = nL - L^2/2 ~ 3n^2/8` -- still quadratic.  So a large
+enough clock would make `depth/n -> infinity` **without** making `minLen` super-quadratic.  The engine's
+clock has `m = 5`, which is why its depth is only `4n`.
+
+**(2) So the right statement is `depth <= poly(n)`**, which gives `L <= n * depth <= poly(n)` and hence
+`PolyPlans`.  The sharp constant `4` observed on the engine is the constant for a five-variable clock, not
+a principle.  Stated as a conjecture to test: does some family have `depth / n -> infinity`?  Swarm
+`smw4rxx7z` job 5 is exactly that search; if it finds one, `DepthBound C` is refuted for every constant `C`
+and the polynomial form is the only live one.
+
+**(3) What is NOT in doubt**: the implication `depth <= D(n) ==> minLen <= n * D(n)` (addendum 133), and
+`QuadWrites C ==> minLen <= C n^2` (`Rounds`), which is independent of the depth (addendum 137).  Both are
+sufficient; either with a polynomial bound settles the question.
