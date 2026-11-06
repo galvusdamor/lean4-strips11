@@ -13259,3 +13259,66 @@ sessions); their values are verified by the assistant's own BFS rather than by a
 **Warning for whoever integrates them**: `m9` of the same swarm independently produced `EngCert10`/`EngCert11` in
 the **same namespaces**; only one set may go into the tree, and the member's set is the superset (n = 12, `P_n`,
 the closed engine), so use it and take `m9`'s two-goal modules separately.
+
+### §48 addendum 171: the certified ladder reaches **113 at n = 12**; `P_n` certified at n = 8 and n = 10, and it exceeds the acyclic cap by 75%
+
+Swarm `smw55kcow` closed **solved with 8 accepted**.  Two more modules integrated this turn
+(`lean/Strips11/EngCert12.lean`, `lean/Strips11/Pn8.lean`); axioms `[propext, Classical.choice, Quot.sound]`
+throughout.
+
+**(1) The certified ladder now reaches n = 12.**
+
+| `n` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `minLen` | 3 | 7 | 15 | 29 | 39 | 49 | 59 | 65 | **80** | **96** | **113** |
+| task | — | — | — | — | Path6 | Path7 | Cert8b | EngCert9 | EngC10 | EngC11 | **EngCert12** |
+
+`EngCert12.T_minLen : minLen T = 113` at `n = 12` (engine, farthest-state goal, 26 actions) is the **largest
+machine-checked extremal instance in the tree**, and `113 = (144 + 132 − 50)/2` is the engine's closed form
+`(n²+11n−50)/2`.  The value is independently confirmed by the assistant's own BFS (addendum 158's table).  The
+certificate is the exact distance-to-goal table over `2^12` states as a balanced decision tree, kernel-evaluated,
+plus an explicit 113-step plan — and it was **OOM-killed six times across two sessions before succeeding**, so the
+retry history is a property of the certificate, not a defect; record it for the next person.
+
+**(2) `P_n` — the published quadratic family — certified at n = 8 and n = 10.**
+
+    Pn8.P8_minLen             :  minLen P8 = 49        (= n^2/2 + 2.5n - 3, even n)
+    Pn8.P8_exceeds_acyclic_cap:  8*7/2 = 28 < 49       -- exceeded by a factor 1.75
+    Pn8.P8_not_acyclic        :  not ACap.AcyclicD P8  -- D strongly connected on all 8 variables
+    Pn8.P8_not_ranked         :  no rho at all with rho pre < rho eff
+    PnCert10.T_minLen         :  minLen = 72 at n = 10
+
+So the extremal instance of the **open** case is provably outside every `Ranked`/acyclic theorem in the tree, and no
+rank certificate exists — the acyclic theorem is **inapplicable**, not merely loose.  That is the concrete form of
+what `SCCReduction` states abstractly, and it is the cleanest statement in the record of *why* the acyclic
+technology cannot be pushed further.  The assistant's own BFS gives the family `30, 35, 49, 56, 72, 81, 99` at
+`n = 6..12`, matching `(n²+5n)/2 − 3` (even) / `− 7` (odd), so all of these are consistent.
+
+**(3) Accepted but NOT integrated, and the reason is uniform.**  `EngCert10` (80), `EngCert11` (96) and `Pn9` (56)
+have all been OOM-killed; `PnCert10` and `EngCert12` succeeded only on retries.  Their values are verified by the
+assistant's own BFS rather than by a rebuild, and the exact commands are in addendum 168 for the first two.  **Note
+the namespace duplication**: `EngCert10`/`EngCert11` were produced independently by two members in the same
+namespaces, so only one copy may ever be added.
+
+**(4) Where the programme stands after this swarm.**  Three of the last four swarms produced, in order: the
+acyclic cap as a sharp theorem; the condensation reduction `PolyPlans ⟺ ShortRunBound`; and now the calibration of
+the case that reduction isolates.  The remaining open problem is one statement — bound one maximal intra-class run
+of a justification chain for `D` strongly connected on `effVars` — and everything known about it now points the same
+way:
+
+* the run is **not** `O(1)` and **not** `≤ n` (`Path6`, `39 > 36`);
+* no rank certificate exists on such a `D` (`P8_not_ranked`, `N4.not_ranked`), so the acyclic method cannot extend;
+* `minLen` is not determined by `D`-structure at all (`Spread6.minLen_not_function_of_D`), so the bound must use
+  the licence structure;
+* the two single-class mechanisms in the tree give `n(n−1)/2` exactly (`RingT`) and `> n²/2` with a **falling** ratio
+  `0.75 → 0.69` (closed track), and the engine's own `n²/2` is destroyed by making its track reach its hub
+  (80 → 29) — which says the quadratic is carried by acyclic fill plus a one-way constraint, not by cyclicity.
+
+**(5) A tool trap worth recording.**  Integrating `Pn8.lean` failed the gate with
+`Audit.lean:1908: error(unknownIdentifier): Unknown constant Strips11.Pn8.proved`.  The cause is not Lean: the
+member's docstring `/-- **No rank certificate exists …**: it is outside every / theorem proved from `ACap.Ranked`, … -/`
+wrapped so that a **docstring line began with the word `theorem`**, and `tools/theorems.py` scans for lines matching
+a declaration keyword.  It therefore invented a declaration `theorem proved` and emitted `#print axioms` for it.
+**Rule**: inside `lean/Strips11/`, no docstring line may *begin* with `theorem`, `lemma`, `def`, `namespace`,
+`section` or `end` — reflow the sentence.  (The gate caught it, which is the system working: `gen_audit --check`
+plus the count check means a phantom declaration cannot be silently skipped.)
