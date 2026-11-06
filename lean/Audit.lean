@@ -450,6 +450,40 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Cert.minLen_eq_certMinLen
 #print axioms Strips11.M1Cert.polyCert_iff_polyPlans
 
+-- ChainCount.lean
+#print axioms Strips11.ChainCount.dif_le_one
+#print axioms Strips11.ChainCount.dif_of_eq
+#print axioms Strips11.ChainCount.dif_of_ne
+#print axioms Strips11.ChainCount.chg_zero
+#print axioms Strips11.ChainCount.wcv_zero
+#print axioms Strips11.ChainCount.chg_le_wcv
+#print axioms Strips11.ChainCount.sum_indicator_le_one
+#print axioms Strips11.ChainCount.sum_wcv_le_length
+#print axioms Strips11.ChainCount.step_key
+#print axioms Strips11.ChainCount.pair_aux
+#print axioms Strips11.ChainCount.count_pair
+#print axioms Strips11.ChainCount.chain_bound
+#print axioms Strips11.ChainCount.ringT_copy_chain
+#print axioms Strips11.ChainCount.ringT_lower_any
+#print axioms Strips11.ChainCount.ringT_minLen_second
+#print axioms Strips11.ChainCount.ringT_lower_second
+#print axioms Strips11.ChainCount.minLen_chain_lower
+#print axioms Strips11.ChainCount.chain_one_class
+#print axioms Strips11.ChainCount.chain_edges_le
+#print axioms Strips11.ChainCount.cap_arith
+#print axioms Strips11.ChainCount.chain_bound_cap
+#print axioms Strips11.ChainCount.chain_method_ceiling
+#print axioms Strips11.ChainCount.no_chain_certifies_P8
+#print axioms Strips11.ChainCount.no_chain_certifies_closedTrack8
+#print axioms Strips11.ChainCount.ringT_goal_alternates
+#print axioms Strips11.ChainCount.ringT_lower_third
+#print axioms Strips11.ChainCount.ringT_one_class
+#print axioms Strips11.ChainCount.Weaken.T3_init_agrees
+#print axioms Strips11.ChainCount.Weaken.T3_valid
+#print axioms Strips11.ChainCount.Weaken.T3_solves
+#print axioms Strips11.ChainCount.Weaken.T3_violates
+#print axioms Strips11.ChainCount.Weaken.a5_not_copy
+
 -- ChainFamily.lean
 #print axioms Strips11.Witness.nxt_val_of_ne
 #print axioms Strips11.Witness.nxt_val_of_eq
@@ -582,6 +616,36 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Consume.arith_goalcap
 #print axioms Strips11.Consume.two_mul_minLen_add_sharp_of_acyclic
 #print axioms Strips11.Consume.goalVars_eq_of_tri
+
+-- Copy6.lean
+#print axioms Strips11.M4Copy6.encv_lt
+#print axioms Strips11.M4Copy6.rho_init
+#print axioms Strips11.M4Copy6.rho_goal
+#print axioms Strips11.M4Copy6.rho_step
+#print axioms Strips11.M4Copy6.length_lower_aux
+#print axioms Strips11.M4Copy6.plan_valid
+#print axioms Strips11.M4Copy6.plan_goal
+#print axioms Strips11.M4Copy6.plan_solves
+#print axioms Strips11.M4Copy6.plan_len
+#print axioms Strips11.M4Copy6.T_solvable
+#print axioms Strips11.M4Copy6.T_minLen_le
+#print axioms Strips11.M4Copy6.T_minLen_ge
+#print axioms Strips11.M4Copy6.T_minLen
+#print axioms Strips11.M4Copy6.no_negation
+#print axioms Strips11.M4Copy6.no_flip
+#print axioms Strips11.M4Copy6.d01
+#print axioms Strips11.M4Copy6.d02
+#print axioms Strips11.M4Copy6.d10
+#print axioms Strips11.M4Copy6.d23
+#print axioms Strips11.M4Copy6.d34
+#print axioms Strips11.M4Copy6.d45
+#print axioms Strips11.M4Copy6.d50
+#print axioms Strips11.M4Copy6.reach_to_zero
+#print axioms Strips11.M4Copy6.reach_from_zero
+#print axioms Strips11.M4Copy6.one_class
+#print axioms Strips11.M4Copy6.oneClass_T
+#print axioms Strips11.M4Copy6.not_ranked
+#print axioms Strips11.M4Copy6.main
 
 -- CopyCore.lean
 #print axioms Strips11.CopyCore.crk_le
@@ -3237,6 +3301,22 @@ import Lean.Util.FoldConsts
 #check @Strips11.M1Cert.minLen_eq_certMinLen
 #check @Strips11.M1Cert.polyCert_iff_polyPlans
 
+-- ChainCount.lean
+#check @Strips11.ChainCount.step_key
+#check @Strips11.ChainCount.pair_aux
+#check @Strips11.ChainCount.count_pair
+#check @Strips11.ChainCount.chain_bound
+#check @Strips11.ChainCount.ringT_lower_any
+#check @Strips11.ChainCount.ringT_minLen_second
+#check @Strips11.ChainCount.minLen_chain_lower
+#check @Strips11.ChainCount.chain_one_class
+#check @Strips11.ChainCount.chain_bound_cap
+#check @Strips11.ChainCount.no_chain_certifies_P8
+#check @Strips11.ChainCount.no_chain_certifies_closedTrack8
+#check @Strips11.ChainCount.ringT_lower_third
+#check @Strips11.ChainCount.ringT_one_class
+#check @Strips11.ChainCount.Weaken.T3_violates
+
 -- ChainFamily.lean
 #check @Strips11.Witness.chainTask_solvable
 #check @Strips11.Witness.chainTask_minLen
@@ -3275,6 +3355,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.Consume.two_mul_minLen_le_sharp_of_acyclic
 #check @Strips11.Consume.two_mul_minLen_add_sharp_of_acyclic
 #check @Strips11.Consume.goalVars_eq_of_tri
+
+-- Copy6.lean
+#check @Strips11.M4Copy6.T_minLen
+#check @Strips11.M4Copy6.no_negation
+#check @Strips11.M4Copy6.not_ranked
 
 -- CopyCore.lean
 #check @Strips11.CopyCore.pot_step

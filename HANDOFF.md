@@ -13457,3 +13457,53 @@ inapplicable there too), `oneClass_ringT`/`oneClass_ringG` (single `D`-SCC), par
 (`minLen_two_mul_le_partial`), and `solves_of_ring_acts_subset` (the licence form: any task *containing* the ring
 actions inherits the bound).  Note `planG_len_eq` uses only `[propext, Quot.sound]`; everything else the standard
 three.
+
+### §48 addendum 175: the **cascade / copy-chain family of approaches is closed**, and the value-conserving class **exceeds `tri(n)`**
+
+Three submissions judged from swarm `smw59yv3o`; two accepted and integrated
+(`lean/Strips11/ChainCount.lean`, `lean/Strips11/Copy6.lean`), one rejected on a precise gap.
+
+**(1) `ChainCount` — a second, cascade-free proof of the exact law, and the technique's cap.**
+
+    pair_aux            :  x ≠ y, every action writing y copies x  ⟹  for EVERY valid plan
+                           dif(run s π) x y + chg y ≤ chg x + dif s x y
+    chain_bound         :  on a copy chain,  L(L+1) ≤ 2|π|                    -- for EVERY plan
+    ringT_minLen_second :  2·minLen(RingT) = L(L+1) = n(n−1)/2               -- independent of cascade
+    chain_bound_cap     :  a chain in n variables has L ≤ n−1, so every chain bound obeys L(L+1) ≤ n(n−1)
+    no_chain_certifies_P8 : in 8 variables chain bounds give ≤ 56, but minLen P_8 = 49 needs 98
+    Weaken.T3_violates  :  ONE non-copy y-writer destroys the pair inequality (4 steps, chg y = 2 > chg x = 1)
+
+`pair_aux` is strictly stronger than `M7.cascade` because cascade needs a **shortest** plan and this holds for
+every valid plan.  Two independent proofs of an exact law is the best calibration available.  But the important
+content is `chain_bound_cap`: the copy-chain technique is **capped at `tri(n−1)`**, so it cannot certify the exact
+law for `P_n` or the closed track, and one change action breaks the pair inequality.  **Combined with (2) this
+closes the cascade/copy-chain family of approaches** — which was `d1`, the lead direction I recommended to this
+swarm.  Recorded so nobody spends a round re-deriving it.
+
+**(2) `Copy6` — the value-conserving licence class exceeds `tri(n)`.**
+
+    n = 6, 14 actions, init = ONLY x2 true, goal = the alternating total state
+    every action VALUE-PRESERVING (eff.val = pre.val),  no negation anywhere
+    minLen = 22  >  tri(6) = 21        (0.611 n²)
+    read→write digraph ONE SCC on all 6 variables;  NO action rank
+
+The assistant verified 22 by its own BFS from the stated definitions.  Sibling instances: `n = 5` gives 15 = tri(5)
+and is the **exact class maximum over all `2^20` licences** (computation, not Lean); `n = 7` gives 29 > tri(7) = 28.
+So this class is outside `ACap` on all three counts — cyclic, rankless, and above the acyclic cap.  `Conserve.lean`
+is the explanation: a value-preserving step cannot **create** a value, so the class only routes `init`'s values
+(`exists_init_value`, `not_solvable_of_value_absent`) — which is also why `init` is not `0^n`, and assuming it is
+makes the task unsolvable and the optimum undefined.  Route closed: "delete the negations" / "weaken copy-rank"
+cannot give `ShortRunBound`, because 100% of every justification chain is copies, so a copy-vs-change split gives
+the change half nothing.
+
+**Do not extrapolate `0.611`**: at `n = 7` the ratio is `0.592` and falling, so the class is consistent with
+`n²/2 + Cn` (like the closed track, ratios falling `0.75 → 0.69`) and is **not** evidence for a super-quadratic
+family or for a constant above `1/2`.
+
+**(3) Rejected: the two-goal parametric plan without its length.**  `TG.lean` proves, for all `n`, that the uniform
+two-goal family `T n` has an explicit parametric plan which is *valid and reaches the goal* (`plan_solves_all`, via
+shrinking-window rounds with the `St` invariant) — real work, and the hard half.  But `|plan| = n(n+1)/2` is **not
+proved**, so no theorem has a length in it, and the file has no `#print axioms` lines at all.  Rejected with the
+arithmetic spelled out for the retry: round `j` costs `n−2j` writes of 1 plus `n−2j−1` writes of 0, i.e. `2n−4j−1`,
+and `Σ_{j=0}^{(n−1)/2} (2n−4j−1) = n(n+1)/2`.  That identity plus `minLen_le` gives the **first all-`n` two-goal
+upper bound**, since attainment is already certified at `n = 6, 8, 9, 10`.

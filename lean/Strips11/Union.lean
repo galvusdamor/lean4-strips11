@@ -26,12 +26,14 @@ import Strips11.Cert6Two
 import Strips11.Cert8Two
 import Strips11.Cert8b
 import Strips11.CertChain
+import Strips11.ChainCount
 import Strips11.ChainFamily
 import Strips11.ChainNoWaste
 import Strips11.ClassWitness
 import Strips11.CloCert10
 import Strips11.Condensation
 import Strips11.Consume
+import Strips11.Copy6
 import Strips11.CopyCore
 import Strips11.CoreComm
 import Strips11.Cost
