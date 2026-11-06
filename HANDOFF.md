@@ -12406,13 +12406,27 @@ also 15, so no total goal does better on this action set (32 of 64 states reacha
    alone gives only exponential.  The triangular cap must come from the *guard* side (a write of `v` needs its
    guard variable at a value that itself had to be produced), not from the usage side.
 
-**Status of the cap itself.**  Hill-climbing / simulated annealing over acyclic-`D` action sets with the
-eccentricity as objective (`n = 3..8`, `.scratch/judge/acap*.py`) found `3, 6, 10, 15, 17, 18` at `n = 3..8`
-against `tri(k) = 3, 6, 10, 15, ...`: **attained exactly at `n = 3..6` and never exceeded.**  `n = 7, 8` are
-below `tri(n−1) = 21, 28`, so the search is too weak to be evidence there.  Nothing anywhere was found above
-`tri(k)`, and no acyclic-`D` task was found whose length exceeds `n^2/2`.
+**Status of the cap itself.**  Simulated annealing over acyclic-`D` action sets with the eccentricity as objective
+(`n = 3..8`, `.scratch/judge/acap*.py`, 14 restarts × 6000 moves per `n`) found max `minLen` =
+
+| `n` | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|
+| best acyclic-`D` `minLen` | 3 | 6 | 10 | **15** | **21** | 27 |
+| `tri(n−1)` | 3 | 6 | 10 | 15 | 21 | 28 |
+| `tri(n)` | 6 | 10 | 15 | 21 | 28 | 36 |
+
+**`tri(n−1) = tri(k)` is attained at `n = 3..7` and never exceeded; at `n = 8` the search stops one short (27/28)**,
+i.e. the search is one move away from saturation, not evidence of a smaller maximum.  Nothing anywhere was found
+above `tri(k)`, and no acyclic-`D` task was found whose length exceeds `n^2/2`.
+
+**Note the peel argument does NOT prove the cap, and this is the trap in the direction.**  Removing a `D`-sink `v`
+(never read, so `W_v <= 1` by `writes_le_one_of_unread`) gives a plan of the induced task on `n−1` variables of
+length `L − 1`, but that subplan is **not** shortest for the induced task, so induction on `n` gives nothing.  The
+extremal task makes this concrete: removing `x5` leaves a 5-variable acyclic-`D` task whose *shortest* length is
+`<= 10 = tri(4)`, yet the 14-step subplan of the extremal plan survives on it.  A proof must bound the plan, not
+the task.
 
 **So the live statement is**: *`D` acyclic ⟹ `minLen <= tri(k)`, `k = #{written variables}`* — a *new class*
-(a strictly larger one than any current class, since `quadT`'s core, `P_n`, the engine's track and all five
-records are outside every existing class but only the records have cyclic `D`), sharp, and with a proof route
-that is not the dead local-counting one.
+(strictly larger than any current one: `quadT`'s core, the engine's track and the acyclic part of every record are
+outside every existing class), sharp, and with a proof route that is neither the dead local counting
+(`~5^n`) nor the peel.
