@@ -879,6 +879,14 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Justify.polyPlans_of_polyDepth
 #print axioms Strips11.Justify.polyPlans_of_depthBound
 #print axioms Strips11.Justify.inNP_of_depthBound
+#print axioms Strips11.Justify.justR_wvar_ne
+#print axioms Strips11.Justify.chainVars_length
+#print axioms Strips11.Justify.dedup_chainVars_le
+#print axioms Strips11.Justify.lev_eq_distinct_add_laps
+#print axioms Strips11.Justify.lev_le_n_add_laps
+#print axioms Strips11.Justify.depth_le_n_add
+#print axioms Strips11.Justify.justDepth_le_depth
+#print axioms Strips11.Justify.polyPlans_of_lapBound
 
 -- L4Energy.lean
 #print axioms Strips11.M5L4.eff_valid
@@ -2266,6 +2274,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.Justify.polyPlans_of_polyDepth
 #check @Strips11.Justify.polyPlans_of_depthBound
 #check @Strips11.Justify.inNP_of_depthBound
+#check @Strips11.Justify.lev_eq_distinct_add_laps
+#check @Strips11.Justify.lev_le_n_add_laps
+#check @Strips11.Justify.depth_le_n_add
+#check @Strips11.Justify.polyPlans_of_lapBound
 
 -- L4Energy.lean
 #check @Strips11.M5L4.eff_length_le
