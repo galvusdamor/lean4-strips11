@@ -13322,3 +13322,39 @@ a declaration keyword.  It therefore invented a declaration `theorem proved` and
 **Rule**: inside `lean/Strips11/`, no docstring line may *begin* with `theorem`, `lemma`, `def`, `namespace`,
 `section` or `end` — reflow the sentence.  (The gate caught it, which is the system working: `gen_audit --check`
 plus the count check means a phantom declaration cannot be silently skipped.)
+
+### §48 addendum 172: the certified ladder is **complete to n = 12** and `P_n` is certified at n = 8, 9, 10 — every outstanding certificate integrated
+
+The three certificates that had been OOM-blocked across two sessions all elaborated on the **first attempt** once
+the swarms finished (14 GB free, no other Lean process): `EngCert10`, `EngCert11`, `Pn9`.  So the build failures
+were purely contention, and the retry rule in addendum 168 was right.
+
+**The certified ladder is now unbroken from n = 2 to n = 12:**
+
+| `n` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `minLen` | 3 | 7 | 15 | 29 | 39 | 49 | 59 | 65 | 80 | 96 | 113 |
+| task | — | — | — | — | Path6 | Path7 | Cert8b | EngCert9 | EngCert10 | EngCert11 | EngCert12 |
+
+All engine values are `(n²+11n−50)/2` and every one is independently confirmed by the assistant's own BFS.
+Gate: **2749 theorems, 0 non-standard axioms.**
+
+**`P_n` (the published quadratic family) is certified at n = 8, 9, 10** — `minLen = 49, 56, 72` — matching
+`(n²+5n)/2 − 3` (even) / `− 7` (odd); the assistant's BFS gives `30, 35, 49, 56, 72, 81, 99` at `n = 6..12`.  And
+`Pn8.P8_not_ranked` proves **no rank certificate exists** on that family, so the acyclic technology is
+inapplicable to the case that remains open, not merely loose.
+
+**What is now settled, and what is not.**  After four swarms (7 + 9 + 5 + 8 accepted), the record is:
+
+* **acyclic `D`: proved, sharp** — `minLen ≤ tri(|effVars|) ≤ n(n−1)/2`, three independent proofs, attained;
+* **the question reduced** — `PolyPlans ⟺ ShortRunBound`, i.e. bound one maximal intra-`D`-SCC run of a
+  justification chain.  Everything else is one case;
+* **the calibration is exact and dense** — an unbroken certified ladder to `n = 12`, three exact all-`n` laws at
+  leading constant `1/2` (`RingT` exact, `M11Ring` and `quadT` lower bounds), `P_n` certified at three points, the
+  two-goal law at four;
+* **sixteen-odd currencies are equivalent**, and three were killed outright (chain `laps`, `laps ≤ L − lev`, the A/C
+  trade-off); the repair currency is equivalent and closed; `minLen` is not a function of `D`-structure;
+* **the engine's quadratic** is its acyclic half and is destroyed by closing its track into its hub (`80 → 29`);
+* **open, and only this**: a bound for one strongly connected class.  No rank certificate exists there
+  (`P8_not_ranked`, `N4.not_ranked`), the run is not `O(1)` or `≤ n` (`Path6`), and the class attains `n(n−1)/2`
+  exactly (`RingT`) while also exceeding `n²/2` with a falling ratio (closed track).

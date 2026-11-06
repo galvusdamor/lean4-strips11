@@ -39,6 +39,8 @@ import Strips11.CountA3
 import Strips11.DetEffect
 import Strips11.Dichotomy
 import Strips11.Distance
+import Strips11.EngCert10
+import Strips11.EngCert11
 import Strips11.EngCert12
 import Strips11.EngCert9
 import Strips11.Engine7
@@ -86,6 +88,7 @@ import Strips11.Phi
 import Strips11.Pn6
 import Strips11.Pn7
 import Strips11.Pn8
+import Strips11.Pn9
 import Strips11.PnCert10
 import Strips11.Pump
 import Strips11.QuadFamily

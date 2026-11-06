@@ -672,6 +672,82 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.dp_le_succ_of_legal
 #print axioms Strips11.Witness.exists_legal_of_dp_pos
 
+-- EngCert10.lean
+#print axioms Strips11.EngCert10.encv_lt
+#print axioms Strips11.EngCert10.rho_init
+#print axioms Strips11.EngCert10.rho_goal
+#print axioms Strips11.EngCert10.rho_step_0
+#print axioms Strips11.EngCert10.rho_step_1
+#print axioms Strips11.EngCert10.rho_step_2
+#print axioms Strips11.EngCert10.rho_step_3
+#print axioms Strips11.EngCert10.rho_step_4
+#print axioms Strips11.EngCert10.rho_step_5
+#print axioms Strips11.EngCert10.rho_step_6
+#print axioms Strips11.EngCert10.rho_step_7
+#print axioms Strips11.EngCert10.rho_step_8
+#print axioms Strips11.EngCert10.rho_step_9
+#print axioms Strips11.EngCert10.rho_step_10
+#print axioms Strips11.EngCert10.rho_step_11
+#print axioms Strips11.EngCert10.rho_step_12
+#print axioms Strips11.EngCert10.rho_step_13
+#print axioms Strips11.EngCert10.rho_step_14
+#print axioms Strips11.EngCert10.rho_step_15
+#print axioms Strips11.EngCert10.rho_step_16
+#print axioms Strips11.EngCert10.rho_step_17
+#print axioms Strips11.EngCert10.rho_step_18
+#print axioms Strips11.EngCert10.rho_step_19
+#print axioms Strips11.EngCert10.rho_step_20
+#print axioms Strips11.EngCert10.rho_step_21
+#print axioms Strips11.EngCert10.mem_actL
+#print axioms Strips11.EngCert10.rho_step
+#print axioms Strips11.EngCert10.length_lower_aux
+#print axioms Strips11.EngCert10.plan_solves
+#print axioms Strips11.EngCert10.plan_len
+#print axioms Strips11.EngCert10.T_solvable
+#print axioms Strips11.EngCert10.T_minLen_le
+#print axioms Strips11.EngCert10.T_minLen_ge
+#print axioms Strips11.EngCert10.T_minLen
+#print axioms Strips11.EngCert10.T_goal_card
+
+-- EngCert11.lean
+#print axioms Strips11.EngCert11.encv_lt
+#print axioms Strips11.EngCert11.rho_init
+#print axioms Strips11.EngCert11.rho_goal
+#print axioms Strips11.EngCert11.rho_step_0
+#print axioms Strips11.EngCert11.rho_step_1
+#print axioms Strips11.EngCert11.rho_step_2
+#print axioms Strips11.EngCert11.rho_step_3
+#print axioms Strips11.EngCert11.rho_step_4
+#print axioms Strips11.EngCert11.rho_step_5
+#print axioms Strips11.EngCert11.rho_step_6
+#print axioms Strips11.EngCert11.rho_step_7
+#print axioms Strips11.EngCert11.rho_step_8
+#print axioms Strips11.EngCert11.rho_step_9
+#print axioms Strips11.EngCert11.rho_step_10
+#print axioms Strips11.EngCert11.rho_step_11
+#print axioms Strips11.EngCert11.rho_step_12
+#print axioms Strips11.EngCert11.rho_step_13
+#print axioms Strips11.EngCert11.rho_step_14
+#print axioms Strips11.EngCert11.rho_step_15
+#print axioms Strips11.EngCert11.rho_step_16
+#print axioms Strips11.EngCert11.rho_step_17
+#print axioms Strips11.EngCert11.rho_step_18
+#print axioms Strips11.EngCert11.rho_step_19
+#print axioms Strips11.EngCert11.rho_step_20
+#print axioms Strips11.EngCert11.rho_step_21
+#print axioms Strips11.EngCert11.rho_step_22
+#print axioms Strips11.EngCert11.rho_step_23
+#print axioms Strips11.EngCert11.mem_actL
+#print axioms Strips11.EngCert11.rho_step
+#print axioms Strips11.EngCert11.length_lower_aux
+#print axioms Strips11.EngCert11.plan_solves
+#print axioms Strips11.EngCert11.plan_len
+#print axioms Strips11.EngCert11.T_solvable
+#print axioms Strips11.EngCert11.T_minLen_le
+#print axioms Strips11.EngCert11.T_minLen_ge
+#print axioms Strips11.EngCert11.T_minLen
+#print axioms Strips11.EngCert11.T_goal_card
+
 -- EngCert12.lean
 #print axioms Strips11.EngCert12.encv_lt
 #print axioms Strips11.EngCert12.rho_init
@@ -1906,6 +1982,21 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Pn8.P8_exceeds_acyclic_cap
 #print axioms Strips11.Pn8.P8_not_acyclic
 #print axioms Strips11.Pn8.P8_not_ranked
+
+-- Pn9.lean
+#print axioms Strips11.Pn9.encv_lt
+#print axioms Strips11.Pn9.rho_init
+#print axioms Strips11.Pn9.rho_goal
+#print axioms Strips11.Pn9.rho_step_list
+#print axioms Strips11.Pn9.rho_step
+#print axioms Strips11.Pn9.P9_reloc_lower
+#print axioms Strips11.Pn9.plan_solves
+#print axioms Strips11.Pn9.plan_len
+#print axioms Strips11.Pn9.P9_solvable
+#print axioms Strips11.Pn9.P9_minLen_le
+#print axioms Strips11.Pn9.P9_minLen_ge
+#print axioms Strips11.Pn9.P9_minLen
+#print axioms Strips11.Pn9.P9_goal_card
 
 -- PnCert10.lean
 #print axioms Strips11.PnCert10.encv_lt
@@ -3522,6 +3613,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.Pn8.P8_minLen
 #check @Strips11.Pn8.P8_not_acyclic
 #check @Strips11.Pn8.P8_not_ranked
+
+-- Pn9.lean
+#check @Strips11.Pn9.P9_minLen
 
 -- Pump.lean
 #check @Strips11.M11Pump.repCount_add_card
