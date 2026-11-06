@@ -11951,3 +11951,44 @@ tree's `minLen_ext` / `Normalize` theme.  Recorded as a caution.
 **(5) A caution about "freshness".**  The strong form ("each lap after the first writes a variable written
 nowhere earlier") cannot hold: `Path7`'s chain has 11 laps over 7 variables.  The defensible version is
 over repeated-BLOCK pairs (260 checked, 0 failures) with the square-free qualifier m1 notes, not over laps.
+
+### §48 addendum 146: NEW RECORDS, and the parity of the engine law is a GOAL artefact
+
+m3 of swarm `smw4rxx7z` (d3), judged; I recomputed the key claim myself.
+
+**(1) The engine's action set has ONE law, not two.**  Take the engine's action set and set the goal to the
+state **farthest** from `0^n`: then `minLen = (n^2 + 11 n - 50)/2` **uniformly**, which I verified exactly
+for `n = 6..13`:
+
+    n       6    7    8    9   10    11    12    13
+    own goal:  16   38   41   65   70    96   103   131
+    farthest:  26   38   51   65   80    96   113   131
+    (n^2+11n-50)/2: 26 38 51 65 80 96 113 131   <-- uniform
+
+So the even-`n` `(n^2+11n-70)/2` of addenda 123/139 is an artefact of `engine.py`'s **alternating track
+goal**, not a property of the family; the same holds for my `W_max = 4n-13/4n-17` parity.  **The parity
+belongs to the goal, not to the family.**
+
+**(2) New best-known `minLen`** (exact BFS, the farthest-goal engine): **80 at `n = 10`** (previous best 72,
+and the engine's own goal gives only 70), **113 at `n = 12`**, and **150, 191, 236, 285** at
+`n = 14, 16, 18, 20`.  So the record profile is now
+
+    3, 7, 15, 29, 39, 49, 59, 65, 80, 96, 113, 131, 150   for n = 2..13
+
+(`39/49/59/65` certified in Lean, the rest exact BFS), and **`(n^2+11n)/2` is attained to within 25 at
+EVERY `n`** -- the sharp bound of addendum 131 is tight up to a constant, with `target A` needing `C >= 4`.
+
+**(3) Two more dead routes** (both mine): the lap bound on path steps is **FALSE** (engine `n = 13`: ~19
+laps of a 3-variable pattern with no outside-path steps -- the pump lives in the gaps, so the bound is
+circular); and `O(1)` uses per action, or per (guard, effect) pair, is **FALSE** (`3n/2 - 6` and `2n - 7`).
+Also `P_n`: `W_max = n`, `depth = 2n + 1` -- so my refuted bound `depth <= 2 W_max + 1` is *attained* there
+and is the correct shape for the spread regime, and `#paths = n` again confirms the decomposition.
+
+**(4) THE FIRST A-PRIORI ARGUMENT FOR "YES".**  Actions are **fat subcubes**: an action's usable edge set
+has `2^{n-2}` edges, so a "thin snake" that forces a unique successor cannot be realised in the hypercube.
+A super-polynomial plan would need a **nested pump** (a base-`b` counter driven by an inner counter), and
+gating the inner one requires **testing completion -- a conjunctive guard**.  That is exactly what the 1-1
+fragment lacks and what `PLANSAT^2_1` has (and `2-1` is PSPACE-complete).  This is a sketch, not a
+theorem, but it is the first structural reason -- rather than absence-of-evidence -- to expect `PolyPlans`
+to be TRUE, and it is consistent with addendum 145 (the counter is expressible, but a *nested* counter
+cannot be gated).

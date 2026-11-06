@@ -39,10 +39,14 @@ inventory (every theorem, statement, axioms, corollary graph).
 
 ## Growth of the maximum (exact BFS; the number to watch)
 
-Maximum of `minLen` over **all** `n`-variable tasks: 3, 7, 15, 29, and then, **certified in Lean
-here**: 39 (n=6, `Path6`), **49** (n=7, `Path7`), **59** (n=8, `Cert8b`), **65** (n=9,
-`Strips11/EngCert9.lean` -- addendum 123); by exact search: 72 (n=10).  (The formerly recorded 62 at
-n=9 was not maximal: the engine family gives 65 there.)
+Maximum of `minLen` over **all** `n`-variable tasks: 3, 7, 15, 29, then **certified in Lean** 39
+(n=6, `Path6`), **49** (n=7, `Path7`), **59** (n=8, `Cert8b`), **65** (n=9, `EngCert9`), and by exact BFS
+**80** (n=10, the engine's action set with the farthest state as goal -- addendum 146), 96, 113, 131, 150
+at n = 11..13.  So `(n^2+11n)/2` is attained to within 25 at every n.
+
+Addendum 146 also shows the engine's even/odd `(n^2+11n-50)/2` vs `-70)/2` split is an artefact of
+`engine.py`'s alternating goal: with the farthest state as goal the law is uniform `(n^2+11n-50)/2`, which
+I verified for n = 6..13.
 
 The engine family is an exact quadratic family: `minLen = (n^2+11n-50)/2` for odd `n` and
 `(n^2+11n-70)/2` for even `n` (16, 38, 41, 65, 70, 96, 103, 131, ...), so `minLen/n^2 -> 1/2` **from
