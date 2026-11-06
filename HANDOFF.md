@@ -13507,3 +13507,60 @@ proved**, so no theorem has a length in it, and the file has no `#print axioms` 
 arithmetic spelled out for the retry: round `j` costs `n−2j` writes of 1 plus `n−2j−1` writes of 0, i.e. `2n−4j−1`,
 and `Σ_{j=0}^{(n−1)/2} (2n−4j−1) = n(n+1)/2`.  That identity plus `minLen_le` gives the **first all-`n` two-goal
 upper bound**, since attainment is already certified at `n = 6, 8, 9, 10`.
+
+### §48 addendum 176: **the first all-`n` two-goal upper bound**, and the closed track at `n = 4` is **14, not 12**
+
+Swarm `smw59yv3o` closed **solved with 5 accepted**.  Three modules integrated
+(`lean/Strips11/TwoGoalAll.lean`, `Closed14.lean`, `ClosedChain.lean`), all rebuilt by the assistant, axioms
+`[propext, Classical.choice, Quot.sound]`.
+
+**(1) The two-goal triangular law is now pinned at both ends.**
+
+    TwoGoalAll.minLen_le_tri :  2 <= n  ->  minLen (T n) <= n*(n+1)/2        -- |G| = 2, ALL n
+    TwoGoalAll.plan_length   :  (plan hn).length = n*(n+1)/2                 [propext, Quot.sound]
+    TwoGoalAll.plan_solves, goal_card
+
+`T n`: `init = 0^n`, exactly two goal literals `{x_{n/2−1} = 0, x_{n/2} = 1}`, actions the plan's own (`3n−3`).
+Plan: rounds `j = 0..(n−1)/2` writing `[j, n−1−j]` to 1 then `[j, n−2−j]` to 0 via copy chains, with the
+step-state invariant `St` carried through every round; `length_stages_z` gives `Σ_j (2n−4j−1) = 2nm−2m²−3m` and
+the parity split `n = 2J+1 / 2J+2` closes `|plan| = n(n+1)/2`.
+
+So: **an upper bound for every `n`, with `|G| = 2`** — the first result of the form "two goal literals force at
+most `tri(n)`" — together with **exact attainment certified at four points** (`Cert6Two` 21, `TwoGoal8b` 36,
+`TwoGoal9` 45, `TwoGoal10` 55) and one `D`-SCC on all `n`.  Quote it exactly that way: *upper bound for all `n`
+plus attainment at four certified points*, **not** `minLen(T n) = tri(n)`, since maximality over all two-goal tasks
+is not claimed and no all-`n` lower bound exists.
+
+This was a rejection that worked: the first submission had the hard half (a parametric plan *proved* valid and
+goal-reaching for all `n`) and lacked only the length identity; the reason named the arithmetic
+(`round j = 2n−4j−1`, `Σ = n(n+1)/2`) and nothing else was wrong.
+
+**(2) The closed track at `n = 4` is 14, not 12 — a correction to `RingMax`.**
+
+    Closed14.T_minLen :  minLen T = 14        n = 4, 9 actions, closed track, ONE D-class
+
+Every action is `u → u+1 (mod 4)`; `init = 0100`, goal `1110`; proved twice (explicit 14-step plan, and an exact
+backward distance table with a potential induction).  The assistant verified 14 by its own BFS.  `RingMax`'s
+`N4.T_minLen = 12` is therefore **not** the class maximum at `n = 4` — as that report itself flagged, its table is
+a lower bound on the class maximum.  **The certified closed-track values are now 14, 19, 27, 34, 44 at n = 4..8**,
+and the conjectured law `n(n+3)/2` (even `n`) `−1` (odd `n`) fits all five.
+
+What the law implies, and it matters: `minLen/n² = 1/2 + 1.5/n`, **falling to `1/2`**.  The finite-`n` ratios
+(0.875, 0.76, 0.75, 0.69, 0.69) are artefacts, not evidence against `n²/2 + Cn`.  The law itself is a
+**conjecture** from five values plus annealing to `n ≤ 14`, not a theorem.
+
+**(3) `lev = n + laps` on a closed track — the cleanest statement of why laps is unavoidable.**
+
+    ClosedChain.chainStep_val    :  consecutive chain writes advance the variable by EXACTLY one
+                                    -- the chain is a FORCED cyclic walk, k-th write = x + k (mod n)
+    ClosedChain.chainVars_dedup_eq :  a chain of length >= n visits every variable
+    ClosedChain.lev_eq_n_add_laps :  hence  lev = n + laps
+
+So on a closed track the acyclic mechanism is not weak — it is **unavailable**, and the depth is exactly `n` plus
+laps.  And the negative is sharp: the certified `RingMax.N4` (minLen 12) has a **shortest** plan whose chain has
+`lev = 7 > 4 = n` with `laps = 3`, so any depth bound needs `p 4 ≥ 7`.
+
+**Caution recorded**: this cannot be exploited by a cascade route, because `ChainCount.chain_bound_cap` (addendum
+175) shows chain bounds cap at `tri(n−1)` while the closed track's values **exceed** `tri(n)` (14 > 10, 19 > 15,
+27 > 21, 34 > 28, 44 > 36).  The member's own "cascade plus `#writes(injector) ≥ n+1`" proposal is refuted by the
+arithmetic of their own family, and I said so in the verdict.

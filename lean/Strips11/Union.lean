@@ -31,6 +31,8 @@ import Strips11.ChainFamily
 import Strips11.ChainNoWaste
 import Strips11.ClassWitness
 import Strips11.CloCert10
+import Strips11.Closed14
+import Strips11.ClosedChain
 import Strips11.Condensation
 import Strips11.Consume
 import Strips11.Copy6
@@ -134,5 +136,6 @@ import Strips11.TwoGoal10
 import Strips11.TwoGoal8
 import Strips11.TwoGoal8b
 import Strips11.TwoGoal9
+import Strips11.TwoGoalAll
 import Strips11.VCRed
 import Strips11.Waste

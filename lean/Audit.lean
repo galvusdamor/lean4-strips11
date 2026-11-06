@@ -576,6 +576,66 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.CloCert10.T_minLen
 #print axioms Strips11.CloCert10.T_goal_card
 
+-- Closed14.lean
+#print axioms Strips11.Closed14.encv_lt
+#print axioms Strips11.Closed14.rho_init
+#print axioms Strips11.Closed14.rho_goal
+#print axioms Strips11.Closed14.rho_step
+#print axioms Strips11.Closed14.length_lower_aux
+#print axioms Strips11.Closed14.plan_valid
+#print axioms Strips11.Closed14.plan_goal
+#print axioms Strips11.Closed14.plan_solves
+#print axioms Strips11.Closed14.plan_len
+#print axioms Strips11.Closed14.T_solvable
+#print axioms Strips11.Closed14.T_minLen_le
+#print axioms Strips11.Closed14.T_minLen_ge
+#print axioms Strips11.Closed14.T_minLen
+#print axioms Strips11.Closed14.closedTrack
+#print axioms Strips11.Closed14.dep01
+#print axioms Strips11.Closed14.dep12
+#print axioms Strips11.Closed14.dep23
+#print axioms Strips11.Closed14.dep30
+#print axioms Strips11.Closed14.r01
+#print axioms Strips11.Closed14.r12
+#print axioms Strips11.Closed14.r23
+#print axioms Strips11.Closed14.r30
+#print axioms Strips11.Closed14.r02
+#print axioms Strips11.Closed14.r13
+#print axioms Strips11.Closed14.r20
+#print axioms Strips11.Closed14.r31
+#print axioms Strips11.Closed14.r03
+#print axioms Strips11.Closed14.r10
+#print axioms Strips11.Closed14.r21
+#print axioms Strips11.Closed14.r32
+#print axioms Strips11.Closed14.oneClass
+#print axioms Strips11.Closed14.record
+
+-- ClosedChain.lean
+#print axioms Strips11.ClosedChain.dep_chainStep
+#print axioms Strips11.ClosedChain.chainStep_succ_val
+#print axioms Strips11.ClosedChain.mod_succ_mod
+#print axioms Strips11.ClosedChain.chainStep_val
+#print axioms Strips11.ClosedChain.wvar_chainStep_eq_add
+#print axioms Strips11.ClosedChain.mem_chainVars_of_le
+#print axioms Strips11.ClosedChain.chainVars_dedup_eq
+#print axioms Strips11.ClosedChain.lev_eq_n_add_laps
+#print axioms Strips11.ClosedChain.forall_of_range_imp_lt
+#print axioms Strips11.ClosedChain.justR_eq_some_of_first
+#print axioms Strips11.ClosedChain.N4W.closedTrackN4
+#print axioms Strips11.ClosedChain.N4W.plan_is_shortest
+#print axioms Strips11.ClosedChain.N4W.j01
+#print axioms Strips11.ClosedChain.N4W.j12
+#print axioms Strips11.ClosedChain.N4W.j23
+#print axioms Strips11.ClosedChain.N4W.j34
+#print axioms Strips11.ClosedChain.N4W.j45
+#print axioms Strips11.ClosedChain.N4W.j59
+#print axioms Strips11.ClosedChain.N4W.j9none
+#print axioms Strips11.ClosedChain.N4W.lev_i9
+#print axioms Strips11.ClosedChain.N4W.lev_i0
+#print axioms Strips11.ClosedChain.N4W.shortest_plan_with_deep_chain
+#print axioms Strips11.ClosedChain.N4W.n4_depth_lower
+#print axioms Strips11.ClosedChain.N4W.laps_i0
+
 -- Condensation.lean
 #print axioms Strips11.M6.arc_def
 #print axioms Strips11.M6.reach_single
@@ -3120,6 +3180,45 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.TwoGoal9.T_minLen_eq_tri
 #print axioms Strips11.TwoGoal9.T_gt_half_square
 
+-- TwoGoalAll.lean
+#print axioms Strips11.TwoGoalAll.St.mono
+#print axioms Strips11.TwoGoalAll.run_append'
+#print axioms Strips11.TwoGoalAll.step_eff'
+#print axioms Strips11.TwoGoalAll.step_other'
+#print axioms Strips11.TwoGoalAll.step_of_eq
+#print axioms Strips11.TwoGoalAll.step_of_ne
+#print axioms Strips11.TwoGoalAll.validP_append
+#print axioms Strips11.TwoGoalAll.task_valid_of_validP
+#print axioms Strips11.TwoGoalAll.upChain_run
+#print axioms Strips11.TwoGoalAll.dnChain_run
+#print axioms Strips11.TwoGoalAll.length_upChain
+#print axioms Strips11.TwoGoalAll.length_dnChain
+#print axioms Strips11.TwoGoalAll.St.false_of_lt
+#print axioms Strips11.TwoGoalAll.St.true_of_le
+#print axioms Strips11.TwoGoalAll.St.false_of_lt'
+#print axioms Strips11.TwoGoalAll.length_roundA0
+#print axioms Strips11.TwoGoalAll.length_roundAj
+#print axioms Strips11.TwoGoalAll.length_roundBj
+#print axioms Strips11.TwoGoalAll.length_roundBj'
+#print axioms Strips11.TwoGoalAll.length_roundB0
+#print axioms Strips11.TwoGoalAll.roundA0_run
+#print axioms Strips11.TwoGoalAll.roundB0_run
+#print axioms Strips11.TwoGoalAll.roundAj_run
+#print axioms Strips11.TwoGoalAll.roundBj_run
+#print axioms Strips11.TwoGoalAll.roundBj'_run
+#print axioms Strips11.TwoGoalAll.stages_run
+#print axioms Strips11.TwoGoalAll.init_St
+#print axioms Strips11.TwoGoalAll.plan_run
+#print axioms Strips11.TwoGoalAll.goal_card
+#print axioms Strips11.TwoGoalAll.plan_solves
+#print axioms Strips11.TwoGoalAll.plan_minLen_le
+#print axioms Strips11.TwoGoalAll.plan_solves_all
+#print axioms Strips11.TwoGoalAll.length_stages_z
+#print axioms Strips11.TwoGoalAll.length_plan_z
+#print axioms Strips11.TwoGoalAll.plan_length_two
+#print axioms Strips11.TwoGoalAll.minLen_le_tri
+#print axioms Strips11.TwoGoalAll.plan_length
+
 -- VCRed.lean
 #print axioms Strips11.VCRed.mem_acts_iff
 #print axioms Strips11.VCRed.wvars_cons
@@ -3332,6 +3431,22 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.chainTask2_isRank
 #check @Strips11.Witness.chainTask2_effectsDetermined
 #check @Strips11.Witness.flipTask_minLen
+
+-- Closed14.lean
+#check @Strips11.Closed14.T_minLen
+#check @Strips11.Closed14.oneClass
+#check @Strips11.Closed14.record
+
+-- ClosedChain.lean
+#check @Strips11.ClosedChain.chainStep_succ_val
+#check @Strips11.ClosedChain.chainStep_val
+#check @Strips11.ClosedChain.wvar_chainStep_eq_add
+#check @Strips11.ClosedChain.mem_chainVars_of_le
+#check @Strips11.ClosedChain.chainVars_dedup_eq
+#check @Strips11.ClosedChain.lev_eq_n_add_laps
+#check @Strips11.ClosedChain.N4W.lev_i0
+#check @Strips11.ClosedChain.N4W.shortest_plan_with_deep_chain
+#check @Strips11.ClosedChain.N4W.n4_depth_lower
 
 -- Condensation.lean
 #check @Strips11.M6.run_mono
@@ -4098,6 +4213,9 @@ import Lean.Util.FoldConsts
 
 -- TwoGoal9.lean
 #check @Strips11.TwoGoal9.T_minLen
+
+-- TwoGoalAll.lean
+#check @Strips11.TwoGoalAll.minLen_le_tri
 
 -- VCRed.lean
 #check @Strips11.VCRed.cover_of_solves
