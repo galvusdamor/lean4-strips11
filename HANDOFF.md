@@ -12125,3 +12125,48 @@ that number was a search value, and the record table must keep saying so.
 
 **Corrected claim for the record: `quadT` is the first PROVED-for-all-`n` `Theta(n^2)` family in the tree,
 not the first quadratic family -- the paper's `P_n` came first and is longer.**
+
+### §48 addendum 150: the A/C split — the sharp bound is a TRADE-OFF between the acyclic and cyclic halves
+
+Split the plan's writes by the SCCs of the read→write dependency digraph `D` (edge `v → w` when some action
+reads `v` and writes `w`).  Let `A` = the variables outside cyclic `D`-SCCs, `C` the rest, and write
+`L = L_A + L_C`.  Computed on everything (`.scratch/cycsplit.py`):
+
+| instance | n | L | `L_A` | `L_C` | `n(n+1)/2` | `L_A - tri` | `L_C/n` |
+|---|---|---|---|---|---|---|---|
+| engine `n=6` | 6 | 16 | 1 | 15 | 21 | -20 | 2.50 |
+| engine `n=13` | 13 | 131 | 36 | 95 | 91 | -55 | 7.31 |
+| engine `n=21` | 21 | 311 | 136 | 175 | 231 | -95 | 8.33 |
+| `Path6` | 6 | 39 | **0** | 39 | 21 | -21 | 6.50 |
+| `Path7` | 7 | 49 | **0** | 49 | 28 | -28 | 7.00 |
+| `Cert8b` | 8 | 59 | **0** | 59 | 36 | -36 | 7.38 |
+| `Record52` | 8 | 52 | **0** | 52 | 36 | -36 | 6.50 |
+| `SCC8` | 8 | 52 | **0** | 52 | 36 | -36 | 6.50 |
+
+(1143 random tasks: `L_A - tri <= -9` always; worst `L_C/n = 1.4`.)
+
+**Three facts, and they are the whole shape of the problem.**
+
+1. **`L_A <= n_A(n_A+1)/2` always** — m7's cap, and the engine **saturates** it (`L_A` = the track =
+   `L(L+1)/2` exactly).  So the acyclic half is capped triangularly, tightly.
+2. **On every record, `L_A = 0`**: `Path6`, `Path7`, `Cert8b`, `Record52`, `SCC8` have *every* variable in a
+   cyclic `D`-SCC.  So for the records the acyclic cap says nothing, and their whole length is "cyclic" --
+   yet it is only `6.5n`-`7.4n`, i.e. **linear**.
+3. **The cyclic half can be quadratic for a big hub, and still be harmless.**  A hub of `k` variables lapped
+   `L` times costs `~k·L`, and with `k + L = n` that gives `L_total ~ k L + L^2/2 <= n^2/2`, maximised at
+   `L = n`.  So `L_C` is *not* `O(n)` in general (m8's hub-cycle family is exactly this), and the sharp
+   bound survives as a **TRADE-OFF**: the cyclic and acyclic halves split the `n` variables, and the split
+   that maximises the total is the pure acyclic one, giving `n^2/2`.
+
+**So the sharp conjecture, in its structural form, is**
+
+    L  <=  n_A (n_A + 1) / 2  +  n_C * (laps)      with n_A + n_C = n,
+
+i.e. *the acyclic half pays the triangular cap and the cyclic half pays `cycle-length x laps`, and the two
+share the variables.*  The extremal family uses the whole budget on the acyclic half.
+
+**And the certificate route is closed, so this is the only route.**  Addendum 117: for every certificate
+notion proposed in this project the certificate length equals the plan length (`minLen_eq_certMinLen`), is
+no shorter (compressed programmes), cannot leave the set it is valid on (generator lists/SLP), or is
+exponentially large (inductive invariants).  So "short plans OR short certificates" is ONE question, and it
+is this one.
