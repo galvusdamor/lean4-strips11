@@ -11601,3 +11601,48 @@ constant `C = 4`, the `3.88n` ratio, the "extremal is a long path" reading).
 proof has to explain why a path's length comes from the gaps while the gaps are themselves bounded by the
 plan's length -- and every inequality I can derive from (H1), (H2), (R) collapses to `L <= n * depth` or
 weaker.  The gap is real; swarm `smw4rxx7z` is on it (12 members, targets A-D of addendum 133).
+
+### §48 addendum 137: CORRECTION — `depth <= 2 W_max + 1` is FALSE; targets A and B are INDEPENDENT
+
+m6 of swarm `smw4rxx7z` (d2), judged, and it refutes a claim **I** made in addendum 134.  Machine-checked
+in `Strips11.M6Depth` (`DepthRefute.lean`, standard axioms):
+
+    scc8_depth_refutes_two_Wmax :  SCC8's certified 52-step plan has
+                                   every write count <= 9,  yet a chain of length 21 > 2*9 + 1
+
+I re-derived it independently: `SCC8` has justification depth **21** and `W_max = 9`, so `21 > 19`.  **So
+`depth <= 2 W_max + 1` is false, and with it the claimed chain `QuadWrites C ==> depth <= 2 C n`.**
+
+**My error.**  I argued "consecutive steps of a path flip different variables, so the path uses about two
+variables".  Non-adjacency shows the path uses **at least** two variables, not at most.  The correct
+statement is
+
+    depth  =  sum over the path's OWN variables v of occ(v)  <=  sum over them of W_v,
+
+where the path may use up to `n` variables, so this bounds the depth by nothing in terms of `W_max`
+(only by `L`).  What survives from addendum 134: `L <= n * depth` (addendum 133), and
+`QuadWrites C ==> L <= C n^2` **directly** (`Rounds.lengthBound_of_quadWrites`), without the depth detour.
+
+**The consequence, which matters for how effort is spent.**  Target A (depth `<= C n`) and target B
+(`QuadWrites C`) are **logically independent**:
+
+* the **NEGATING RING** (`x_i = b -> x_{i+1} := 1-b` on a cycle) has `depth = Theta(n)` while `W_max`
+  stays at **2-5** (m6's `cert_n10.txt`/`scale.py`: depth `5,6,7,7,7,8,8,9,9,10,8` for `n = 6..16`,
+  and `2W_max+1` is already refuted at `n = 7`). This is a *spread* regime -- each variable written few
+  times, the depth spread over many variables -- as against the engine's *concentrated* regime;
+* the engine has both large (`depth = W_max - 1 = 4n - O(1)`).
+
+So a failure of one route says nothing about the other, and both must be pursued.  This also **refutes the
+conjecture `depth = W_max - 1`** in general (`Path6` 12 vs 9, `Cert8b` 22 vs 9, `SCC8` 21 vs 8) -- it holds
+only on the engine.
+
+**A NO-GO that closes a direction (mine, job 12 of the previous brief).**  On the engine the 5-variable hub
+projection takes only **16** values while the plan has **181** steps, of which **143** repeat an
+already-seen `(projection, action)` pair.  So no charge of the form "each step is justified by a newly seen
+object" (novelty, first-use, pump) can be injective: the arity must be unbounded.  Combined with
+addendum 136's (R), the "pump" family of arguments is closed.
+
+**And the right shape for the depth**: `depth = #(distinct variables on the chain) + LAPS` -- so target A
+is a bound on the number of LAPS of a chain, which is what the engine's `4n - 14` measures.  m6's own
+summary of what a refutation would need: a **nested clock/resource hierarchy** (a single clock gives only
+`depth = Theta(n)`; `L <= prod_i L(L_i)` collapses to `2^n`).
