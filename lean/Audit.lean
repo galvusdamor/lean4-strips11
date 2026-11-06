@@ -1434,6 +1434,45 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Pump.excess_eq_repCount_sub
 #print axioms Strips11.M11Pump.exists_noRepeat
 
+-- QuadFamily.lean
+#print axioms Strips11.Quad.pv_val
+#print axioms Strips11.Quad.bterm_zero
+#print axioms Strips11.Quad.bterm_le
+#print axioms Strips11.Quad.bterm_congr
+#print axioms Strips11.Quad.sum_one_split
+#print axioms Strips11.Quad.sum_two_split
+#print axioms Strips11.Quad.phi_set_zero_le
+#print axioms Strips11.Quad.phi_copy_le
+#print axioms Strips11.Quad.altVal_zero
+#print axioms Strips11.Quad.altVal_succ
+#print axioms Strips11.Quad.altVal_ne
+#print axioms Strips11.Quad.step_le
+#print axioms Strips11.Quad.phi_run_le
+#print axioms Strips11.Quad.phi_const
+#print axioms Strips11.Quad.two_mul_sum_fin
+#print axioms Strips11.Quad.phi_goal_ge
+#print axioms Strips11.Quad.quad_plan_length_ge
+#print axioms Strips11.Quad.quad_minLen_ge
+#print axioms Strips11.Quad.quadT_four_solvable
+#print axioms Strips11.Quad.quad_no_linear_bound
+#print axioms Strips11.Quad.copyTo_mem
+#print axioms Strips11.Quad.flipTo_mem
+#print axioms Strips11.Quad.run_append'
+#print axioms Strips11.Quad.valid_append'
+#print axioms Strips11.Quad.copies_spec
+#print axioms Strips11.Quad.wave_spec
+#print axioms Strips11.Quad.planDown_spec
+#print axioms Strips11.Quad.quadPlan_solves
+#print axioms Strips11.Quad.quad_solvable
+#print axioms Strips11.Quad.copies_length
+#print axioms Strips11.Quad.wave_length
+#print axioms Strips11.Quad.planDown_length
+#print axioms Strips11.Quad.quadPlan_length
+#print axioms Strips11.Quad.quad_minLen_upper
+#print axioms Strips11.Quad.quad_minLen_theta
+#print axioms Strips11.Quad.quad_minLen_lower_bound
+#print axioms Strips11.Quad.quad_minLen_lower_bound'
+
 -- QuadWrites2.lean
 #print axioms Strips11.M5Quad.rhoW_init
 #print axioms Strips11.M5Quad.rhoW_goal
@@ -2454,6 +2493,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Pump.pairsAll_eq_union
 #check @Strips11.M11Pump.excess_eq_repCount_sub
 #check @Strips11.M11Pump.exists_noRepeat
+
+-- QuadFamily.lean
+#check @Strips11.Quad.quadT_four_solvable
+#check @Strips11.Quad.quad_no_linear_bound
+#check @Strips11.Quad.quadPlan_solves
+#check @Strips11.Quad.quad_solvable
+#check @Strips11.Quad.copies_length
+#check @Strips11.Quad.quad_minLen_upper
+#check @Strips11.Quad.quad_minLen_theta
+#check @Strips11.Quad.quad_minLen_lower_bound
 
 -- QuadWrites2.lean
 #check @Strips11.M5Quad.writes_lower_aux

@@ -3,7 +3,7 @@
 **Generated** by `tools/status.py` from the sources and from a full build
 (`./check.sh`, which runs `Audit.lean`).  Do not edit the generated sections by hand.
 
-* 93 modules under `Strips11/`, 1773 theorems.
+* 94 modules under `Strips11/`, 1810 theorems.
 * Every theorem depends only on `propext`, `Classical.choice`, `Quot.sound`: no
   `sorryAx`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`, no user `axiom` anywhere
   (from `#print axioms` on every theorem, Part 1 of `Audit.lean`; `check.sh` fails the
@@ -740,6 +740,17 @@ and C directly", i.e. A is a corollary of B and C one step down.
 * `Strips11.M11Pump.pairsAll_eq_union` <- `Strips11.M11Pump.pairsAll_subset_pairs_union`, `Strips11.M11Pump.pairs_subset_pairsAll`, `Strips11.M11Pump.stepPairsAux_subset_pairsAll`
 * `Strips11.M11Pump.excess_eq_repCount_sub` <- `Strips11.M11Pump.pairsAll_eq_union`, `Strips11.M11Pump.repCount_add_card`
 * `Strips11.M11Pump.exists_noRepeat` <- `Strips11.M11Pump.pump_splice`
+
+**`QuadFamily.lean`**
+
+* `Strips11.Quad.quadT_four_solvable` <- (nothing of this development)
+* `Strips11.Quad.quad_no_linear_bound` <- `Strips11.Quad.quad_plan_length_ge`
+* `Strips11.Quad.quadPlan_solves` <- `Strips11.Quad.planDown_spec`, `Strips11.Quad.run_append'`, `Strips11.Quad.valid_append'`, `Strips11.Quad.wave_spec`
+* `Strips11.Quad.quad_solvable` <- `Strips11.Quad.quadPlan_solves`
+* `Strips11.Quad.copies_length` <- (nothing of this development)
+* `Strips11.Quad.quad_minLen_upper` <- `Strips11.Quad.quadPlan_length`, `Strips11.Quad.quadPlan_solves`, `Strips11.Witness.minLen_le`
+* `Strips11.Quad.quad_minLen_theta` <- `Strips11.Quad.quad_minLen_ge`, `Strips11.Quad.quad_minLen_upper`, `Strips11.Quad.quad_solvable`
+* `Strips11.Quad.quad_minLen_lower_bound` <- `Strips11.Quad.quad_minLen_ge`, `Strips11.Quad.quad_solvable`
 
 **`QuadWrites2.lean`**
 
@@ -11156,6 +11167,291 @@ the exact statement as written (the kernel form of the headline theorems is Part
 ```
 
 
+### `Strips11/QuadFamily.lean` (37 theorems)
+
+* `Strips11.Quad.pv_val`
+  * axioms: none
+  * statement:
+
+```
+    pv_val (i : Fin n) : (pv i).val = i.val - 1
+```
+* `Strips11.Quad.bterm_zero`
+  * axioms: none
+  * statement:
+
+```
+    bterm_zero (s : State (Fin n)) (h : 0 < n) : bterm s ⟨0, h⟩ = 0
+```
+* `Strips11.Quad.bterm_le`
+  * axioms: none
+  * statement:
+
+```
+    bterm_le (s : State (Fin n)) (i : Fin n) : bterm s i ≤ (i : ℕ)
+```
+* `Strips11.Quad.bterm_congr`
+  * axioms: none
+  * statement:
+
+```
+    bterm_congr {s s' : State (Fin n)} {i : Fin n} (hi : s i = s' i) (hp : s (pv i) = s' (pv i)) : bterm
+    s i = bterm s' i
+```
+* `Strips11.Quad.sum_one_split`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sum_one_split (j : Fin n) (f : Fin n → ℕ) : f j + (∑ i ∈ univ.erase j, f i) = ∑ i : Fin n, f i
+```
+* `Strips11.Quad.sum_two_split`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    sum_two_split (j k : Fin n) (hjk : k ≠ j) (f : Fin n → ℕ) : (∑ i ∈ (univ.erase j).erase k, f i) + f
+    k + f j = ∑ i : Fin n, f i
+```
+* `Strips11.Quad.phi_set_zero_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phi_set_zero_le (s : State (Fin n)) (b : Bool) (h : 0 < n) : phi (s.set (⟨⟨0, h⟩, b⟩ : Lit (Fin n)))
+    ≤ phi s + 1
+```
+* `Strips11.Quad.phi_copy_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phi_copy_le (s : State (Fin n)) (j : Fin n) (hj : 0 < (j : ℕ)) : phi (s.set (⟨j, s (pv j)⟩ : Lit
+    (Fin n))) ≤ phi s + 1
+```
+* `Strips11.Quad.altVal_zero`
+  * axioms: none
+  * statement:
+
+```
+    altVal_zero : altVal 0 = true
+```
+* `Strips11.Quad.altVal_succ`
+  * axioms: none
+  * statement:
+
+```
+    altVal_succ (k : ℕ) : altVal (k + 1) = !altVal k
+```
+* `Strips11.Quad.altVal_ne`
+  * axioms: propext
+  * statement:
+
+```
+    altVal_ne (k : ℕ) : altVal (k + 1) ≠ altVal k
+```
+* `Strips11.Quad.step_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    step_le (h : 0 < n) (s : State (Fin n)) (a : Action (Fin n)) (ha : a ∈ copyActs n ∪ zeroActs n h)
+    (hs : s.Sat a.pre) : phi (step s a) ≤ phi s + 1
+```
+* `Strips11.Quad.phi_run_le`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phi_run_le (h : 0 < n) (T : Task (Fin n)) (hsub : ∀ a ∈ T.acts, a ∈ copyActs n ∪ zeroActs n h) (s :
+    State (Fin n)) (π : List (Action (Fin n))) (hv : T.Valid s π) : phi (run s π) ≤ phi s + π.length
+```
+* `Strips11.Quad.phi_const`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phi_const (b : Bool) : phi (fun _ => b : State (Fin n)) = 0
+```
+* `Strips11.Quad.two_mul_sum_fin`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    two_mul_sum_fin (m : ℕ) : 2 * (∑ k : Fin m, (k.val + 1)) = m * (m + 1)
+```
+* `Strips11.Quad.phi_goal_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    phi_goal_ge {s : State (Fin n)} (hn : 2 ≤ n) (hs : ∀ l ∈ quadGoal n, s.Sat l) : (n - 2) * (n - 1) ≤
+    2 * phi s
+```
+* `Strips11.Quad.quad_plan_length_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quad_plan_length_ge (hn : 2 ≤ n) (h : 0 < n) {π : List (Action (Fin n))} (hπ : (quadT n h).Solves π)
+    : (n - 2) * (n - 1) ≤ 2 * π.length
+```
+* `Strips11.Quad.quad_minLen_ge`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quad_minLen_ge (hn : 2 ≤ n) (h : 0 < n) (hs : (quadT n h).Solvable) : (n - 2) * (n - 1) ≤ 2 *
+    Witness.minLen (quadT n h)
+```
+* *`Strips11.Quad.quadT_four_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quadT_four_solvable : (quadT 4 (by omega)).Solvable
+```
+* *`Strips11.Quad.quad_no_linear_bound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quad_no_linear_bound (C : ℕ) : ∃ n : ℕ, 2 ≤ n ∧ ∀ (h : 0 < n) (π : List (Action (Fin n))), (quadT n
+    h).Solves π → C * n < π.length
+```
+* `Strips11.Quad.copyTo_mem`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    copyTo_mem (h : 0 < n) (b : Bool) (i : Fin n) : copyTo b i ∈ (quadT n h).acts
+```
+* `Strips11.Quad.flipTo_mem`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    flipTo_mem (h : 0 < n) (b₀ b : Bool) : flipTo h b₀ b ∈ (quadT n h).acts
+```
+* `Strips11.Quad.run_append'`
+  * axioms: none
+  * statement:
+
+```
+    run_append' (s : State (Fin n)) (l₁ l₂ : List (Action (Fin n))) : run s (l₁ ++ l₂) = run (run s l₁)
+    l₂
+```
+* `Strips11.Quad.valid_append'`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    valid_append' (T : Task (Fin n)) (s : State (Fin n)) (l₁ l₂ : List (Action (Fin n))) : T.Valid s (l₁
+    ++ l₂) ↔ T.Valid s l₁ ∧ T.Valid (run s l₁) l₂
+```
+* `Strips11.Quad.copies_spec`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    copies_spec (h : 0 < n) (b : Bool) (s : State (Fin n)) (hs : s ⟨0, h⟩ = b) : ∀ (j : ℕ) (hj : j < n),
+    (quadT n h).Valid s (copies b j hj) ∧ (∀ i : Fin n, i.val ≤ j → run s (copies b j hj) i = b) ∧ (∀ i
+    : Fin n, j < i.val → run s (copies b j hj) i = s i)
+```
+* `Strips11.Quad.wave_spec`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    wave_spec (h : 0 < n) (b₀ b : Bool) (k : ℕ) (hk : k < n) (s : State (Fin n)) (hs : s ⟨0, h⟩ = b₀) :
+    (quadT n h).Valid s (wave h b₀ b k hk) ∧ (∀ i : Fin n, i.val ≤ k → run s (wave h b₀ b k hk) i = b) ∧
+    (∀ i : Fin n, k < i.val → run s (wave h b₀ b k hk) i = s i)
+```
+* `Strips11.Quad.planDown_spec`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    planDown_spec (h : 0 < n) : ∀ (k : ℕ) (hk : k + 1 ≤ n - 1) (s : State (Fin n)), s ⟨0, h⟩ = altVal (k
+    + 1) → (quadT n h).Valid s (planDown h k hk) ∧ (∀ i : Fin n, i.val ≤ k → run s (planDown h k hk) i =
+    altVal i.val) ∧ (∀ i : Fin n, k < i.val → run s (planDown h k hk) i = s i)
+```
+* *`Strips11.Quad.quadPlan_solves`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quadPlan_solves (hn : 2 ≤ n) (h : 0 < n) : (quadT n h).Solves (quadPlan hn h)
+```
+* *`Strips11.Quad.quad_solvable`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quad_solvable (hn : 2 ≤ n) (h : 0 < n) : (quadT n h).Solvable
+```
+* *`Strips11.Quad.copies_length`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    copies_length (b : Bool) : ∀ (j : ℕ) (hj : j < n), (copies b j hj).length = j
+```
+* `Strips11.Quad.wave_length`
+  * axioms: propext, Quot.sound
+  * statement:
+
+```
+    wave_length (h : 0 < n) (b₀ b : Bool) (k : ℕ) (hk : k < n) : (wave h b₀ b k hk).length = k + 1
+```
+* `Strips11.Quad.planDown_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    planDown_length (h : 0 < n) : ∀ (k : ℕ) (hk : k + 1 ≤ n - 1), 2 * (planDown h k hk).length = (k + 1)
+    * (k + 2)
+```
+* `Strips11.Quad.quadPlan_length`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quadPlan_length (hn : 2 ≤ n) (h : 0 < n) : 2 * (quadPlan hn h).length = n * (n + 1)
+```
+* *`Strips11.Quad.quad_minLen_upper`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quad_minLen_upper (hn : 2 ≤ n) (h : 0 < n) : 2 * Witness.minLen (quadT n h) ≤ n * (n + 1)
+```
+* *`Strips11.Quad.quad_minLen_theta`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quad_minLen_theta (hn : 2 ≤ n) (h : 0 < n) : (n - 2) * (n - 1) / 2 ≤ Witness.minLen (quadT n h) ∧
+    Witness.minLen (quadT n h) ≤ n * (n + 1) / 2
+```
+* *`Strips11.Quad.quad_minLen_lower_bound`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quad_minLen_lower_bound (hn : 2 ≤ n) (h : 0 < n) : (n - 2) * (n - 1) ≤ 2 * Witness.minLen (quadT n
+    h)
+```
+* `Strips11.Quad.quad_minLen_lower_bound'`
+  * axioms: propext, Classical.choice, Quot.sound
+  * statement:
+
+```
+    quad_minLen_lower_bound' (hn : 2 ≤ n) (h : 0 < n) : (n - 2) * (n - 1) / 2 ≤ Witness.minLen (quadT n
+    h)
+```
+
+
 ### `Strips11/QuadWrites2.lean` (20 theorems)
 
 * `Strips11.M5Quad.rhoW_init`
@@ -14923,4 +15219,4 @@ the exact statement as written (the kernel form of the headline theorems is Part
 
 ---
 
-**Axiom summary.**  1773 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).
+**Axiom summary.**  1810 theorems audited, 0 using an axiom outside the standard three (propext, Classical.choice, Quot.sound).

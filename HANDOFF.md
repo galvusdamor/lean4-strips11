@@ -12039,3 +12039,44 @@ is terminal, each chain has exactly one terminal, `r` injective on non-last writ
 `<=` half, and I measure equality on every instance (engine `n = 6`: 6 = 6).  A count of 3 < 6 cannot come
 from that map; it must use a chain definition that merges through a shared read literal, to which the length
 bound does not apply.
+
+### §48 addendum 148: THE HIGHEST KNOWN LOWER BOUND FOR A FAMILY — `(n-2)(n-1)/2`, proved for every n
+
+Answering the question directly, in two separate senses.
+
+**(A) PROVED FOR EVERY `n` (machine-checked, and now in the tree).**  `lean/Strips11/QuadFamily.lean`
+(`Strips11.Quad`, recovered from `.ultramath/smw3aaksd/m1/Quad.lean` where it had been stranded and was NOT
+in the gate; standard axioms, builds):
+
+    quad_minLen_theta :  for every n >= 2,
+        (n - 2) * (n - 1) / 2   <=   minLen (quadT n)   <=   n * (n + 1) / 2
+
+so **`minLen = Theta(n^2)` with leading constant `1/2` from BOTH sides**, on a family solvable for every
+`n` (`quad_solvable`).  The lower bound is a potential argument: `phi` = the sum of positions at which a new
+run starts; `phi` grows by at most one per step (`step_le`), starts at `0`, and every goal state has
+`phi >= (n-2)(n-1)/2` (`phi_goal_ge`).  The task: an **alternating goal** on the first `n-1` variables,
+driven by a one-way **shift register** `x_{i-1}=b -> x_i:=b` plus flips at position 0.
+
+    quad_no_linear_bound :  for every C there is an n such that EVERY solving plan of `quadT n`
+                            is longer than C n.
+
+So **no linear bound holds for this family, and the quadratic bound is proved from both sides for all `n`.**
+
+**(B) HIGHEST EXACT VALUES KNOWN (hence lower bounds at those `n`, by BFS not by an all-`n` proof).**
+
+| family | exact `minLen` | range | growth |
+|---|---|---|---|
+| engine + farthest-state goal | `(n^2+11n-50)/2` | n = 6..20 (verified here 6..13) | `n^2/2 + 5.5n - 25` |
+| `P_n` (twisted cycle) | `n^2/2 + 2.5n - O(1)` | n <= 16 | `n^2/2 + 2.5n` |
+| `quadT n` (A) | in `[(n-2)(n-1)/2, n(n+1)/2]` | ALL n | `n^2/2` both sides |
+
+Highest exact value anywhere: **285 at `n = 20`** (engine with the farthest-state goal); highest
+**Lean-certified** value: **65 at `n = 9`** (`EngCert9.T_minLen`), then 59 (`Cert8b`), 52 (`Record52`,
+`SCC8`), 49 (`Path7`), 39 (`Path6`).  Literature (arXiv:2602.08708): 29 at `n = 5` and 39 at `n = 6` proved
+optimal by SAT, `>= 50` at `n = 7`.
+
+**So the answer is: `Theta(n^2)` with leading constant `1/2`, and the best proved-for-all-`n` lower bound is
+`(n-2)(n-1)/2 = n^2/2 - 1.5n + 1`; the best growth rate *attained* by an exact value is
+`n^2/2 + 5.5n - 25` (engine, `n <= 20`).**  Since the sharp conjecture is `minLen <= n^2/2 + Cn`, the record
+family sits within `5.5n` of it and the proved bound within `1.5n` — the two constants `11/2` and `3/2`
+bracket the question from below.
