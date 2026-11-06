@@ -11751,3 +11751,42 @@ profile**, i.e. no concentration beyond what `n` variables at `~n` writes each a
 What it does **not** say: it allows one variable to be written `n^{1.5}` times, so it is strictly weaker
 than `QuadWrites` (whose `C n` per variable gives `sum W^2 <= C^2 n^3`, the same order).  It is the best
 fallback: to refute it one needs a task whose write counts concentrate in `L^2` beyond `1.5 n^3`.
+
+### §48 addendum 141: the COPY-CORE class — the engine family is now inside a machine-checked polynomial class
+
+m2 of swarm `smw4rxx7z` (d11), judged; machine-checked in `Strips11.CopyCore`.
+
+**The class.**  Split the variables `S ⊎ (V ∖ S)` and suppose
+
+* (h1) **no copy action enters `S`**: `pre.var ≠ eff.var` and `eff.var ∈ S` imply `pre.var ∈ S`;
+* (h2) **every flip writes inside `S`** (`pre.var = eff.var` implies `eff.var ∈ S`);
+* (h3) a **rank `ρ` below `n` off `S`**, strictly decreased by every copy action with both ends outside `S`.
+
+Then for every solvable `T`:
+
+    minLen T + 1  <=  (2 n^2 + 1) * 2^|S| ,
+
+so `minLen = O(n^2 * 2^|S|)` -- polynomial whenever `2^|S| <= poly(n)`.
+
+**Why this matters: the ENGINE is in the class.**  With `S` = the 5 hub variables and `ρ(c_i) = L - i`:
+the 12 hub actions are copies inside `S`; the two emitters are copies from `S` to outside, so (h1) and
+(h3) are vacuous for them (their *precondition* is in `S`); the track actions are copies outside `S` that
+strictly decrease `ρ`.  Hence
+
+    minLen(engine at n)  <=  32 (2 n^2 + 1) - 1        for EVERY n, with no per-n computation.
+
+So **the family that pins the excess constant 6 is now inside an unconditional machine-checked polynomial
+class** -- previously it was covered only by m13's *prose* `c*`-cut-down (addendum 114).  The class is
+machine-checked to be **incomparable with copy-rank** (`exTask_not_copyRank`), which is the tree's widest
+class and which *fails* on the engine (the literal cycle `6 -> 10 -> 6`); so this is a genuinely new
+class, not a re-derivation.
+
+**The boundary, which is the other half of the report.**  `Path6`, `Path7`, `Cert8b`, `Record52`, `SCC8`
+and the whole `P_n` family have **full copy core = `n`**, so this class does not touch the open case: a
+counterexample must additionally be **single-big-cycle with a full copy core**.  Together with addendum
+114 (`c* = omega(log n)`) and addendum 118 (`omega(log n)` bipolar variables), the necessary shape of a
+counterexample is now pinned from three sides.
+
+Caveat: the engine's membership is verified by a script (`corecheck.py`), not in the kernel; the Lean
+content is the general implication.  A Lean instance for a small engine (`n = 6`, `L = 1`) would close
+that gap with a few `decide` checks.
