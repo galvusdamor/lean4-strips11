@@ -12339,13 +12339,18 @@ none of it.  So:
 * `L_C` is genuinely `Θ(n²)` on entirely-cyclic families (`P_n`, closed ring), so "the cyclic half is linear"
   is false; the engine's `L_C = 10n − 35` is the exception, not the rule.
 
-**What survives (all machine-checked or exact).**
+**What survives — with the epistemic status of each item stated exactly.**
 
-* `L_A ≤ n_A(n_A+1)/2` — m7's acyclic cap, and the engine **attains it with equality** at every `n = 6..29`
-  (`n_A = n − 5`, `L_A = tri(n_A)`, `L_C = 10n − 35`), so the split `L = L_A + L_C` is exact on the engine.
-* `L_C ≤ n_C · W_max` (trivial, and attained up to a factor ≈ 2 in every family).
-* `sharp_bound_of_write_bound` (`ACRefute.lean`): `2L_A ≤ n_A(n_A+1)`, `L_C ≤ n_C W`, `n_A + n_C = n`,
-  `2W ≤ n` ⟹ `2L ≤ n(n+1)`.
+* `L_A ≤ n_A(n_A+1)/2` — m7's acyclic cap (addendum 150).  **This is NOT machine-checked**: it is a
+  measurement claim over the engine, the records and 1143 random tasks, and its formal proof is live job d2 of
+  swarm `smw52u8uw` (member m3).  Nothing in the tree states it (`grep` for `n_A` finds no Lean declaration).
+  Nor is it a counting consequence of acyclicity: the local inequality `W_v ≤ d_v + Σ_{w∈N⁺(v)} W_w` unrolls
+  along `D`-paths and gives only `2^depth`, so a triangular cap on the acyclic part needs a real argument.
+* "the engine attains `L_A = tri(n_A)` with equality at every `n = 6..29` (`n_A = n − 5`, `L_A = tri(n_A)`,
+  `L_C = 10n − 35`)" — exact BFS of m5, reproduced by the assistant on the closed ring but **not** re-derived
+  by the assistant on the engine; measurement, not theorem.
+* `L_C ≤ n_C · W_max` — trivial arithmetic (not in Lean, and not worth formalising).
+* `sharp_bound_of_write_bound` (`ACRefute.lean`) — **machine-checked**, axioms standard.
 
 **Correction, recorded so it is not repeated.**  m5's headline claim that "the sharp bound is *equivalent* to
 a write bound `W ≤ n/2`" is **wrong**, and its own data refute it: the engine has `W_max = 4n − 13`, so
@@ -12357,3 +12362,57 @@ stronger* than `PolyPlans` (`Σ_v W_v² ≤ poly` is the tree's equivalent form)
 is saturated, but the cyclic half cannot be paid for by chain laps.  The live necessary condition is
 `W_max = ω(n)` for a super-quadratic `L` (since `L = Σ_v W_v ≤ n·W_max`), which is `PolyPlans` restated in
 the "one hot variable" coordinate — and, like `laps`, an equivalent form, not a sub-goal.
+
+### §48 addendum 155: **quadratic length needs NO cycles.**  An acyclic `D` attains `tri(k)`, and `k <= n_A - 1` because a `D`-source is never written
+
+Found by the assistant while testing m7's acyclic cap (addendum 150) adversarially.  This is a **measurement +
+an explicit witness**, not yet a Lean theorem; the extremal task is written out below so it can be formalised.
+
+**The finding.**  `D` acyclic does not force linear length, and it does not merely permit `tri(n_A)` in principle:
+an acyclic `D` attains the triangular value.  On `n = 6` variables, with `init = 0^6`, the action set
+
+    x0=0 -> x1:=0      x0=0 -> x1:=1      x0=1 -> x5:=1
+    x1=0 -> x2:=0      x1=1 -> x2:=1
+    x2=0 -> x3:=0      x2=1 -> x3:=1      x2=1 -> x5:=0
+    x3=0 -> x4:=0      x3=1 -> x4:=1
+    x4=1 -> x5:=1
+
+has `D`-edges `{0→1, 0→5, 1→2, 2→3, 2→5, 3→4, 4→5}`, i.e. **every edge `v → w` has `v < w` and there are no
+self-loops, so `D` is a DAG** (`n_A = 6`), and the goal `x1 = x3 = x5 = true` (the alternating pattern on the
+shift register) has `minLen = 15 = tri(5)`.  Checked by complete BFS (15, not merely an upper bound), with the
+explicit legal plan
+
+    x1:=1 x2:=1 x1:=0 x3:=1 x2:=0 x1:=1 x4:=1 x3:=0 x2:=1 x1:=0 x5:=1 x4:=0 x3:=1 x2:=0 x1:=1
+
+whose write profile is `x1:5, x2:4, x3:3, x4:2, x5:1` — the triangular profile.  The eccentricity of `init` is
+also 15, so no total goal does better on this action set (32 of 64 states reachable).
+
+**Three consequences, and one of them corrects the framing.**
+
+1. **"A counterexample needs a cyclic core" is FALSE as a reading of the records.**  Every *record* has `n_A = 0`,
+   but that is a property of the extremal tasks found so far, not a requirement: the acyclic shift register alone
+   reaches leading constant `1/2`.  So the sharp constant `n^2/2` is forced by the ACYCLIC part, and any proof of
+   `n^2/2 + Cn` must control the acyclic half at `tri`-strength *and* show the cyclic half does not add to it.
+   This is stronger than addendum 150's framing, where the trade-off was read as "the acyclic half is capped
+   (proved) and the cyclic half is the problem".
+2. **A `D`-source is never written.**  If `v` has no `D`-in-edge then no action writes `v` (an action writing `v`
+   reads some `u ≠ v` and gives `u → v`; `u = v` would be a self-loop, excluded by acyclicity).  Hence in a fully
+   acyclic task at most `n − 1` variables are ever written.  So m7's cap `L_A <= tri(n_A)` should be stated
+   **`L_A <= tri(k)` with `k = #{v : W_v >= 1}`**, which is sharp at `k = 5` above (`15 = tri(5)`, `k = 5 < n_A = 6`),
+   and the engine then attains it with `k = n_A = n − 5`.  **A first-order correction to the statement to be
+   formalised: `tri(n_A)` is not attained by a fully acyclic task; `tri(k)` is.**
+3. **The local counting does NOT give the cap, so the cap is a real theorem if true.**  `W_v <= d_v + Σ_{w∈N⁺(v)} W_w`
+   unrolls along `D`-paths to a bound of order `5^n` on a complete DAG (multiplicities `<= 4`), i.e. acyclicity
+   alone gives only exponential.  The triangular cap must come from the *guard* side (a write of `v` needs its
+   guard variable at a value that itself had to be produced), not from the usage side.
+
+**Status of the cap itself.**  Hill-climbing / simulated annealing over acyclic-`D` action sets with the
+eccentricity as objective (`n = 3..8`, `.scratch/judge/acap*.py`) found `3, 6, 10, 15, 17, 18` at `n = 3..8`
+against `tri(k) = 3, 6, 10, 15, ...`: **attained exactly at `n = 3..6` and never exceeded.**  `n = 7, 8` are
+below `tri(n−1) = 21, 28`, so the search is too weak to be evidence there.  Nothing anywhere was found above
+`tri(k)`, and no acyclic-`D` task was found whose length exceeds `n^2/2`.
+
+**So the live statement is**: *`D` acyclic ⟹ `minLen <= tri(k)`, `k = #{written variables}`* — a *new class*
+(a strictly larger one than any current class, since `quadT`'s core, `P_n`, the engine's track and all five
+records are outside every existing class but only the records have cyclic `D`), sharp, and with a proof route
+that is not the dead local-counting one.
