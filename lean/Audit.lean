@@ -747,6 +747,7 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.EngCert11.T_minLen_ge
 #print axioms Strips11.EngCert11.T_minLen
 #print axioms Strips11.EngCert11.T_goal_card
+#print axioms Strips11.EngCert11.not_bound_half_sq_add_three
 
 -- EngCert12.lean
 #print axioms Strips11.EngCert12.encv_lt
@@ -3246,6 +3247,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.legal_step
 #check @Strips11.Witness.dp_le_succ_of_legal
 #check @Strips11.Witness.exists_legal_of_dp_pos
+
+-- EngCert11.lean
+#check @Strips11.EngCert11.not_bound_half_sq_add_three
 
 -- EngCert9.lean
 #check @Strips11.EngCert9.T_minLen

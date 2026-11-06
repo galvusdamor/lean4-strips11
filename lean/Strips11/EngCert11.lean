@@ -4464,7 +4464,20 @@ theorem T_minLen : minLen T = 96 := le_antisymm T_minLen_le T_minLen_ge
 
 theorem T_goal_card : T.goal.card = 11 := by decide
 
+/-- **`minLen <= n^2/2 + 3n` is FALSE.**  `T` has `n = 11` and `minLen = 96`, while
+`n^2/2 + 3n = 60.5 + 33 = 93.5 < 96`.  So the sharp form `minLen <= n^2/2 + Cn` needs `C >= (96 - 60.5)/11`,
+i.e. `C > 3.2` on this instance.  (Consistent with the engine's closed form `n^2/2 + 5.5n - 25`, which is
+96 at n = 11; the asymptotically relevant constant there is `5.5`, so state this as "`C = 3` is refuted at
+n = 11", not as a lower bound on the true constant.) -/
+theorem not_bound_half_sq_add_three :
+    ¬ ∀ (m : ℕ) (T' : Task (Fin m)), T'.Solvable → 2 * minLen T' ≤ m * m + 6 * m := by
+  intro h
+  have h11 := h 11 T T_solvable
+  rw [T_minLen] at h11
+  omega
+
 end EngCert11
 end Strips11
 
 #print axioms Strips11.EngCert11.T_minLen
+#print axioms Strips11.EngCert11.not_bound_half_sq_add_three
