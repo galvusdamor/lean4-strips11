@@ -11911,3 +11911,43 @@ is exactly how `Strips11.Justify.justDepth` is defined.
 instances (deleting ANY variable of `Path6` makes it unsolvable; the engine has exactly one deletable
 variable), so variable elimination cannot prove `PolyPlans`; and **closing the engine's track into a ring
 is cheaper**, with exact law `(n^2 - 11n + 60)/2`, so making the core cyclic gains nothing.
+
+### §48 addendum 145: COUNTERS ARE EXPRESSIBLE — the difficulty is FORCING, not expressiveness
+
+m1 of swarm `smw4rxx7z` (d8), judged.  This report changes how the question should be attacked.
+
+**(1) THE FRAMING RESULT.**  In this fragment (step = `if x_a = b then x_c := d`) the following are all
+expressible, with explicit constructions: copy, negated copy, AND, OR, XOR, and **working counters** —
+a 55-step 3-bit increment, a 73-step 4-bit increment and a **91-step 5-bit increment with orbit
+`0..31, 0`**.  So the intuition "these systems cannot count, because a guard is a single literal" is
+**FALSE**.  The gap is not expressiveness.  What is missing is **FORCING**:
+
+    the missing lemma is: a goal can force only polynomially many consumptions.
+
+That is now the sharpest statement of the difficulty in this project, and it tells the search what to do:
+nobody should look for a task that *can* count (they exist); one must show that a *goal* cannot force many
+counts.  (Certificate-caveat: the 91-step counter should be certified as an explicit task + plan + exact
+orbit before being quoted as a fact; `counter.py` builds it.)
+
+**(2) The engine's exact depth law (confirmed against my independent table).**
+
+    depth  =  4 * laps + 2 ,      laps = n - 4  (n odd)   /   n - 5  (n even)
+
+(`n = 7..16`: depth `14, 14, 22, 22, 30, 30, 38, 38, 46, 46`; laps `3,3,5,5,7,7,9,9,11,11`).  So on the
+engine the *linear* depth is `laps x cycle length` and **the quadratic part is entirely in the gaps** --
+the cleanest statement of the engine's mechanism to date, and it matches addendum 144's clock analysis
+(the cycle has length 4 and cannot lengthen; only the lap count grows).
+
+**(3) Lemma B (repeat ceiling).**  If a block resets its variable set `V_C` (the `V_C`-state is identical
+at the starts of the copies) and repeats `k` times, then at most `1 + 2^{n-|V_C|}` copies fit, because the
+complements must be pairwise distinct (else the whole state repeats).  `|V_C| = n` gives `k <= 2`.  The
+RESET hypothesis is essential -- without it the ceiling is `2^{|V_C|}`, the wrong side.
+
+**(4) Irreversibility comes from MINIMALITY, not from the action set.**  Making the engine's one-way track
+bidirectional leaves `minLen`, the depth and the plan itself unchanged: a shortest plan simply does not use
+the reverse actions.  So one-wayness in the action set is not structural evidence, consistent with the
+tree's `minLen_ext` / `Normalize` theme.  Recorded as a caution.
+
+**(5) A caution about "freshness".**  The strong form ("each lap after the first writes a variable written
+nowhere earlier") cannot hold: `Path7`'s chain has 11 laps over 7 variables.  The defensible version is
+over repeated-BLOCK pairs (260 checked, 0 failures) with the square-free qualifier m1 notes, not over laps.
