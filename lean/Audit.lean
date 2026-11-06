@@ -1188,6 +1188,52 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Lock.engine1_rebuild_plus
 #print axioms Strips11.M3Lock.engine1_rebuild_minus
 
+-- M11Ring.lean
+#print axioms Strips11.M11Ring.plen_le
+#print axioms Strips11.M11Ring.plen_spec
+#print axioms Strips11.M11Ring.plen_eq_minLen
+#print axioms Strips11.M11Ring.trk_init
+#print axioms Strips11.M11Ring.trk_set_inr
+#print axioms Strips11.M11Ring.trk_set_inl
+#print axioms Strips11.M11Ring.altT_ne
+#print axioms Strips11.M11Ring.two_dvd_mul_pred
+#print axioms Strips11.M11Ring.phi_goal
+#print axioms Strips11.M11Ring.hubA_iff
+#print axioms Strips11.M11Ring.trk_step_of_hubA
+#print axioms Strips11.M11Ring.step_le
+#print axioms Strips11.M11Ring.filter_len_add
+#print axioms Strips11.M11Ring.filter_len_cons
+#print axioms Strips11.M11Ring.filter_len_cons_pos
+#print axioms Strips11.M11Ring.filter_len_cons_neg
+#print axioms Strips11.M11Ring.phi_run_le
+#print axioms Strips11.M11Ring.hubOf_step
+#print axioms Strips11.M11Ring.hubOf_run
+#print axioms Strips11.M11Ring.hdist_none
+#print axioms Strips11.M11Ring.hdist_all
+#print axioms Strips11.M11Ring.hnext_hAct
+#print axioms Strips11.M11Ring.hdist_stepH
+#print axioms Strips11.M11Ring.hubA_mem
+#print axioms Strips11.M11Ring.hdist_run_le
+#print axioms Strips11.M11Ring.mem_goal_hub
+#print axioms Strips11.M11Ring.mem_goal_track
+#print axioms Strips11.M11Ring.goal_hub
+#print axioms Strips11.M11Ring.goal_track
+#print axioms Strips11.M11Ring.ring_plan_length_ge
+#print axioms Strips11.M11Ring.ring_minLen_ge
+#print axioms Strips11.M11Ring.ring_no_linear_bound
+#print axioms Strips11.M11Ring.copy_mem
+#print axioms Strips11.M11Ring.dedge_copy
+#print axioms Strips11.M11Ring.dedge_hub
+#print axioms Strips11.M11Ring.nxt_last
+#print axioms Strips11.M11Ring.dedge_wrap
+#print axioms Strips11.M11Ring.refl_up
+#print axioms Strips11.M11Ring.transGen_of_step
+#print axioms Strips11.M11Ring.every_var_on_cycle
+#print axioms Strips11.M11Ring.plan9_length
+#print axioms Strips11.M11Ring.plan9_solves
+#print axioms Strips11.M11Ring.ring4_solvable
+#print axioms Strips11.M11Ring.ring4_minLen
+
 -- M8RelocRefute.lean
 #print axioms Strips11.M8.path6_datum
 #print axioms Strips11.M8.not_relocConj
@@ -1933,6 +1979,54 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.polyPlans_of_GR
 #print axioms Strips11.Witness.inNP_of_GR
 
+-- RingT.lean
+#print axioms Strips11.M7.wc_nil
+#print axioms Strips11.M7.wc_cons
+#print axioms Strips11.M7.dj_le_one
+#print axioms Strips11.M7.dj_of_eq
+#print axioms Strips11.M7.dj_of_ne
+#print axioms Strips11.M7.step_eff
+#print axioms Strips11.M7.step_other
+#print axioms Strips11.M7.eff_ne_val
+#print axioms Strips11.M7.step_dj
+#print axioms Strips11.M7.cascade_aux
+#print axioms Strips11.M7.cascade
+#print axioms Strips11.M7Ring.sum_wc
+#print axioms Strips11.M7Ring.two_mul_sum_sub
+#print axioms Strips11.M7Ring.alt_zero
+#print axioms Strips11.M7Ring.alt_succ
+#print axioms Strips11.M7Ring.bnot_ne_self
+#print axioms Strips11.M7Ring.alt_ne
+#print axioms Strips11.M7Ring.cV_val
+#print axioms Strips11.M7Ring.cV_eq
+#print axioms Strips11.M7Ring.lastV_val
+#print axioms Strips11.M7Ring.tgt_last
+#print axioms Strips11.M7Ring.writeFrom_mem
+#print axioms Strips11.M7Ring.mem_goal_iff
+#print axioms Strips11.M7Ring.writeFrom_pos
+#print axioms Strips11.M7Ring.writeFrom_zero
+#print axioms Strips11.M7Ring.copy_of_mem
+#print axioms Strips11.M7Ring.writeFrom_zero'
+#print axioms Strips11.M7Ring.writeFrom_succ
+#print axioms Strips11.M7Ring.gateOne_eff
+#print axioms Strips11.M7Ring.gateZero_eff
+#print axioms Strips11.M7Ring.gateOne_pre
+#print axioms Strips11.M7Ring.gateZero_pre
+#print axioms Strips11.M7Ring.gateOne_val
+#print axioms Strips11.M7Ring.gateZero_val
+#print axioms Strips11.M7Ring.wave_len
+#print axioms Strips11.M7Ring.wave_run
+#print axioms Strips11.M7Ring.wv_eq_tgt
+#print axioms Strips11.M7Ring.stt_zero
+#print axioms Strips11.M7Ring.fullPlan_run
+#print axioms Strips11.M7Ring.fullPlan_len_two
+#print axioms Strips11.M7Ring.init_eq_stt_last
+#print axioms Strips11.M7Ring.ringT_solves
+#print axioms Strips11.M7Ring.lower_core
+#print axioms Strips11.M7Ring.ringT_lower
+#print axioms Strips11.M7Ring.ringT_upper
+#print axioms Strips11.M7Ring.ringT_minLen
+
 -- Rounds.lean
 #print axioms Strips11.Rounds.writesOf_le_length
 #print axioms Strips11.Rounds.length_eq_sum_writesOf
@@ -2228,6 +2322,21 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.TwoGoal8b.T_minLen
 #print axioms Strips11.TwoGoal8b.T_goal_card
 #print axioms Strips11.TwoGoal8b.T_n
+
+-- VCRed.lean
+#print axioms Strips11.VCRed.mem_acts_iff
+#print axioms Strips11.VCRed.wvars_cons
+#print axioms Strips11.VCRed.step_Pset
+#print axioms Strips11.VCRed.step_Pedge
+#print axioms Strips11.VCRed.inv_gen
+#print axioms Strips11.VCRed.cover_of_solves
+#print axioms Strips11.VCRed.lower
+#print axioms Strips11.VCRed.ends3_zero
+#print axioms Strips11.VCRed.ends3_one
+#print axioms Strips11.VCRed.ends3_two
+#print axioms Strips11.VCRed.plan3_solves
+#print axioms Strips11.VCRed.cover3_two
+#print axioms Strips11.VCRed.minLen_three
 
 -- Waste.lean
 #print axioms Strips11.M3Waste.valsOf_length
@@ -2640,6 +2749,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Lock.consumption_le_consumer
 #check @Strips11.M3Lock.engine1_rebuild_plus
 
+-- M11Ring.lean
+#check @Strips11.M11Ring.step_le
+#check @Strips11.M11Ring.phi_run_le
+#check @Strips11.M11Ring.hdist_stepH
+#check @Strips11.M11Ring.hdist_run_le
+#check @Strips11.M11Ring.mem_goal_hub
+#check @Strips11.M11Ring.ring_plan_length_ge
+#check @Strips11.M11Ring.ring_minLen_ge
+#check @Strips11.M11Ring.ring_no_linear_bound
+#check @Strips11.M11Ring.every_var_on_cycle
+#check @Strips11.M11Ring.ring4_minLen
+
 -- M8RelocRefute.lean
 #check @Strips11.M8.not_relocConj
 #check @Strips11.M8.not_relocQuadConj
@@ -2890,6 +3011,20 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.polyPlans_of_GR
 #check @Strips11.Witness.inNP_of_GR
 
+-- RingT.lean
+#check @Strips11.M7.step_dj
+#check @Strips11.M7.cascade_aux
+#check @Strips11.M7.cascade
+#check @Strips11.M7Ring.copy_of_mem
+#check @Strips11.M7Ring.writeFrom_zero'
+#check @Strips11.M7Ring.wave_run
+#check @Strips11.M7Ring.fullPlan_run
+#check @Strips11.M7Ring.init_eq_stt_last
+#check @Strips11.M7Ring.lower_core
+#check @Strips11.M7Ring.ringT_lower
+#check @Strips11.M7Ring.ringT_upper
+#check @Strips11.M7Ring.ringT_minLen
+
 -- Rounds.lean
 #check @Strips11.Rounds.length_le_mul
 #check @Strips11.Rounds.polyPlans_iff_polyWrites
@@ -2981,6 +3116,11 @@ import Lean.Util.FoldConsts
 
 -- TwoGoal8b.lean
 #check @Strips11.TwoGoal8b.T_minLen
+
+-- VCRed.lean
+#check @Strips11.VCRed.cover_of_solves
+#check @Strips11.VCRed.lower
+#check @Strips11.VCRed.minLen_three
 
 -- Waste.lean
 #check @Strips11.M3Waste.cnt_fix_le

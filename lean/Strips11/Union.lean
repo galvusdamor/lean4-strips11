@@ -60,6 +60,7 @@ import Strips11.LapsAppend
 import Strips11.LastStep
 import Strips11.LitPotential
 import Strips11.Locks
+import Strips11.M11Ring
 import Strips11.M8RelocRefute
 import Strips11.Main
 import Strips11.Marginal
@@ -93,6 +94,7 @@ import Strips11.RelocPot
 import Strips11.RelocSum
 import Strips11.RepairGood
 import Strips11.Residual
+import Strips11.RingT
 import Strips11.Rounds
 import Strips11.Rules
 import Strips11.SCC8
@@ -108,4 +110,5 @@ import Strips11.TargetForm
 import Strips11.TotalGoal
 import Strips11.TwoGoal8
 import Strips11.TwoGoal8b
+import Strips11.VCRed
 import Strips11.Waste

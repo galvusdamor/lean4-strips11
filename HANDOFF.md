@@ -12363,7 +12363,11 @@ is saturated, but the cyclic half cannot be paid for by chain laps.  The live ne
 `W_max = ω(n)` for a super-quadratic `L` (since `L = Σ_v W_v ≤ n·W_max`), which is `PolyPlans` restated in
 the "one hot variable" coordinate — and, like `laps`, an equivalent form, not a sub-goal.
 
-### §48 addendum 155: **quadratic length needs NO cycles.**  An acyclic `D` attains `tri(k)`, and `k <= n_A - 1` because a `D`-source is never written
+### §48 addendum 155: **quadratic length needs NO cycles.**  [**ERRATUM — the goal in this addendum is misstated; see addendum 162.**
+The 6-variable datum's `minLen = 15` is for the **TOTAL** goal (all six literals, the single state `101010`); with the
+three-literal goal `x1=x3=x5` the true `minLen` is **5**. The conclusions of the addendum are unaffected (`D` is still
+acyclic and `tri(5) = 15` is still attained), but the sharper bound is `L <= mk - m(m-1)/2` with `m` = written
+variables carrying a goal literal, so `tri(k)` needs `m = k`.]  An acyclic `D` attains `tri(k)`, and `k <= n_A - 1` because a `D`-source is never written
 
 Found by the assistant while testing m7's acyclic cap (addendum 150) adversarially.  This is a **measurement +
 an explicit witness**, not yet a Lean theorem; the extremal task is written out below so it can be formalised.
@@ -12740,3 +12744,68 @@ That is a clean fact and it is the right form to build on — a shortest plan's 
 which information is destroyed and must be re-created, not from reversibility.  Any argument resting on "the edge is
 bidirectional" / "plans reverse" is invalid; a two-action counterexample already kills it (`n = 2`, single action
 `x0=0 → x1:=1`, `init = 0^2`: `00 → 01` but not `01 → 00`).
+
+### §48 addendum 162: **ERRATUM to addendum 155**, the sharper acyclic cap `L <= mk − m(m−1)/2`, two all-`n` exact ring laws, and **NP-hardness of the acyclic optimum**
+
+Three accepted submissions, all integrated: `lean/Strips11/RingT.lean`, `lean/Strips11/M11Ring.lean`,
+`lean/Strips11/VCRed.lean` (axioms `[propext, Classical.choice, Quot.sound]`, all rebuilt and re-verified by the
+assistant).  Gate green at **2127 theorems**, 0 non-standard axioms.
+
+**(1) ERRATUM — my addendum 155 misstated the goal of its own witness.**  The 6-variable acyclic task has
+`minLen = 15 = tri(5)` for the **TOTAL** goal (all six literals: the single state `101010`), **not** for the
+three-literal goal `x1 = x3 = x5`.  With that partial goal the true value is **5** (`x1:=1 x2:=1 x3:=1 x4:=1 x5:=1`
+reaches `111110`, which satisfies it).  Both numbers are now confirmed by BFS on the same action set.  The
+addendum's conclusions survive (`D` acyclic, `tri(5)` attained), but the statement must be quoted with the total
+goal, and the mechanism is the refinement below.  Caught by m7 (`smw53tdna`); the error is exactly the
+"total goal vs partial goal" trap that `results.md` of `smw52u8uw` had already warned about.
+
+**(2) The acyclic cap, sharpened — `L <= mk − m(m−1)/2`.**  With `m` = the number of *written* variables that
+carry a goal literal, and `k` = number of written variables,
+
+    L  <=  mk − m(m−1)/2  <=  tri(k),
+
+so `tri(k)` is attainable **only when `m = k`**, i.e. when every written variable carries a goal literal.  The proof
+is the same chain argument as addendum 157 with one extra observation: by the no-waste lemma a chain ends only at a
+step that is the last write of its variable **and sets it to a goal value**, so `#chains <= m`; the chain-end indices
+are distinct and a chain ending at index `h` has at most `h` steps, so summing the `m` largest distinct indices in
+`{1..k}` gives the bound.  This is strictly better than my `tri(k)` and it **replaces** it: `tri(k)` requires
+`m = k`, which is a strong restriction on when the constant `1/2` can be reached in the acyclic regime.  (It also
+explains why `P_n` and `TwoGoal8b`, which reach `n^2/2` with `|G| = 2`, must have cyclic `D` — and they do.)
+
+**(3) Two exact all-`n` laws at leading constant `1/2`, both fully cyclic.**  Independent of the acyclic case, and
+this is the swarm's strongest output:
+
+| family | `n` | law | verified |
+|---|---|---|---|
+| `M7Ring.ringT L` (closed **copy** ring, `L+1` vars, total goal, `alt k = k odd`) | `n = L+1` | `2·minLen = L(L+1)`, i.e. **`minLen = n(n−1)/2`** | machine-checked **and** assistant BFS `L = 1..12`: 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78 |
+| `M11Ring` (engine hub + closed **track** ring, `n = 5+L`) | `n = 5+L` | `n² − 11n + 60 <= 2·minLen`, i.e. `minLen >= 15 + L(L−1)/2` | machine-checked for all `L`; attained at `n = 9`; assistant BFS `L = 4..13` matches exactly |
+
+Both are **fully cyclic** (`n_A = 0`), so the quadratic order is now a theorem in *both* regimes — acyclic (rank
+argument) and fully cyclic (`cascade` + wave plan) — rather than a fit anywhere.  `M7.cascade` is a genuinely new
+proof technique for this tree: `#writes y + 1 <= #writes x` when every action writing `y` copies `x` and the goal
+separates the two, proved by an **invariant on prefixes**, with no potential, no rank and no descent — the first
+working technique here that is not a descent, which matters because "state potentials / ranks of any kind" is dead
+(`path6_not_descends_reachable`).
+
+`M11Ring.ring_no_linear_bound` is the precise form of the closure: an entirely cyclic family with quadratic shortest
+plans, hence **no** bound `L <= tri(n_A) + g(n_C)` with `g` linear — "the cyclic half is `O(n)`" is false.  (A
+parity claim in that member's data notes — "`tri(L−1)+15` for even `L`, `tri(L)+15` for odd" — is **wrong**: the law
+is `15 + L(L−1)/2` for every `L`, as both the theorem and the BFS show.)
+
+**(4) NP-hardness of the acyclic optimum — the first hardness theorem in the tree for this class.**
+`VCRed`: for a graph `G`, the acyclic-`D` task `T_G` (source `s`, `s=0 → v_u:=1`, `v_u=1 → e_f:=1`, goal = all `|E|`
+edge dials) satisfies
+
+    minLen (T_G) = |E| + tau(G),        tau = minimum vertex cover,
+
+machine-checked as both inequalities (`cover_of_solves`, `lower`), with the triangle giving `minLen = 5`.
+
+**What it does and does not say, because this will otherwise be misread.**  Computing `minLen` — and deciding
+`minLen <= T` — for acyclic-`D` STRIPS-1-1 is NP-hard.  That is a statement about the **optimum** and is fully
+consistent with `PolyPlans` and with plan existence being easy: every `T_G` is solvable and `minLen <= |E| + n`.
+It establishes two things that matter here:
+* **no polynomial-time algorithm computes `minLen` in this class unless P = NP**, so any proof of a length bound must
+  be **non-constructive**, and exact extremal search is necessarily exponential — a whole family of proof strategies
+  is excluded;
+* the decision "`minLen <= T`" is NP-complete in a class where plan existence is trivial; the two questions must never
+  be conflated in future write-ups.
