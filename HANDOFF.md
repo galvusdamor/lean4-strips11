@@ -13092,3 +13092,43 @@ rest to **one strongly connected class**, and the two natural guesses for that c
 variable once") are both machine-checked FALSE, with `Path6` as the witness.  So the remaining open problem is a
 single, precisely stated, *false-guess-eliminating* question — which is the most useful state the programme has
 been in.
+
+### §48 addendum 168: `EngCert10`/`EngCert11` are **verified but not integrated** (OOM), and a process lesson about header-prepending
+
+**(1) The certificates.**  m9 (`smw53onkt`, d5) certified two new optima: `minLen T = 80` at `n = 10` and
+`minLen T = 96` at `n = 11` (engine action set, total goal = the farthest state), plus
+`not_bound_half_sq_add_three` (`minLen <= n²/2 + 3n` is FALSE since `96 > 60.5 + 33 = 93.5`).  Status:
+
+* the **mathematics is verified**: both values are confirmed by the assistant's own independent BFS of the
+  engine's farthest-state eccentricity (addendum 158, computed before the report), and the arithmetic is checked;
+* `EngCert10.lean` **did** elaborate once, directly, with `T_minLen` on exactly `[propext, Classical.choice,
+  Quot.sound]`;
+* the **`-o` build for integration is OOM-killed** (three attempts; the VM had 2–6 GB available with five swarm
+  Lean processes running, and the member's own estimate is ~15 GB), and `EngCert11.lean` (64 KB) was killed every
+  time.
+
+So **neither is in the tree**, and the module was removed again to keep the gate green — an unbuilt import makes
+`check.sh` fail, and a red gate is worse than a missing module.  To integrate on a quiet machine:
+
+    cd repo && LEAN_PATH="lean:$LEAN_PATH" lean -o lean/Strips11/EngCert10.olean .ultramath/smw53onkt/m9/EngCert10.lean
+    # same for EngCert11, then: cd lean && python3 tools/gen_audit.py && SKIP_BUILD=1 ./check.sh
+
+That would put **80 at `n = 10` and 96 at `n = 11` into the certified ladder** (previously 65 at `n = 9`), which
+is the only mechanism that pins `minLen` at a specific `n` without any search assumption — so it is worth doing,
+not merely bookkeeping.
+
+**(2) A process lesson, recorded because it nearly cost the record.**  The header-prepending helper used to
+integrate member modules assumed every member file starts with a `/- … -/` comment block and stripped up to the
+first `-/`.  `EngCert10.lean` starts with `import Strips11.Bellman` and has **no** leading comment, so the helper
+found the first `-/` of a *docstring* inside the file and cut away the imports, the `set_option`s and both
+`namespace` lines.  The result still looked plausible, and the failure was hidden because the verification command
+was `lean … | grep -E "error" | head` — `grep` exits 1 when there is nothing to print, so the pipeline's status
+was `grep`'s, not `lean`'s, and the "build done" line was printed unconditionally.
+
+**The rule**: never read a build's health from a `grep` in a pipeline; check `lean`'s own exit status, and after
+any automated edit of a module verify that `^import` and `^namespace` survived.  All fourteen other integrated
+modules were spot-checked after this and are intact (`ACap`, `NoFreeLap`, `RelocCollapse`, `AcycCalib`, `Cert6Two`,
+`Cert8Two`, `QuadLaw`, `SCCReduction`, `Consume`, `RepairIff`, `Interface`, `RingT`, `M11Ring`, `VCRed` — each has
+its imports and its namespace lines), and the gate's own count ("N theorems in the sources, M audited") is the
+safety net that would have caught a silent loss of declarations.  It is the reason the helper's bug cost one file
+and not the tree.
