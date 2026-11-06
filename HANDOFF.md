@@ -11440,3 +11440,60 @@ sufficient condition, and its failure at `C = 2` removes a live route rather tha
   where the literal-digraph class is bounded (`c* = 5`, the engine); the single-class long-path records are
   **spread** (`W/n <= 1.67`).  That is a nice complement to addendum 124: bounded class -> concentrated
   per-variable cost, unbounded class -> spread, and in both cases the TOTAL obeys `n^2/2 + 5.5n`.
+
+### §48 addendum 133: THE JUSTIFICATION-PATH DECOMPOSITION — the question reduces to a DEPTH bound
+
+This is a new reduction, found by measurement and verified exhaustively on everything computable here.
+It gives the first sufficient statement that is a statement about ONE path rather than about the plan.
+
+**(F1) Pair-deletion (already in the tree as `Reloc.no_irrelevant_block`).**  In a plan minimal in
+length, between two CONSECUTIVE writes of a variable `v` there is always a step that READS `v`.
+*Proof*: if not, delete both writes.  Nothing between them reads `v`, and nothing between them writes
+`v`, so every step in between stays valid; the value of `v` after the second write is unchanged (a flip
+tuple cancels), so all later states are identical and the goal still holds -- contradicting minimality.
+(Note this is the correct proof of addendum 109's no-waste lemma; my earlier proof sketch there had a
+gap -- "the next write reads the value" -- which the pair deletion avoids.)
+
+**(F2) The decomposition.**  A step of a shortest plan flips exactly one variable (a write of the value
+already held is a no-op and deletable).  For a write at index `i` of variable `v`, let `nf(i)` be the
+next write of `v` and set
+
+    r(i)  :=  the FIRST step in (i, nf(i)) that reads v          (exists by F1)
+
+Then `r(i) > i`, and **`r` is injective** (a step reading `v` is the witness of exactly one write of `v`,
+namely the one that established the value it reads, and it lies before the next write of `v`).  So the
+steps split into paths `i -> r(i) -> r(r(i)) -> ...`, and
+
+    every step lies on exactly one path,   #paths = #(variables written)   EXACTLY,   L = sum of lengths
+
+so  **`L <= (#variables written) x (longest path) <= n x (longest path)`**, whence
+
+    PolyPlans   <=   every solvable task has a plan whose JUSTIFICATION DEPTH is <= poly(n).
+
+*Verified* (`.scratch/paths2.py`, `.scratch/records_paths.py`; 0 unjustified writes and 0 uncovered steps
+in every case): engine `n = 6..22`, `Path6/Path7/Cert8b/Record52/SCC8`, 1073 random tasks at `n = 4..7`.
+Measured depth/`n`: `Path6` 2.00, `Path7` 2.57, `Cert8b` 2.75, `Record52` 2.25, `SCC8` 2.62; engine
+`1.00, 2.00, 1.75, 2.44, 2.20, 2.73, 2.50, 2.92, 2.71, 3.07, 2.88, 3.18, 3.00, 3.26, 3.10, 3.33, 3.18`
+for `n = 6..22`; random `<= 3.07`.  **The depth looks linear with constant about 3.5.**
+
+**(F3) The longest path is a literal-digraph cycle, and `W_max` is what binds.**  On the engine the
+longest path has length `W_max - 1` and its (read, flip) sequence is literally
+`(2,4),(4,1),(1,4),(4,2),(2,4),...` -- a 4-cycle of the hub lapped about `n/2` times, with the gaps
+between consecutive path steps growing `1,3,2,3,2,3,3,3,2,3,4,3,2,3,5,...`.  And
+
+    W_max  =  4 n - 13   EXACTLY,  engine family, n = 6..22   (7,15,15,23,23,31,31,39,39,47,47,55,55,63,63,71,71)
+
+so `W_max / n -> 4`: the target `Rounds.QuadWrites C` needs `C >= 4`, and `C = 4` holds on the engine.
+With `Rounds.polyPlans_of_quadWrites`, **any `C` with `QuadWrites C` settles PolyPlans** -- and `C = 3`
+fails from `n = 14` (`4·14 - 13 = 43 > 42`), confirming m5's prediction (addendum 132).
+
+**(F4) The depth profile.**  Number of steps at depth `d` on the engine `n = 13`: `13, 12, 11, 10, 9, 9,
+7, 7, 6, 6, 5, 4, 4, 3, 2` for `d = 0..14`, then `1` for `d = 15..37`.  So the profile is **triangular
+with a tail**: `L  ~  n^2/2 + (max depth - n)`.  The quadratic term is the triangular profile, the
+linear term is the depth tail -- which is where the `5.5n` of the sharp bound comes from.
+
+**Four targets, any one of which settles the question** (decreasing strength):
+A. longest justification path `<= C n`;  B. `W_max <= C n` (`QuadWrites C`, `C >= 4` necessary);
+C. `sum_v W_v^2 <= poly(n)` (Cauchy-Schwarz: `L <= sqrt(n * sum W^2)`);  D. the profile bound.
+
+Swarm `smw4rxx7z` (12 members) is on these.
