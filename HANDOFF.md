@@ -11500,6 +11500,12 @@ Swarm `smw4rxx7z` (12 members) is on these.
 
 ### §48 addendum 134: `QuadWrites` is STRICTLY STRONGER than `PolyPlans`, and the depth sits between them
 
+> **CORRECTION (addendum 137): the bound `depth <= 2 W_max + 1` below is FALSE**, refuted by `SCC8`
+> (depth 21 with `W_max = 9`, machine-checked by m6) and by the negating ring.  Non-adjacency shows a path
+> uses AT LEAST two variables, not at most; the correct bound is `depth <= sum over the path's own
+> variables of W_v`, which constrains nothing in terms of `W_max`.  So targets A and B are independent.
+> What stands: `L <= n * depth`, and `QuadWrites C ==> L <= C n^2` directly.
+
 Two logical points about addendum 133's targets, which matter for how effort should be spent.
 
 **(1) `Rounds.QuadWrites C` implies `PolyPlans`, but is strictly stronger.**  `QuadWrites C` says

@@ -134,6 +134,24 @@ mechanism not yet exhibited is a *re-filled* one, i.e. a cyclic core traversed `
 `Strips11/ChainNoWaste.lean` shows that forced traversals are `O(n)` on every instance known (the engine's
 2-cycle is used `~n/2` times; the records use no arc more than 5 times).
 
+## Two new sufficient targets, independent of each other (addenda 133, 135, 137)
+
+**(i) `QuadWrites C`** (`Rounds.polyPlans_of_quadWrites`): every solvable task has a plan writing each
+variable at most `C n` times, then `minLen <= C n^2`.  Needs `C >= 4` (machine-checked refutation of
+`C = 2`; `C = 3` fails from `n = 14`), and `C = 4` holds on the engine, where the per-variable maximum is
+exactly `4n - 13`.
+
+**(ii) `DepthBound C`**: every solvable task has a plan whose **justification depth** is `<= C n`.  Every
+non-last write of a variable is witnessed by a read of it before the next write (delete the pair
+otherwise), so the steps split into *justification paths*, one per variable written, and
+`L <= (#variables written) x depth <= n x depth` -- hence `DepthBound C` gives `minLen <= C n^2`.
+Measured `depth/n`: engine rises to 3.33 and tends to 4 (`depth = 4n - 14` exactly there, so `C = 4` is
+tight), records 2.00-2.75, and **2993 random tasks show no violation of `depth <= 4n`**.
+
+The two targets are **logically independent**: the *negating ring* (`x_i = b -> x_{i+1} := 1-b` around a
+cycle) has depth `Theta(n)` with every write count `<= 5`, while the engine has both large.  Neither
+implies the other, and either settles the question.
+
 ## The sharpened target: `minLen <= n^2/2 + C n` (addendum 126)
 
 Every exact value known satisfies `minLen <= n^2/2 + 5.5 n`, and **all three known quadratic mechanisms
