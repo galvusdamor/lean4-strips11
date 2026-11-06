@@ -316,6 +316,29 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6.runOk_append
 #print axioms Strips11.M6.repeated_literal_confined
 
+-- CopyCore.lean
+#print axioms Strips11.CopyCore.crk_le
+#print axioms Strips11.CopyCore.crk_core
+#print axioms Strips11.CopyCore.crk_out
+#print axioms Strips11.CopyCore.nSB_spec
+#print axioms Strips11.CopyCore.pot_step
+#print axioms Strips11.CopyCore.tgRun_pot
+#print axioms Strips11.CopyCore.filter_len_congr
+#print axioms Strips11.CopyCore.countP_eq_filter_length
+#print axioms Strips11.CopyCore.filter_sdiff
+#print axioms Strips11.CopyCore.exists_plan_length_le_of_copyCore
+#print axioms Strips11.CopyCore.minLen_le_of_copyCore
+#print axioms Strips11.CopyCore.exists_plan_length_le_of_varRank
+#print axioms Strips11.CopyCore.minLen_le_cubic_of_core
+#print axioms Strips11.CopyCore.exTask_acts
+#print axioms Strips11.CopyCore.exTask_solves
+#print axioms Strips11.CopyCore.exTask_solvable
+#print axioms Strips11.CopyCore.exTask_core
+#print axioms Strips11.CopyCore.exTask_flips
+#print axioms Strips11.CopyCore.exTask_rank
+#print axioms Strips11.CopyCore.exTask_bound
+#print axioms Strips11.CopyCore.exTask_not_copyRank
+
 -- CoreComm.lean
 #print axioms Strips11.M13Core.set_comm
 #print axioms Strips11.M13Core.step_comm
@@ -805,6 +828,57 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.HubCert.hub_forced
 #print axioms Strips11.HubCert.hub_forced_attained
 #print axioms Strips11.HubCert.track_le_ten
+
+-- Justify.lean
+#print axioms Strips11.Justify.eq_take_getElem_take_getElem_drop
+#print axioms Strips11.Justify.exists_index_of_mem_take_drop
+#print axioms Strips11.Justify.effAt_getElem
+#print axioms Strips11.Justify.preAt_getElem
+#print axioms Strips11.Justify.lt_length_of_effAt
+#print axioms Strips11.Justify.lt_length_of_preAt
+#print axioms Strips11.Justify.nxt_le
+#print axioms Strips11.Justify.nxt_lt_iff
+#print axioms Strips11.Justify.nxt_spec
+#print axioms Strips11.Justify.nxt_min
+#print axioms Strips11.Justify.nxt_le_of
+#print axioms Strips11.Justify.nxt_le_of_eff
+#print axioms Strips11.Justify.nxt_gt
+#print axioms Strips11.Justify.exists_read_between
+#print axioms Strips11.Justify.justR_spec
+#print axioms Strips11.Justify.justR_isSome
+#print axioms Strips11.Justify.justR_inj
+#print axioms Strips11.Justify.rIter_zero
+#print axioms Strips11.Justify.rIter_succ
+#print axioms Strips11.Justify.rIter_one
+#print axioms Strips11.Justify.rIter_add
+#print axioms Strips11.Justify.rIter_add_one
+#print axioms Strips11.Justify.rIter_le
+#print axioms Strips11.Justify.exists_rIter_none
+#print axioms Strips11.Justify.lev_spec
+#print axioms Strips11.Justify.lev_min
+#print axioms Strips11.Justify.lev_pos
+#print axioms Strips11.Justify.lev_succ
+#print axioms Strips11.Justify.exists_term_iter
+#print axioms Strips11.Justify.rIter_inj
+#print axioms Strips11.Justify.card_level_le_terms
+#print axioms Strips11.Justify.card_eq_sum_lev
+#print axioms Strips11.Justify.card_terms_le
+#print axioms Strips11.Justify.card_written_le
+#print axioms Strips11.Justify.card_terms_le_written
+#print axioms Strips11.Justify.lev_le_length
+#print axioms Strips11.Justify.lev_le_depth
+#print axioms Strips11.Justify.depth_le_length
+#print axioms Strips11.Justify.one_le_depth
+#print axioms Strips11.Justify.length_le_n_mul_depth
+#print axioms Strips11.Justify.length_le_written_mul_depth
+#print axioms Strips11.Justify.exists_shortest_justified
+#print axioms Strips11.Justify.exists_justified_depth
+#print axioms Strips11.Justify.justDepth_spec
+#print axioms Strips11.Justify.minLen_le_n_mul_justDepth
+#print axioms Strips11.Justify.polyDepth_of_depthBound
+#print axioms Strips11.Justify.polyPlans_of_polyDepth
+#print axioms Strips11.Justify.polyPlans_of_depthBound
+#print axioms Strips11.Justify.inNP_of_depthBound
 
 -- L4Energy.lean
 #print axioms Strips11.M5L4.eff_valid
@@ -2009,6 +2083,15 @@ import Lean.Util.FoldConsts
 #check @Strips11.M6.lfinal_append
 #check @Strips11.M6.repeated_literal_confined
 
+-- CopyCore.lean
+#check @Strips11.CopyCore.pot_step
+#check @Strips11.CopyCore.tgRun_pot
+#check @Strips11.CopyCore.exists_plan_length_le_of_copyCore
+#check @Strips11.CopyCore.minLen_le_of_copyCore
+#check @Strips11.CopyCore.exists_plan_length_le_of_varRank
+#check @Strips11.CopyCore.minLen_le_cubic_of_core
+#check @Strips11.CopyCore.exTask_bound
+
 -- Cost.lean
 #check @Strips11.Witness.polyPlans_iff_polyRuns
 #check @Strips11.Witness.verifyFrom_spec
@@ -2165,6 +2248,24 @@ import Lean.Util.FoldConsts
 
 -- HubCert.lean
 #check @Strips11.HubCert.hub_forced
+
+-- Justify.lean
+#check @Strips11.Justify.exists_read_between
+#check @Strips11.Justify.justR_inj
+#check @Strips11.Justify.lev_succ
+#check @Strips11.Justify.exists_term_iter
+#check @Strips11.Justify.card_level_le_terms
+#check @Strips11.Justify.card_eq_sum_lev
+#check @Strips11.Justify.card_terms_le
+#check @Strips11.Justify.card_terms_le_written
+#check @Strips11.Justify.lev_le_length
+#check @Strips11.Justify.length_le_n_mul_depth
+#check @Strips11.Justify.length_le_written_mul_depth
+#check @Strips11.Justify.exists_shortest_justified
+#check @Strips11.Justify.minLen_le_n_mul_justDepth
+#check @Strips11.Justify.polyPlans_of_polyDepth
+#check @Strips11.Justify.polyPlans_of_depthBound
+#check @Strips11.Justify.inNP_of_depthBound
 
 -- L4Energy.lean
 #check @Strips11.M5L4.eff_length_le

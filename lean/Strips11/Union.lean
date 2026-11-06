@@ -24,6 +24,7 @@ import Strips11.ChainFamily
 import Strips11.ChainNoWaste
 import Strips11.ClassWitness
 import Strips11.Condensation
+import Strips11.CopyCore
 import Strips11.CoreComm
 import Strips11.Cost
 import Strips11.CountA3
@@ -48,6 +49,7 @@ import Strips11.Hole6
 import Strips11.Hole8
 import Strips11.HoleBound
 import Strips11.HubCert
+import Strips11.Justify
 import Strips11.L4Energy
 import Strips11.Laps
 import Strips11.LapsAppend

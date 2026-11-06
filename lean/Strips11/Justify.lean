@@ -716,6 +716,133 @@ theorem inNP_of_depthBound (C : ℕ) (h : DepthBound C) :
 #print axioms polyPlans_of_depthBound
 #print axioms inNP_of_depthBound
 
+/-! ### Consecutive steps of a chain write different variables -/
+
+/-- Adjacent steps of a justification chain write **different** variables: the witness of `i` lies
+strictly before the next write of the variable written at `i`. -/
+theorem justR_wvar_ne {π : List (Action (Fin n))} {i j : Fin π.length}
+    (h : justR π i = some j) : wvar π j ≠ wvar π i := by
+  intro heq
+  obtain ⟨h1, h2, _⟩ := justR_spec h
+  have h3 : effAt π j.1 = some (wvar π i) := by
+    rw [effAt_getElem j.2]
+    exact congrArg some heq
+  exact nxt_min π i h1 h2 h3
+
+/-! ### Laps
+
+Along a chain, variable occupations add up: the chain length is the number of **distinct**
+variables on it plus the number of **laps** (repeats).  Since at most `n` variables are available,
+`depth <= n + (max laps)`: the whole content of a linear depth bound is a bound on the laps. -/
+
+/-- The variables of the steps of the justification chain through `i`, in order. -/
+noncomputable def chainVars (π : List (Action (Fin n))) (i : Fin π.length) : List (Fin n) :=
+  List.ofFn (fun k : Fin (lev π i) =>
+    wvar π ((rIter π k.1 i).get (Option.isSome_iff_ne_none.mpr (lev_min π i k.2))))
+
+theorem chainVars_length (π : List (Action (Fin n))) (i : Fin π.length) :
+    (chainVars π i).length = lev π i := by
+  unfold chainVars
+  rw [List.length_ofFn]
+
+theorem dedup_chainVars_le (π : List (Action (Fin n))) (i : Fin π.length) :
+    (chainVars π i).dedup.length ≤ n := by
+  have hnodup : (chainVars π i).dedup.Nodup := List.nodup_dedup _
+  rw [← List.toFinset_card_of_nodup hnodup]
+  have h1 : (chainVars π i).dedup.toFinset.card ≤ (Finset.univ : Finset (Fin n)).card :=
+    Finset.card_le_card (fun v _ => Finset.mem_univ v)
+  simpa using h1
+
+/-- **The laps of the chain through `i`**: its length minus the number of distinct variables on it. -/
+noncomputable def laps (π : List (Action (Fin n))) (i : Fin π.length) : ℕ :=
+  lev π i - (chainVars π i).dedup.length
+
+/-- **The chain length decomposes into occurrences and laps.** -/
+theorem lev_eq_distinct_add_laps (π : List (Action (Fin n))) (i : Fin π.length) :
+    lev π i = (chainVars π i).dedup.length + laps π i := by
+  have h1 : (chainVars π i).dedup.length ≤ (chainVars π i).length :=
+    (List.dedup_sublist _).length_le
+  rw [chainVars_length] at h1
+  unfold laps
+  omega
+
+/-- **A chain is at most `n` plus its laps.** -/
+theorem lev_le_n_add_laps (π : List (Action (Fin n))) (i : Fin π.length) :
+    lev π i ≤ n + laps π i := by
+  have h1 := lev_eq_distinct_add_laps π i
+  have h2 := dedup_chainVars_le π i
+  omega
+
+/-- **TARGET A IS A LAP BOUND.**  If every justification chain of `π` has at most `D` laps, then
+the depth is at most `n + D`, so `π.length <= n * (n + D)`. -/
+theorem depth_le_n_add (π : List (Action (Fin n))) (D : ℕ) (hD : ∀ i, laps π i ≤ D) :
+    depth π ≤ n + D := by
+  refine Finset.sup_le (fun i _ => ?_)
+  have h1 := lev_le_n_add_laps π i
+  have h2 := hD i
+  omega
+
+/-- The least justified depth of a task is at most the depth of any justified shortest plan. -/
+theorem justDepth_le_depth {T : Task (Fin n)} (hT : T.Solvable) {π : List (Action (Fin n))}
+    (hsol : T.Solves π) (hlen : π.length = minLen T)
+    (hjust : ∀ i : Fin π.length, nxt π i < π.length → justR π i ≠ none) :
+    justDepth T ≤ depth π := by
+  rw [justDepth, dif_pos hT]
+  exact Nat.find_min' (exists_justified_depth T hT) ⟨π, hsol, hlen, hjust, rfl⟩
+
+/-- **The linear depth bound as a lap bound.** -/
+theorem polyPlans_of_lapBound (C : ℕ)
+    (h : ∀ (n : ℕ) (T : Task (Fin n)), T.Solvable → ∃ π : List (Action (Fin n)),
+      ∃ D : ℕ, T.Solves π ∧ π.length = minLen T ∧
+        (∀ i : Fin π.length, nxt π i < π.length → justR π i ≠ none) ∧
+        (∀ i : Fin π.length, laps π i ≤ D) ∧ D ≤ C * (n + 1)) :
+    PolyPlans := by
+  have hpd : PolyDepth := by
+    refine ⟨fun m => m + C * (m + 1), ?_, ?_⟩
+    · refine ⟨1 + C, 1, fun m => ?_⟩
+      rw [pow_one]
+      calc m + C * (m + 1) ≤ (m + 1) + C * (m + 1) :=
+            Nat.add_le_add_right (Nat.le_succ m) _
+        _ = (1 + C) * (m + 1) := by ring
+    · intro n T hT
+      obtain ⟨π, D, hsol, hlen, hjust, hlap, hDC⟩ := h n T hT
+      have h0 : justDepth T ≤ depth π := justDepth_le_depth hT hsol hlen hjust
+      have h1 : depth π ≤ n + D := depth_le_n_add π D hlap
+      have h2 : D ≤ C * (n + 1) := hDC
+      show justDepth T ≤ n + C * (n + 1)
+      omega
+  exact polyPlans_of_polyDepth hpd
+
+/-! ### The audit -/
+
+#check @length_le_n_mul_depth
+#check @length_le_written_mul_depth
+#check @minLen_le_n_mul_justDepth
+#check @DepthBound
+#check @PolyDepth
+#check @depth_le_n_add
+#check @polyPlans_of_depthBound
+#check @inNP_of_depthBound
+
+#print axioms exists_read_between
+#print axioms justR_inj
+#print axioms justR_wvar_ne
+#print axioms exists_shortest_justified
+#print axioms card_level_le_terms
+#print axioms card_terms_le
+#print axioms card_terms_le_written
+#print axioms lev_le_length
+#print axioms depth_le_length
+#print axioms length_le_n_mul_depth
+#print axioms length_le_written_mul_depth
+#print axioms minLen_le_n_mul_justDepth
+#print axioms lev_eq_distinct_add_laps
+#print axioms depth_le_n_add
+#print axioms justDepth_le_depth
+#print axioms polyPlans_of_lapBound
+#print axioms polyPlans_of_depthBound
+#print axioms inNP_of_depthBound
+
 end Justify
 
 end Strips11
