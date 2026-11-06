@@ -12886,3 +12886,46 @@ now machine-checked in two places, and it is precisely what the goal-count refin
 `Cert8Two`: `|G| = 2`, `minLen = 27` at `n = 8`.  These refute `minLen ≤ n²/2` **without** an additive term and
 `minLen ≤ 3n`, but not the sharp conjecture (`21 ≤ 18 + 6C` for `C ≥ 1/2`).  On present evidence the two-goal
 extremum is **triangular** at both `n = 6` (21) and `n = 8` (36, `TwoGoal8b`) — a sharper *conjecture*, not a result.
+
+### §48 addendum 164: the best machine-checked all-`n` lower bound improves to `n²/2 − n/2`, and the cyclic-case swarm opens with the condensation reduction
+
+**(1) `QuadLaw.lean` — `quadT`'s lower bound improved at even `n`.**  `QuadFamily.lean` proves
+`tri(n−2) ≤ minLen(quadT n) ≤ tri(n)`.  The exact value (assistant's BFS, `n = 3..18`, reproduced by two
+members) is `tri(n−1)` for even `n` and `tri(n−2)` for odd `n`.  So at **odd** `n` the bracket's lower end is
+already the true value, and `Strips11.Quad`'s new results close the **even** case from below:
+
+    quad_minLen_ge_even :  Even n  ->  tri(n−1) <= minLen (quadT n)      (was tri(n−2))
+    quad_minLen_ge_odd  :  Odd  n  ->  tri(n−2) <= minLen (quadT n)
+    quad4/5/6/7_exact   :  exact at n = 4..7
+
+So the tree's best machine-checked lower bound for an all-`n` family improves from
+**`n²/2 − 1.5n + 1`** to **`n²/2 − n/2`** (even `n`), and the remaining gap at even `n` is only on the
+**upper** side (`tri(n)` proved, `tri(n−1)` true): sharpening the upper bound is now the whole task there.
+
+**(2) The ordering of the exact laws, as they now stand.**  Four families have all-`n` machine-checked results
+at leading constant `1/2`:
+
+| family | law | status |
+|---|---|---|
+| `RingT` (closed copy ring, fully cyclic) | `minLen = n(n−1)/2` | **exact**, all `n` |
+| `quadT` (acyclic shift register) | `n²/2 − n/2 ≤ minLen` (even `n`); `≤ tri n` | lower bound exact at odd `n`, improved at even `n` |
+| `M11Ring` (engine hub + closed track, fully cyclic) | `minLen ≥ 15 + L(L−1)/2` | lower bound all `n`, attained at `n = 9` |
+| `P_n` (the published family) | `n²/2 + 2.5n − O(1)` | BFS exact to `n = 24` only — **no theorem** |
+
+`P_n` being the only one of the four with no machine-checked law is the clearest concrete gap, which is why
+it is direction 3 of the new swarm.
+
+**(3) The cyclic-case swarm (`smw55kcow`, 10 members).**  Opened because `D` acyclic is now settled (addendum
+163) and the remaining question is entirely the cyclic case.  The organising idea is the **condensation
+reduction**: a justification chain follows `D`-edges, so its `D`-SCC sequence is strictly increasing in the
+condensation (a DAG) and no class repeats; hence
+
+    depth  <=  Σ over the classes a chain traverses of (its length inside that class),
+
+so all the difficulty is inside **one strongly connected class**.  And single-`D`-SCC is exactly where the sharp
+constant is attained — `Path6`, `Path7`, `Cert8b`, `SCC8`, `P_n` and the `|G| = 2` task with `minLen = tri(8)`.
+Direction 1 of the swarm is to machine-check that reduction with "single-SCC ⟹ poly" as an explicit hypothesis,
+so the whole question becomes one named case; the other directions attack that case directly (a *relaxed* rank
+that need only be strict on the edges shortest-plan chains traverse; a rank on the condensation plus a
+within-class potential; the forgetful-action information accounting; a super-quadratic refutation attempt; `P_n`
+and the two-goal family as theorems).

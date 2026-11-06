@@ -1854,6 +1854,50 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Quad.quad_minLen_lower_bound
 #print axioms Strips11.Quad.quad_minLen_lower_bound'
 
+-- QuadLaw.lean
+#print axioms Strips11.Quad.two_mul_tri
+#print axioms Strips11.Quad.tri_succ
+#print axioms Strips11.Quad.tri_step
+#print axioms Strips11.Quad.tri_step2
+#print axioms Strips11.Quad.tri_le_phi_iff
+#print axioms Strips11.Quad.last_val
+#print axioms Strips11.Quad.pred_val
+#print axioms Strips11.Quad.pred_ne_last
+#print axioms Strips11.Quad.pv_last
+#print axioms Strips11.Quad.no_pv_last
+#print axioms Strips11.Quad.bterm_last
+#print axioms Strips11.Quad.phi_set_last
+#print axioms Strips11.Quad.psi_def
+#print axioms Strips11.Quad.mem_copyActs_iff
+#print axioms Strips11.Quad.mem_zeroActs_iff
+#print axioms Strips11.Quad.acts_last
+#print axioms Strips11.Quad.copyTo_last_pre
+#print axioms Strips11.Quad.copyTo_last_eff
+#print axioms Strips11.Quad.psi_last_write
+#print axioms Strips11.Quad.psi_step_le
+#print axioms Strips11.Quad.psi_run_le
+#print axioms Strips11.Quad.psi_init
+#print axioms Strips11.Quad.goal_val
+#print axioms Strips11.Quad.goal_bterm
+#print axioms Strips11.Quad.goal_phi_split
+#print axioms Strips11.Quad.altVal_add_two'
+#print axioms Strips11.Quad.altVal_even
+#print axioms Strips11.Quad.altVal_odd
+#print axioms Strips11.Quad.psi_goal_ge_even
+#print axioms Strips11.Quad.psi_goal_ge_odd
+#print axioms Strips11.Quad.plan_length_ge_even
+#print axioms Strips11.Quad.plan_length_ge_odd
+#print axioms Strips11.Quad.quad_minLen_ge_even
+#print axioms Strips11.Quad.quad_minLen_ge_odd
+#print axioms Strips11.Quad.plan4_solves
+#print axioms Strips11.Quad.plan5_solves
+#print axioms Strips11.Quad.plan6_solves
+#print axioms Strips11.Quad.plan7_solves
+#print axioms Strips11.Quad.quad4_exact
+#print axioms Strips11.Quad.quad5_exact
+#print axioms Strips11.Quad.quad6_exact
+#print axioms Strips11.Quad.quad7_exact
+
 -- QuadWrites2.lean
 #print axioms Strips11.M5Quad.rhoW_init
 #print axioms Strips11.M5Quad.rhoW_goal
@@ -3104,6 +3148,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.Quad.quad_minLen_upper
 #check @Strips11.Quad.quad_minLen_theta
 #check @Strips11.Quad.quad_minLen_lower_bound
+
+-- QuadLaw.lean
+#check @Strips11.Quad.psi_last_write
+#check @Strips11.Quad.psi_step_le
+#check @Strips11.Quad.psi_run_le
+#check @Strips11.Quad.psi_goal_ge_even
+#check @Strips11.Quad.psi_goal_ge_odd
+#check @Strips11.Quad.plan_length_ge_even
 
 -- QuadWrites2.lean
 #check @Strips11.M5Quad.writes_lower_aux

@@ -84,6 +84,7 @@ import Strips11.Pn6
 import Strips11.Pn7
 import Strips11.Pump
 import Strips11.QuadFamily
+import Strips11.QuadLaw
 import Strips11.QuadWrites2
 import Strips11.Record52
 import Strips11.Refute
