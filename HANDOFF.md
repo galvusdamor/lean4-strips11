@@ -13022,3 +13022,73 @@ rank on variables through the action relation exists — and the remaining case 
 another currency.  That is why the current swarm (`smw55kcow`) is organised around the condensation reduction and a
 within-class invariant, and why `RingT`'s `M7.cascade` (a prefix invariant, neither a rank nor a descent) is the
 most promising template in the tree.
+
+### §48 addendum 167: **THE QUESTION IS NOW REDUCED, NOT REFORMULATED** — `PolyPlans ⟺ ShortRunBound` (the single strongly connected class loses nothing), and `#chains ≤ |G|` gives the first depth inequality whose constant is not `n`
+
+Two accepted submissions from swarm `smw55kcow`, integrated as `lean/Strips11/SCCReduction.lean`
+(`Strips11.SCCRed`) and `lean/Strips11/Consume.lean` (`Strips11.Consume`); both rebuilt by the assistant, axioms
+`[propext, Classical.choice, Quot.sound]`.
+
+**(1) The condensation reduction, BOTH directions, machine-checked.**
+
+    polyPlans_iff_shortRunBound :  PolyPlans  <->  ∃ p, IsPoly p ∧ ShortRunBound p
+    oneClass_runBound_iff_depth :  D strongly connected on effVars  =>  the run bound IS `depth <= p n`
+    minLen_le_of_oneClass       :  minLen <= n · p n
+    runBoundFor_one_of_acyclic  :  acyclic `D` is the case `p = 1`
+
+`ShortRunBound p`: every maximal set of positions of a justification chain of **any** shortest plan carrying
+**one** `D`-SCC label has at most `p n` elements.  Mechanism: `anc T v = {w ∈ effVars T : w reaches v}` is an
+SCC label (`anc_eq_iff`); each `justR` link is a `D`-edge (`dep_wvar_justR`); hence the label is monotone along a
+chain (`chap_mono`), one label's positions form an **interval** (`chap_eq_of_le`), and a chain carries at most
+`n+1` labels (`card_image_chap_le`).  So `lev ≤ (n+1)·(longest run)` and `minLen ≤ n(n+1)p n`.
+
+**Why this is different in kind from the sixteen equivalent forms.**  Those were reformulations; this is a
+*reduction*.  Reductions of this shape normally give only "single-class bound ⟹ `PolyPlans`", which leaves open
+that the difficulty is in the *multi*-class structure.  Both directions are proved, so
+
+> the whole question is: **bound the length of one maximal intra-class run of a justification chain, for a `D` that
+> is strongly connected on `effVars`.**
+
+That is now the only remaining statement, and it retroactively justifies the condensation framing of addenda
+159/165.
+
+**(2) The negatives that constrain any proof of the remaining case.**
+
+    not_oneClass_minLen_le_sq :  `minLen <= n^2` on a single strongly connected `D` is FALSE
+    runBound_at_six           :  the run bound at n = 6 needs `p 6 >= 7 > n`
+    not_shortRunBound_id      :  `p n = n` is FALSE
+
+`Path6`'s `D` is one 6-cycle with `minLen = 39 > 36 = 6·6`.  So the intra-class run is **neither `O(1)` nor in
+general `<= n`**, and it cannot be bounded by "a run visits each variable once" — the most natural guess is dead.
+Caution on reading: `39/n^2` falls with `n` (the engine and both rings have `minLen/n^2 -> 1/2`), so this refutes
+the *statement* "`minLen <= n^2` on a single SCC" and says nothing against `minLen <= n^2/2 + Cn`.
+
+**(3) `#chains <= |G|`: the first depth inequality whose constant is not `n`.**  `Consume.lean`:
+
+    terminal_effect_mem_goal     :  every terminal of the justification forest writes a GOAL literal
+    card_terms_le_goal           :  #chains <= |G|                    (Justify had <= n)
+    minLen_le_goal_mul_justDepth :  minLen T <= |G| * justDepth T     (Justify had n * justDepth)
+    minLen_le_sum_rank_goal      :  minLen <= Σ ρ over written variables carrying a goal literal
+    two_mul_minLen_add_sharp_of_acyclic : 2·minLen <= k(k+1) - d(d+1),  d = k-m
+    goalVars_eq_of_tri           :  2·minLen = k(k+1) forces every written variable to carry a goal literal
+    not_depthBound_one           :  `DepthBound 1` (justDepth <= C(n+1)) is FALSE
+
+Chain ends are last writes of **distinct** variables and each sets a goal literal, so `#chains <= |G|`, and `|G|`
+can be far below `n`.  **This is the best depth inequality in the tree** because it is the first whose constant is
+not `n`.  And the sharper constant is what makes the refutation visible: `TwoGoal8b` (`n = 8`, `|G| = 2`,
+`minLen = 36`) forces `justDepth >= 18`, while `DepthBound 1` allows 9; the old `n`-indexed form gives
+`2n = 16 <= 72` and refutes nothing.  `goalVars_eq_of_tri` independently confirms the goal-count refinement
+(addendum 162) and explains why `P_n` and `TwoGoal8b` must have cyclic `D` — both are single-`D`-SCC (addendum 165).
+
+**Not a route by itself**: `d_min <= poly` is equivalent to the question, so this is a sharper *coordinate*.  The
+observed trade-off `|G| · d_min ~ minLen` (engine: `|G| = n`, `d_min = 4n−13`; `TwoGoal8b`: `|G| = 2`,
+`d_min >= 18`) is a **conjecture from data**, not a theorem.
+
+**(4) Where the programme stands, in one paragraph.**  The acyclic class is settled sharply
+(`minLen <= tri(|effVars|) <= n(n−1)/2`, three independent proofs, attained).  Sixteen-odd cursors are equivalent
+formulations and the repair one is closed.  Two all-`n` exact laws at constant `1/2` exist on fully cyclic families
+(`RingT`, `M11Ring`), and `quadT`'s lower bound is `n²/2 − n/2` at even `n`.  The condensation theorem reduces the
+rest to **one strongly connected class**, and the two natural guesses for that case (`p n = n`, "a run visits each
+variable once") are both machine-checked FALSE, with `Path6` as the witness.  So the remaining open problem is a
+single, precisely stated, *false-guess-eliminating* question — which is the most useful state the programme has
+been in.

@@ -30,6 +30,7 @@ import Strips11.ChainFamily
 import Strips11.ChainNoWaste
 import Strips11.ClassWitness
 import Strips11.Condensation
+import Strips11.Consume
 import Strips11.CopyCore
 import Strips11.CoreComm
 import Strips11.Cost
@@ -106,6 +107,7 @@ import Strips11.RingT
 import Strips11.Rounds
 import Strips11.Rules
 import Strips11.SCC8
+import Strips11.SCCReduction
 import Strips11.SegBound
 import Strips11.SelfReturn
 import Strips11.Sens

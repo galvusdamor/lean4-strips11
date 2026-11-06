@@ -521,6 +521,29 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6.runOk_append
 #print axioms Strips11.M6.repeated_literal_confined
 
+-- Consume.lean
+#print axioms Strips11.Consume.noRead_of_justR_none
+#print axioms Strips11.Consume.terminal_effect_mem_goal
+#print axioms Strips11.Consume.card_terms_le_goal
+#print axioms Strips11.Consume.length_le_goal_mul_depth
+#print axioms Strips11.Consume.minLen_le_goal_mul_justDepth
+#print axioms Strips11.Consume.length_le_goal_mul_n_add
+#print axioms Strips11.Consume.mem_goalVars
+#print axioms Strips11.Consume.goalVars_card_le
+#print axioms Strips11.Consume.wvar_injOn_terms
+#print axioms Strips11.Consume.length_le_sum_rho_goal
+#print axioms Strips11.Consume.minLen_le_sum_rank_goal
+#print axioms Strips11.Consume.rhoStar_le_effVars_card
+#print axioms Strips11.Consume.minLen_le_goal_mul_effVars_of_acyclic
+#print axioms Strips11.Consume.minLen_le_of_depthBound
+#print axioms Strips11.Consume.not_depthBound_one
+#print axioms Strips11.Consume.not_depthBound_of_superquadratic
+#print axioms Strips11.Consume.sum_card_filter_le
+#print axioms Strips11.Consume.two_mul_minLen_le_sharp_of_acyclic
+#print axioms Strips11.Consume.arith_goalcap
+#print axioms Strips11.Consume.two_mul_minLen_add_sharp_of_acyclic
+#print axioms Strips11.Consume.goalVars_eq_of_tri
+
 -- CopyCore.lean
 #print axioms Strips11.CopyCore.crk_le
 #print axioms Strips11.CopyCore.crk_core
@@ -2288,6 +2311,60 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.SCC8.T_minLen
 #print axioms Strips11.SCC8.T_goal_card
 
+-- SCCReduction.lean
+#print axioms Strips11.SCCRed.mem_anc
+#print axioms Strips11.SCCRed.anc_card
+#print axioms Strips11.SCCRed.anc_mono
+#print axioms Strips11.SCCRed.anc_self
+#print axioms Strips11.SCCRed.anc_eq_of_reach
+#print axioms Strips11.SCCRed.reach_of_anc_eq
+#print axioms Strips11.SCCRed.anc_eq_iff
+#print axioms Strips11.SCCRed.wvar_mem_effVars
+#print axioms Strips11.SCCRed.dep_wvar_justR
+#print axioms Strips11.SCCRed.depReach_wvar_justR
+#print axioms Strips11.SCCRed.anc_subset_rIter
+#print axioms Strips11.SCCRed.rIter_chainStep
+#print axioms Strips11.SCCRed.chainVars_eq
+#print axioms Strips11.SCCRed.rIter_shift
+#print axioms Strips11.SCCRed.chap_apply
+#print axioms Strips11.SCCRed.chap_mono
+#print axioms Strips11.SCCRed.chap_eq_of_le
+#print axioms Strips11.SCCRed.chap_const_Icc
+#print axioms Strips11.SCCRed.card_image_chap_le
+#print axioms Strips11.SCCRed.runBoundFor_of_intraClassBound
+#print axioms Strips11.SCCRed.shortRunBound_of_intraClassBound
+#print axioms Strips11.SCCRed.runBoundFor_of_depth_le
+#print axioms Strips11.SCCRed.fiber_card_le
+#print axioms Strips11.SCCRed.lev_le_of_runBound
+#print axioms Strips11.SCCRed.lev_le_of_intraClassBound
+#print axioms Strips11.SCCRed.depth_le_of_runBound
+#print axioms Strips11.SCCRed.depth_le_of_intraClassBound
+#print axioms Strips11.SCCRed.isPoly_succ_mul
+#print axioms Strips11.SCCRed.justDepth_le_of_shortRunBound
+#print axioms Strips11.SCCRed.polyPlans_of_shortRunBound
+#print axioms Strips11.SCCRed.shortRunBound_of_polyPlans
+#print axioms Strips11.SCCRed.polyPlans_iff_shortRunBound
+#print axioms Strips11.SCCRed.polyPlans_of_intraClassBound
+#print axioms Strips11.SCCRed.minLen_le_of_shortRunBound
+#print axioms Strips11.SCCRed.minLen_le_of_intraClassBound
+#print axioms Strips11.SCCRed.lev_le_of_oneClass_runBound
+#print axioms Strips11.SCCRed.depth_le_of_oneClass_runBound
+#print axioms Strips11.SCCRed.oneClass_runBound_iff_depth
+#print axioms Strips11.SCCRed.minLen_le_of_oneClass
+#print axioms Strips11.SCCRed.chap_const_of_wvar_eq
+#print axioms Strips11.SCCRed.sameClass_of_wvar_eq
+#print axioms Strips11.SCCRed.justR_chainStep
+#print axioms Strips11.SCCRed.anc_eq_one_of_acyclic
+#print axioms Strips11.SCCRed.runBoundFor_one_of_acyclic
+#print axioms Strips11.SCCRed.minLen_le_of_acyclic_via_reduction
+#print axioms Strips11.SCCRed.dep_nx
+#print axioms Strips11.SCCRed.nx_cycle
+#print axioms Strips11.SCCRed.depReach_iter
+#print axioms Strips11.SCCRed.path6_oneClass
+#print axioms Strips11.SCCRed.runBound_at_six
+#print axioms Strips11.SCCRed.not_shortRunBound_id
+#print axioms Strips11.SCCRed.not_oneClass_minLen_le_sq
+
 -- SegBound.lean
 #print axioms Strips11.M9Seg.mem_wseg
 #print axioms Strips11.M9Seg.run_var_of_forall
@@ -2741,6 +2818,24 @@ import Lean.Util.FoldConsts
 #check @Strips11.M6.run_mono
 #check @Strips11.M6.lfinal_append
 #check @Strips11.M6.repeated_literal_confined
+
+-- Consume.lean
+#check @Strips11.Consume.terminal_effect_mem_goal
+#check @Strips11.Consume.card_terms_le_goal
+#check @Strips11.Consume.length_le_goal_mul_depth
+#check @Strips11.Consume.minLen_le_goal_mul_justDepth
+#check @Strips11.Consume.length_le_goal_mul_n_add
+#check @Strips11.Consume.length_le_sum_rho_goal
+#check @Strips11.Consume.minLen_le_sum_rank_goal
+#check @Strips11.Consume.rhoStar_le_effVars_card
+#check @Strips11.Consume.minLen_le_goal_mul_effVars_of_acyclic
+#check @Strips11.Consume.minLen_le_of_depthBound
+#check @Strips11.Consume.not_depthBound_one
+#check @Strips11.Consume.not_depthBound_of_superquadratic
+#check @Strips11.Consume.sum_card_filter_le
+#check @Strips11.Consume.two_mul_minLen_le_sharp_of_acyclic
+#check @Strips11.Consume.two_mul_minLen_add_sharp_of_acyclic
+#check @Strips11.Consume.goalVars_eq_of_tri
 
 -- CopyCore.lean
 #check @Strips11.CopyCore.pot_step
@@ -3323,6 +3418,32 @@ import Lean.Util.FoldConsts
 -- SCC8.lean
 #check @Strips11.SCC8.scc_closure
 #check @Strips11.SCC8.T_minLen
+
+-- SCCReduction.lean
+#check @Strips11.SCCRed.anc_eq_iff
+#check @Strips11.SCCRed.dep_wvar_justR
+#check @Strips11.SCCRed.anc_subset_rIter
+#check @Strips11.SCCRed.chap_mono
+#check @Strips11.SCCRed.chap_eq_of_le
+#check @Strips11.SCCRed.card_image_chap_le
+#check @Strips11.SCCRed.fiber_card_le
+#check @Strips11.SCCRed.lev_le_of_runBound
+#check @Strips11.SCCRed.isPoly_succ_mul
+#check @Strips11.SCCRed.justDepth_le_of_shortRunBound
+#check @Strips11.SCCRed.polyPlans_of_shortRunBound
+#check @Strips11.SCCRed.shortRunBound_of_polyPlans
+#check @Strips11.SCCRed.polyPlans_iff_shortRunBound
+#check @Strips11.SCCRed.minLen_le_of_shortRunBound
+#check @Strips11.SCCRed.lev_le_of_oneClass_runBound
+#check @Strips11.SCCRed.oneClass_runBound_iff_depth
+#check @Strips11.SCCRed.minLen_le_of_oneClass
+#check @Strips11.SCCRed.chap_const_of_wvar_eq
+#check @Strips11.SCCRed.runBoundFor_one_of_acyclic
+#check @Strips11.SCCRed.minLen_le_of_acyclic_via_reduction
+#check @Strips11.SCCRed.path6_oneClass
+#check @Strips11.SCCRed.runBound_at_six
+#check @Strips11.SCCRed.not_shortRunBound_id
+#check @Strips11.SCCRed.not_oneClass_minLen_le_sq
 
 -- SegBound.lean
 #check @Strips11.M9Seg.run_take_invariant
