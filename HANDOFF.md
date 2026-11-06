@@ -12165,8 +12165,45 @@ reads `v` and writes `w`).  Let `A` = the variables outside cyclic `D`-SCCs, `C`
 i.e. *the acyclic half pays the triangular cap and the cyclic half pays `cycle-length x laps`, and the two
 share the variables.*  The extremal family uses the whole budget on the acyclic half.
 
+**CORRECTION to the sentence above, from m9 of the next swarm (addendum 151): a lap bound is NOT a
+cheaper sub-goal.**  Since `depth = #distinct + laps` and `minLen <= n * depth`, `laps <= poly(n)` is
+*equivalent* to `PolyPlans`; bounding laps IS the question in another coordinate.  What the A/C split buys
+is not a smaller target but the **sharp constant**: a *linear* lap bound plus the acyclic triangular cap
+gives `minLen <= n^2/2 + Cn`, whereas a linear lap bound alone gives only `(1+C)n^2`.
+
 **And the certificate route is closed, so this is the only route.**  Addendum 117: for every certificate
 notion proposed in this project the certificate length equals the plan length (`minLen_eq_certMinLen`), is
 no shorter (compressed programmes), cannot leave the set it is valid on (generator lists/SLP), or is
 exponentially large (inductive invariants).  So "short plans OR short certificates" is ONE question, and it
 is this one.
+
+### §48 addendum 151: the stronger no-pump lemma, the reset ceilings, and a correction to my framing
+
+m9 of swarm `smw52u8uw`, judged; machine-checked in `Strips11.PumpSupport` (`PumpDeletion.lean`).
+
+**(1) A strictly stronger pumping lemma.**  `segment_delete` / `no_pump` / `no_agree_positions`: if two
+states of a plan agree on **the variables read by the remaining suffix** (`readsL γ`) and on the goal
+variables, the segment between them is deletable — so no shortest plan has such a pair.  This is stronger
+than the tree's `M11Pump.pump_splice`, which needs the *whole* configuration to recur; requiring only the
+suffix's read-support is what makes the lemma bite.  It is now the sharpest "no pump" statement in the tree.
+
+**(2) Reset ceilings (machine-checked).**  `minLen <= 2^|guards ∪ goalVars|`, sharpened to
+`2^|(guards ∪ goalVars) ∩ writable|` (never-written variables are free), and `repeat_ceiling`: in a shortest
+plan at most `2^(n-|H|)` positions agree with a fixed pattern on `H` — this machine-checks addendum 145's
+Lemma B, which was prose.  The "one bus" corollary (`minLen <= 2^(1+|G|)`) is the general form of m4's
+CLOCK result.
+
+**(3) CORRECTION to addendum 150's framing.**  I wrote that "laps is the only quantity not proved or capped",
+implying a smaller target.  It is not: since `depth = #distinct + laps` and `minLen <= n * depth`,
+
+    laps <= poly(n)   <=>   PolyPlans ,
+
+so a lap bound is the question in another coordinate, not a sub-goal.  What the A/C split actually buys is
+the **sharp constant**: `laps <= C n` plus `L_A <= n_A(n_A+1)/2` gives `minLen <= n^2/2 + Cn`, while a
+linear lap bound alone gives only `(1+C)n^2`.  The sentence in addendum 150 is corrected in place.
+
+**(4) The obstruction's shape, stated exactly.**  A super-linear-lap construction **must keep changing a
+variable that it reads later** — forced by the segment-deletion lemma, which forbids agreement on the
+suffix's read-support rather than on the full configuration.  Together with "a clock cannot be built"
+(addendum 144) and "actions are fat subcubes / a nested pump needs a conjunctive guard" (addendum 146), that
+is the complete list of structural constraints any lap bound must use.
