@@ -4673,6 +4673,70 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3.effVars_univ
 #print axioms Strips11.M3.sep_example_admissible
 
+-- TwoGoalShift.lean
+#print axioms Strips11.Shift.mem_Eacts_of_acts
+#print axioms Strips11.Shift.mem_Eacts_zeroLast
+#print axioms Strips11.Shift.acts_subset_Eacts
+#print axioms Strips11.Shift.shaped_or_eq_of_mem_Eacts
+#print axioms Strips11.Shift.ETask_init
+#print axioms Strips11.Shift.ETask_goal
+#print axioms Strips11.Shift.ETask_acts
+#print axioms Strips11.Shift.valid_mono
+#print axioms Strips11.Shift.minLen_ETask_le_minLen_Tail
+#print axioms Strips11.Shift.tail_bound_of_etask_bound
+#print axioms Strips11.Shift.mem_upChain
+#print axioms Strips11.Shift.mem_dnChain
+#print axioms Strips11.Shift.mem_acts_up
+#print axioms Strips11.Shift.mem_acts_dn
+#print axioms Strips11.Shift.stages_succ
+#print axioms Strips11.Shift.stages_le_succ
+#print axioms Strips11.Shift.stages_mono
+#print axioms Strips11.Shift.mem_acts_jumpUp_succ
+#print axioms Strips11.Shift.mem_acts_jumpDn_succ
+#print axioms Strips11.Shift.mem_acts_jumpUp
+#print axioms Strips11.Shift.mem_acts_jumpDn
+#print axioms Strips11.Shift.mem_acts_seedUp
+#print axioms Strips11.Shift.mem_acts_seedDn
+#print axioms Strips11.Shift.emb_val
+#print axioms Strips11.Shift.emb_inj
+#print axioms Strips11.Shift.emb_ne_zero
+#print axioms Strips11.Shift.emb_ne_last
+#print axioms Strips11.Shift.emb_eq_iff
+#print axioms Strips11.Shift.step_apply
+#print axioms Strips11.Shift.sim_some
+#print axioms Strips11.Shift.sim_none
+#print axioms Strips11.Shift.skip_out_zero
+#print axioms Strips11.Shift.skip_out_last
+#print axioms Strips11.Shift.skip_fix
+#print axioms Strips11.Shift.step_case
+#print axioms Strips11.Shift.two_le_succ_succ
+#print axioms Strips11.Shift.shift_aux
+#print axioms Strips11.Shift.shift_solves
+#print axioms Strips11.Shift.zst_middle
+#print axioms Strips11.Shift.leg3_from_z
+#print axioms Strips11.Shift.leg3_relaxed
+#print axioms Strips11.Shift.leg3_from_middle
+#print axioms Strips11.Shift.good_upChain
+#print axioms Strips11.Shift.dnChain_guard
+#print axioms Strips11.Shift.good_dnChain
+#print axioms Strips11.Shift.good_roundA0
+#print axioms Strips11.Shift.good_roundB0
+#print axioms Strips11.Shift.good_roundAj
+#print axioms Strips11.Shift.good_roundBj
+#print axioms Strips11.Shift.good_roundBj'
+#print axioms Strips11.Shift.good_stages
+#print axioms Strips11.Shift.good_plan
+#print axioms Strips11.Shift.good_of_mem_acts
+#print axioms Strips11.Shift.pre_last_true
+#print axioms Strips11.Shift.goal_last_true
+#print axioms Strips11.Shift.erase_zeroLast
+#print axioms Strips11.Shift.minLen_Tail_le_ETask
+#print axioms Strips11.Shift.leg3
+#print axioms Strips11.Shift.tail_self_similarity
+#print axioms Strips11.Shift.minLen_Tail_shift
+#print axioms Strips11.Shift.tri_shift
+#print axioms Strips11.Shift.tail_bound_step
+
 -- TwoGoalTail.lean
 #print axioms Strips11.M9.T_init
 #print axioms Strips11.M9.T_goal
@@ -6309,6 +6373,23 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3.separable_gap_le
 #check @Strips11.M3.separable_not_certifies
 #check @Strips11.M3.depReach_all
+
+-- TwoGoalShift.lean
+#check @Strips11.Shift.shaped_or_eq_of_mem_Eacts
+#check @Strips11.Shift.minLen_ETask_le_minLen_Tail
+#check @Strips11.Shift.tail_bound_of_etask_bound
+#check @Strips11.Shift.step_case
+#check @Strips11.Shift.two_le_succ_succ
+#check @Strips11.Shift.shift_aux
+#check @Strips11.Shift.shift_solves
+#check @Strips11.Shift.leg3_from_z
+#check @Strips11.Shift.pre_last_true
+#check @Strips11.Shift.erase_zeroLast
+#check @Strips11.Shift.minLen_Tail_le_ETask
+#check @Strips11.Shift.leg3
+#check @Strips11.Shift.tail_self_similarity
+#check @Strips11.Shift.minLen_Tail_shift
+#check @Strips11.Shift.tail_bound_step
 
 -- TwoGoalTail.lean
 #check @Strips11.M9.step_zero_bound
