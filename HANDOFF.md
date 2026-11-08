@@ -14273,3 +14273,30 @@ family at `n−1`, so the induction cannot be stated on `minLen (Tail n)` alone.
 
 **Status.** Leg 2: settled on paper, being formalised (`smw86uwnd` d1/d3/d5). Leg 3: **open**, and now stated
 correctly. The `smw86i6c3` d9 (erasure) and d10 (simulation) directions are the two live attempts on it.
+
+### §48 addendum 199: leg 3 is QUANTITATIVE, not a barrier — `z` is the last cut state in the whole two-goal problem
+
+Computation, exact BFS, `.scratch/waves.py` and `.scratch/cuts2.py` (`n = 6..16` and `n = 7,8,9`). Two facts that
+decide what a leg-3 proof can look like:
+
+**(1) There is exactly ONE cut state after `z`, and it is `z`'s forced first image.** From `z`, of all states
+reachable from `z`, exactly one (`n = 7,8,9`) has the property that deleting it makes the goal unreachable:
+`110111...0`, i.e. `z` with `x (n−3) := 0` — which is precisely the image of `jumpDn 1`, the first step of the
+extremal plan. So the plan is forced for one step and then free.
+
+**(2) No further barrier exists.** Banning the state `S1` = "block-Suf 0" = `x 0 = 0, x 1..x (n−3) = 0,
+x (n−2) = x (n−1) = 1` — the state the extremal plan reaches after wave 1 — raises the distance from
+`d(Suf0, goal)` by exactly **one**, at every `n = 6..16` (`10 -> 11`, `15 -> 16`, ..., `105 -> 106`). So it can be
+avoided at a cost of one step: it is **not** a barrier, and the "wave decomposition" `n−2, n−3, ..., 1` of the
+extremal plan is a property of that plan, not a forced sequence of states.
+
+**Consequence.** Leg 2 is a cut argument (addendum 197) and that is why it was provable in six cases. **Leg 3 cannot
+be done that way**: after the first forced move the quadratic has to be paid by a *quantitative* argument —
+a potential, a counting bound, or an induction on windows — and every such family closed so far (state, literal,
+separable, lexicographic, cascade) either dies on `Path6`'s reachable cycle or is capped at `tri(n−1)`. This is the
+first precise reason the two-goal law's last leg is genuinely hard, and it supersedes the wave/barrier picture in
+addendum 198(3) (the waves are real as a description of the extremal plan, not as forced states).
+
+The distance histogram from `z` is also recorded, since it is the shape a potential must reproduce: at `n = 9`
+the counts of states at distance `1, 2, 3, ...` from the goal are `96, 32, 16, 16, 16, 8, 8, 8, 8, 4, 4, ...` —
+the `2^{-k}` halving is the signature of the shrinking window.
