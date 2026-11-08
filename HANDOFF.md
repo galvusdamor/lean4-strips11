@@ -14611,3 +14611,35 @@ not a plain shift.
 `suf_chain` + `IvCross.leg2_length`, run the strong induction with bases `minLen (Tail 4) >= 6` and
 `minLen (Tail 5) >= 10`, and conclude `minLen (T n) = tri n`. **Until that composition exists as a single Lean
 declaration, do not write "the two-goal law is proved"** — every piece is proved, the composite is not.
+
+### §48 addendum 210: the law is **one** per-position bound (tent), and the multiplicity route is CLOSED short of the law (gate **4691**)
+
+`Strips11.M10Tent` (swarm `smw86i6c3` m10, accepted and integrated; gate 4678 -> **4691 theorems**).
+
+**(1) The sharpest single obligation the law has had.** `bw π q` = steps of `π` writing position `q` (**both**
+values), `tent n q = min(2q+1, 2(n−1−q))`. Then
+
+    tent_sum       : Σ_q tent n q = n(n−1)/2
+    tail_ge_of_tent: (∀ solving π, ∀ q, tent n q <= bw π q) -> tri(n−1) <= minLen (Tail n)
+
+so **one family of per-position bounds, no slack**, implies the two-goal law. It is strictly stronger as a
+statement about plans than `M7Order`'s two-lane `F`/`G` pair (`F + G = tent + 1`, computed), and a `0-1 BFS`
+over all solving plans (`n = 4..14`, computation) says `min bw π q = tent n q` **simultaneously for every `q`** —
+so the bound is tight and this is the right obligation to attack.
+
+**(2) ROUTE CLOSED: the zero side alone cannot give the law.** If the recorded multiplicity target
+`zeros π q >= min q (n−2−q) + 1` holds for every solving plan, the conclusion is only
+`Σ_q (2·min(q,n−2−q)+1) <= minLen (Tail n)`, and that sum is `n(n−1)/2 − (n−1)/2` (`tail_ge_of_zero_counts`).
+**Completing the multiplicity programme in full gives half the law minus `(n−1)/2`, not the law.** The multiplicity
+direction (addendum 195(4), and the d4 direction of `smw86i6c3`) is therefore closed by making it exact — the
+fourth live route this campaign has closed that way. The tent bound demands writes of *both* values at each
+position, so any proof must pay the two lanes together, not one of them.
+
+**(3) Also in the file:** `noIdle_of_shortest` (no idle step in any shortest plan — same content as `M5Pad`'s
+`exists_shortest_sterileFree`, stated as a property rather than an existence), and the alternation lemmas
+(`alt_aux`, `zeros_le_ones_succ`): with no idle step the writes at a position alternate, and the imbalance is
+fixed by the initial and final values.
+
+**Swarm `smw86i6c3` closed solved with 6 accepted.** Its live legacy is: leg 2 proved (`IvCross`), `BlockEven`
+(time ordering), `M3Rank` (`3n−3`), `M7Order` (two-lane count reduction), `M5Pad` (padding impossible), and this
+file (the tent bound + the multiplicity closure).
