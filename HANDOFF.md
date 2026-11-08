@@ -14585,3 +14585,29 @@ no-op-freeness of a shortest plan bounds those by `|U|` (`filtered_le_card`, `wr
 bipolar variable is traversed unboundedly often, losing up to `n` of rank per traversal*. Any polynomial bound
 for the frontier must therefore **charge rank loss across a bipolar cycle edge**, not forbid the edge — which is
 also the shape `M3Rank`'s time-indexed rank takes (addendum 203).
+
+### §48 addendum 209: **leg 3's projection lemma is proved** — every ingredient of the two-goal law is now in the tree (gate **4678**)
+
+`Strips11.TwoGoalShift` (swarm `smw86uwnd` m2, accepted and integrated; gate 4616 -> **4678 theorems**).
+
+    tail_self_similarity :  (Tail (M+2)).Valid (zst M) π -> goal reached -> minLen (Tail M) <= π.length
+    minLen_Tail_shift    :  legs 1+2 as hypothesis  ->  minLen (Tail M) + (2M+1) <= minLen (Tail (M+2))
+    tri_shift, tail_bound_step :  tri (M+2) = tri M + (2M+1)
+
+**`tail_self_similarity` is unconditional and it closes leg 3**: with `M = n−2`, `d(z, goal) >= minLen (Tail (n−2))`,
+hence `tri(n−3)` by the strong induction. It is the projection lemma I wrongly declared unsound in the swarm brief
+(addendum 198(2)) — the repair is that the target is **`Tail M` with the extended action set**, not the raw
+`(n−2)`-instance, plus one extra action eliminated (`shift_aux`, `shift_solves`). The four "leg 3 is not an index
+shift" negatives (198, 199, 203, 207) stand and are consistent with this: it is a shift **plus an elimination**,
+not a plain shift.
+
+**Status of the two-goal law: every ingredient is now in the tree.**
+* leg 0 (all-ones barrier), leg 1 (`suf_chain`) — old theorems;
+* leg 2 — `IvCross` (addendum 207);
+* leg 3 — this file;
+* the assembly — `TwoGoalAssemble.two_goal_law_of_legs12` (addendum 206).
+
+**What is NOT yet done, and it is now purely mechanical:** instantiate `minLen_Tail_shift`'s `hlegs` from
+`suf_chain` + `IvCross.leg2_length`, run the strong induction with bases `minLen (Tail 4) >= 6` and
+`minLen (Tail 5) >= 10`, and conclude `minLen (T n) = tri n`. **Until that composition exists as a single Lean
+declaration, do not write "the two-goal law is proved"** — every piece is proved, the composite is not.
