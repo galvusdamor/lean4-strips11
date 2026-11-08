@@ -2121,6 +2121,53 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Path8.T_minLen
 #print axioms Strips11.Path8.T_goal_card
 
+-- Payment.lean
+#print axioms Strips11.Payment.length_eq_sum_wc
+#print axioms Strips11.Payment.wc_le_length
+#print axioms Strips11.Payment.rc_eq_sum_rwc
+#print axioms Strips11.Payment.rwc_le_wc
+#print axioms Strips11.Payment.rwc_eq_zero_of_not_mem_pnbrs
+#print axioms Strips11.Payment.wc_le_succ_rc
+#print axioms Strips11.Payment.wc_le_succ_sum_pnbrs
+#print axioms Strips11.Payment.rc_le_sc_add_sub
+#print axioms Strips11.Payment.two_mul_wc_le_length_add_sc
+#print axioms Strips11.Payment.sc_eq_zero_of_not_mem_pnbrs
+#print axioms Strips11.Payment.two_mul_wc_le_length
+#print axioms Strips11.Payment.valid_mem
+#print axioms Strips11.Payment.pnbrs_subset_nbrs
+#print axioms Strips11.Payment.exists_shortest_payment
+#print axioms Strips11.Payment.ClockT.setAct_pre
+#print axioms Strips11.Payment.ClockT.setAct_eff
+#print axioms Strips11.Payment.ClockT.tickAct_pre
+#print axioms Strips11.Payment.ClockT.tickAct_eff
+#print axioms Strips11.Payment.ClockT.tickAct_eff_var
+#print axioms Strips11.Payment.ClockT.pval_of_even
+#print axioms Strips11.Payment.ClockT.pval_of_odd
+#print axioms Strips11.Payment.ClockT.pval_one
+#print axioms Strips11.Payment.ClockT.xv_inj
+#print axioms Strips11.Payment.ClockT.bus_ne_xv
+#print axioms Strips11.Payment.ClockT.xv_ne_bus
+#print axioms Strips11.Payment.ClockT.init_bus
+#print axioms Strips11.Payment.ClockT.run_other
+#print axioms Strips11.Payment.ClockT.exists_write_of_run_ne
+#print axioms Strips11.Payment.ClockT.run_map_set_true
+#print axioms Strips11.Payment.ClockT.batch
+#print axioms Strips11.Payment.ClockT.eq_setAct_of_mem_acts
+#print axioms Strips11.Payment.ClockT.valid_guard
+#print axioms Strips11.Payment.ClockT.exists_write_xv
+#print axioms Strips11.Payment.ClockT.exists_write_bus
+#print axioms Strips11.Payment.ClockT.length_ge
+#print axioms Strips11.Payment.ClockT.odd_pval
+#print axioms Strips11.Payment.ClockT.even_pval
+#print axioms Strips11.Payment.ClockT.two_mul_lt_div
+#print axioms Strips11.Payment.ClockT.two_mul_succ_lt_div
+#print axioms Strips11.Payment.ClockT.mem_odd_or_even
+#print axioms Strips11.Payment.ClockT.plan_length
+#print axioms Strips11.Payment.ClockT.plan_solves
+#print axioms Strips11.Payment.ClockT.exists_short_plan
+#print axioms Strips11.Payment.ClockT.every_plan_long
+#print axioms Strips11.Payment.ClockT.minLen_clock
+
 -- Peel.lean
 #print axioms Strips11.Reverse.Cfg.set_eq_self
 #print axioms Strips11.Reverse.Cfg.clear_eq_self
@@ -2405,6 +2452,29 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.PnCert10.T_minLen_ge
 #print axioms Strips11.PnCert10.T_minLen
 #print axioms Strips11.PnCert10.T_goal_card
+
+-- Provenance.lean
+#print axioms Strips11.M3P.shaped_up
+#print axioms Strips11.M3P.shaped_dn
+#print axioms Strips11.M3P.shaped_seedUp
+#print axioms Strips11.M3P.shaped_seedDn
+#print axioms Strips11.M3P.shaped_jumpUp
+#print axioms Strips11.M3P.shaped_jumpDn
+#print axioms Strips11.M3P.allShaped_nil
+#print axioms Strips11.M3P.allShaped_upChain
+#print axioms Strips11.M3P.allShaped_dnChain
+#print axioms Strips11.M3P.allShaped_roundA0
+#print axioms Strips11.M3P.allShaped_roundB0
+#print axioms Strips11.M3P.allShaped_roundAj
+#print axioms Strips11.M3P.allShaped_roundBj
+#print axioms Strips11.M3P.allShaped_roundBj'
+#print axioms Strips11.M3P.allShaped_stages
+#print axioms Strips11.M3P.allShaped_plan
+#print axioms Strips11.M3P.shaped_of_mem_acts
+#print axioms Strips11.M3P.one_write_guard
+#print axioms Strips11.M3P.zero_write_guard
+#print axioms Strips11.M3P.no_zero_last
+#print axioms Strips11.M3P.one_zero_self
 
 -- Pump.lean
 #print axioms Strips11.M11Pump.stepTok_eq
@@ -3822,6 +3892,38 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Count.sum_counts
 #print axioms Strips11.M6Count.minLen_ge_of_counts
 
+-- TwoGoalSharp.lean
+#print axioms Strips11.M3.up_inj
+#print axioms Strips11.M3.dn_inj
+#print axioms Strips11.M3.up_eq
+#print axioms Strips11.M3.dn_eq
+#print axioms Strips11.M3.dn_congr
+#print axioms Strips11.M3.up_congr
+#print axioms Strips11.M3.mem_upChain
+#print axioms Strips11.M3.mem_dnChain
+#print axioms Strips11.M3.mem_plan
+#print axioms Strips11.M3.seedUp_mem_acts
+#print axioms Strips11.M3.seedDn_mem_acts
+#print axioms Strips11.M3.up_mem_acts
+#print axioms Strips11.M3.dn_mem_acts
+#print axioms Strips11.M3.counts_no_slack
+#print axioms Strips11.M3.counts_forced
+#print axioms Strips11.M3.sep_step
+#print axioms Strips11.M3.sep_lip_other
+#print axioms Strips11.M3.sep_lip_zero
+#print axioms Strips11.M3.sep_lip
+#print axioms Strips11.M3.separable_gap_le
+#print axioms Strips11.M3.telescoping
+#print axioms Strips11.M3.certifies_sound
+#print axioms Strips11.M3.separable_not_certifies
+#print axioms Strips11.M3.dep_up
+#print axioms Strips11.M3.depJump
+#print axioms Strips11.M3.depDnOne
+#print axioms Strips11.M3.depReach_le
+#print axioms Strips11.M3.depReach_all
+#print axioms Strips11.M3.effVars_univ
+#print axioms Strips11.M3.sep_example_admissible
+
 -- VCRed.lean
 #print axioms Strips11.VCRed.mem_acts_iff
 #print axioms Strips11.VCRed.wvars_cons
@@ -4507,6 +4609,18 @@ import Lean.Util.FoldConsts
 -- Path8.lean
 #check @Strips11.Path8.T_minLen
 
+-- Payment.lean
+#check @Strips11.Payment.wc_le_succ_rc
+#check @Strips11.Payment.wc_le_succ_sum_pnbrs
+#check @Strips11.Payment.two_mul_wc_le_length_add_sc
+#check @Strips11.Payment.two_mul_wc_le_length
+#check @Strips11.Payment.exists_shortest_payment
+#check @Strips11.Payment.ClockT.batch
+#check @Strips11.Payment.ClockT.length_ge
+#check @Strips11.Payment.ClockT.exists_short_plan
+#check @Strips11.Payment.ClockT.every_plan_long
+#check @Strips11.Payment.ClockT.minLen_clock
+
 -- Peel.lean
 #check @Strips11.Reverse.tgStep_iff_revStep
 #check @Strips11.Reverse.revRun_reverse
@@ -4950,6 +5064,14 @@ import Lean.Util.FoldConsts
 -- TwoGoalCount.lean
 #check @Strips11.M6Count.sum_counts
 #check @Strips11.M6Count.minLen_ge_of_counts
+
+-- TwoGoalSharp.lean
+#check @Strips11.M3.counts_no_slack
+#check @Strips11.M3.counts_forced
+#check @Strips11.M3.sep_lip
+#check @Strips11.M3.separable_gap_le
+#check @Strips11.M3.separable_not_certifies
+#check @Strips11.M3.depReach_all
 
 -- VCRed.lean
 #check @Strips11.VCRed.cover_of_solves

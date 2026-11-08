@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 NS = re.compile(r"^namespace\s+(\S+)\s*$")
-SEC = re.compile(r"^section\b(?:\s+(\S+))?\s*$")
+SEC = re.compile(r"^(?:noncomputable\s+|private\s+|protected\s+)?section\b(?:\s+(\S+))?\s*$")
 END = re.compile(r"^end\b(?:\s+(\S+))?\s*$")
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?"
                   r"(?:protected\s+|private\s+|noncomputable\s+|scoped\s+|local\s+)*"

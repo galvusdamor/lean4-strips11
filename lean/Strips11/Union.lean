@@ -92,6 +92,7 @@ import Strips11.Path6
 import Strips11.Path6Classes
 import Strips11.Path7
 import Strips11.Path8
+import Strips11.Payment
 import Strips11.Peel
 import Strips11.Phantom
 import Strips11.Phi
@@ -101,6 +102,7 @@ import Strips11.Pn8
 import Strips11.Pn9
 import Strips11.PnAll
 import Strips11.PnCert10
+import Strips11.Provenance
 import Strips11.Pump
 import Strips11.QuadAll
 import Strips11.QuadFamily
@@ -151,6 +153,7 @@ import Strips11.TwoGoal9
 import Strips11.TwoGoalAll
 import Strips11.TwoGoalCap
 import Strips11.TwoGoalCount
+import Strips11.TwoGoalSharp
 import Strips11.VCRed
 import Strips11.Waste
 import Strips11.WindowBound
