@@ -75,12 +75,14 @@ import Strips11.HoleBound
 import Strips11.HubCert
 import Strips11.Interface
 import Strips11.Inv
+import Strips11.IvCross
 import Strips11.Justify
 import Strips11.Kernel
 import Strips11.KernelCascade
 import Strips11.L4Energy
 import Strips11.Laps
 import Strips11.LapsAppend
+import Strips11.LastOrder
 import Strips11.LastStep
 import Strips11.LexPot
 import Strips11.LitPotential
@@ -102,6 +104,7 @@ import Strips11.NoFlip
 import Strips11.NoFreeLap
 import Strips11.Normalize
 import Strips11.Occ
+import Strips11.ParityWaste
 import Strips11.Path6
 import Strips11.Path6Classes
 import Strips11.Path7

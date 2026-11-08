@@ -1734,6 +1734,35 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Inv.ones_every
 #print axioms Strips11.M3Inv.minLen_ge_n
 
+-- IvCross.lean
+#print axioms Strips11.M1Iv.tgt_zero
+#print axioms Strips11.M1Iv.src_last
+#print axioms Strips11.M1Iv.src_not_last
+#print axioms Strips11.M1Iv.iv_last
+#print axioms Strips11.M1Iv.iv_start
+#print axioms Strips11.M1Iv.eq_tgt
+#print axioms Strips11.M1Iv.goal_not_iv
+#print axioms Strips11.M1Iv.iv_set_zero
+#print axioms Strips11.M1Iv.iv_set_last
+#print axioms Strips11.M1Iv.iv_set_true_le
+#print axioms Strips11.M1Iv.iv_set_true_eq
+#print axioms Strips11.M1Iv.iv_set_false_eq
+#print axioms Strips11.M1Iv.iv_set_false_gt
+#print axioms Strips11.M1Iv.iv_step
+#print axioms Strips11.M1Iv.tgt_at
+#print axioms Strips11.M1Iv.iv_tgt_q
+#print axioms Strips11.M1Iv.iv_main
+#print axioms Strips11.M1Iv.leg2_crossing
+#print axioms Strips11.M1Iv.leg2_length
+#print axioms Strips11.M1Iv.valid_srcTask_iff
+#print axioms Strips11.M1Iv.minLen_src_ge
+#print axioms Strips11.M1Iv.suf0_true_iff
+#print axioms Strips11.M1Iv.suf0_eq_src
+#print axioms Strips11.M1Iv.minLen_three_ge
+#print axioms Strips11.M1Iv.valid_tgtTask_iff
+#print axioms Strips11.M1Iv.minLen_three_leg
+#print axioms Strips11.M1Iv.three_leg_exact
+
 -- Justify.lean
 #print axioms Strips11.Justify.eq_take_getElem_take_getElem_drop
 #print axioms Strips11.Justify.exists_index_of_mem_take_drop
@@ -1898,6 +1927,36 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Append.pairs_card_mono
 #print axioms Strips11.M3Append.pairsAll_append_card_le
 #print axioms Strips11.M3Append.excess_append_ge
+
+-- LastOrder.lean
+#print axioms Strips11.LastOrder.step_of_ne
+#print axioms Strips11.LastOrder.run_no_write
+#print axioms Strips11.LastOrder.exists_last_write
+#print axioms Strips11.LastOrder.post_unique
+#print axioms Strips11.LastOrder.pre_len_unique
+#print axioms Strips11.LastOrder.append_last_decomp
+#print axioms Strips11.LastOrder.lastWrite_pre_len_eq
+#print axioms Strips11.LastOrder.dep_later
+#print axioms Strips11.LastOrder.lwRank_eq
+#print axioms Strips11.LastOrder.lwRank_le
+#print axioms Strips11.LastOrder.dep_rank_lt
+#print axioms Strips11.LastOrder.no_dep_cycle
+#print axioms Strips11.LastOrder.no_neg_total_rel
+#print axioms Strips11.LastOrder.no_neg_total
+#print axioms Strips11.LastOrder.exists_nonneg_last_write
+#print axioms Strips11.LastOrder.posTask_solves
+#print axioms Strips11.LastOrder.minLen_posTask
+#print axioms Strips11.LastOrder.positive_does_not_point_backward
+#print axioms Strips11.LastOrder.run_cons
+#print axioms Strips11.LastOrder.gState_empty
+#print axioms Strips11.LastOrder.step_gState
+#print axioms Strips11.LastOrder.exists_plan_from_gState
+#print axioms Strips11.LastOrder.exists_plan_card_of_schedule
+#print axioms Strips11.LastOrder.minLen_le_of_schedule
+#print axioms Strips11.LastOrder.cycTask_goal
+#print axioms Strips11.LastOrder.cycTask_prod
+#print axioms Strips11.LastOrder.minLen_cycTask
+#print axioms Strips11.LastOrder.minLen_cycTask_le
 
 -- LastStep.lean
 #print axioms Strips11.LastStep.run_concat
@@ -2453,6 +2512,23 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.stepwise_of_valid
 #print axioms Strips11.Witness.stepwise_of_minLen
 #print axioms Strips11.Witness.occ_le_one_add_litCount_of_minLen
+
+-- ParityWaste.lean
+#print axioms Strips11.ParityWaste.wcv_nil
+#print axioms Strips11.ParityWaste.wcv_cons
+#print axioms Strips11.ParityWaste.wcv_eq_filter
+#print axioms Strips11.ParityWaste.noOpFree_tail
+#print axioms Strips11.ParityWaste.ne_of_noOpFree_head
+#print axioms Strips11.ParityWaste.bool_eq_not_of_ne
+#print axioms Strips11.ParityWaste.eq_of_ne_not
+#print axioms Strips11.ParityWaste.run_parity
+#print axioms Strips11.ParityWaste.writes_odd_iff_displaced
+#print axioms Strips11.ParityWaste.two_le_writes_of_return
+#print axioms Strips11.ParityWaste.sum_mod_two
+#print axioms Strips11.ParityWaste.displaced_eq_sum
+#print axioms Strips11.ParityWaste.minLen_parity
+#print axioms Strips11.ParityWaste.two_mul_touched_le
+#print axioms Strips11.ParityWaste.minLen_parity_total
 
 -- Path6.lean
 #print axioms Strips11.Path6.encv_lt
@@ -5347,6 +5423,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Inv.ones_every
 #check @Strips11.M3Inv.minLen_ge_n
 
+-- IvCross.lean
+#check @Strips11.M1Iv.leg2_crossing
+#check @Strips11.M1Iv.leg2_length
+#check @Strips11.M1Iv.minLen_three_ge
+#check @Strips11.M1Iv.minLen_three_leg
+
 -- Justify.lean
 #check @Strips11.Justify.exists_read_between
 #check @Strips11.Justify.justR_inj
@@ -5408,6 +5490,23 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Append.pairs_card_step
 #check @Strips11.M3Append.pairsAll_append_card_le
 #check @Strips11.M3Append.excess_append_ge
+
+-- LastOrder.lean
+#check @Strips11.LastOrder.exists_last_write
+#check @Strips11.LastOrder.post_unique
+#check @Strips11.LastOrder.pre_len_unique
+#check @Strips11.LastOrder.dep_later
+#check @Strips11.LastOrder.dep_rank_lt
+#check @Strips11.LastOrder.no_dep_cycle
+#check @Strips11.LastOrder.no_neg_total_rel
+#check @Strips11.LastOrder.no_neg_total
+#check @Strips11.LastOrder.exists_nonneg_last_write
+#check @Strips11.LastOrder.minLen_posTask
+#check @Strips11.LastOrder.positive_does_not_point_backward
+#check @Strips11.LastOrder.exists_plan_from_gState
+#check @Strips11.LastOrder.exists_plan_card_of_schedule
+#check @Strips11.LastOrder.minLen_le_of_schedule
+#check @Strips11.LastOrder.minLen_cycTask
 
 -- LastStep.lean
 #check @Strips11.LastStep.last_eff_mem_goal
@@ -5585,6 +5684,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.valid_get
 #check @Strips11.Witness.stepwise_of_minLen
 #check @Strips11.Witness.occ_le_one_add_litCount_of_minLen
+
+-- ParityWaste.lean
+#check @Strips11.ParityWaste.run_parity
+#check @Strips11.ParityWaste.minLen_parity
+#check @Strips11.ParityWaste.two_mul_touched_le
+#check @Strips11.ParityWaste.minLen_parity_total
 
 -- Path6.lean
 #check @Strips11.Path6.T_minLen
