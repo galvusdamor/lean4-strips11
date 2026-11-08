@@ -3285,6 +3285,27 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Waste.polyWaste_of_polyPlans
 #print axioms Strips11.M3Waste.polyPlans_iff_polyWaste
 
+-- WindowBound.lean
+#print axioms Strips11.Window.actsIn_tail
+#print axioms Strips11.Window.step_agree_var
+#print axioms Strips11.Window.step_agree
+#print axioms Strips11.Window.run_agree
+#print axioms Strips11.Window.run_agree_out
+#print axioms Strips11.Window.run_outside
+#print axioms Strips11.Window.valid_congr
+#print axioms Strips11.Window.exists_short_of_agree
+#print axioms Strips11.Window.exists_short_block
+#print axioms Strips11.Window.minLen_le_two_pow_card
+#print axioms Strips11.Window.mem_filter_pre
+#print axioms Strips11.Window.filter_valid_agree
+#print axioms Strips11.Window.mem_concat
+#print axioms Strips11.Window.flatten_notIn
+#print axioms Strips11.Window.valid_concat
+#print axioms Strips11.Window.run_concat_agree
+#print axioms Strips11.Window.window_shorten
+#print axioms Strips11.Window.minLen_le_card_mul_two_pow
+#print axioms Strips11.Window.minLen_le_card_mul_two_pow_fin
+
 /-! ### Part 2: exact statements of the headline theorems -/
 
 
@@ -4286,6 +4307,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Waste.cnt_fix_le
 #check @Strips11.M3Waste.length_le_of_waste
 #check @Strips11.M3Waste.polyPlans_iff_polyWaste
+
+-- WindowBound.lean
+#check @Strips11.Window.run_agree
+#check @Strips11.Window.valid_congr
+#check @Strips11.Window.exists_short_of_agree
+#check @Strips11.Window.exists_short_block
+#check @Strips11.Window.minLen_le_two_pow_card
+#check @Strips11.Window.filter_valid_agree
+#check @Strips11.Window.valid_concat
+#check @Strips11.Window.run_concat_agree
+#check @Strips11.Window.window_shorten
+#check @Strips11.Window.minLen_le_card_mul_two_pow
+#check @Strips11.Window.minLen_le_card_mul_two_pow_fin
 
 /-! ### Part 3: the vocabulary of the question -/
 

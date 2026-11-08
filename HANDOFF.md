@@ -13692,3 +13692,38 @@ easier place to gain.
   consistent with `n²/2 + O(n)`, and **the unique-source sub-class has maximum exactly `tri(n) − 1` (exhaustive
   `n ≤ 7`) — so exceeding `tri(n)` REQUIRES a variable with at least two sources.**  That last sentence is the
   cleanest structural criterion in the record for leaving the acyclic cap.
+
+### §48 addendum 179: the **window bound of addendum 114 is now a theorem** — the last prose step in the `c*` route is gone (and the route is still vacuous where it matters)
+
+Swarm `smw7s0noz` member m7, accepted; integrated as `lean/Strips11/WindowBound.lean` (`Strips11.Window`), rebuilt
+by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.  Gate: **3026 theorems**.
+
+**(1) The theorem.**  Addendum 178 item 3 records that `2^k(2n+1)` was "conceded prose in 113", so that of the three
+"necessary conditions" only the bipolar one was machine-checked.  This file removes the window step from that list:
+
+    window_shorten :  classes pairwise VARIABLE-DISJOINT;
+                      every step of π has BOTH literals inside ONE class of 𝒞;
+                      T.Valid s π;  every class has ≤ c variables
+                      ⟹  ∃ π',   |π'| ≤ |𝒞|·2^c,   T.Valid s π',
+                                 and run s π' = run s π on EVERY variable of EVERY class
+
+    minLen_le_card_mul_two_pow     :  minLen T ≤ |𝒞|·2^c        (actions and goals inside the classes)
+    minLen_le_card_mul_two_pow_fin :  the same for the tree's `Witness.minLen` on `Fin n`
+    minLen_le_two_pow_card         :  one class ⟹ minLen ≤ 2^|C|  (at `C = univ`: `Bounds.minLen_le_two_pow`)
+
+Stated over an **arbitrary variable type** with no SCC, token-game, rank or potential machinery, so it is independent
+of the rest of the tree and freely reusable.  The conjunct `run s π' = run s π` on every variable of every class is
+the load-bearing one — a shortening that changed the wrong variables would be worthless — and the assistant checked
+it is present and not weakened.  `minLen_le_two_pow_card` recovering the existing `Bounds.minLen_le_two_pow` at
+`C = univ` is the consistency check that it is a genuine specialisation rather than a parallel story.
+
+**(2) What is left of addendum 114's route, stated exactly.**  Only the **boundary count** `#boundary ≤ 2n²+n`
+(token game, monotone SCC) and the `−1` in `K(2^c − 1)`; with those, `minLen ≤ (2n²+n+1)(K·2^{c*}+1)` follows by
+applying this window file by file.  **The window is no longer prose.**  The record must stop implying otherwise.
+
+**(3) And the route is still vacuous where it matters — record this with the theorem.**  The `c*` route needs
+`c* = O(log n)`, and that is **false in spirit at every extremal family**: `P_n` and the closed track are a *single*
+class of size `n` (`c* = n`), `RingT`/the flip ring are one class, and the two-goal family is one class.  The engine's
+hub (`c* = 5`) is the only extremal family the route covers, and the engine is already covered by `CopyCore`.  So
+this closes a prose gap in a *sufficient* condition whose hypothesis fails at all the hard instances — real progress
+on the record's integrity, no progress on the question.  Do not let it be quoted as more.
