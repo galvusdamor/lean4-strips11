@@ -1919,6 +1919,38 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Ring.ring4_solvable
 #print axioms Strips11.M11Ring.ring4_minLen
 
+-- M6Rig.lean
+#print axioms Strips11.M6Rig.cshaped_up
+#print axioms Strips11.M6Rig.cshaped_dn
+#print axioms Strips11.M6Rig.cshaped_seedUp
+#print axioms Strips11.M6Rig.cshaped_seedDn
+#print axioms Strips11.M6Rig.cshaped_jumpUp
+#print axioms Strips11.M6Rig.cshaped_jumpDn
+#print axioms Strips11.M6Rig.cshaped_upChain
+#print axioms Strips11.M6Rig.cshaped_dnChain
+#print axioms Strips11.M6Rig.cshaped_roundA0
+#print axioms Strips11.M6Rig.cshaped_roundB0
+#print axioms Strips11.M6Rig.cshaped_roundAj
+#print axioms Strips11.M6Rig.cshaped_roundBj
+#print axioms Strips11.M6Rig.cshaped_roundBj'
+#print axioms Strips11.M6Rig.cshaped_stages
+#print axioms Strips11.M6Rig.cshaped_plan
+#print axioms Strips11.M6Rig.cshaped_acts
+#print axioms Strips11.M6Rig.prefK_init
+#print axioms Strips11.M6Rig.prefK_inc
+#print axioms Strips11.M6Rig.prefK_dec
+#print axioms Strips11.M6Rig.prefK_noop
+#print axioms Strips11.M6Rig.pref_step
+#print axioms Strips11.M6Rig.validP_of_valid
+#print axioms Strips11.M6Rig.valid_mem
+#print axioms Strips11.M6Rig.pref_run
+#print axioms Strips11.M6Rig.top_write_forced
+#print axioms Strips11.M6Rig.ones_pos_of_mem
+#print axioms Strips11.M6Rig.ones_last_ge_one
+#print axioms Strips11.M6Rig.decomp_top
+#print axioms Strips11.M6Rig.prefix_len_ge
+#print axioms Strips11.M6Rig.minLen_ge_n
+
 -- M8RelocRefute.lean
 #print axioms Strips11.M8.path6_datum
 #print axioms Strips11.M8.not_relocConj
@@ -4053,6 +4085,48 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Flow.sum_single
 #print axioms Strips11.M8Flow.minLen_ge_half_add_two
 
+-- TwoGoalPrefix.lean
+#print axioms Strips11.TwoGoPre.down_false
+#print axioms Strips11.TwoGoPre.shape_last
+#print axioms Strips11.TwoGoPre.shape_top_val
+#print axioms Strips11.TwoGoPre.shape_top_pre
+#print axioms Strips11.TwoGoPre.shape_step
+#print axioms Strips11.TwoGoPre.top_step_true
+#print axioms Strips11.TwoGoPre.good_step
+#print axioms Strips11.TwoGoPre.good_run
+#print axioms Strips11.TwoGoPre.shape_seedUp
+#print axioms Strips11.TwoGoPre.shape_seedDn
+#print axioms Strips11.TwoGoPre.shape_up
+#print axioms Strips11.TwoGoPre.shape_dn
+#print axioms Strips11.TwoGoPre.shape_jumpUp
+#print axioms Strips11.TwoGoPre.shape_jumpDn
+#print axioms Strips11.TwoGoPre.shape_upChain
+#print axioms Strips11.TwoGoPre.shape_dnChain
+#print axioms Strips11.TwoGoPre.shape_roundA0
+#print axioms Strips11.TwoGoPre.shape_roundB0
+#print axioms Strips11.TwoGoPre.shape_roundAj
+#print axioms Strips11.TwoGoPre.shape_roundBj
+#print axioms Strips11.TwoGoPre.shape_roundBj'
+#print axioms Strips11.TwoGoPre.shape_stages
+#print axioms Strips11.TwoGoPre.shape_plan
+#print axioms Strips11.TwoGoPre.shape_acts
+#print axioms Strips11.TwoGoPre.halfmem
+#print axioms Strips11.TwoGoPre.half_sub_le
+#print axioms Strips11.TwoGoPre.validP_of_valid
+#print axioms Strips11.TwoGoPre.mem_of_valid
+#print axioms Strips11.TwoGoPre.ones_append_le
+#print axioms Strips11.TwoGoPre.zeros_append_le
+#print axioms Strips11.TwoGoPre.zeros_le_append
+#print axioms Strips11.TwoGoPre.ones_pos
+#print axioms Strips11.TwoGoPre.zeros_pos
+#print axioms Strips11.TwoGoPre.init_good
+#print axioms Strips11.TwoGoPre.goal_lits
+#print axioms Strips11.TwoGoPre.not_down_goal
+#print axioms Strips11.TwoGoPre.last_true_of_solves
+#print axioms Strips11.TwoGoPre.crossing
+#print axioms Strips11.TwoGoPre.topmem
+#print axioms Strips11.TwoGoPre.minLen_ge_succ
+
 -- TwoGoalSharp.lean
 #print axioms Strips11.M3.up_inj
 #print axioms Strips11.M3.dn_inj
@@ -4705,6 +4779,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Ring.ring_no_linear_bound
 #check @Strips11.M11Ring.every_var_on_cycle
 #check @Strips11.M11Ring.ring4_minLen
+
+-- M6Rig.lean
+#check @Strips11.M6Rig.pref_step
+#check @Strips11.M6Rig.validP_of_valid
+#check @Strips11.M6Rig.top_write_forced
+#check @Strips11.M6Rig.ones_last_ge_one
+#check @Strips11.M6Rig.minLen_ge_n
 
 -- M8RelocRefute.lean
 #check @Strips11.M8.not_relocConj
