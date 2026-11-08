@@ -14374,3 +14374,28 @@ count (`smw86uwnd` d3), the assembly (`smw86uwnd` d5, whose `two_goal_law` alrea
 leg 3 as hypotheses), and **leg 3**. `smw86uwnd` m2 is attacking leg 3 the right way: an extended action set
 `ETask` that *contains* `Tail n`'s actions and the boundary zero-injection, so that the block projection
 becomes a genuine plan map — that is the repair of the unsound projection noted in addendum 198(2).
+
+### §48 addendum 202: a **time-ordering** lemma for the two-goal family is in the tree (gate **4384**)
+
+`Strips11.BlockEven` (swarm `smw86i6c3` m6, accepted and integrated; gate 4353 -> **4384 theorems**, 0
+non-standard axioms, HEAD after this addendum). This is the first machine-checked statement in the campaign of
+the shape the record has repeatedly said was missing: **a dependency with a time order, not a count.** For
+`n = 2m`, `m >= 2`, every solving plan of `T n` satisfies
+
+* **last 1-write of `x (m−1)`**: it is `jumpUp (m−1)`, so its guard is `x (m+1) = 1` — never `up (m−2)`
+  (`block_even`, and `block_even_general` for ANY start state, not just `0^n`);
+* **last 0-write of `x (m−1)`**: it is `jumpDn (m−1)`, guarded by `x (m−2) = 0`, and **after it position `m`
+  is never written** (`last_zero_m1_after_writes_m`, `last_zero_m1_guard_general`);
+* such writes exist in every solving plan (`last_one_write_even`).
+
+Since `x (m−1)` is a goal position that must end `0` and `x m` must end `1`, the lemma pins the whole **tail**:
+the goal's `1` at `x m` is established before the final `0` at `x (m−1)` and frozen afterwards. Parity is
+sharp — the argument uses that `jumpUp m` does not exist, i.e. `2m > 2m−1`, and the statement is FALSE for
+every odd `n >= 5` (m6's computation, labelled as such). It improves neither `2n−1` nor `2n`: it is a
+structural constraint, not a bound.
+
+**Why it is worth a line in the record.** Three independent closures (`Mono` on value conservation, `M2Half`'s
+source closure, `TwoGoalNoCopy`'s pair negative) all point at the same survivor: the content is per-position
+with a time order. This is the first theorem of that exact form, and it is the natural input for a leg-3
+argument, because "everything left to pay is on the remaining `n−3` positions after the tail is frozen" is
+what a window induction needs to start.
