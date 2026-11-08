@@ -2038,6 +2038,42 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Z.valid_append_right
 #print axioms Strips11.M3Z.minLen_ge_three_halves
 
+-- M5Pad.lean
+#print axioms Strips11.M5Pad.step_eq_self_of_sterile
+#print axioms Strips11.M5Pad.sterileFree_append
+#print axioms Strips11.M5Pad.sterileFree_prune
+#print axioms Strips11.M5Pad.prune_eq_self
+#print axioms Strips11.M5Pad.prune_idem
+#print axioms Strips11.M5Pad.prune_length_le
+#print axioms Strips11.M5Pad.prune_run
+#print axioms Strips11.M5Pad.prune_valid
+#print axioms Strips11.M5Pad.exists_shortest_sterileFree
+#print axioms Strips11.M5Pad.mem_upChain
+#print axioms Strips11.M5Pad.up_mem_acts
+#print axioms Strips11.M5Pad.seedDn_mem_acts
+#print axioms Strips11.M5Pad.pumpPair_length
+#print axioms Strips11.M5Pad.pumpPair_run
+#print axioms Strips11.M5Pad.pumpPair_validP
+#print axioms Strips11.M5Pad.pumpPair_sterileFree
+#print axioms Strips11.M5Pad.pumpPair_mem
+#print axioms Strips11.M5Pad.pumpIter_zero
+#print axioms Strips11.M5Pad.pumpIter_succ
+#print axioms Strips11.M5Pad.pumpIter_run
+#print axioms Strips11.M5Pad.pumpIter_validP
+#print axioms Strips11.M5Pad.pumpIter_mem
+#print axioms Strips11.M5Pad.pumpIter_length
+#print axioms Strips11.M5Pad.pumpIter_sterileFree
+#print axioms Strips11.M5Pad.pumpIter_not_pruned
+#print axioms Strips11.M5Pad.pumpIter_solves
+#print axioms Strips11.M5Pad.pumpIter_len_add
+#print axioms Strips11.M5Pad.zeros_append
+#print axioms Strips11.M5Pad.ones_append
+#print axioms Strips11.M5Pad.pumpPair_zeros
+#print axioms Strips11.M5Pad.pumpPair_ones
+#print axioms Strips11.M5Pad.pumpIter_zeros
+#print axioms Strips11.M5Pad.pumpIter_ones
+#print axioms Strips11.M5Pad.padding_survives
+
 -- M6Rig.lean
 #print axioms Strips11.M6Rig.cshaped_up
 #print axioms Strips11.M6Rig.cshaped_dn
@@ -5263,6 +5299,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Z.zero_height
 #check @Strips11.M3Z.valid_append_right
 #check @Strips11.M3Z.minLen_ge_three_halves
+
+-- M5Pad.lean
+#check @Strips11.M5Pad.padding_survives
 
 -- M6Rig.lean
 #check @Strips11.M6Rig.pref_step

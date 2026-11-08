@@ -87,6 +87,7 @@ import Strips11.Locks
 import Strips11.M11Ring
 import Strips11.M2Half
 import Strips11.M3Zero
+import Strips11.M5Pad
 import Strips11.M6Rig
 import Strips11.M8RelocRefute
 import Strips11.Main
