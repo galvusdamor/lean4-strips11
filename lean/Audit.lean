@@ -1202,6 +1202,40 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.grne_of_grpoly_of_le
 #print axioms Strips11.grne_forms
 
+-- GateLower.lean
+#print axioms Strips11.M4GateLow.f0_val
+#print axioms Strips11.M4GateLow.fL_val
+#print axioms Strips11.M4GateLow.fk_val
+#print axioms Strips11.M4GateLow.fk_fL
+#print axioms Strips11.M4GateLow.fk_f0
+#print axioms Strips11.M4GateLow.step_eff_apply
+#print axioms Strips11.M4GateLow.step_apply_ne
+#print axioms Strips11.M4GateLow.step_cp_f0
+#print axioms Strips11.M4GateLow.run_const
+#print axioms Strips11.M4GateLow.shape_init
+#print axioms Strips11.M4GateLow.zsh_cp_true
+#print axioms Strips11.M4GateLow.zsh_cp_false
+#print axioms Strips11.M4GateLow.zsh_cp_gate_false
+#print axioms Strips11.M4GateLow.zsh_cp_gate_true
+#print axioms Strips11.M4GateLow.zsh_gate
+#print axioms Strips11.M4GateLow.zsh_gcopy
+#print axioms Strips11.M4GateLow.shape_step
+#print axioms Strips11.M4GateLow.shape_run
+#print axioms Strips11.M4GateLow.alt_two
+#print axioms Strips11.M4GateLow.gtgt_of_ne
+#print axioms Strips11.M4GateLow.gtgt_two
+#print axioms Strips11.M4GateLow.gtgt_succ
+#print axioms Strips11.M4GateLow.gtgt_last
+#print axioms Strips11.M4GateLow.goal_not_shape
+#print axioms Strips11.M4GateLow.wc_pos_of_mem
+#print axioms Strips11.M4GateLow.run_const_of_wc_le_one
+#print axioms Strips11.M4GateLow.wc_last_ge_two
+#print axioms Strips11.M4GateLow.two_mul_sum_range_pred
+#print axioms Strips11.M4GateLow.two_mul_sum_fin
+#print axioms Strips11.M4GateLow.gateT_minLen_ge
+#print axioms Strips11.M4GateLow.gateT_minLen_bracket
+#print axioms Strips11.M4GateLow.gateT_minLen_ge_tri
+
 -- GateTrack.lean
 #print axioms Strips11.M4Gate.alt_zero
 #print axioms Strips11.M4Gate.alt_succ
@@ -4172,6 +4206,12 @@ import Lean.Util.FoldConsts
 
 -- GRneAlias.lean
 #check @Strips11.grne_forms
+
+-- GateLower.lean
+#check @Strips11.M4GateLow.wc_last_ge_two
+#check @Strips11.M4GateLow.two_mul_sum_range_pred
+#check @Strips11.M4GateLow.gateT_minLen_ge
+#check @Strips11.M4GateLow.gateT_minLen_bracket
 
 -- GateTrack.lean
 #check @Strips11.M4Gate.sweep_run
