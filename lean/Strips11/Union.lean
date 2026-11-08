@@ -19,6 +19,7 @@ import Strips11.Acyclic
 import Strips11.Barrier
 import Strips11.Basic
 import Strips11.Bellman
+import Strips11.BeyondRing
 import Strips11.Bipolar
 import Strips11.Bounds
 import Strips11.Canonical
