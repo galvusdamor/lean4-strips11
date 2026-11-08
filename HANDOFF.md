@@ -14348,3 +14348,29 @@ pairwise relation survives among optimal plans: the whole content is per-positio
 built; the audit gate was re-run after a deadlock in my own build wrapper (I held `flock` and `check.sh` tried
 to take it again — do not wrap `check.sh` in `flock`, it takes the lock itself). `M5Pad.lean` is queued for the
 same treatment.
+
+### §48 addendum 201: gate **4353**; two modules integrated; leg 2's six-case step lemma already compiling in the swarm
+
+**State.** HEAD `60336b5`, branch `strips11-lean-answer`, gate **4353 theorems, 0 non-standard axioms**, working
+tree clean. Two integrations since addendum 197:
+
+* `Strips11.Sandwich` (swarm `smw8523p5` m9, addendum 200): `polyPlans_iff_polyDepth`, the exact collapse
+  `|G| · justDepth = minLen` at `|G| ≤ 1`, `productRoute_iff_minLenRoute`, `chainTask_justDepth`, and
+  `gateT_justDepth_linear`. Gate 4297 -> 4319.
+* `Strips11.M5Pad` (swarm `smw86i6c3` m5, addendum 200): the sterile-step pruning lemmas, the sterile-free
+  2-cycle pump `[seedDn, up (n−3)]` at all-ones, `pumpIter_solves`, `pumpIter_zeros`, `padding_survives`.
+  Gate 4319 -> 4353.
+
+**Process note, so nobody repeats it.** Do NOT wrap `check.sh` in your own `flock` on `.check/build.lock`:
+`check.sh` takes that lock itself on a fresh file descriptor and the two deadlock (a build that "hangs" for 25
+minutes with `module ok / union ok` printed is this, not contention). Build the module and `Union` first, then
+run `SKIP_BUILD=1 ./check.sh` alone. With warm oleans the whole gate is ~5 s.
+
+**Leg 2's core is already machine-checked in a member directory** (not yet submitted, so *not* in the tree):
+`smw86uwnd/m1/Leg2Step.lean` compiles and contains `Sbar`, `z`, `No01`, the six case lemmas
+(`sbar_seedUp/Dn/up/dn/jumpUp/jumpDn`), the composed `sbar_step_acts`, plus `sbar_of_suf0` and
+`goal_not_sbar`, all on standard axioms. The remaining pieces are the first-exit induction with the `n−2`
+count (`smw86uwnd` d3), the assembly (`smw86uwnd` d5, whose `two_goal_law` already compiles with leg 2 and
+leg 3 as hypotheses), and **leg 3**. `smw86uwnd` m2 is attacking leg 3 the right way: an extended action set
+`ETask` that *contains* `Tail n`'s actions and the boundary zero-injection, so that the block projection
+becomes a genuine plan map — that is the repair of the unsound projection noted in addendum 198(2).
