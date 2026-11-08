@@ -41,6 +41,7 @@ import Strips11.Consume
 import Strips11.Copy6
 import Strips11.CopyCore
 import Strips11.CoreComm
+import Strips11.CoreRank
 import Strips11.Cost
 import Strips11.CountA3
 import Strips11.Dense

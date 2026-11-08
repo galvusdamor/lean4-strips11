@@ -888,6 +888,49 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M13Core.valid_swap
 #print axioms Strips11.M13Core.solves_swap
 
+-- CoreRank.lean
+#print axioms Strips11.CoreRank.valid_mono_acts
+#print axioms Strips11.CoreRank.mem_Bset
+#print axioms Strips11.CoreRank.mem_coreTask
+#print axioms Strips11.CoreRank.mem_brTask
+#print axioms Strips11.CoreRank.brTask_acts_subset
+#print axioms Strips11.CoreRank.rho_mem
+#print axioms Strips11.CoreRank.rho_not_mem
+#print axioms Strips11.CoreRank.rhoStar_lt
+#print axioms Strips11.CoreRank.ranked_brTask
+#print axioms Strips11.CoreRank.valid_brTask_of
+#print axioms Strips11.CoreRank.minLen_le_sum_rho_acts
+#print axioms Strips11.CoreRank.minLen_le_sum_rho_br
+#print axioms Strips11.CoreRank.shiftT_acts
+#print axioms Strips11.CoreRank.shiftT_goal
+#print axioms Strips11.CoreRank.shiftT_init
+#print axioms Strips11.CoreRank.shiftT_acts_sub
+#print axioms Strips11.CoreRank.shiftT_acts_sup
+#print axioms Strips11.CoreRank.shiftT_valid
+#print axioms Strips11.CoreRank.solvesFrom_iff
+#print axioms Strips11.CoreRank.minLen_shift_mono
+#print axioms Strips11.CoreRank.shiftT_solvable_mono
+#print axioms Strips11.CoreRank.preT_acts
+#print axioms Strips11.CoreRank.preT_init
+#print axioms Strips11.CoreRank.preT_acts_sub
+#print axioms Strips11.CoreRank.preT_acts_sup
+#print axioms Strips11.CoreRank.preT_valid
+#print axioms Strips11.CoreRank.run_eq_of_preT_solves
+#print axioms Strips11.CoreRank.prefix_le
+#print axioms Strips11.CoreRank.suffix_short
+#print axioms Strips11.CoreRank.main_aux
+#print axioms Strips11.CoreRank.minLen_le_of_unipolar_core
+#print axioms Strips11.CoreRank.minLen_le_cubic
+#print axioms Strips11.CoreRank.minLen_le_of_one_unipolar
+#print axioms Strips11.CoreRank.minLen_le_quadratic_of_one_unipolar
+#print axioms Strips11.CoreRank.exA1_def
+#print axioms Strips11.CoreRank.exT_unipolar
+#print axioms Strips11.CoreRank.exT_core_ranked
+#print axioms Strips11.CoreRank.exT_core_acyclic
+#print axioms Strips11.CoreRank.exT_cyclic
+#print axioms Strips11.CoreRank.exT_solvable
+#print axioms Strips11.CoreRank.exT_minLen_le
+
 -- Cost.lean
 #print axioms Strips11.Witness.IsPoly.const
 #print axioms Strips11.Witness.IsPoly.add
@@ -5205,6 +5248,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.CopyCore.exists_plan_length_le_of_varRank
 #check @Strips11.CopyCore.minLen_le_cubic_of_core
 #check @Strips11.CopyCore.exTask_bound
+
+-- CoreRank.lean
+#check @Strips11.CoreRank.ranked_brTask
+#check @Strips11.CoreRank.minLen_le_sum_rho_acts
+#check @Strips11.CoreRank.suffix_short
+#check @Strips11.CoreRank.main_aux
+#check @Strips11.CoreRank.minLen_le_of_unipolar_core
+#check @Strips11.CoreRank.minLen_le_cubic
+#check @Strips11.CoreRank.minLen_le_of_one_unipolar
+#check @Strips11.CoreRank.minLen_le_quadratic_of_one_unipolar
+#check @Strips11.CoreRank.exT_cyclic
+#check @Strips11.CoreRank.exT_minLen_le
 
 -- Cost.lean
 #check @Strips11.Witness.polyPlans_iff_polyRuns
