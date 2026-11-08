@@ -3053,6 +3053,176 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7RunParam.not_shortRunBound_linear
 #print axioms Strips11.M7RunParam.run_ge_table
 
+-- RunParamGround.lean
+#print axioms Strips11.M7Param.minLen_le_goal_mul_runBound
+#print axioms Strips11.M7Param.minLen_le_const_mul_of_shortRunBound_const
+#print axioms Strips11.M7Param.le_runBound_of_goal_two
+#print axioms Strips11.M7Param.Cert6Two.dep_0_3
+#print axioms Strips11.M7Param.Cert6Two.dep_0_4
+#print axioms Strips11.M7Param.Cert6Two.dep_1_1
+#print axioms Strips11.M7Param.Cert6Two.dep_1_2
+#print axioms Strips11.M7Param.Cert6Two.dep_1_3
+#print axioms Strips11.M7Param.Cert6Two.dep_2_0
+#print axioms Strips11.M7Param.Cert6Two.dep_2_1
+#print axioms Strips11.M7Param.Cert6Two.dep_2_2
+#print axioms Strips11.M7Param.Cert6Two.dep_3_0
+#print axioms Strips11.M7Param.Cert6Two.dep_3_1
+#print axioms Strips11.M7Param.Cert6Two.dep_3_4
+#print axioms Strips11.M7Param.Cert6Two.dep_4_0
+#print axioms Strips11.M7Param.Cert6Two.dep_4_3
+#print axioms Strips11.M7Param.Cert6Two.dep_4_5
+#print axioms Strips11.M7Param.Cert6Two.dep_5_1
+#print axioms Strips11.M7Param.Cert6Two.to0_1
+#print axioms Strips11.M7Param.Cert6Two.to0_2
+#print axioms Strips11.M7Param.Cert6Two.to0_3
+#print axioms Strips11.M7Param.Cert6Two.to0_4
+#print axioms Strips11.M7Param.Cert6Two.to0_5
+#print axioms Strips11.M7Param.Cert6Two.of0_1
+#print axioms Strips11.M7Param.Cert6Two.of0_2
+#print axioms Strips11.M7Param.Cert6Two.of0_3
+#print axioms Strips11.M7Param.Cert6Two.of0_4
+#print axioms Strips11.M7Param.Cert6Two.of0_5
+#print axioms Strips11.M7Param.Cert6Two.toZero
+#print axioms Strips11.M7Param.Cert6Two.ofZero
+#print axioms Strips11.M7Param.Cert6Two.oneClass
+#print axioms Strips11.M7Param.TwoGoal8b.dep_0_1
+#print axioms Strips11.M7Param.TwoGoal8b.dep_0_6
+#print axioms Strips11.M7Param.TwoGoal8b.dep_0_7
+#print axioms Strips11.M7Param.TwoGoal8b.dep_1_0
+#print axioms Strips11.M7Param.TwoGoal8b.dep_1_3
+#print axioms Strips11.M7Param.TwoGoal8b.dep_1_5
+#print axioms Strips11.M7Param.TwoGoal8b.dep_2_2
+#print axioms Strips11.M7Param.TwoGoal8b.dep_2_3
+#print axioms Strips11.M7Param.TwoGoal8b.dep_2_4
+#print axioms Strips11.M7Param.TwoGoal8b.dep_2_7
+#print axioms Strips11.M7Param.TwoGoal8b.dep_3_1
+#print axioms Strips11.M7Param.TwoGoal8b.dep_3_4
+#print axioms Strips11.M7Param.TwoGoal8b.dep_3_5
+#print axioms Strips11.M7Param.TwoGoal8b.dep_3_6
+#print axioms Strips11.M7Param.TwoGoal8b.dep_4_1
+#print axioms Strips11.M7Param.TwoGoal8b.dep_4_2
+#print axioms Strips11.M7Param.TwoGoal8b.dep_5_3
+#print axioms Strips11.M7Param.TwoGoal8b.dep_5_7
+#print axioms Strips11.M7Param.TwoGoal8b.dep_6_2
+#print axioms Strips11.M7Param.TwoGoal8b.dep_7_0
+#print axioms Strips11.M7Param.TwoGoal8b.dep_7_2
+#print axioms Strips11.M7Param.TwoGoal8b.dep_7_5
+#print axioms Strips11.M7Param.TwoGoal8b.dep_7_6
+#print axioms Strips11.M7Param.TwoGoal8b.to0_1
+#print axioms Strips11.M7Param.TwoGoal8b.to0_2
+#print axioms Strips11.M7Param.TwoGoal8b.to0_3
+#print axioms Strips11.M7Param.TwoGoal8b.to0_4
+#print axioms Strips11.M7Param.TwoGoal8b.to0_5
+#print axioms Strips11.M7Param.TwoGoal8b.to0_6
+#print axioms Strips11.M7Param.TwoGoal8b.to0_7
+#print axioms Strips11.M7Param.TwoGoal8b.of0_1
+#print axioms Strips11.M7Param.TwoGoal8b.of0_2
+#print axioms Strips11.M7Param.TwoGoal8b.of0_3
+#print axioms Strips11.M7Param.TwoGoal8b.of0_4
+#print axioms Strips11.M7Param.TwoGoal8b.of0_5
+#print axioms Strips11.M7Param.TwoGoal8b.of0_6
+#print axioms Strips11.M7Param.TwoGoal8b.of0_7
+#print axioms Strips11.M7Param.TwoGoal8b.toZero
+#print axioms Strips11.M7Param.TwoGoal8b.ofZero
+#print axioms Strips11.M7Param.TwoGoal8b.oneClass
+#print axioms Strips11.M7Param.TwoGoal9.dep_0_2
+#print axioms Strips11.M7Param.TwoGoal9.dep_1_3
+#print axioms Strips11.M7Param.TwoGoal9.dep_1_7
+#print axioms Strips11.M7Param.TwoGoal9.dep_2_3
+#print axioms Strips11.M7Param.TwoGoal9.dep_2_5
+#print axioms Strips11.M7Param.TwoGoal9.dep_2_6
+#print axioms Strips11.M7Param.TwoGoal9.dep_3_1
+#print axioms Strips11.M7Param.TwoGoal9.dep_3_2
+#print axioms Strips11.M7Param.TwoGoal9.dep_3_7
+#print axioms Strips11.M7Param.TwoGoal9.dep_4_1
+#print axioms Strips11.M7Param.TwoGoal9.dep_4_6
+#print axioms Strips11.M7Param.TwoGoal9.dep_4_8
+#print axioms Strips11.M7Param.TwoGoal9.dep_5_2
+#print axioms Strips11.M7Param.TwoGoal9.dep_5_4
+#print axioms Strips11.M7Param.TwoGoal9.dep_6_4
+#print axioms Strips11.M7Param.TwoGoal9.dep_6_7
+#print axioms Strips11.M7Param.TwoGoal9.dep_7_1
+#print axioms Strips11.M7Param.TwoGoal9.dep_7_5
+#print axioms Strips11.M7Param.TwoGoal9.dep_7_6
+#print axioms Strips11.M7Param.TwoGoal9.dep_7_8
+#print axioms Strips11.M7Param.TwoGoal9.dep_8_0
+#print axioms Strips11.M7Param.TwoGoal9.dep_8_3
+#print axioms Strips11.M7Param.TwoGoal9.dep_8_4
+#print axioms Strips11.M7Param.TwoGoal9.to0_1
+#print axioms Strips11.M7Param.TwoGoal9.to0_2
+#print axioms Strips11.M7Param.TwoGoal9.to0_3
+#print axioms Strips11.M7Param.TwoGoal9.to0_4
+#print axioms Strips11.M7Param.TwoGoal9.to0_5
+#print axioms Strips11.M7Param.TwoGoal9.to0_6
+#print axioms Strips11.M7Param.TwoGoal9.to0_7
+#print axioms Strips11.M7Param.TwoGoal9.to0_8
+#print axioms Strips11.M7Param.TwoGoal9.of0_1
+#print axioms Strips11.M7Param.TwoGoal9.of0_2
+#print axioms Strips11.M7Param.TwoGoal9.of0_3
+#print axioms Strips11.M7Param.TwoGoal9.of0_4
+#print axioms Strips11.M7Param.TwoGoal9.of0_5
+#print axioms Strips11.M7Param.TwoGoal9.of0_6
+#print axioms Strips11.M7Param.TwoGoal9.of0_7
+#print axioms Strips11.M7Param.TwoGoal9.of0_8
+#print axioms Strips11.M7Param.TwoGoal9.toZero
+#print axioms Strips11.M7Param.TwoGoal9.ofZero
+#print axioms Strips11.M7Param.TwoGoal9.oneClass
+#print axioms Strips11.M7Param.TwoGoal10.dep_0_7
+#print axioms Strips11.M7Param.TwoGoal10.dep_0_8
+#print axioms Strips11.M7Param.TwoGoal10.dep_1_5
+#print axioms Strips11.M7Param.TwoGoal10.dep_2_3
+#print axioms Strips11.M7Param.TwoGoal10.dep_2_5
+#print axioms Strips11.M7Param.TwoGoal10.dep_3_2
+#print axioms Strips11.M7Param.TwoGoal10.dep_3_4
+#print axioms Strips11.M7Param.TwoGoal10.dep_3_6
+#print axioms Strips11.M7Param.TwoGoal10.dep_3_7
+#print axioms Strips11.M7Param.TwoGoal10.dep_4_1
+#print axioms Strips11.M7Param.TwoGoal10.dep_4_3
+#print axioms Strips11.M7Param.TwoGoal10.dep_4_9
+#print axioms Strips11.M7Param.TwoGoal10.dep_5_2
+#print axioms Strips11.M7Param.TwoGoal10.dep_5_6
+#print axioms Strips11.M7Param.TwoGoal10.dep_5_9
+#print axioms Strips11.M7Param.TwoGoal10.dep_6_0
+#print axioms Strips11.M7Param.TwoGoal10.dep_6_3
+#print axioms Strips11.M7Param.TwoGoal10.dep_6_8
+#print axioms Strips11.M7Param.TwoGoal10.dep_7_0
+#print axioms Strips11.M7Param.TwoGoal10.dep_7_9
+#print axioms Strips11.M7Param.TwoGoal10.dep_8_0
+#print axioms Strips11.M7Param.TwoGoal10.dep_8_6
+#print axioms Strips11.M7Param.TwoGoal10.dep_9_5
+#print axioms Strips11.M7Param.TwoGoal10.dep_9_7
+#print axioms Strips11.M7Param.TwoGoal10.dep_9_8
+#print axioms Strips11.M7Param.TwoGoal10.to0_1
+#print axioms Strips11.M7Param.TwoGoal10.to0_2
+#print axioms Strips11.M7Param.TwoGoal10.to0_3
+#print axioms Strips11.M7Param.TwoGoal10.to0_4
+#print axioms Strips11.M7Param.TwoGoal10.to0_5
+#print axioms Strips11.M7Param.TwoGoal10.to0_6
+#print axioms Strips11.M7Param.TwoGoal10.to0_7
+#print axioms Strips11.M7Param.TwoGoal10.to0_8
+#print axioms Strips11.M7Param.TwoGoal10.to0_9
+#print axioms Strips11.M7Param.TwoGoal10.of0_1
+#print axioms Strips11.M7Param.TwoGoal10.of0_2
+#print axioms Strips11.M7Param.TwoGoal10.of0_3
+#print axioms Strips11.M7Param.TwoGoal10.of0_4
+#print axioms Strips11.M7Param.TwoGoal10.of0_5
+#print axioms Strips11.M7Param.TwoGoal10.of0_6
+#print axioms Strips11.M7Param.TwoGoal10.of0_7
+#print axioms Strips11.M7Param.TwoGoal10.of0_8
+#print axioms Strips11.M7Param.TwoGoal10.of0_9
+#print axioms Strips11.M7Param.TwoGoal10.toZero
+#print axioms Strips11.M7Param.TwoGoal10.ofZero
+#print axioms Strips11.M7Param.TwoGoal10.oneClass
+#print axioms Strips11.M7Param.p_six_ge_11
+#print axioms Strips11.M7Param.p_eight_ge_18
+#print axioms Strips11.M7Param.p_nine_ge_23
+#print axioms Strips11.M7Param.p_ten_ge_28
+#print axioms Strips11.M7Param.certified_values
+#print axioms Strips11.M7Param.not_shortRunBound_const
+#print axioms Strips11.M7Param.p_ten_gt_five_mul
+#print axioms Strips11.M7Param.p_quarter_square
+#print axioms Strips11.M7Param.collapse
+
 -- SCC8.lean
 #print axioms Strips11.SCC8.scc_closure
 #print axioms Strips11.SCC8.cyc_pre
@@ -4500,6 +4670,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.M7RunParam.not_shortRunBound_half
 #check @Strips11.M7RunParam.not_shortRunBound_three_sub_two
 #check @Strips11.M7RunParam.run_ge_table
+
+-- RunParamGround.lean
+#check @Strips11.M7Param.minLen_le_goal_mul_runBound
+#check @Strips11.M7Param.minLen_le_const_mul_of_shortRunBound_const
+#check @Strips11.M7Param.not_shortRunBound_const
+#check @Strips11.M7Param.p_ten_gt_five_mul
+#check @Strips11.M7Param.p_quarter_square
+#check @Strips11.M7Param.collapse
 
 -- SCC8.lean
 #check @Strips11.SCC8.scc_closure
