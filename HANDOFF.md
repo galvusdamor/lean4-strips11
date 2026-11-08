@@ -14171,3 +14171,65 @@ proof weakened to `2^k * tri(n)`; and refuting `minLen <= n^2/2 + Cn`.
 **(5) STANDING RULES unchanged.** "Machine-checked" means a declaration in `lean/Strips11/` whose `#print axioms` the
 gate has seen. A bound claim must be checked against every report in the round (addendum 195's correction). Label every
 window fit as a fit. Read addendum 178 before any addendum earlier than it. `Provenance.Shaped` is defective.
+
+### §48 addendum 197: **LEG 2 IS SETTLED ON PAPER** — `0 1^{n−1}` is a CUT of the `T n` dynamics, with a one-line exit analysis; and a CORRECTION: "leg 3 done" is prose
+
+**(1) THE BFS, REDONE AT `n = 4..18`** (my own, full family action set, `.scratch/leg3.py`). Every leg of the
+two-goal decomposition is exact, and the state `z = 0 1^{n−1}` is not merely on the shortest plans — it is a
+**cut at every length**:
+
+| n | `minLen(T n)` | `d(1^n,goal)` | `d(Suf0,z)` | `d(Suf0,goal)` | `d(Suf0,goal)` with `z` BANNED | `d(z,goal)` |
+|---|---|---|---|---|---|---|
+| 6 | 21 | 15 | 4 | 10 | unreachable | 6 |
+| 9 | 45 | 36 | 7 | 28 | unreachable | 21 |
+| 12 | 78 | 66 | 10 | 55 | unreachable | 45 |
+| 18 | 171 | 153 | 16 | 136 | unreachable | 120 |
+
+So `minLen(T n) = tri n`, `d(1^n,goal) = tri(n−1)`, `d(Suf0,z) = n−2`, `d(Suf0,goal) = tri(n−2)`,
+`d(z,goal) = tri(n−3)`, and the four legs `n + (n−1) + (n−2) + tri(n−3) = tri n` are each exact. This extends
+the recorded `n <= 12` to `n <= 18` and confirms m2's `T n` values independently.
+
+**(2) THE PROOF OF LEG 2 (written out in `wip/leg2_barrier.md`).** Let the *middle* be `x 1..x (n−2)` and
+
+    Sbar s  :=  s (x (n−1)) = true  and  the middle has no `0` with a `1` to its right
+               (equivalently the middle is `1^j 0^(n−2−j)` for a unique `j`).
+
+`Suf 0` is in `Sbar` (`j = 0`), `z` is in `Sbar` (`j = n−2`, `x 0 = false`), and **no goal state is in
+`Sbar`** (it has `x (k−1) = false` with `x k = true` to its right, `k = n/2`). Then:
+
+> **Step lemma.** If `s ∈ Sbar` and `s → t` is a step of one of the six family forms, then `t ∈ Sbar`
+> unless `s = z`.
+
+**The unique exit is `jumpDn 1` at `j = n−2` with `x 0 = false`, which is exactly `z`.** The whole case
+analysis is six lines, one per form, and each is index arithmetic:
+*`up`*: guard `x i = 1` forces `i <= j`, so it writes `1` at `i+1 <= j+1`. *`jumpUp r`*: exit would need
+`r > j+1` while `x (n−r) = 1` forces `n−r <= j`, hence `j >= (n+1)/2`; but `2r <= n−1` gives
+`j <= r−2 <= (n−1)/2 − 2`, a contradiction. *`dn`*: guard `x i = 0` forces `i >= j+1`, so it writes `0` at
+`i−1 >= j`. *`jumpDn r >= 2`*: guard `x (r−1) = 0` forces `r >= j+2`, hence `j <= (n−6)/2` and
+`j + r <= n−4 < n−1`, so the written position `n−2−r` is `>= j`. *`seedUp`*: touches `x 0` only.
+*`seedDn`*: the guard forces `j = n−2` and the write gives `j' = n−3`.
+
+Then: any valid plan from `Suf 0` to a goal state must leave `Sbar` at some first step, and that step is from
+`z` — so it passes `z`. And the prefix reaching `z` costs `>= n−2` because `x 1..x (n−2)` all go
+`false → true` and each step writes one position. **That is leg 2.** Exhaustive check of the step lemma over
+all `2(n−1)` states of `Sbar` × all family actions, `n = 4..14`: zero violations.
+
+**(3) CORRECTION — "legs 1 and 3 done" is PROSE, not a theorem.** `SufCross`'s docstring says "legs 1 and 3
+done and LEG 2 open", and addendum 194 repeated it. Leg 1 is `suf_chain` (real). **Leg 3 is not in the
+tree**: `grep` finds no theorem giving `tri(n−3) <= d(z, goal)`, no projection/self-similarity lemma, and no
+induction. So the law needs **two** new pieces, not one:
+
+    leg 2 :  n−2 <= (cost from Suf0 to z)                       -- settled on paper, being formalised
+    leg 3 :  tri(n−3) <= d(z, goal)                              -- the index shift: z is `Tail (n−2)`
+                                                                   on the middle block with `x 0, x (n−1)` frozen
+
+Leg 3 is a projection from plans of `T n` (from `z`) onto the middle coordinates, dropping the five actions
+that touch the frozen ends (`seedUp`, `up 0`, `up (n−2)`, `dn (n−1)`, `jumpUp 1`), plus strong induction. It
+is a real obligation and it is now tracked as such.
+
+**(4) NEW SWARM `smw86uwnd` (6 members, 300 min)** formalises exactly this, with the mathematics supplied:
+direction 1 the six-case step lemma; direction 2 an independent `1^j 0^(n−2−j)`-threshold proof of the same;
+direction 3 leg 3; direction 4 the action-set plumbing (`isFam` for `upChain`/`dnChain`/rounds/stages,
+plus the missing `isFam_jumpUp`/`isFam_jumpDn`); direction 5 first-exit + the `n−2` count, stated with the
+step lemma as a named hypothesis; direction 6 the strong-induction assembly. The specification is
+`wip/leg2_barrier.md` and members are told to treat it as ground truth rather than re-invent it.
