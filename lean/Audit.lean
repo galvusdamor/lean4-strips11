@@ -1202,6 +1202,32 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.grne_of_grpoly_of_le
 #print axioms Strips11.grne_forms
 
+-- GateExact.lean
+#print axioms Strips11.M5Gate.f1_val
+#print axioms Strips11.M5Gate.f0_ne_f1
+#print axioms Strips11.M5Gate.copy01
+#print axioms Strips11.M5Gate.wc01_aux
+#print axioms Strips11.M5Gate.wc_chain
+#print axioms Strips11.M5Gate.wc_chain_desc
+#print axioms Strips11.M5Gate.wc_f1_ge
+#print axioms Strips11.M5Gate.wc_f0_ge
+#print axioms Strips11.M5Gate.gateT_lower_core
+#print axioms Strips11.M5Gate.alt_parity
+#print axioms Strips11.M5Gate.planOdd_valid
+#print axioms Strips11.M5Gate.planOdd_run
+#print axioms Strips11.M5Gate.planOdd_solves
+#print axioms Strips11.M5Gate.planm_two_len
+#print axioms Strips11.M5Gate.planm_two_len_L
+#print axioms Strips11.M5Gate.desc_len_L
+#print axioms Strips11.M5Gate.planOdd_two_len
+#print axioms Strips11.M5Gate.plan_two_len
+#print axioms Strips11.M5Gate.gateT_minLen_even
+#print axioms Strips11.M5Gate.gateT_minLen_odd
+#print axioms Strips11.M5Gate.gateT_minLen_exact
+#print axioms Strips11.M5Gate.gateT_minLen_exact'
+#print axioms Strips11.M5Gate.gateT_ceiling_gap
+#print axioms Strips11.M5Gate.gateT_closed_track_attains
+
 -- GateLower.lean
 #print axioms Strips11.M4GateLow.f0_val
 #print axioms Strips11.M4GateLow.fL_val
@@ -4308,6 +4334,16 @@ import Lean.Util.FoldConsts
 
 -- GRneAlias.lean
 #check @Strips11.grne_forms
+
+-- GateExact.lean
+#check @Strips11.M5Gate.wc01_aux
+#check @Strips11.M5Gate.wc_f0_ge
+#check @Strips11.M5Gate.gateT_lower_core
+#check @Strips11.M5Gate.gateT_minLen_even
+#check @Strips11.M5Gate.gateT_minLen_odd
+#check @Strips11.M5Gate.gateT_minLen_exact
+#check @Strips11.M5Gate.gateT_ceiling_gap
+#check @Strips11.M5Gate.gateT_closed_track_attains
 
 -- GateLower.lean
 #check @Strips11.M4GateLow.wc_last_ge_two

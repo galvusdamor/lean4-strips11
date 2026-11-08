@@ -57,6 +57,7 @@ import Strips11.ExcessLocal
 import Strips11.FlipRank
 import Strips11.FormDict
 import Strips11.GRneAlias
+import Strips11.GateExact
 import Strips11.GateLower
 import Strips11.GateTrack
 import Strips11.Gauge
