@@ -3504,6 +3504,45 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.TwoGoalAll.minLen_le_tri
 #print axioms Strips11.TwoGoalAll.plan_length
 
+-- TwoGoalCap.lean
+#print axioms Strips11.M6Cap.chainFrom_append
+#print axioms Strips11.M6Cap.litPotential_le_chain
+#print axioms Strips11.M6Cap.litPotential_le_chainLen
+#print axioms Strips11.M6Cap.up_mem_upChain
+#print axioms Strips11.M6Cap.up_mem_plan
+#print axioms Strips11.M6Cap.seedUp_mem_plan
+#print axioms Strips11.M6Cap.cap
+#print axioms Strips11.M6Cap.cap_goal
+#print axioms Strips11.M6Cap.rho0_step_of_OK
+#print axioms Strips11.M6Cap.OK_up
+#print axioms Strips11.M6Cap.OK_seedUp
+#print axioms Strips11.M6Cap.OK_jumpUp
+#print axioms Strips11.M6Cap.OK_dn
+#print axioms Strips11.M6Cap.OK_seedDn
+#print axioms Strips11.M6Cap.OK_jumpDn
+#print axioms Strips11.M6Cap.OK_upChain
+#print axioms Strips11.M6Cap.OK_dnChain
+#print axioms Strips11.M6Cap.OK_roundA0
+#print axioms Strips11.M6Cap.OK_roundB0
+#print axioms Strips11.M6Cap.OK_roundAj
+#print axioms Strips11.M6Cap.OK_roundBj
+#print axioms Strips11.M6Cap.OK_roundBj'
+#print axioms Strips11.M6Cap.OK_stages
+#print axioms Strips11.M6Cap.rho0_step
+#print axioms Strips11.M6Cap.rho0_van
+#print axioms Strips11.M6Cap.cap_attained
+#print axioms Strips11.M6Cap.goal_mem
+#print axioms Strips11.M6Cap.minLen_ge
+#print axioms Strips11.M6Cap.window
+#print axioms Strips11.M6Cap.no_litPotential_tri
+
+-- TwoGoalCount.lean
+#print axioms Strips11.M6Count.ones_cons
+#print axioms Strips11.M6Count.zeros_cons
+#print axioms Strips11.M6Count.ones_add_zeros
+#print axioms Strips11.M6Count.sum_counts
+#print axioms Strips11.M6Count.minLen_ge_of_counts
+
 -- VCRed.lean
 #print axioms Strips11.VCRed.mem_acts_iff
 #print axioms Strips11.VCRed.wvars_cons
@@ -4602,6 +4641,18 @@ import Lean.Util.FoldConsts
 
 -- TwoGoalAll.lean
 #check @Strips11.TwoGoalAll.minLen_le_tri
+
+-- TwoGoalCap.lean
+#check @Strips11.M6Cap.litPotential_le_chain
+#check @Strips11.M6Cap.cap
+#check @Strips11.M6Cap.cap_goal
+#check @Strips11.M6Cap.minLen_ge
+#check @Strips11.M6Cap.window
+#check @Strips11.M6Cap.no_litPotential_tri
+
+-- TwoGoalCount.lean
+#check @Strips11.M6Count.sum_counts
+#check @Strips11.M6Count.minLen_ge_of_counts
 
 -- VCRed.lean
 #check @Strips11.VCRed.cover_of_solves

@@ -13765,3 +13765,43 @@ stands.
 as "in the record" and the two are different steps.  The gate cannot catch it, because the gate only checks what is
 in the tree.  Every addendum from here must name the module it rests on, and a claim whose module is not in
 `lean/Strips11/` must be written as member-verified, not established.
+
+### §48 addendum 181: **literal potentials are path/distance bounds, never work bounds** — and the two-goal law is pinned for all `n`
+
+Swarm `smw7s0noz` member m6, accepted; integrated as `lean/Strips11/TwoGoalCap.lean` and `TwoGoalCount.lean`,
+rebuilt by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.
+
+**(1) A general negative about a whole methodology.**
+
+    litPotential_le_chain :  (∀ a ∈ T.acts, ρ a.eff ≤ ρ a.pre + 1)
+                             ⟹  along ANY chain of actions from l₀ through π to l:   ρ l ≤ ρ l₀ + |π|
+
+So a literal potential satisfying the one-step Lipschitz condition is a **path/distance bound and never a work
+bound**.  Together with the tree's `path6_not_descends_reachable` (no state potential exists at all) the record now
+has both halves of the statement about potentials:
+
+> state potentials **do not exist** on the extremal families, and literal potentials **cannot count work**.
+
+That retires an entire class of methods rather than one instance, and it explains why every potential-based
+approach in this project capped at linear or small-quadratic.  Note the hypothesis honestly: it constrains potentials
+that vanish on the init literals and satisfy the one-step condition.  It does **not** constrain lexicographic or
+multi-dimensional potentials, and one of those is being tried in the same swarm — the two directions do not
+conflict.
+
+**(2) The candidate I named provably fails.**  I wrote in the brief that "a potential on the `St` step state is the
+obvious candidate" for the two-goal lower bound.  For `T n`:
+
+    cap_goal           :  ρ (x_{n/2} = 1) ≤ n/2 + 1            for every admissible ρ vanishing on init
+    no_litPotential_tri :  no such ρ reaches tri(n) on T n
+    cap_attained        :  ρ₀ = (1 ↦ i+1, 0 ↦ 0) is admissible with ρ₀(goal) = n/2 + 1   (so the cap is exact)
+
+**(3) The two-goal law is pinned for all `n`.**
+
+    window :  n/2 + 1  ≤  minLen (T n)  ≤  n(n+1)/2          for every n ≥ 2
+
+The upper side is `TwoGoalAll`; the lower side is new and holds for **every** `n`, where the tree previously had
+only attainment at four points (`n = 6, 8, 9, 10`).  So the law is now bracketed within a factor of about `n` at
+every `n`, and `minLen_ge_of_counts` (`sum_counts`) states the remaining lemma exactly: **per-(variable, value)
+write counts give `minLen` with no slack**, so whoever proves the counts closes the law in one application.  The
+counts themselves (`ones ≥ min i (n−1−i)+1`, `zeros ≥ min i (n−2−i)+1`, summing to `n(n+1)/2` in both parities) are
+**computation** over `n = 4..12`, and are labelled as such.
