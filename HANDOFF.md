@@ -14233,3 +14233,43 @@ direction 3 leg 3; direction 4 the action-set plumbing (`isFam` for `upChain`/`d
 plus the missing `isFam_jumpUp`/`isFam_jumpDn`); direction 5 first-exit + the `n−2` count, stated with the
 step lemma as a named hypothesis; direction 6 the strong-induction assembly. The specification is
 `wip/leg2_barrier.md` and members are told to treat it as ground truth rather than re-invent it.
+
+### §48 addendum 198: leg 3 needs a real argument — the `0/1`-reversal symmetry FAILS, and the block projection is unsound
+
+Two corrections to my own addendum 197 and to the brief I gave swarm `smw86uwnd`, found while checking the
+leg-3 route. Both are the kind of thing that costs a member a day if not written down.
+
+**(1) There is NO free symmetry between leg 2 and leg 3.** The map `σ x i = ¬ x (n−1−i)` looks like it should
+exchange the two ends of the family: it sends `Suf 0 = 0^{n−1}1` to `z = 0 1^{n−1}`, and for even `n` it sends
+the goal `{x (k−1) = 0, x k = 1}` to `{x k = 1, x (k−1) = 0}`, i.e. to itself. **But the action set is not
+`σ`-invariant.** Checked exhaustively at `n = 6, 7, 8`: 6, 7 and 8 actions are missing from `σ(acts)` and the
+same number are extra. The mismatch is systematic and it is in the jump pair: `jumpUp j` (`x (n−j) = 1 -> x j
+:= 1`) maps under `σ` to "`x (j−1) = 0 -> x (n−1−j) := 0`", whereas the family's `jumpDn j` writes
+`x (n−2−j)`, one position lower. So `d(Suf0, goal) = tri(n−2)` and `d(z, goal) = tri(n−3)` differ by exactly
+`n−2`, which is why the four legs are `n, n−1, n−2, tri(n−3)` and not a symmetric recursion. **No symmetry
+argument can close leg 3.**
+
+**(2) The block projection I proposed in the swarm brief is UNSOUND as stated.** I told `smw86uwnd`'s d4 to
+project a plan from `z` onto the middle block `x 1..x (n−2)` and read it as a plan of `Tail (n−2)`. That is
+wrong in one place: the block task's `seedUp` — `y 0 := 1` guarded by `y 0 = 0`, i.e. `x 1 := 1` guarded by
+`x 1 = 0` — **has no counterpart in `T n`**, where the only actions writing `x 1 := 1` are `jumpUp 1`
+(guard `x (n−1) = 1`, always true) and `up 0` (guard `x 0 = 1`). So the block action set is not a subset of
+`T n`'s and the projection is not a plan map. (`jumpDn 1` is the mirror problem: in `T n` it writes
+`x (n−3) := 0` guarded by `x 0 = 0`, a free zero injected from the boundary, which the block task cannot do
+at all — the block's `dn` chain needs a zero above it.)
+
+**(3) What IS sound, and what a leg-3 proof must therefore be.** Erasing ONE coordinate and deleting the steps
+that touch it does preserve validity of the surviving steps (a step not touching the erased coordinate has the
+same guard and the same effect on every other coordinate) — but the projected action set is **not** the
+family at `n−1`, so the induction cannot be stated on `minLen (Tail n)` alone. The options are:
+
+* a **strengthened induction hypothesis**, uniform in the window: a statement about the state `x a = 0,
+  x (a+1)..x b = 0 / 1` with the goal at a given pair, so that the shrunken window after each wave is an
+  instance of the same statement; or
+* a **direct multi-barrier argument at every level**: the optimal plan's wave lengths are exactly
+  `n−2, n−3, ..., 1` (verified in the extremal plan at `n = 7`: five waves of lengths 5,4,3,2,1), so a proof
+  must produce a sequence of barrier sets, one per wave, each forcing its own cost — the `Sbar` of addendum 197
+  is only wave 1.
+
+**Status.** Leg 2: settled on paper, being formalised (`smw86uwnd` d1/d3/d5). Leg 3: **open**, and now stated
+correctly. The `smw86i6c3` d9 (erasure) and d10 (simulation) directions are the two live attempts on it.

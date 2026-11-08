@@ -3777,6 +3777,30 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.SCCRed.not_shortRunBound_id
 #print axioms Strips11.SCCRed.not_oneClass_minLen_le_sq
 
+-- Sandwich.lean
+#print axioms Strips11.Sandwich.justDepth_le_minLen
+#print axioms Strips11.Sandwich.product_sandwich
+#print axioms Strips11.Sandwich.minLen_eq_zero_of_goal_eq_empty
+#print axioms Strips11.Sandwich.product_eq_minLen_of_goal_card_le_one
+#print axioms Strips11.Sandwich.justDepth_eq_minLen_of_goal_card_eq_one
+#print axioms Strips11.Sandwich.chainTask_goal_card
+#print axioms Strips11.Sandwich.chainTask_minLen_pos
+#print axioms Strips11.Sandwich.chainTask_product_eq
+#print axioms Strips11.Sandwich.chainTask_justDepth
+#print axioms Strips11.Sandwich.no_additive_improvement
+#print axioms Strips11.Sandwich.minLen_le_of_product_le
+#print axioms Strips11.Sandwich.product_le_of_minLen_le
+#print axioms Strips11.Sandwich.product_route_equiv
+#print axioms Strips11.Sandwich.polyDepth_of_polyPlans
+#print axioms Strips11.Sandwich.polyPlans_iff_polyDepth
+#print axioms Strips11.Sandwich.productRoute_iff_minLenRoute
+#print axioms Strips11.Sandwich.ggoal_card
+#print axioms Strips11.Sandwich.gateT_goal_card
+#print axioms Strips11.Sandwich.gateT_product_sandwich
+#print axioms Strips11.Sandwich.gateT_justDepth_lower
+#print axioms Strips11.Sandwich.gateT_justDepth_linear
+#print axioms Strips11.Sandwich.gateT_justDepth_upper
+
 -- SegBound.lean
 #print axioms Strips11.M9Seg.mem_wseg
 #print axioms Strips11.M9Seg.run_var_of_forall
@@ -5692,6 +5716,17 @@ import Lean.Util.FoldConsts
 #check @Strips11.SCCRed.runBound_at_six
 #check @Strips11.SCCRed.not_shortRunBound_id
 #check @Strips11.SCCRed.not_oneClass_minLen_le_sq
+
+-- Sandwich.lean
+#check @Strips11.Sandwich.product_sandwich
+#check @Strips11.Sandwich.product_eq_minLen_of_goal_card_le_one
+#check @Strips11.Sandwich.chainTask_product_eq
+#check @Strips11.Sandwich.chainTask_justDepth
+#check @Strips11.Sandwich.no_additive_improvement
+#check @Strips11.Sandwich.product_route_equiv
+#check @Strips11.Sandwich.polyDepth_of_polyPlans
+#check @Strips11.Sandwich.productRoute_iff_minLenRoute
+#check @Strips11.Sandwich.gateT_justDepth_lower
 
 -- SegBound.lean
 #check @Strips11.M9Seg.run_take_invariant
