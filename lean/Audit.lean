@@ -4566,6 +4566,110 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Count.sum_counts
 #print axioms Strips11.M6Count.minLen_ge_of_counts
 
+-- TwoGoalFinite.lean
+#print axioms Strips11.TwoGoalFinite.N4.hn
+#print axioms Strips11.TwoGoalFinite.N4.rho_goal
+#print axioms Strips11.TwoGoalFinite.N4.rho_step_aux
+#print axioms Strips11.TwoGoalFinite.N4.rho_step
+#print axioms Strips11.TwoGoalFinite.N4.length_lower_aux
+#print axioms Strips11.TwoGoalFinite.N4.rho_init
+#print axioms Strips11.TwoGoalFinite.N4.minLen_ge
+#print axioms Strips11.TwoGoalFinite.N4.minLen_T
+#print axioms Strips11.TwoGoalFinite.N4.minLen_T_tri
+#print axioms Strips11.TwoGoalFinite.N4.no_short_plan
+#print axioms Strips11.TwoGoalFinite.N4.minLen_Tail
+#print axioms Strips11.TwoGoalFinite.N4.minLen_Tail_two
+#print axioms Strips11.TwoGoalFinite.N4.tail_law
+#print axioms Strips11.TwoGoalFinite.N4.rho_suf0
+#print axioms Strips11.TwoGoalFinite.N4.rho_z
+#print axioms Strips11.TwoGoalFinite.N4.lower_suf0
+#print axioms Strips11.TwoGoalFinite.N4.lower_z
+#print axioms Strips11.TwoGoalFinite.N5.hn
+#print axioms Strips11.TwoGoalFinite.N5.rho_goal
+#print axioms Strips11.TwoGoalFinite.N5.rho_step_aux
+#print axioms Strips11.TwoGoalFinite.N5.rho_step
+#print axioms Strips11.TwoGoalFinite.N5.length_lower_aux
+#print axioms Strips11.TwoGoalFinite.N5.rho_init
+#print axioms Strips11.TwoGoalFinite.N5.minLen_ge
+#print axioms Strips11.TwoGoalFinite.N5.minLen_T
+#print axioms Strips11.TwoGoalFinite.N5.minLen_T_tri
+#print axioms Strips11.TwoGoalFinite.N5.no_short_plan
+#print axioms Strips11.TwoGoalFinite.N5.minLen_Tail
+#print axioms Strips11.TwoGoalFinite.N5.minLen_Tail_two
+#print axioms Strips11.TwoGoalFinite.N5.tail_law
+#print axioms Strips11.TwoGoalFinite.N5.rho_suf0
+#print axioms Strips11.TwoGoalFinite.N5.rho_z
+#print axioms Strips11.TwoGoalFinite.N5.lower_suf0
+#print axioms Strips11.TwoGoalFinite.N5.lower_z
+#print axioms Strips11.TwoGoalFinite.N6.hn
+#print axioms Strips11.TwoGoalFinite.N6.rho_goal
+#print axioms Strips11.TwoGoalFinite.N6.rho_step_aux
+#print axioms Strips11.TwoGoalFinite.N6.rho_step
+#print axioms Strips11.TwoGoalFinite.N6.length_lower_aux
+#print axioms Strips11.TwoGoalFinite.N6.rho_init
+#print axioms Strips11.TwoGoalFinite.N6.minLen_ge
+#print axioms Strips11.TwoGoalFinite.N6.minLen_T
+#print axioms Strips11.TwoGoalFinite.N6.minLen_T_tri
+#print axioms Strips11.TwoGoalFinite.N6.no_short_plan
+#print axioms Strips11.TwoGoalFinite.N6.minLen_Tail
+#print axioms Strips11.TwoGoalFinite.N6.minLen_Tail_two
+#print axioms Strips11.TwoGoalFinite.N6.tail_law
+#print axioms Strips11.TwoGoalFinite.N6.rho_suf0
+#print axioms Strips11.TwoGoalFinite.N6.rho_z
+#print axioms Strips11.TwoGoalFinite.N6.lower_suf0
+#print axioms Strips11.TwoGoalFinite.N6.lower_z
+#print axioms Strips11.TwoGoalFinite.N7.hn
+#print axioms Strips11.TwoGoalFinite.N7.rho_goal
+#print axioms Strips11.TwoGoalFinite.N7.rho_step_aux
+#print axioms Strips11.TwoGoalFinite.N7.rho_step
+#print axioms Strips11.TwoGoalFinite.N7.length_lower_aux
+#print axioms Strips11.TwoGoalFinite.N7.rho_init
+#print axioms Strips11.TwoGoalFinite.N7.minLen_ge
+#print axioms Strips11.TwoGoalFinite.N7.minLen_T
+#print axioms Strips11.TwoGoalFinite.N7.minLen_T_tri
+#print axioms Strips11.TwoGoalFinite.N7.no_short_plan
+#print axioms Strips11.TwoGoalFinite.N7.minLen_Tail
+#print axioms Strips11.TwoGoalFinite.N7.minLen_Tail_two
+#print axioms Strips11.TwoGoalFinite.N7.tail_law
+#print axioms Strips11.TwoGoalFinite.N7.rho_suf0
+#print axioms Strips11.TwoGoalFinite.N7.rho_z
+#print axioms Strips11.TwoGoalFinite.N7.lower_suf0
+#print axioms Strips11.TwoGoalFinite.N7.lower_z
+#print axioms Strips11.TwoGoalFinite.N8.hn
+#print axioms Strips11.TwoGoalFinite.N8.rho_goal
+#print axioms Strips11.TwoGoalFinite.N8.rho_step_aux
+#print axioms Strips11.TwoGoalFinite.N8.rho_step
+#print axioms Strips11.TwoGoalFinite.N8.length_lower_aux
+#print axioms Strips11.TwoGoalFinite.N8.rho_init
+#print axioms Strips11.TwoGoalFinite.N8.minLen_ge
+#print axioms Strips11.TwoGoalFinite.N8.minLen_T
+#print axioms Strips11.TwoGoalFinite.N8.minLen_T_tri
+#print axioms Strips11.TwoGoalFinite.N8.no_short_plan
+#print axioms Strips11.TwoGoalFinite.N8.minLen_Tail
+#print axioms Strips11.TwoGoalFinite.N8.minLen_Tail_two
+#print axioms Strips11.TwoGoalFinite.N8.tail_law
+#print axioms Strips11.TwoGoalFinite.N8.rho_suf0
+#print axioms Strips11.TwoGoalFinite.N8.rho_z
+#print axioms Strips11.TwoGoalFinite.N8.lower_suf0
+#print axioms Strips11.TwoGoalFinite.N8.lower_z
+#print axioms Strips11.TwoGoalFinite.N9.hn
+#print axioms Strips11.TwoGoalFinite.N9.rho_goal
+#print axioms Strips11.TwoGoalFinite.N9.rho_step_aux
+#print axioms Strips11.TwoGoalFinite.N9.rho_step
+#print axioms Strips11.TwoGoalFinite.N9.length_lower_aux
+#print axioms Strips11.TwoGoalFinite.N9.rho_init
+#print axioms Strips11.TwoGoalFinite.N9.minLen_ge
+#print axioms Strips11.TwoGoalFinite.N9.minLen_T
+#print axioms Strips11.TwoGoalFinite.N9.minLen_T_tri
+#print axioms Strips11.TwoGoalFinite.N9.no_short_plan
+#print axioms Strips11.TwoGoalFinite.N9.minLen_Tail
+#print axioms Strips11.TwoGoalFinite.N9.minLen_Tail_two
+#print axioms Strips11.TwoGoalFinite.N9.tail_law
+#print axioms Strips11.TwoGoalFinite.N9.rho_suf0
+#print axioms Strips11.TwoGoalFinite.N9.rho_z
+#print axioms Strips11.TwoGoalFinite.N9.lower_suf0
+#print axioms Strips11.TwoGoalFinite.N9.lower_z
+
 -- TwoGoalFlow.lean
 #print axioms Strips11.M8Flow.valid_mem'
 #print axioms Strips11.M8Flow.valid_get'
@@ -6368,6 +6472,44 @@ import Lean.Util.FoldConsts
 -- TwoGoalCount.lean
 #check @Strips11.M6Count.sum_counts
 #check @Strips11.M6Count.minLen_ge_of_counts
+
+-- TwoGoalFinite.lean
+#check @Strips11.TwoGoalFinite.N4.length_lower_aux
+#check @Strips11.TwoGoalFinite.N4.minLen_T
+#check @Strips11.TwoGoalFinite.N4.no_short_plan
+#check @Strips11.TwoGoalFinite.N4.minLen_Tail
+#check @Strips11.TwoGoalFinite.N4.lower_suf0
+#check @Strips11.TwoGoalFinite.N4.lower_z
+#check @Strips11.TwoGoalFinite.N5.length_lower_aux
+#check @Strips11.TwoGoalFinite.N5.minLen_T
+#check @Strips11.TwoGoalFinite.N5.no_short_plan
+#check @Strips11.TwoGoalFinite.N5.minLen_Tail
+#check @Strips11.TwoGoalFinite.N5.lower_suf0
+#check @Strips11.TwoGoalFinite.N5.lower_z
+#check @Strips11.TwoGoalFinite.N6.length_lower_aux
+#check @Strips11.TwoGoalFinite.N6.minLen_T
+#check @Strips11.TwoGoalFinite.N6.no_short_plan
+#check @Strips11.TwoGoalFinite.N6.minLen_Tail
+#check @Strips11.TwoGoalFinite.N6.lower_suf0
+#check @Strips11.TwoGoalFinite.N6.lower_z
+#check @Strips11.TwoGoalFinite.N7.length_lower_aux
+#check @Strips11.TwoGoalFinite.N7.minLen_T
+#check @Strips11.TwoGoalFinite.N7.no_short_plan
+#check @Strips11.TwoGoalFinite.N7.minLen_Tail
+#check @Strips11.TwoGoalFinite.N7.lower_suf0
+#check @Strips11.TwoGoalFinite.N7.lower_z
+#check @Strips11.TwoGoalFinite.N8.length_lower_aux
+#check @Strips11.TwoGoalFinite.N8.minLen_T
+#check @Strips11.TwoGoalFinite.N8.no_short_plan
+#check @Strips11.TwoGoalFinite.N8.minLen_Tail
+#check @Strips11.TwoGoalFinite.N8.lower_suf0
+#check @Strips11.TwoGoalFinite.N8.lower_z
+#check @Strips11.TwoGoalFinite.N9.length_lower_aux
+#check @Strips11.TwoGoalFinite.N9.minLen_T
+#check @Strips11.TwoGoalFinite.N9.no_short_plan
+#check @Strips11.TwoGoalFinite.N9.minLen_Tail
+#check @Strips11.TwoGoalFinite.N9.lower_suf0
+#check @Strips11.TwoGoalFinite.N9.lower_z
 
 -- TwoGoalFlow.lean
 #check @Strips11.M8Flow.covered_of_mem_acts

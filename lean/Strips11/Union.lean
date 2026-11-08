@@ -177,6 +177,7 @@ import Strips11.TwoGoalAll
 import Strips11.TwoGoalAssemble
 import Strips11.TwoGoalCap
 import Strips11.TwoGoalCount
+import Strips11.TwoGoalFinite
 import Strips11.TwoGoalFlow
 import Strips11.TwoGoalNoCopy
 import Strips11.TwoGoalPrefix
