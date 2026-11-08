@@ -14124,3 +14124,50 @@ use of `jumpDn`'s side condition in the campaign.
 window `[j, n−2−j]` contains `p`, and a level is a **TIME interval**.*  With (2)'s closure of per-plan counting, this
 says the missing ingredient is a **time-ordering** statement, not a counting identity.  That is where the two-goal
 proof now stands, and it is narrower than anything in addendum 194.
+
+### §48 addendum 196: `TwoGoalNoCopy` integrated; `smw5haei1` closed solved (7); the positive side opened as a swarm
+
+**State.** Branch `strips11-lean-answer`, HEAD `7964434`, gate **4297 theorems, 0 non-standard axioms**, working tree
+clean. `smw5haei1` (10 members) **closed solved with 7 accepted**; `smw86i6c3` (10 members, 420 min) is running on the
+two-goal law; `smw86mlw7` (8 members, 420 min, new) is running on the positive side. `smw8523p5` has one member left.
+
+**(1) NEW IN THE TREE — `Strips11.TwoGoalNoCopy`** (swarm `smw5haei1`, m2; accepted, rebuilt by me, integrated).
+A pair `(x,y)` is a *copy pair* when every action writing `y` copies `x` (`a.pre = <x, a.eff.val>`); that is exactly the
+hypothesis of `ChainCount.pair_aux`, the engine of every exact pair law in the tree (`M7Ring`, `ChainCount.ringT_minLen_second`,
+`RingClass.minLen_twist`). Then
+
+    fam_copy_pair_iff / fam_copy_pair_unique :  in `TwoGoalAll.T n` the copy pairs are EXACTLY (x (n-2), x (n-1))
+
+for every `n` (interior `y` has writers of BOTH values, `up (y-1)` writing 1 and `dn (y+1)` writing 0; `y = 0` and
+`y = n-2` have a self-flip writer). Consequence, and it is the sharpest structural statement about `T n` so far: **no
+pair-summed invariant of the `pair_aux` shape can certify `T n`** — the currency is capped at one pair, an `O(1)`
+conclusion, against a value of `tri n`. Strictly stronger than `RingClass`'s obstruction (there the cascade hypothesis
+fails on `n` edges; here on all but one *pair*, and the surviving pair is at the far right end and never mentions the
+goal cell `n/2`). Also in the file: the six action shapes (`up/dn/jumpUp/jumpDn/seedUp/seedDn_shape`), which are the
+"value-graded two-lane copy network with two seeds" description, and per-variable write bounds (computation) summing to
+`tri n`: `c1 i >= min i (n-1-i) + 1`, `c0 i >= min (i+1) (n-1-i)`.
+
+**(2) WHAT IT DOES AND DOES NOT CHANGE ABOUT THE PROGRAMME.** It closes the pair/literal-pair currency on `T n`, in the
+same sense that `Mono` closed cascade on the value-conserving class. The surviving shape is **one lane per value** — a
+potential indexed by (position, value), not by a pair of literals — which is also what the `M2Half` source closure and the
+multiplicity gap point at. Three independent closures now agree on the shape of the survivor, which is worth more than
+any one of them.
+
+**(3) THE STRATEGIC FACT THIS SESSION SHOULD NOT LOSE.** Suppose the two-goal law closes: `minLen(T n) = tri n` exactly.
+That is a **quadratic lower bound** at constant `1/2`. By the recorded dichotomy it refutes every *linear* run parameter
+`p` — and that is all it does. `PolyPlans` is `IsPoly p`, so a quadratic `p` is **consistent** with the statement being
+true. **The two-goal law is calibration, not resolution**: it pins the scale at which the extremal families live. The
+person's question is settled only by (i) a polynomial upper bound for a class wider than acyclic `D`, or (ii) a family
+with super-polynomial `minLen`. Everything else in the record is either a lower-bound family or a closure of a method.
+
+**(4) NEW SWARM `smw86mlw7` — THE POSITIVE SIDE.** Eight members, and the brief is built on the observation in (3): every
+class exceeding the acyclic cap `tri(n)` has a single strongly connected `D`, and **no class wider than one named family
+has any polynomial bound at all**. Directions: single-cycle `D` with arbitrary licence (covers `RingT` and `gateT` at
+once, target `2n^2`); cyclomatic number <= 1; a construction hunt for `minLen >= 0.8 n^2`; the last-write order and the
+detour count `sum_t |walk_t|` (recorded as "the only open item" in that line); two writers per variable (the next rung
+above the `>= 2` sources criterion); elimination induction made honest (the recorded `O(n^3)` obstacle); a fourth acyclic
+proof weakened to `2^k * tri(n)`; and refuting `minLen <= n^2/2 + Cn`.
+
+**(5) STANDING RULES unchanged.** "Machine-checked" means a declaration in `lean/Strips11/` whose `#print axioms` the
+gate has seen. A bound claim must be checked against every report in the round (addendum 195's correction). Label every
+window fit as a fit. Read addendum 178 before any addendum earlier than it. `Provenance.Shaped` is defective.
