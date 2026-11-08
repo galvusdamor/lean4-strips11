@@ -14435,3 +14435,30 @@ conclusion reached from the block projection (198: the block's `seedUp` has no c
 analysis (199: `z` is the last cut state, and the block-Suf 0 state is avoidable at cost 1). Three independent
 routes now agree, so the search for a cheap shift should stop and leg 3 should be attacked with a time-indexed
 argument on windows.
+
+### §48 addendum 204: the law is now a machine-checked **per-position count** obligation (gate **4418**)
+
+`Strips11.M7Order` (swarm `smw86i6c3` m7, accepted and integrated; gate 4398 -> **4418 theorems**).
+
+**(1) The reduction, machine-checked.** With `F i = min i (n−1−i) + 1` (1-writes) and
+`G i = min i (n−2−i) + 1`, `G (n−1) = 0` (0-writes):
+
+    tri_le_minLen_of_counts / minLen_eq_tri_of_counts :
+      (∀ solving π, ∀ i, F i ≤ ones π i) -> (∀ solving π, ∀ i, G i ≤ zeros π i) -> minLen (T n) = tri n
+
+plus `stair_closed : Σ_{i≤m} min i (m−i) = m²/4` and `count_total : Σ F + Σ G = tri n`, which close the
+arithmetic that `TwoGoalCount` had only as a hand check (spot-checked: `n = 6` gives 12 + 9 = 21). This is the
+exact shape the padding negative (`M5Pad`) leaves standing — **per-position, min-based, no chaining** — and m5's
+computation in the same swarm says the pointwise minima over all solving plans *are* `F` and `G`, so the target
+is tight, not merely sufficient.
+
+**(2) The milestone technique's ceiling is `3n−2`** (m7's computation, `n ≤ 13`; and my own addendum 199 reaches
+the same conclusion independently: `z` is the last cut state and the next canonical state is avoidable at cost 1).
+Forced single states exist at exactly one distance per level `0..3n−2` and none beyond, while `minLen = tri n`. So
+single-state milestones buy exactly legs 0, 1, 2 and stop; **further progress needs forced SETS or counts** —
+which is now also the shape of (1). The tree's best bound is `3n−3` (`M3Rank`, addendum 203), one below the
+technique's ceiling: if the last milestone is worth one more step, that is a precise target.
+
+**(3) Parity, confirmed against a theorem.** For even `n` the only `1`-write at `n/2` is `up (n/2−1)`; for odd `n`
+`jumpUp (n/2)` exists. `BlockEven` (addendum 202) already covers the even case, so any leg-2 argument must split
+by parity and half of it is done.
