@@ -43,6 +43,7 @@ import Strips11.CoreComm
 import Strips11.Cost
 import Strips11.CountA3
 import Strips11.Dense
+import Strips11.Descent
 import Strips11.DetEffect
 import Strips11.Dichotomy
 import Strips11.Distance
@@ -57,6 +58,7 @@ import Strips11.ExcLower
 import Strips11.Excess8
 import Strips11.ExcessLocal
 import Strips11.FlipRank
+import Strips11.FlipTrack
 import Strips11.FormDict
 import Strips11.GRneAlias
 import Strips11.GateExact
@@ -83,6 +85,7 @@ import Strips11.LexPot
 import Strips11.LitPotential
 import Strips11.Locks
 import Strips11.M11Ring
+import Strips11.M3Zero
 import Strips11.M6Rig
 import Strips11.M8RelocRefute
 import Strips11.Main
@@ -130,6 +133,7 @@ import Strips11.RelocSum
 import Strips11.RepairGood
 import Strips11.RepairIff
 import Strips11.Residual
+import Strips11.RingAllInit
 import Strips11.RingClass
 import Strips11.RingMax
 import Strips11.RingT
@@ -147,6 +151,7 @@ import Strips11.SignedDep
 import Strips11.SingleGoal
 import Strips11.SingleSCC6
 import Strips11.Spread6
+import Strips11.SufCross
 import Strips11.Sum2
 import Strips11.TG
 import Strips11.TargetForm
@@ -162,6 +167,7 @@ import Strips11.TwoGoalCount
 import Strips11.TwoGoalFlow
 import Strips11.TwoGoalPrefix
 import Strips11.TwoGoalSharp
+import Strips11.TwoGoalTail
 import Strips11.VCP78
 import Strips11.VCP9
 import Strips11.VCPMonoNeg

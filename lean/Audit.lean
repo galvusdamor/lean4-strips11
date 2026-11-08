@@ -948,6 +948,14 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Dense.depth_ge
 #print axioms Strips11.Dense.not_intraClassBound
 
+-- Descent.lean
+#print axioms Strips11.M5Descent.zeros_append
+#print axioms Strips11.M5Descent.sum_zeros_cons
+#print axioms Strips11.M5Descent.inv_gen
+#print axioms Strips11.M5Descent.zeros_ge_of_all_ones
+#print axioms Strips11.M5Descent.dist_from_all_ones_ge
+#print axioms Strips11.M5Descent.descent_bound
+
 -- DetEffect.lean
 #print axioms Strips11.DetEffect.noOpFree_of_shortest
 #print axioms Strips11.DetEffect.val_ne_of_block
@@ -1291,6 +1299,17 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.flipPairTask_not_rankable
 #print axioms Strips11.Witness.flipPairTask_solves
 #print axioms Strips11.Witness.flipPairTask_copyRank
+
+-- FlipTrack.lean
+#print axioms Strips11.M12Flip.fl_mem
+#print axioms Strips11.M12Flip.gw_mem_f
+#print axioms Strips11.M12Flip.gcopy_mem_f
+#print axioms Strips11.M12Flip.cp_mem_f
+#print axioms Strips11.M12Flip.mem_facts_cases
+#print axioms Strips11.M12Flip.writer_one
+#print axioms Strips11.M12Flip.writer_k
+#print axioms Strips11.M12Flip.wc_chain
+#print axioms Strips11.M12Flip.wc_chain_desc
 
 -- FormDict.lean
 #print axioms Strips11.Witness.polyReloc_of_relocGoalBound
@@ -1996,6 +2015,16 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Ring.plan9_solves
 #print axioms Strips11.M11Ring.ring4_solvable
 #print axioms Strips11.M11Ring.ring4_minLen
+
+-- M3Zero.lean
+#print axioms Strips11.M3Z.jump_key
+#print axioms Strips11.M3Z.last_key
+#print axioms Strips11.M3Z.dn_key
+#print axioms Strips11.M3Z.zero_parent
+#print axioms Strips11.M3Z.zero_height_aux
+#print axioms Strips11.M3Z.zero_height
+#print axioms Strips11.M3Z.valid_append_right
+#print axioms Strips11.M3Z.minLen_ge_three_halves
 
 -- M6Rig.lean
 #print axioms Strips11.M6Rig.cshaped_up
@@ -3163,6 +3192,24 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.polyPlans_of_GR
 #print axioms Strips11.Witness.inNP_of_GR
 
+-- RingAllInit.lean
+#print axioms Strips11.M4RingAll.pushv_len
+#print axioms Strips11.M4RingAll.pushv_run
+#print axioms Strips11.M4RingAll.prevV_val
+#print axioms Strips11.M4RingAll.writeFrom_lastV
+#print axioms Strips11.M4RingAll.exists_open
+#print axioms Strips11.M4RingAll.writeFrom_eff
+#print axioms Strips11.M4RingAll.step_eq_of_alltrue
+#print axioms Strips11.M4RingAll.run_eq_of_alltrue
+#print axioms Strips11.M4RingAll.not_solvable_of_alltrue
+#print axioms Strips11.M4RingAll.ringG_gate_false_bound
+#print axioms Strips11.M4RingAll.ringG_last_two_bound
+#print axioms Strips11.M4RingAll.ringG_class_bound
+#print axioms Strips11.M4RingAll.minLen_le_of_acts_subset
+#print axioms Strips11.M4RingAll.minLen_le_of_ring_acts_subset
+#print axioms Strips11.M4RingAll.ringP_bound
+#print axioms Strips11.M4RingAll.ringG_bound_nform
+
 -- RingClass.lean
 #print axioms Strips11.M1Ring.ringG_acts
 #print axioms Strips11.M1Ring.ringG_init
@@ -3820,6 +3867,23 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Spread6.licence_spread
 #print axioms Strips11.Spread6.minLen_not_function_of_D
 
+-- SufCross.lean
+#print axioms Strips11.M10S.suf_false_of
+#print axioms Strips11.M10S.suf_true_of_not
+#print axioms Strips11.M10S.suf_all_ones
+#print axioms Strips11.M10S.suf_inj
+#print axioms Strips11.M10S.suf_step_true_lt
+#print axioms Strips11.M10S.suf_step_true_eq
+#print axioms Strips11.M10S.suf_step_false_ge
+#print axioms Strips11.M10S.suf_step_false_eq
+#print axioms Strips11.M10S.suf_step
+#print axioms Strips11.M10S.suf_chain
+#print axioms Strips11.M10S.goal_not_suf
+#print axioms Strips11.M10S.first_suf_zero
+#print axioms Strips11.M10S.valid_append_right
+#print axioms Strips11.M10S.length_ge_of_all_ones
+#print axioms Strips11.M10S.minLen_two_ge
+
 -- Sum2.lean
 #print axioms Strips11.SumTask.minLen_spec
 #print axioms Strips11.SumTask.minLen_le
@@ -4236,6 +4300,38 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3.depReach_all
 #print axioms Strips11.M3.effVars_univ
 #print axioms Strips11.M3.sep_example_admissible
+
+-- TwoGoalTail.lean
+#print axioms Strips11.M9.T_init
+#print axioms Strips11.M9.T_goal
+#print axioms Strips11.M9.T_acts
+#print axioms Strips11.M9.Tail_init
+#print axioms Strips11.M9.Tail_goal
+#print axioms Strips11.M9.Tail_acts
+#print axioms Strips11.M9.goal_mem_tail
+#print axioms Strips11.M9.st0_all_ones
+#print axioms Strips11.M9.tailPlan_run
+#print axioms Strips11.M9.mem_tailPlan_acts
+#print axioms Strips11.M9.mem_roundA0_acts
+#print axioms Strips11.M9.tail_solves
+#print axioms Strips11.M9.tail_solvable
+#print axioms Strips11.M9.tail_double_len
+#print axioms Strips11.M9.tail_len
+#print axioms Strips11.M9.minLen_Tail_le
+#print axioms Strips11.M9.task_valid_append
+#print axioms Strips11.M9.task_valid_append_intro
+#print axioms Strips11.M9.valid_acts
+#print axioms Strips11.M9.solves_congr
+#print axioms Strips11.M9.tail_of_solves
+#print axioms Strips11.M9.minLen_T_eq
+#print axioms Strips11.M9.tri_split
+#print axioms Strips11.M9.law_iff
+#print axioms Strips11.M9.tri_le_tail_iff
+#print axioms Strips11.M9.step_zero_bound
+#print axioms Strips11.M9.zeros_chain
+#print axioms Strips11.M9.minLen_Tail_ge
+#print axioms Strips11.M9.minLen_T_ge
+#print axioms Strips11.M9.window2
 
 -- VCP78.lean
 #print axioms Strips11.M4VCP.V7.encv_lt
@@ -4830,6 +4926,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.exists_plan_length_le_four_n_sq
 #check @Strips11.Witness.flipPairTask_copyRank
 
+-- FlipTrack.lean
+#check @Strips11.M12Flip.fl_mem
+#check @Strips11.M12Flip.writer_one
+#check @Strips11.M12Flip.writer_k
+#check @Strips11.M12Flip.wc_chain
+
 -- FormDict.lean
 #check @Strips11.Witness.polyReloc_of_relocGoalBound
 #check @Strips11.Witness.holeBound_one_of_relocGoalBound
@@ -5075,6 +5177,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Ring.ring_no_linear_bound
 #check @Strips11.M11Ring.every_var_on_cycle
 #check @Strips11.M11Ring.ring4_minLen
+
+-- M3Zero.lean
+#check @Strips11.M3Z.zero_parent
+#check @Strips11.M3Z.zero_height_aux
+#check @Strips11.M3Z.zero_height
+#check @Strips11.M3Z.valid_append_right
+#check @Strips11.M3Z.minLen_ge_three_halves
 
 -- M6Rig.lean
 #check @Strips11.M6Rig.pref_step
@@ -5411,6 +5520,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.polyPlans_of_GR
 #check @Strips11.Witness.inNP_of_GR
 
+-- RingAllInit.lean
+#check @Strips11.M4RingAll.pushv_run
+#check @Strips11.M4RingAll.exists_open
+#check @Strips11.M4RingAll.ringG_gate_false_bound
+#check @Strips11.M4RingAll.ringG_last_two_bound
+#check @Strips11.M4RingAll.ringG_class_bound
+#check @Strips11.M4RingAll.minLen_le_of_acts_subset
+#check @Strips11.M4RingAll.minLen_le_of_ring_acts_subset
+#check @Strips11.M4RingAll.ringP_bound
+
 -- RingClass.lean
 #check @Strips11.M1Ring.planG_spec
 #check @Strips11.M1Ring.planG_len_two
@@ -5563,6 +5682,15 @@ import Lean.Util.FoldConsts
 #check @Strips11.Spread6.licence_spread
 #check @Strips11.Spread6.minLen_not_function_of_D
 
+-- SufCross.lean
+#check @Strips11.M10S.suf_step
+#check @Strips11.M10S.suf_chain
+#check @Strips11.M10S.goal_not_suf
+#check @Strips11.M10S.first_suf_zero
+#check @Strips11.M10S.valid_append_right
+#check @Strips11.M10S.length_ge_of_all_ones
+#check @Strips11.M10S.minLen_two_ge
+
 -- Sum2.lean
 #check @Strips11.SumTask.minLen_sum
 
@@ -5658,6 +5786,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3.separable_gap_le
 #check @Strips11.M3.separable_not_certifies
 #check @Strips11.M3.depReach_all
+
+-- TwoGoalTail.lean
+#check @Strips11.M9.step_zero_bound
+#check @Strips11.M9.zeros_chain
+#check @Strips11.M9.minLen_Tail_ge
+#check @Strips11.M9.minLen_T_ge
+#check @Strips11.M9.window2
 
 -- VCP78.lean
 #check @Strips11.M4VCP.Class.run_value_of_init

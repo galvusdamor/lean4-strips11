@@ -14023,3 +14023,54 @@ a structural super-quadratic hunt, `p` for one named class, and the `|G|·d_min`
 against at least two independent computations; five times a window fit was presented as a law.  Read addendum 178
 before any earlier addendum.  And do not use `Provenance.Shaped` — it drops the jump side conditions and admits a
 phantom action.
+
+### §48 addendum 194: the two-goal bound reaches **`2n−1`**, the law is reduced to **one inequality**, and two families are identified with `gateT`
+
+Twelve accepted submissions across the two live swarms; six modules integrated (`SufCross`, `M3Zero`,
+`TwoGoalTail`, `Descent`, `RingAllInit`, `FlipTrack`).  Gate: **4252 theorems, 0 non-standard axioms.**
+
+**(1) The two-goal lower bound moved three more times: `n/2+1 → n → n+1 → n+n/2 → 2n−1`.**  Best all-`n` bound is
+now `SufCross.minLen_two_ge : 2n − 1 <= minLen (T n)` for `n >= 4`, improving the tree's `n` by `n−1`.  The
+mechanism is the mirror of `Barrier`'s `Pre`: `Suf k s` = "`s` is false exactly on `[k, n−2]`", `suf_step` keeps `k`
+non-increasing, `suf_chain` turns that into `k <= k' + |plan|`, and `first_suf_zero` forces passage through
+`0^{n−1}1`.  **All of these bounds are linear; the target `tri(n−1)` is quadratic.**  The campaign has improved the
+constant, not the order.
+
+**(2) THE REDUCTION — the law is now one inequality about one explicitly defined family.**
+
+    Tail n  :=  (init = all-ones,  goal = T n's goal,  acts = T n's acts)          -- d(1^n, goal), not definable before
+    minLen_T_eq      :  minLen (T n) = n + minLen (Tail n)
+    tri_le_tail_iff  :  minLen (T n) = n(n+1)/2   <->   n(n−1)/2 <= minLen (Tail n)
+
+So the two-goal law is **exactly** `n(n−1)/2 <= minLen (Tail n)`.  This is the cleanest statement of the target the
+programme has, and it supersedes "prove the counts" as the form to attack — the counts then follow through
+`minLen_ge_of_counts`, which is exactly tight.
+
+**(3) The obstruction, stated as sharply as it can be.**  The 0-side has a **provenance anchor** (`seedDn` creates
+zeros and both `dn` and `jumpDn`'s side condition keep the target above the source, giving `zero_parent`,
+`zero_height`, and a descent/height invariant `inv_gen`), while the **1-side has none** — the start at `1^n` is all
+ones.  Hence **no one-sided transport or count argument exceeds `O(n)`; the quadratic content is the zero/refill
+alternation.**  Every linear bound in (1) is an instance of this.  Related and recorded: the apex descent is **not**
+forced (`M3Zero`: from `U k` both `dn k` and `up(k−1)` are effective), which kills "level `t` state is `St t`"; and
+the reachable set from `1^n` is exactly `{x(n−1) = 1}`, so no single-state stratification can work.
+
+**(4) TWO FAMILIES IDENTIFIED WITH `gateT` — the most promising leads in the session.**
+
+* `RingAllInit` computation: with `gateT`'s gate `(1,1)`, the copy-ring class computation **reproduces `gateT`'s exact
+  law** at `n = 5..13`.  So `ringG` at that gate *is* `gateT` up to the coordinate change, and `GateExact` gives an
+  exact copy-ring instance for free.  `RingAllInit` also bounds the class **from every start**: `2·minLen <= L(L+1)+2L`
+  (gate false), `+2L+2` (last two goal bits true), i.e. **every total goal except the pattern `(x_{L−1},x_L) = (0,1)`**,
+  plus the partial-goal and `2·minLen <= n(n+1)` forms.  Only `(0,1)` remains open, and it carries the global maximum
+  `n(n+3)/2 − 2`.
+* `FlipTrack` computation: `flipT` (= `gateT` with the single copy edge `0→1` replaced by two flips) has
+  `minLen = n(n+3)/2 − [n odd]` at `n = 6..14` — **exactly the recorded `M8Ring.ClosedTrack` conjecture.**  Either
+  `flipT` *is* `M8Ring.ClosedTrack` up to coordinates, or the two share their extremal law.  **Test this**: if they
+  coincide, `M8Ring.ClosedTrack` is a one-edge variant of a family that is already exactly solved.  Mechanism:
+  `kernel_cascade` with `f = ¬` on `(x_0,x_1)`, `e = 0`, `d = 1`, giving `w_0 >= L+2` where `gateT`'s copy edge gives
+  only `w_0 >= w_1 − 1` — so both cases of `transport_cases` are live in this family pair.
+
+**(5) What is still open, in order of promise.**  (i) Leg 2 of `SufCross`'s three-leg reduction
+`tri(n−1) = (n−1) + (n−2) + tri(n−3)`: from `0^{n−1}1` every plan must pass `0 1^{n−1}` at cost `>= n−2` — legs 1 and 3
+are done, so this **single lemma** closes the two-goal law.  (ii) `minLen (Tail n) >= n(n−1)/2` directly.  (iii) The
+`(0,1)` pattern of the copy-ring class.  (iv) The `flipT` / `M8Ring.ClosedTrack` identification, then the `w_c` bound
+that `FlipTrack` drafted but did not compile.
