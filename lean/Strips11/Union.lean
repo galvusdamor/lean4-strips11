@@ -161,6 +161,9 @@ import Strips11.TwoGoalCount
 import Strips11.TwoGoalFlow
 import Strips11.TwoGoalPrefix
 import Strips11.TwoGoalSharp
+import Strips11.VCP78
+import Strips11.VCP9
+import Strips11.VCPMonoNeg
 import Strips11.VCRed
 import Strips11.Waste
 import Strips11.WindowBound
