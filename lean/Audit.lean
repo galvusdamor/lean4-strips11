@@ -225,6 +225,44 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.exists_plan_length_le_of_rank
 #print axioms Strips11.Witness.exists_plan_length_le_two_n_sq
 
+-- Barrier.lean
+#print axioms Strips11.M4B.shaped2_up
+#print axioms Strips11.M4B.shaped2_dn
+#print axioms Strips11.M4B.shaped2_seedUp
+#print axioms Strips11.M4B.shaped2_seedDn
+#print axioms Strips11.M4B.shaped2_jumpUp
+#print axioms Strips11.M4B.shaped2_jumpDn
+#print axioms Strips11.M4B.allShaped2_upChain
+#print axioms Strips11.M4B.allShaped2_dnChain
+#print axioms Strips11.M4B.allShaped2_roundA0
+#print axioms Strips11.M4B.allShaped2_roundB0
+#print axioms Strips11.M4B.allShaped2_roundAj
+#print axioms Strips11.M4B.allShaped2_roundBj
+#print axioms Strips11.M4B.allShaped2_roundBj'
+#print axioms Strips11.M4B.allShaped2_stages
+#print axioms Strips11.M4B.allShaped2_plan
+#print axioms Strips11.M4B.shaped2_of_mem_acts
+#print axioms Strips11.M4B.zero_write_guard2
+#print axioms Strips11.M4B.last_one_only
+#print axioms Strips11.M4B.last_no_zero
+#print axioms Strips11.M4B.pre_init
+#print axioms Strips11.M4B.pre_step_true_lt
+#print axioms Strips11.M4B.pre_step_true_eq
+#print axioms Strips11.M4B.pre_step_false_ge
+#print axioms Strips11.M4B.pre_step_false_eq
+#print axioms Strips11.M4B.step_pre
+#print axioms Strips11.M4B.last_stable
+#print axioms Strips11.M4B.reach_pre
+#print axioms Strips11.M4B.first_all_ones
+#print axioms Strips11.M4B.goal_last
+#print axioms Strips11.M4B.zeros_last
+#print axioms Strips11.M4B.ones_append
+#print axioms Strips11.M4B.ones_pos_of_run_true
+#print axioms Strips11.M4B.exists_all_ones
+#print axioms Strips11.M4B.valid_append_left
+#print axioms Strips11.M4B.sum_ones_ge
+#print axioms Strips11.M4B.minLen_ge_self
+
 -- Basic.lean
 #print axioms Strips11.Lit.twin_var
 #print axioms Strips11.Lit.twin_val
@@ -1534,6 +1572,38 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.NoTruth.not_solvable_of_fixed
 #print axioms Strips11.NoTruth.laneTask_not_solvable
 
+-- Inv.lean
+#print axioms Strips11.M3Inv.bool_absurd
+#print axioms Strips11.M3Inv.shaped2_up
+#print axioms Strips11.M3Inv.shaped2_dn
+#print axioms Strips11.M3Inv.shaped2_seedUp
+#print axioms Strips11.M3Inv.shaped2_seedDn
+#print axioms Strips11.M3Inv.shaped2_jumpUp
+#print axioms Strips11.M3Inv.shaped2_jumpDn
+#print axioms Strips11.M3Inv.allShaped2_upChain
+#print axioms Strips11.M3Inv.allShaped2_dnChain
+#print axioms Strips11.M3Inv.allShaped2_roundA0
+#print axioms Strips11.M3Inv.allShaped2_roundB0
+#print axioms Strips11.M3Inv.allShaped2_roundAj
+#print axioms Strips11.M3Inv.allShaped2_roundBj
+#print axioms Strips11.M3Inv.allShaped2_roundBj'
+#print axioms Strips11.M3Inv.allShaped2_stages
+#print axioms Strips11.M3Inv.allShaped2_plan
+#print axioms Strips11.M3Inv.shaped2_of_mem_acts
+#print axioms Strips11.M3Inv.step_val
+#print axioms Strips11.M3Inv.pref_iff
+#print axioms Strips11.M3Inv.good_step
+#print axioms Strips11.M3Inv.inv_valid
+#print axioms Strips11.M3Inv.init_pref
+#print axioms Strips11.M3Inv.solves_last
+#print axioms Strips11.M3Inv.ones_pos_of
+#print axioms Strips11.M3Inv.ones_append
+#print axioms Strips11.M3Inv.ones_last
+#print axioms Strips11.M3Inv.pass_full_aux
+#print axioms Strips11.M3Inv.passes_full
+#print axioms Strips11.M3Inv.ones_every
+#print axioms Strips11.M3Inv.minLen_ge_n
+
 -- Justify.lean
 #print axioms Strips11.Justify.eq_take_getElem_take_getElem_drop
 #print axioms Strips11.Justify.exists_index_of_mem_take_drop
@@ -1718,6 +1788,42 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.LastStep.minLen_le_of_goalCard_pred_bound
 #print axioms Strips11.LastStep.holeBound_of_goalCard_pred
 #print axioms Strips11.LastStep.minLen_le_of_totalGoal_bound
+
+-- LexPot.lean
+#print axioms Strips11.LexPot.lexLt_irrefl
+#print axioms Strips11.LexPot.lexLt_trans
+#print axioms Strips11.LexPot.lexLt_asymm
+#print axioms Strips11.LexPot.desc_singleton
+#print axioms Strips11.LexPot.desc_head_lt
+#print axioms Strips11.LexPot.desc_nodup
+#print axioms Strips11.LexPot.nodup_box_bound
+#print axioms Strips11.LexPot.potL_head
+#print axioms Strips11.LexPot.potL_ne_nil
+#print axioms Strips11.LexPot.potL_length
+#print axioms Strips11.LexPot.potL_mem
+#print axioms Strips11.LexPot.potL_desc
+#print axioms Strips11.LexPot.lex_run_bound
+#print axioms Strips11.LexPot.lex_minLen_bound
+#print axioms Strips11.LexPot.not_descends_of_cycle
+#print axioms Strips11.LexPot.not_descends_of_same_pre
+#print axioms Strips11.LexPot.st_zero
+#print axioms Strips11.LexPot.st_pre
+#print axioms Strips11.LexPot.st_step
+#print axioms Strips11.LexPot.reachable_st
+#print axioms Strips11.LexPot.step_allFalse
+#print axioms Strips11.LexPot.step_unit
+#print axioms Strips11.LexPot.unit_ne_st
+#print axioms Strips11.LexPot.gateT_effective_cycle
+#print axioms Strips11.LexPot.gateT_no_potential
+#print axioms Strips11.LexPot.gateT_no_lex_potential
+#print axioms Strips11.LexPot.eff_append
+#print axioms Strips11.LexPot.run_cycle
+#print axioms Strips11.LexPot.eff_cycle
+#print axioms Strips11.LexPot.gateT_long_runs
+#print axioms Strips11.LexPot.gateT_not_descendsReach
+#print axioms Strips11.LexPot.descends_to_reach
+#print axioms Strips11.LexPot.gateT_not_descends
+#print axioms Strips11.LexPot.lex_minLen_bound_one
 
 -- LitPotential.lean
 #print axioms Strips11.Witness.le_psi
@@ -3918,6 +4024,35 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Count.sum_counts
 #print axioms Strips11.M6Count.minLen_ge_of_counts
 
+-- TwoGoalFlow.lean
+#print axioms Strips11.M8Flow.valid_mem'
+#print axioms Strips11.M8Flow.valid_get'
+#print axioms Strips11.M8Flow.run_append_m8
+#print axioms Strips11.M8Flow.run_take_succ'
+#print axioms Strips11.M8Flow.covered_upChain
+#print axioms Strips11.M8Flow.covered_dnChain
+#print axioms Strips11.M8Flow.covered_roundA0
+#print axioms Strips11.M8Flow.covered_roundB0
+#print axioms Strips11.M8Flow.covered_roundAj
+#print axioms Strips11.M8Flow.covered_roundBj
+#print axioms Strips11.M8Flow.covered_roundBj'
+#print axioms Strips11.M8Flow.covered_stages
+#print axioms Strips11.M8Flow.covered_of_mem_acts
+#print axioms Strips11.M8Flow.one_write_guard2
+#print axioms Strips11.M8Flow.exists_one_write
+#print axioms Strips11.M8Flow.ones_pos_of_mem
+#print axioms Strips11.M8Flow.zeros_pos_of_mem
+#print axioms Strips11.M8Flow.chain_aux
+#print axioms Strips11.M8Flow.ones_ge_one_of_le_half
+#print axioms Strips11.M8Flow.exists_zero_write
+#print axioms Strips11.M8Flow.exists_true_of_mem
+#print axioms Strips11.M8Flow.exists_one_write_of_ones_pos
+#print axioms Strips11.M8Flow.zeros_ge_one_goal
+#print axioms Strips11.M8Flow.sum_range_lt
+#print axioms Strips11.M8Flow.sum_half
+#print axioms Strips11.M8Flow.sum_single
+#print axioms Strips11.M8Flow.minLen_ge_half_add_two
+
 -- TwoGoalSharp.lean
 #print axioms Strips11.M3.up_inj
 #print axioms Strips11.M3.dn_inj
@@ -4070,6 +4205,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.tgRun_length_le_pot
 #check @Strips11.Witness.exists_plan_length_le_of_rank
 #check @Strips11.Witness.exists_plan_length_le_two_n_sq
+
+-- Barrier.lean
+#check @Strips11.M4B.step_pre
+#check @Strips11.M4B.reach_pre
+#check @Strips11.M4B.first_all_ones
+#check @Strips11.M4B.zeros_last
+#check @Strips11.M4B.sum_ones_ge
+#check @Strips11.M4B.minLen_ge_self
 
 -- Bellman.lean
 #check @Strips11.Bellman.solves_cons_iff
@@ -4438,6 +4581,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.NoTruth.not_solvable_of_fixed
 #check @Strips11.NoTruth.laneTask_not_solvable
 
+-- Inv.lean
+#check @Strips11.M3Inv.good_step
+#check @Strips11.M3Inv.inv_valid
+#check @Strips11.M3Inv.solves_last
+#check @Strips11.M3Inv.ones_last
+#check @Strips11.M3Inv.pass_full_aux
+#check @Strips11.M3Inv.passes_full
+#check @Strips11.M3Inv.ones_every
+#check @Strips11.M3Inv.minLen_ge_n
+
 -- Justify.lean
 #check @Strips11.Justify.exists_read_between
 #check @Strips11.Justify.justR_inj
@@ -4512,6 +4665,17 @@ import Lean.Util.FoldConsts
 #check @Strips11.LastStep.minLen_le_of_goalCard_pred_bound
 #check @Strips11.LastStep.holeBound_of_goalCard_pred
 #check @Strips11.LastStep.minLen_le_of_totalGoal_bound
+
+-- LexPot.lean
+#check @Strips11.LexPot.lex_run_bound
+#check @Strips11.LexPot.lex_minLen_bound
+#check @Strips11.LexPot.not_descends_of_cycle
+#check @Strips11.LexPot.not_descends_of_same_pre
+#check @Strips11.LexPot.gateT_effective_cycle
+#check @Strips11.LexPot.gateT_no_potential
+#check @Strips11.LexPot.gateT_no_lex_potential
+#check @Strips11.LexPot.eff_append
+#check @Strips11.LexPot.gateT_long_runs
 
 -- LitPotential.lean
 #check @Strips11.Witness.litPotential_le_length
@@ -5100,6 +5264,15 @@ import Lean.Util.FoldConsts
 -- TwoGoalCount.lean
 #check @Strips11.M6Count.sum_counts
 #check @Strips11.M6Count.minLen_ge_of_counts
+
+-- TwoGoalFlow.lean
+#check @Strips11.M8Flow.covered_of_mem_acts
+#check @Strips11.M8Flow.one_write_guard2
+#check @Strips11.M8Flow.chain_aux
+#check @Strips11.M8Flow.ones_ge_one_of_le_half
+#check @Strips11.M8Flow.zeros_ge_one_goal
+#check @Strips11.M8Flow.sum_range_lt
+#check @Strips11.M8Flow.minLen_ge_half_add_two
 
 -- TwoGoalSharp.lean
 #check @Strips11.M3.counts_no_slack

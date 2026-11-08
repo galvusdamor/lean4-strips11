@@ -16,6 +16,7 @@ import Strips11.Abelian
 import Strips11.AcycBridge
 import Strips11.AcycCalib
 import Strips11.Acyclic
+import Strips11.Barrier
 import Strips11.Basic
 import Strips11.Bellman
 import Strips11.Bipolar
@@ -69,6 +70,7 @@ import Strips11.Hole8
 import Strips11.HoleBound
 import Strips11.HubCert
 import Strips11.Interface
+import Strips11.Inv
 import Strips11.Justify
 import Strips11.Kernel
 import Strips11.KernelCascade
@@ -76,6 +78,7 @@ import Strips11.L4Energy
 import Strips11.Laps
 import Strips11.LapsAppend
 import Strips11.LastStep
+import Strips11.LexPot
 import Strips11.LitPotential
 import Strips11.Locks
 import Strips11.M11Ring
@@ -154,6 +157,7 @@ import Strips11.TwoGoal9
 import Strips11.TwoGoalAll
 import Strips11.TwoGoalCap
 import Strips11.TwoGoalCount
+import Strips11.TwoGoalFlow
 import Strips11.TwoGoalSharp
 import Strips11.VCRed
 import Strips11.Waste
