@@ -14560,3 +14560,28 @@ source: `gateT`'s gate variable `x 0` is written by `R_L = {(0,0),(0,1),(1,1)}`,
 `x 0` itself. Under "self counts" it has two sources and the criterion survives on `gateT`; under "self excluded"
 it has one and the criterion fails. **`VCP78`/`VCP9`'s `tri(n) − 1` unique-source law must be checked for which
 convention it used before the record is changed.** Nothing in the tree was altered on this point.
+
+### §48 addendum 208: the first **polynomial** class bound that allows a cyclic `D` (gate **4616**)
+
+`Strips11.CoreRank` (swarm `smw86mlw7` m8, accepted and integrated; gate 4575 -> **4616 theorems**).
+
+    minLen_le_of_unipolar_core :  Solvable T -> (∀ v ∈ U, Unipolar T v) -> AcyclicD (coreTask T U)
+                                  -> minLen T <= (|U|+1) * (Σ_{v ∉ U} rho v) + |U|
+    minLen_le_cubic           :  ... <= (|U|+1) * n * (n+1) + |U|          (2n(n+1)+1 when |U| = 1)
+
+where `U` is a set of **unipolar** variables (every action writing `v ∈ U` writes the same value) and the
+**core** is the task restricted to actions whose guard *and* effect lie outside `U`. `D` itself may be cyclic —
+`exT` (`D = 0 -> 1 -> 2 -> 0`) is in the class and is machine-checked not acyclic, so `ACap` does not apply.
+This replaces `Bip`'s `(|U|+1) * 2^|B|` (exponential in the bipolar set) by a polynomial, at the price of
+core-acyclicity.
+
+**Mechanism.** `rho` agrees with `ACap`'s rank off `U`; every action whose effect is outside `U` strictly
+increases it; the only rank resets are links whose target writes a `U`-variable, and unipolarity plus
+no-op-freeness of a shortest plan bounds those by `|U|` (`filtered_le_card`, `writes_le_one_of_unipolar`).
+
+**LIMIT, and it is the important half.** No extremal family lies in this class: every variable of the engine,
+`gateT`, `P_n` and the value-conserving records is **bipolar**, so `U = ∅` and the hypothesis collapses to
+`ACap`. The stated obstruction is precise and should be carried forward as a target: *a cycle edge through a
+bipolar variable is traversed unboundedly often, losing up to `n` of rank per traversal*. Any polynomial bound
+for the frontier must therefore **charge rank loss across a bipolar cycle edge**, not forbid the edge — which is
+also the shape `M3Rank`'s time-indexed rank takes (addendum 203).
