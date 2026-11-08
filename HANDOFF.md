@@ -13805,3 +13805,74 @@ every `n`, and `minLen_ge_of_counts` (`sum_counts`) states the remaining lemma e
 write counts give `minLen` with no slack**, so whoever proves the counts closes the law in one application.  The
 counts themselves (`ones ≥ min i (n−1−i)+1`, `zeros ≥ min i (n−2−i)+1`, summing to `n(n+1)/2` in both parities) are
 **computation** over `n = 4..12`, and are labelled as such.
+
+### §48 addendum 186: **NEXT-ACTION NOTE** — where to resume, in priority order, with the traps that cost time
+
+**State at the time of writing.** Branch `strips11-lean-answer`, HEAD `65d9e10`, gate green at **3659 theorems, 0
+non-standard axioms**, working tree clean. Eight swarms ran to completion (40+ accepted). **Every accepted result is
+in `lean/Strips11/`** — no accepted-but-unintegrated work. The authoritative narrative is this §48, addenda 154–185;
+`RESULTS.md`'s STATUS block is the one-page summary. Read addendum 178 **before** anything earlier: it lists which
+earlier addenda are FALSE.
+
+**The one open statement.** `Witness.PolyPlans` is equivalent (both directions machine-checked,
+`Strips11.SCCRed.polyPlans_iff_shortRunBound`) to: *every maximal block of positions of a justification chain of any
+shortest plan, carrying one `D`-SCC label, has at most `p n` elements, for some polynomial `p`.* Everything else in
+the programme is settled or closed.
+
+**NEXT ACTIONS, in the order I would take them.**
+
+1. **PROVE THE TWO-GOAL COUNTS — the sharpest single target.** For `TwoGoalAll.T n` (`|G| = 2`), prove the
+   per-(variable, value) write counts
+       `#1-writes (x i) >= min i (n-1-i) + 1`,   `#0-writes (x i) >= min i (n-2-i) + 1`   (with `#0-writes (x (n-1)) = 0`),
+   which sum to `n(n+1)/2`. Why this one: `TwoGoalSharp.counts_no_slack` and `counts_forced` prove the interface
+   `TwoGoalCount.minLen_ge_of_counts` is **exactly tight**, so no weaker counting statement can close the law — the
+   counts ARE the law in provable form. `Provenance.lean` already supplies the exact write provenance the argument
+   needs (`allShaped_plan`, `one_write_guard`, `zero_write_guard`, `no_zero_last`, `one_zero_self`). Payoff is
+   double: an exact all-`n` law at leading constant `1/2`, **and** by the recorded dichotomy (`p n >= n(n+1)/4`
+   whenever some single-class `|G| = 2` task has `minLen >= tri(n)`) a refutation of **every linear `p`** — i.e. a
+   genuine impossibility result for the constant-run-bound form. The counts are computed and checked at `n = 2..12`;
+   the gap is the construction, not the search.
+
+2. **CLOSE THE CLOSED TRACK'S GAP — a second exact law inside the open case.** `GateLower.gateT_minLen_bracket`
+   gives `n(n+1)/2 <= minLen (gateT L) <= n(n+3)/2`; the computed law (member's BFS, `L = 4..12`) is
+   `L(L+3)/2 + L + [L even]`. The slack is `O(n)`, so one more invariant class is needed — the proof's
+   interval device ("the zeros of `x_1..x_L` form an interval `(j,k]` anchored at 1 whenever `x_0 = false`") is the
+   thing to generalise, and `gateT` is the only family in the tree that is single-class, rankless, *and* bracketed
+   from both sides at `1/2`.
+
+3. **THE RUN BOUND ITSELF.** `p n >= n-1` for all `n` (`RunParamGround`/`RunParam`); constant ~3 on certified data.
+   A constant `p` forces linear plans (`minLen <= C*2n`), so `IsPoly p` is the target, not "`p` bounded". A family
+   with `p n = omega(1)` still refutes `PolyPlans`; none is known and none has been found by structural composition.
+
+**WHAT NOT TO RETRY** (each closed by a machine-checked theorem with its hypothesis named — read the module):
+state potentials (`path6_not_descends_reachable`); literal potentials (`TwoGoalCap.litPotential_le_chain`);
+separable potentials (`TwoGoalSharp.separable_not_certifies`); cascade and copy-chains
+(`ChainCount.chain_bound_cap`, capped at `tri(n-1)`); `{id,neg}`-alignment (`KernelCascade.level_law`, capped at
+`tri(n-1)`, and `TransportChain.N4_no_guard` shows its hypothesis fails on the closed track); any plan-independent
+structural run bound (`Dense`); any bound from `D`-structure alone (`Spread6`); the repair currency (`RepairIff`).
+**And do not add another equivalent form of `PolyPlans`** — seventeen exist and re-coordinatising has produced five
+rounds of closures and no bound.
+
+**RETRACTED STATEMENTS — do not reinstate.** `p n >= (n-1)/2` (the bound is `p n >= n-1`); "`minLen <= Cn^2` on one
+class ⟺ `p` bounded by a constant" (false: constant `p` gives linear plans); `laps <= L - lev` and
+`2*depth <= L+n` (`NoFreeLap`); the A/C trade-off (`M5Refute`); `Excess8`'s "`Σ_v D_v = 26`, `E = 30`" (all 111,000
+shortest plans give 21 incidences, `E = 35`, and `M15.run_unique` rules out two decompositions); the engine law
+`L(L+1)/2 + 10⌈L/2⌉ + 5` (correct: `L(L+1)/2 + 15 + 20⌊L/2⌋`); "every extremal family has `|goal| = n`".
+
+**PROCESS RULES THAT COST TIME TO LEARN.** (i) "Machine-checked" means a declaration in `lean/Strips11/` whose
+`#print axioms` the gate has seen — a result verified only in a member's directory is **not** in the record, and
+labelling it as such is how eight accepted results once went missing. (ii) No docstring line may begin with
+`theorem`, `lemma`, `def`, `namespace`, `section` or `end` — the audit generator misparses those into phantom
+declarations. (iii) `tools/theorems.py`'s section regex now accepts `noncomputable|private|protected section`; before
+that patch any such file crashed the generator. (iv) Lean builds in this tree need up to ~15 GB and are
+**OOM-killed under swarm load** — retry on a quiet machine rather than diagnosing a defect; `EngCert12` took six
+attempts and succeeded first time when idle. (v) Read a build's health from `lean`'s own exit status, never from a
+`grep` in a pipeline. (vi) Label every window fit as a fit: the most repeated error in this record is a formula
+fitted to eight values presented as a law.
+
+**THE CALIBRATION TO CHECK ANY NEW IDEA AGAINST** (all machine-checked): `RingT` `minLen = n(n-1)/2` exact; `quadT`
+exact (`tri(n-1)` even, `tri(n-2)` odd) and `minLen < tri n`; the whole copy-ring licence class solved exactly;
+`P_n` bounded above for all `n >= 6` at constant `1/2`; the closed track bracketed at `1/2`; the two-goal law
+bracketed `n/2+1 <= minLen <= n(n+1)/2` at every `n`; ladder 3, 7, 15, 29, 39, 49, 59, 65, 80, 96, 113 at
+`n = 2..12`; value-conserving extremals 30 at `n = 7`, 39 at `n = 8`; and the criterion that **exceeding `tri(n)`
+requires a variable with at least two sources** (unique-source class = `tri(n) - 1` exactly).
