@@ -14074,3 +14074,53 @@ the reachable set from `1^n` is exactly `{x(n−1) = 1}`, so no single-state str
 are done, so this **single lemma** closes the two-goal law.  (ii) `minLen (Tail n) >= n(n−1)/2` directly.  (iii) The
 `(0,1)` pattern of the copy-ring class.  (iv) The `flipT` / `M8Ring.ClosedTrack` identification, then the `w_c` bound
 that `FlipTrack` drafted but did not compile.
+
+### §48 addendum 195: **CORRECTION** — the best all-`n` two-goal bound is `2n`, not `2n−1`; and a new `work`-potential technique
+
+**(1) CORRECTION to addendum 194.**  I recorded `SufCross.minLen_two_ge : 2n−1 <= minLen (T n)` as "the best all-`n`
+bound".  **It is not.**  `2n <= minLen (T n)` (`m6`'s `two_mul_le_minLen`) is strictly stronger and exists in the same
+swarm.  Caught by a member auditing the judge's arithmetic (`m1`, whose §4 says exactly that).  So the two-goal chain is
+
+    n/2+1  ->  n  ->  n+1  ->  n + n/2  ->  2n-1  ->  **2n**      (best: m6)
+
+and every step is **linear**; the target `tri(n−1)` is quadratic.  **The constant has improved; the order has not.**
+Two rounds in a row a "best bound" of mine was wrong because a parallel member had a stronger one — the lesson is
+that a bound claim must be checked against *every* report in the round, not just the one being judged.
+
+**(2) A PROVED DEAD END that constrains the shape of any future proof.**  Per-plan relations between write counts at
+different *positions* are all **FALSE** (Bellman-Ford over the full `2^n` graph, `n = 6..8`), **because padding is
+never forbidden**.  So `minLen_ge_of_counts` needs per-position bounds each established by a min-based argument, with
+**no per-plan chaining and no exchange argument until padding is controlled.**  This kills the weighted pair-invariant
+direction I proposed, and it is the cleanest statement of the obstacle anyone has made.
+
+**(3) `bpos`: the first WORK bound on a potential.**  For rightward-copy tasks (every action `x_j = b -> x_{j+1} := b`),
+
+    bpos s       =  sum of positions of cuts j < n-1 with x_j != x_{j+1}
+    bpos_step_le :  an applicable copy raises bpos by <= 1   (destroys a boundary or moves it one step right)
+    bpos_run_le  :  bpos (run s pi) <= bpos s + |pi|
+    bpos_le      :  bpos <= (n-1)(n-2)/2
+
+Every potential family this project closed failed because a potential *decaying* per step cannot count work.  `bpos`
+is the dual: it **grows by at most one per step**, so a required *gap* in `bpos` forces *that many steps*.  None of
+the five closures applies.  Family `lineT k m` (init boundaries `{0..k−1}`, goal boundaries `{m..m+k−1}`,
+`k+m+1 = n`):
+
+    lineT_length_ge :  k*m <= |pi|        hence  k^2 <= |pi|  at k = m,  i.e.  (n-1)^2/4
+
+**an all-`n` quadratic lower bound at constant `1/4`, explicit family and explicit potential**; BFS on exactly
+`lineT k m` over all `k, m <= 5` gives `minLen = k*m`, so the family law is exact there.  Caveat: rightward-copy tasks
+have **acyclic `D`**, so `ACap` already bounds them and `(n−1)²/4 < n²/2` sits inside that — this is a sharp instance
+of the acyclic bound with a **new technique**, not a new regime.  The pattern to try on a cyclic family is
+**monotone-work potentials**, and that is the transferable idea.
+
+**(4) 0-WRITE SOURCE CLOSURE.**  In phase 2 (state `1^n`) the set `U` of already-0-written positions is closed under
+sourcing (`Barrier.zero_write_guard2`), and the potential `dd e = n−2−e` drops by at most one on both edges —
+*jumpDn's side condition `n−2 <= 2e` is exactly what makes `dd(n−3−e) = e+1 >= dd e − 1` hold*.  Hence
+`dd q + 1 <= |U|` for `q in U`, and the goal's zero at `n/2−1` forces `|U| >= n − n/2`.  This is the third distinct
+use of `jumpDn`'s side condition in the campaign.
+
+**And the sharpest statement anywhere of what is still missing**, from the same member: *the closure counts **distinct**
+0-written positions; the quadratic content is the **multiplicity** `min(p, n−2−p)+1` — one 0-write per LEVEL whose
+window `[j, n−2−j]` contains `p`, and a level is a **TIME interval**.*  With (2)'s closure of per-plan counting, this
+says the missing ingredient is a **time-ordering** statement, not a counting identity.  That is where the two-goal
+proof now stands, and it is narrower than anything in addendum 194.

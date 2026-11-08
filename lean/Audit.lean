@@ -2016,6 +2016,18 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Ring.ring4_solvable
 #print axioms Strips11.M11Ring.ring4_minLen
 
+-- M2Half.lean
+#print axioms Strips11.M2Half.zeros_nil
+#print axioms Strips11.M2Half.zeros_append
+#print axioms Strips11.M2Half.zeros_cons_of_true
+#print axioms Strips11.M2Half.dd_edge
+#print axioms Strips11.M2Half.dd_jump
+#print axioms Strips11.M2Half.inv_aux
+#print axioms Strips11.M2Half.exists_zeros_bound
+#print axioms Strips11.M2Half.minLen_ge_double
+#print axioms Strips11.M2Half.minLen_ge_three_halves
+#print axioms Strips11.M2Half.minLen_two
+
 -- M3Zero.lean
 #print axioms Strips11.M3Z.jump_key
 #print axioms Strips11.M3Z.last_key
@@ -4532,6 +4544,26 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4VCP9.V9.main
 #print axioms Strips11.M4VCP9.V9.gt_tri
 
+-- VCPLine.lean
+#print axioms Strips11.M3Line.bndc_set_ne
+#print axioms Strips11.M3Line.bndc_set_same
+#print axioms Strips11.M3Line.bpos_set_le
+#print axioms Strips11.M3Line.bpos_step_le
+#print axioms Strips11.M3Line.validC_of_valid
+#print axioms Strips11.M3Line.bpos_run_le
+#print axioms Strips11.M3Line.bpos_le
+#print axioms Strips11.M3Line.odd_ne_succ'
+#print axioms Strips11.M3Line.card_step
+#print axioms Strips11.M3Line.val_step_iff
+#print axioms Strips11.M3Line.bset_val
+#print axioms Strips11.M3Line.bpos_val
+#print axioms Strips11.M3Line.RR_of_mem_rcActs
+#print axioms Strips11.M3Line.RR_of_valid
+#print axioms Strips11.M3Line.lineT_init_bpos
+#print axioms Strips11.M3Line.lineT_goal_bpos
+#print axioms Strips11.M3Line.lineT_length_ge
+#print axioms Strips11.M3Line.lineT_sq
+
 -- VCPMonoNeg.lean
 #print axioms Strips11.M4VCPMono.V6Mono.encv_lt
 #print axioms Strips11.M4VCPMono.V6Mono.rho_init
@@ -5178,6 +5210,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Ring.every_var_on_cycle
 #check @Strips11.M11Ring.ring4_minLen
 
+-- M2Half.lean
+#check @Strips11.M2Half.inv_aux
+#check @Strips11.M2Half.minLen_ge_double
+
 -- M3Zero.lean
 #check @Strips11.M3Z.zero_parent
 #check @Strips11.M3Z.zero_height_aux
@@ -5797,6 +5833,10 @@ import Lean.Util.FoldConsts
 -- VCP78.lean
 #check @Strips11.M4VCP.Class.run_value_of_init
 #check @Strips11.M4VCP.Class.not_solvable_of_absent
+
+-- VCPLine.lean
+#check @Strips11.M3Line.lineT_length_ge
+#check @Strips11.M3Line.lineT_sq
 
 -- VCRed.lean
 #check @Strips11.VCRed.cover_of_solves

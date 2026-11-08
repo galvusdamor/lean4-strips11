@@ -85,6 +85,7 @@ import Strips11.LexPot
 import Strips11.LitPotential
 import Strips11.Locks
 import Strips11.M11Ring
+import Strips11.M2Half
 import Strips11.M3Zero
 import Strips11.M6Rig
 import Strips11.M8RelocRefute
@@ -170,6 +171,7 @@ import Strips11.TwoGoalSharp
 import Strips11.TwoGoalTail
 import Strips11.VCP78
 import Strips11.VCP9
+import Strips11.VCPLine
 import Strips11.VCPMonoNeg
 import Strips11.VCRed
 import Strips11.Waste
