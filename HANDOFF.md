@@ -14462,3 +14462,29 @@ technique's ceiling: if the last milestone is worth one more step, that is a pre
 **(3) Parity, confirmed against a theorem.** For even `n` the only `1`-write at `n/2` is `up (n/2−1)`; for odd `n`
 `jumpUp (n/2)` exists. `BlockEven` (addendum 202) already covers the even case, so any leg-2 argument must split
 by parity and half of it is done.
+
+### §48 addendum 205: the acyclic cap is widened to `Dep'`-acyclicity, and the copy-rank class is halved (gate **4469**)
+
+`Strips11.SelfRank` (swarm `smw86mlw7` m5, accepted and integrated; gate 4418 -> **4469 theorems**, 0 non-standard
+axioms).
+
+**(1) `ACap` covers a strictly wider class.** With `Dep' T u v := u ≠ v ∧ Dep T u v`:
+
+    minLen_le_tri_of_no_selfCycle :  Solvable T -> AcyclicD' T -> minLen T <= tri (|effVars T|)
+    rankedSL_of_acyclicD'         :  AcyclicD' T -> exists rho, RankedSL T rho
+
+so the rank argument survives when the only `Dep`-cycles are **self-reads** — actions with
+`pre.var = eff.var`, which `ACap` excluded and which `NoFlip` only removes at the cost of a variable. The reason
+is `justR_wvar_ne`: a justification-chain link is never a self-link, so the rank still increases along links even
+where it may be violated on self-reads. Constant unchanged, class strictly wider — an extension, not a
+re-coordinatisation.
+
+**(2) The copy-rank class halves.** `lev_le_of_copyRank` / `depth_le_of_copyRank` / `length_le_mul_of_copyRank`
+give `minLen <= n·B` under `exists_plan_length_le_of_copyRank`'s hypothesis, against the recorded `n·B + B·n`
+(so `2n²` at `B = 2n`, not `4n²`).
+
+**(3) Two negatives that bound the positive side.** A `k`-violated rank at `k = 1` already contains **every**
+single-cycle task, so there is no cheap weakening of `ACap` in that direction; and composition-graph acyclicity
+is **equivalent** to literal-digraph acyclicity. With the submission's own "no class with a genuine `Dep`-cycle of
+length `>= 2` is bounded", this is the precise place where the positive programme stops: the single-cycle target
+is untouched, exactly as `SCCReduction` said it must be.
