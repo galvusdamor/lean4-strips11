@@ -2105,6 +2105,21 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Lock.engine1_rebuild_plus
 #print axioms Strips11.M3Lock.engine1_rebuild_minus
 
+-- M10Tent.lean
+#print axioms Strips11.M10Tent.bw_sum
+#print axioms Strips11.M10Tent.tent_sum_two_mul
+#print axioms Strips11.M10Tent.tent_sum
+#print axioms Strips11.M10Tent.tail_ge_of_tent
+#print axioms Strips11.M10Tent.minLen_T_eq_tri_of_tent
+#print axioms Strips11.M10Tent.noIdle_nil
+#print axioms Strips11.M10Tent.exists_shorter_of_idle
+#print axioms Strips11.M10Tent.noIdle_of_shortest
+#print axioms Strips11.M10Tent.step_eq_self_of_eq
+#print axioms Strips11.M10Tent.pre_eq_not
+#print axioms Strips11.M10Tent.alt_aux
+#print axioms Strips11.M10Tent.zeros_le_ones_succ
+#print axioms Strips11.M10Tent.tail_ge_of_zero_counts
+
 -- M11Ring.lean
 #print axioms Strips11.M11Ring.plen_le
 #print axioms Strips11.M11Ring.plen_spec
@@ -5667,6 +5682,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Lock.consumption_forces_rebuild
 #check @Strips11.M3Lock.consumption_le_consumer
 #check @Strips11.M3Lock.engine1_rebuild_plus
+
+-- M10Tent.lean
+#check @Strips11.M10Tent.tail_ge_of_tent
+#check @Strips11.M10Tent.minLen_T_eq_tri_of_tent
+#check @Strips11.M10Tent.noIdle_of_shortest
+#check @Strips11.M10Tent.zeros_le_ones_succ
+#check @Strips11.M10Tent.tail_ge_of_zero_counts
 
 -- M11Ring.lean
 #check @Strips11.M11Ring.step_le

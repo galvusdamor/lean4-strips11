@@ -88,6 +88,7 @@ import Strips11.LastStep
 import Strips11.LexPot
 import Strips11.LitPotential
 import Strips11.Locks
+import Strips11.M10Tent
 import Strips11.M11Ring
 import Strips11.M2Half
 import Strips11.M3Rank
