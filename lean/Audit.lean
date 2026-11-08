@@ -4239,6 +4239,25 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Flow.sum_single
 #print axioms Strips11.M8Flow.minLen_ge_half_add_two
 
+-- TwoGoalNoCopy.lean
+#print axioms Strips11.TwoGoalAll.Fam.isFam_up
+#print axioms Strips11.TwoGoalAll.Fam.isFam_dn
+#print axioms Strips11.TwoGoalAll.Fam.isFam_seedUp
+#print axioms Strips11.TwoGoalAll.Fam.isFam_seedDn
+#print axioms Strips11.TwoGoalAll.Fam.fam_copy_pair_iff
+#print axioms Strips11.TwoGoalAll.Fam.fam_copy_pair_unique
+#print axioms Strips11.TwoGoalAll.Fam.T5_no_copy_pair
+#print axioms Strips11.TwoGoalAll.Fam.T6_no_copy_pair
+#print axioms Strips11.TwoGoalAll.Fam.T7_no_copy_pair
+#print axioms Strips11.TwoGoalAll.Fam.T8_no_copy_pair
+#print axioms Strips11.TwoGoalAll.Fam.T9_no_copy_pair
+#print axioms Strips11.TwoGoalAll.Fam.up_shape
+#print axioms Strips11.TwoGoalAll.Fam.dn_shape
+#print axioms Strips11.TwoGoalAll.Fam.jumpUp_shape
+#print axioms Strips11.TwoGoalAll.Fam.jumpDn_shape
+#print axioms Strips11.TwoGoalAll.Fam.seedUp_shape
+#print axioms Strips11.TwoGoalAll.Fam.seedDn_shape
+
 -- TwoGoalPrefix.lean
 #print axioms Strips11.TwoGoPre.down_false
 #print axioms Strips11.TwoGoPre.shape_last
@@ -5814,6 +5833,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8Flow.zeros_ge_one_goal
 #check @Strips11.M8Flow.sum_range_lt
 #check @Strips11.M8Flow.minLen_ge_half_add_two
+
+-- TwoGoalNoCopy.lean
+#check @Strips11.TwoGoalAll.Fam.fam_copy_pair_iff
+#check @Strips11.TwoGoalAll.Fam.fam_copy_pair_unique
+#check @Strips11.TwoGoalAll.Fam.T5_no_copy_pair
+#check @Strips11.TwoGoalAll.Fam.T6_no_copy_pair
+#check @Strips11.TwoGoalAll.Fam.T7_no_copy_pair
+#check @Strips11.TwoGoalAll.Fam.T8_no_copy_pair
+#check @Strips11.TwoGoalAll.Fam.T9_no_copy_pair
+#check @Strips11.TwoGoalAll.Fam.up_shape
 
 -- TwoGoalSharp.lean
 #check @Strips11.M3.counts_no_slack
