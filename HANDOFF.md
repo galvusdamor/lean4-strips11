@@ -14488,3 +14488,34 @@ single-cycle task, so there is no cheap weakening of `ACap` in that direction; a
 is **equivalent** to literal-digraph acyclicity. With the submission's own "no class with a genuine `Dep`-cycle of
 length `>= 2` is bounded", this is the precise place where the positive programme stops: the single-cycle target
 is untouched, exactly as `SCCReduction` said it must be.
+
+### §48 addendum 206: the two-goal law is a CONDITIONAL THEOREM in the tree — two named hypotheses left (gate **4505**)
+
+`Strips11.TwoGoalAssemble` (swarm `smw86uwnd` m4, accepted and integrated; gate 4469 -> **4505 theorems**,
+0 non-standard axioms). **Read the qualification before quoting it: `two_goal_law` is not unconditional.**
+
+    Dist (s)      := minLen from the arbitrary start state `s`, same goal and acts   (StartTask)
+    sufZero       := 0^(n-1)1
+    zState        := 0 1^(n-1)
+
+    two_goal_law_of_legs12 :
+      (∀ m ≥ 4, (m−1) + (m−2) + Dist (zState m) ≤ minLen (Tail m))   -- leg 2 (h12)
+      -> (∀ m ≥ 4, (m−2)(m−3)/2 ≤ Dist (zState m))                    -- leg 3 (h3)
+      -> minLen (T n) = n(n+1)/2
+
+with `tri3_split`, the unconditional leg 1 (`dist_allOnes_ge : (n−1) + Dist (sufZero n) ≤ Dist allOnes`, from
+`M10S.first_suf_zero` + `suf_chain`), and the bases `6 ≤ minLen (Tail 4)`, `10 ≤ minLen (Tail 5)` supplying the
+rest. `leg2_of_cut` converts the cut form of leg 2 (every solving plan from `sufZero` passes `zState` at prefix
+length `>= n−2`) into `h12`; `shift_of_projection` converts a projection of `zState`-plans onto the
+`(n−2)`-instance into `h3`. So the **whole law now reduces to two statements about one explicitly defined
+distance**, both stated in the tree, and everything else is proved.
+
+**State of the two-goal programme, precisely.** Legs 0 and 1: unconditional theorems (`Barrier`, `suf_chain`).
+Leg 2: settled on paper (`wip/leg2_barrier.md`, addendum 197) and its six-case step lemma compiles in
+`smw86uwnd/m1/Leg2Step.lean`; the count half is trivial once passage is known. Leg 3: **open**, and three
+independent negatives say it is not an index shift (addenda 198, 199, 203). With leg 2 alone the tree has
+`3n−3` (`M3Rank`, addendum 203).
+
+**Process.** m4's `3n−3` corollary duplicates `M3Rank`'s unconditional theorem; the tree's is the one to cite.
+The unconditional finitary version (explicit distance table, `decide`-checked) is in flight as `smw86uwnd` m6's
+direction and gives `minLen (Tail n) = tri(n−1)` for `n = 4..8` without any of this machinery.
