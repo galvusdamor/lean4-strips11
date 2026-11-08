@@ -21,6 +21,7 @@ import Strips11.Basic
 import Strips11.Bellman
 import Strips11.BeyondRing
 import Strips11.Bipolar
+import Strips11.BlockEven
 import Strips11.Bounds
 import Strips11.Canonical
 import Strips11.Cert

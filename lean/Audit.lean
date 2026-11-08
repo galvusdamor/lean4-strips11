@@ -407,6 +407,39 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Bip.bipolarSet_chainTask
 #print axioms Strips11.Bip.bound_sharp_at_zero
 
+-- BlockEven.lean
+#print axioms Strips11.BlockEven.xt_of_lt
+#print axioms Strips11.BlockEven.xt_pre
+#print axioms Strips11.BlockEven.xt_step_same
+#print axioms Strips11.BlockEven.xt_step_ne
+#print axioms Strips11.BlockEven.xt_run_value
+#print axioms Strips11.BlockEven.xt_run_const
+#print axioms Strips11.BlockEven.exists_write_of_ne
+#print axioms Strips11.BlockEven.exists_true_write
+#print axioms Strips11.BlockEven.exists_false_write
+#print axioms Strips11.BlockEven.xt_step_other
+#print axioms Strips11.BlockEven.valid_append
+#print axioms Strips11.BlockEven.one_guard_cases
+#print axioms Strips11.BlockEven.zero_guard_cases
+#print axioms Strips11.BlockEven.one_at_m_guard
+#print axioms Strips11.BlockEven.zero_at_m2_guard
+#print axioms Strips11.BlockEven.zero_at_m1_guard
+#print axioms Strips11.BlockEven.one_at_m1_guard
+#print axioms Strips11.BlockEven.exists_first
+#print axioms Strips11.BlockEven.append_of_mem
+#print axioms Strips11.BlockEven.run_cons_split
+#print axioms Strips11.BlockEven.run_split
+#print axioms Strips11.BlockEven.valid_take
+#print axioms Strips11.BlockEven.core
+#print axioms Strips11.BlockEven.exists_last
+#print axioms Strips11.BlockEven.exists_write_end_value
+#print axioms Strips11.BlockEven.no_write_of_end
+#print axioms Strips11.BlockEven.block_even_general
+#print axioms Strips11.BlockEven.block_even
+#print axioms Strips11.BlockEven.last_one_write_even
+#print axioms Strips11.BlockEven.last_zero_m1_after_writes_m
+#print axioms Strips11.BlockEven.last_zero_m1_guard_general
+
 -- Bounds.lean
 #print axioms Strips11.Bounds.mem_supp
 #print axioms Strips11.Bounds.holds_ne
@@ -4814,6 +4847,17 @@ import Lean.Util.FoldConsts
 #check @Strips11.Bip.minLen_le_of_no_bipolar
 #check @Strips11.Bip.minLen_le_quadratic_of_few_bipolar
 #check @Strips11.Bip.bound_sharp_at_zero
+
+-- BlockEven.lean
+#check @Strips11.BlockEven.core
+#check @Strips11.BlockEven.exists_last
+#check @Strips11.BlockEven.exists_write_end_value
+#check @Strips11.BlockEven.no_write_of_end
+#check @Strips11.BlockEven.block_even_general
+#check @Strips11.BlockEven.block_even
+#check @Strips11.BlockEven.last_one_write_even
+#check @Strips11.BlockEven.last_zero_m1_after_writes_m
+#check @Strips11.BlockEven.last_zero_m1_guard_general
 
 -- Bounds.lean
 #check @Strips11.Bounds.isChain_splice
