@@ -2155,6 +2155,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Rig.prefix_len_ge
 #print axioms Strips11.M6Rig.minLen_ge_n
 
+-- M7Order.lean
+#print axioms Strips11.M7Order.min_add_one
+#print axioms Strips11.M7Order.stair_step
+#print axioms Strips11.M7Order.stair_even
+#print axioms Strips11.M7Order.stair_odd
+#print axioms Strips11.M7Order.stair_arith
+#print axioms Strips11.M7Order.stair_closed
+#print axioms Strips11.M7Order.stair_shift
+#print axioms Strips11.M7Order.sum_F
+#print axioms Strips11.M7Order.sum_G
+#print axioms Strips11.M7Order.arith_even
+#print axioms Strips11.M7Order.arith_odd
+#print axioms Strips11.M7Order.arith_key
+#print axioms Strips11.M7Order.count_total
+#print axioms Strips11.M7Order.chain_arith
+#print axioms Strips11.M7Order.chain_below_tri
+#print axioms Strips11.M7Order.chain_succ_le_tri
+#print axioms Strips11.M7Order.one_write_guard
+#print axioms Strips11.M7Order.one_write_guard_even
+#print axioms Strips11.M7Order.tri_le_minLen_of_counts
+#print axioms Strips11.M7Order.minLen_eq_tri_of_counts
+
 -- M8RelocRefute.lean
 #print axioms Strips11.M8.path6_datum
 #print axioms Strips11.M8.not_relocConj
@@ -5376,6 +5398,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M6Rig.top_write_forced
 #check @Strips11.M6Rig.ones_last_ge_one
 #check @Strips11.M6Rig.minLen_ge_n
+
+-- M7Order.lean
+#check @Strips11.M7Order.stair_closed
+#check @Strips11.M7Order.count_total
+#check @Strips11.M7Order.tri_le_minLen_of_counts
+#check @Strips11.M7Order.minLen_eq_tri_of_counts
 
 -- M8RelocRefute.lean
 #check @Strips11.M8.not_relocConj

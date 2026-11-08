@@ -91,6 +91,7 @@ import Strips11.M3Rank
 import Strips11.M3Zero
 import Strips11.M5Pad
 import Strips11.M6Rig
+import Strips11.M7Order
 import Strips11.M8RelocRefute
 import Strips11.Main
 import Strips11.Marginal
