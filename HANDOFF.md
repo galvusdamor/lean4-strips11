@@ -13876,3 +13876,58 @@ exact (`tri(n-1)` even, `tri(n-2)` odd) and `minLen < tri n`; the whole copy-rin
 bracketed `n/2+1 <= minLen <= n(n+1)/2` at every `n`; ladder 3, 7, 15, 29, 39, 49, 59, 65, 80, 96, 113 at
 `n = 2..12`; value-conserving extremals 30 at `n = 7`, 39 at `n = 8`; and the criterion that **exceeding `tri(n)`
 requires a variable with at least two sources** (unique-source class = `tri(n) - 1` exactly).
+
+### §48 addendum 190: position update after the ninth and tenth swarms — the two-goal target is now ONE DISTANCE, and `gateT` is exact
+
+Two swarms (`smw7y6qhk` on Action 1, `smw7y7bn2` on Actions 2–3) ran; 7 accepted between them.  Gate: **3880
+theorems, 0 non-standard axioms**.  Every accepted result is in `lean/Strips11/`.
+
+**Action 2 — DONE.**  `GateExact.gateT_minLen_exact`:
+
+    minLen (gateT L) = L(L+3)/2 + L + [L even] = n(n+3)/2 - 2 + [n odd],   n = L+1,  L >= 4
+
+exact for all `L`, on a single-class family with **no rank certificate** that sits **above `n²/2`**.  The one
+missing term was `w_0 >= L + [L even]` (not `w_0 >= 1`), from `M7.cascade_aux` on the pair `(x_0,x_1)`.  So with
+`M7Ring`'s exact `n(n−1)/2`, the single-class behaviour is pinned at **both** ends: `n²/2 − n/2` and
+`n²/2 + 3n/2 − O(1)`.  `GateTrack`'s ceiling is NOT tight (2 or 4 above twice the truth) — quote it as a
+consequence of this law, never as the best bound.
+
+**Action 1 — NOT done, but the target has been reduced to a single distance.**  The all-`n` two-goal bracket moved
+three times in one round: `n/2+1` → `n` → **`n+1`** (`TwoGoalPrefix.minLen_ge_succ`), against the upper bound
+`n(n+1)/2`.  What is established:
+
+* the action set is exactly six families (`shape_acts`); every reachable state has `x(n−1) = 1` or its 1-set an
+  initial segment, and no action ever writes `x(n−1)` to 0 (prefix invariant + `shape_last`);
+* the **crossing lemma** — at the first write of `x(n−1) := 1` the state is `1^{n−1}0` and the guard forces
+  `x i = 1` for all `i ≤ n−2` — is what buys the `+1`;
+* **`top_write_forced`**: every solving plan contains `up(n−2)`, and this is *not* implied by the goal — the first
+  **forced action** in the project, and exactly what a counts proof needs at its top end;
+* the depth-0 endpoint of the conjectured counts is proved for **every** solving plan: `F i ≥ 1` for all `i`, and
+  `G(n/2−1) ≥ 1`;
+* computationally, the counts are confirmed at **`n ≤ 19`** (`verify.c`, exact 0–1 BFS, minima over ALL solving
+  plans) — `minLen = tri(n)` and the per-position minima equal `F, G` exactly.
+
+**THE NEXT TARGET, restated as one distance.**  `Barrier`'s decomposition shows every solving plan costs
+`n + d(1^n, goal)`, and `Inv`/`m3` compute `d(1^n, goal) = tri(n−1)` for `n = 3..13`.  So the two-goal law is
+equivalent to
+
+    d (1^n, goal) >= tri(n-1),
+
+a single distance to `n−1` further writes per level.  That is the sharpest formulation the programme has, and it is
+narrower than "prove the counts": prove the distance, and `minLen_ge_of_counts` (whose interface is *exactly* tight,
+`counts_no_forced`/`counts_no_slack`) closes the law, giving an exact all-`n` law at constant `1/2` **and**, by the
+recorded dichotomy, a refutation of every linear `p`.
+
+**Method space, now five closures deep.**  State potentials (`path6_not_descends_reachable`); literal potentials
+(`TwoGoalCap.litPotential_le_chain`, path bounds only); separable potentials (`TwoGoalSharp.separable_not_certifies`,
+gap ≤ `n`); **lexicographic / arbitrary-dimension potentials** (`LexPot`: dimension adds nothing beyond the range
+product, and on `gateT` the class is *empty* via `gateT_no_lex_potential`); cascade, copy-chains and `{id,¬}`-alignment
+(capped at `tri(n−1)`, and alignment's hypothesis fails on `gateT`); plan-independent structural bounds (`Dense`);
+anything from `D`-structure alone (`Spread6`).  Plus, computed: every fixed-degree pseudo-Boolean potential is `O(n)`
+against `tri(n)`, and every bounded-arity/interval/quotient potential caps at `O(n)` — so only the exact distance
+function reaches the target.
+
+**A defect to remember.**  `Provenance.Shaped` **drops the numeric jump side conditions** and so admits a phantom
+action; `Shaped2` (`Barrier`) and `CShaped` (`M6Rig`) are the replacements.  Confirmed **four times independently**
+across two swarms, with an explicit counterexample from `111000` at `n = 6`.  Anything proved from `Shaped` alone is a
+statement about a larger action set than the family has.
