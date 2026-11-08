@@ -2061,6 +2061,22 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Half.minLen_ge_three_halves
 #print axioms Strips11.M2Half.minLen_two
 
+-- M3Rank.lean
+#print axioms Strips11.M3T.step_apply
+#print axioms Strips11.M3T.InF_reuse_true
+#print axioms Strips11.M3T.InF_reuse_false
+#print axioms Strips11.M3T.InF_step
+#print axioms Strips11.M3T.InF_of_suf0
+#print axioms Strips11.M3T.goal_not_InF
+#print axioms Strips11.M3T.rho_top
+#print axioms Strips11.M3T.rho_le
+#print axioms Strips11.M3T.rho_step
+#print axioms Strips11.M3T.rho_run
+#print axioms Strips11.M3T.first_one_ge
+#print axioms Strips11.M3T.InF_run
+#print axioms Strips11.M3T.minLen_Tail_ge
+#print axioms Strips11.M3T.minLen_T_ge_three
+
 -- M3Zero.lean
 #print axioms Strips11.M3Z.jump_key
 #print axioms Strips11.M3Z.last_key
@@ -5336,6 +5352,13 @@ import Lean.Util.FoldConsts
 -- M2Half.lean
 #check @Strips11.M2Half.inv_aux
 #check @Strips11.M2Half.minLen_ge_double
+
+-- M3Rank.lean
+#check @Strips11.M3T.InF_step
+#check @Strips11.M3T.rho_run
+#check @Strips11.M3T.first_one_ge
+#check @Strips11.M3T.minLen_Tail_ge
+#check @Strips11.M3T.minLen_T_ge_three
 
 -- M3Zero.lean
 #check @Strips11.M3Z.zero_parent
