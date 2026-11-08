@@ -13931,3 +13931,48 @@ function reaches the target.
 action; `Shaped2` (`Barrier`) and `CShaped` (`M6Rig`) are the replacements.  Confirmed **four times independently**
 across two swarms, with an explicit counterexample from `111000` at `n = 6`.  Anything proved from `Shaped` alone is a
 statement about a larger action set than the family has.
+
+### §48 addendum 192: ladder rung **131 at n = 13** certified (member-verified, deliberately NOT integrated), and the value-conserving extremals made exact
+
+Swarm `smw7y7bn2` closed solved (4 accepted).  Gate: **4092 theorems, 0 non-standard axioms**.  Six modules
+integrated this round; one result deliberately left outside the tree.
+
+**(1) `minLen = 131` at `n = 13` — certified, but NOT integrated, on purpose.**  `EngCert13.T_minLen` gives the
+engine task at `n = 13` (28 actions, total goal) with `minLen = 131`, extending the certified ladder to
+`96, 113, 131`.  The value is confirmed by the assistant's own independent BFS (addendum 158: `131` at `n = 13`).
+**It is not in the tree**, and that is a deliberate decision, not a failure: the certificate is split over four
+modules with measured peaks of 11.7 / 14.6 / 14.4 / 13.0 GB, and `Union.lean` imports every module, so adding them
+would put a ~50 GB, multi-hour cost on *every* future full gate build.  The member's files are at
+`.ultramath/smw7y7bn2/m1/work/Strips11/EngCert13{a,b,c,d}.lean` (their `.olean`s all exist, so all four built for
+them), and `EngCert13a` was re-verified by the assistant (exit 0).  **Record it as: `131` is certified by the member
+and confirmed by the judge's BFS; the Lean modules are not integrated, for build-cost reasons, and the record must
+not say "in the tree".**  Anyone who needs it in the tree should integrate it and accept the gate cost.
+
+**The method advance is the reusable part**: tree-of-defs decode 11.8 GB → 256-state block split 10.5 GB →
+**distance table packed 16 bits per state into one `Nat` literal with no `Fin` index, 8.1 GB**.  That is a 31%
+reduction from a representation change and it is what makes `n = 13` fit.  Measured growth: per-action cost
+~0.09 GB at `n = 12` to ~0.4 GB at `n = 13`, so `n = 14` needs 25–30 GB.  **The certified ladder is now limited by
+state enumeration, not by mathematics** — the next gain will come from a different representation, not a cleverer
+argument.
+
+**(2) The value-conserving class's cited extremals are now theorems** (`VCP78`): `minLen = 30` at `n = 7`
+(`tri = 28`) and `39` at `n = 8` (`tri = 36`), both copy-only, one `D`-class, **no rank certificate**.  These were
+quoted in `RESULTS.md` and in addendum 178 **with no module behind them** — the audit's exact failure mode — and are
+now fixed at the source.  Companion class law `run_value_of_init`: value conservation creates no value, so a goal
+literal absent from `init` makes the task unsolvable.
+
+**(3) A new extremal**: `VCP9` gives `minLen = 51` at `n = 9` (`tri = 45`), beating the previously computed class
+maximum of 50.  Technique: the monolithic `decide` is OOM-killed, so `rho_step` must be split per action — the same
+lesson as `EngCert12`.
+
+**(4) The negative worth remembering**: `VCPMonoNeg` — `init {x1,x3}`, total goal `{x1,x3,x5}`, the goal adding
+**exactly one** true literal (`|G| = 6`), has `minLen = 13`.  So **one literal away does not imply short**, and
+`minLen` is not controlled by the number of literals differing from `init`.  The record carries a scar here (the
+one-literal-away regime was a systematic blind spot that manufactured false claims); this is its cleanest
+machine-checked instance.
+
+**(5) A correction to a member's claim.**  "the `|G|*d_min` product is an equivalent form of `PolyPlans`
+(`minLen/|G| <= d_min <= minLen`)" is **not** right: `d_min <= minLen` is trivial and `minLen/|G| <= d_min` is
+`Consume`'s `minLen <= |G|*d_min` rearranged, so the content is a **sandwich** `minLen/|G| <= d_min <= minLen`.  The
+equivalent form is `PolyPlans ⟺ IsPoly d_min`, already in the tree; the product is not one.  State the sandwich and
+stop.
