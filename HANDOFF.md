@@ -13976,3 +13976,50 @@ machine-checked instance.
 `Consume`'s `minLen <= |G|*d_min` rearranged, so the content is a **sandwich** `minLen/|G| <= d_min <= minLen`.  The
 equivalent form is `PolyPlans ⟺ IsPoly d_min`, already in the tree; the product is not one.  State the sandwich and
 stop.
+
+### §48 addendum 193: campaign state at the close of round eleven, and the two targets now open
+
+**State.**  Branch `strips11-lean-answer`, HEAD `7f9b534`, gate **4092 theorems, 0 non-standard axioms**, working tree
+clean.  Eleven swarms run to completion, ~55 accepted solutions, every one integrated **except** `EngCert13`
+(`131` at `n = 13`), held out deliberately for build cost — see addendum 192, which also carries its file paths and
+the integration instructions.  **Do not write "131 is in the tree".**
+
+**What is settled, in one block** (each item a machine-checked theorem; the module is named):
+
+| statement | module |
+|---|---|
+| `PolyPlans ⟺ IsPoly p` (the run bound) | `SCCReduction` |
+| acyclic `D`: `minLen ≤ tri(\|effVars\|) ≤ n(n−1)/2`, sharp | `ACap` |
+| `RingT`: `minLen = n(n−1)/2` exact; the whole copy-ring licence class exact | `M7Ring`, `M1Ring` |
+| `gateT` (closed track, rankless): `minLen = n(n+3)/2 − 2 + [n odd]` exact | `GateExact` |
+| `P_n`: `minLen ≤ n²/2 + 5n/2 − 3 / − 7`, all `n ≥ 6` | `PnAll` |
+| `quadT`: `minLen = tri(n−1)` / `tri(n−2)` exact; `minLen < tri n` | `QuadAll` |
+| two-goal: `n+1 ≤ minLen(T n) ≤ n(n+1)/2`, all `n` | `TwoGoalPrefix`, `TwoGoalAll` |
+| `p n ≥ n−1` for all `n`; constant `p` ⟹ linear plans | `RunParamGround` |
+| five method families closed (state, literal, separable, lexicographic potentials; cascade/copy-chain/alignment) | `L4Energy`, `TwoGoalCap`, `TwoGoalSharp`, `LexPot`, `ChainCount`, `TransportChain` |
+| `minLen` is not a function of `D`-structure; no plan-independent structural bound | `Spread6`, `Dense` |
+| exceeding `tri(n)` requires a variable with ≥ 2 sources | `Mono` + `VCP78`/`VCP9`/`Copy6` |
+| one literal away does not imply short (`minLen = 13`) | `VCPMonoNeg` |
+
+**The two open targets, and they are now narrow.**
+
+1. **`d (1^n, goal) >= tri (n-1)`.**  `Barrier`'s decomposition makes every solving plan of `T n` cost
+   `n + d(1^n, goal)`, computed as `tri(n-1)`.  Closing it gives an exact all-`n` law at constant `1/2` **and**, by
+   the recorded dichotomy, a refutation of every linear `p`.  Route hints in the record: the 1-wave must be re-fed
+   from the far end once per level; `minLen_ge_of_counts` is exactly tight so the counts are the form to prove;
+   weighted pair invariants over write counts (not state potentials) are the untried technique.
+2. **A bound for one strongly connected class.**  `gateT` is exact and `M7Ring` is exact, so the class contains
+   *both* families at `n²/2 ∓ n/2`; what is missing is a bound covering a class rather than a family.  `p n ≥ n−1`
+   is the floor and no family is known with `p` unbounded.
+
+**Round eleven's swarms** (running now): `smw851iw0` (10 members) works target 1 by eight distinct routes —
+including weighted write-count invariants and a stratified inter-level distance sum; `smw8523p5` (10 members) works
+`M8Ring.ClosedTrack`'s exact law by the `gateT` method (the technique that closed `gateT`), the value-conserving
+class's all-`n` law, the essentiality normal form, a licence-based bound **with its own kill condition**, forcing,
+a structural super-quadratic hunt, `p` for one named class, and the `|G|·d_min` sandwich.
+
+**Standing rules for whoever reads this next.**  "Machine-checked" means a declaration in `lean/Strips11/` whose
+`#print axioms` the gate has seen — seven times a result was accepted and not integrated.  Check a submitted formula
+against at least two independent computations; five times a window fit was presented as a law.  Read addendum 178
+before any earlier addendum.  And do not use `Provenance.Shaped` — it drops the jump side conditions and admits a
+phantom action.
