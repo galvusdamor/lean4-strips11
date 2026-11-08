@@ -14519,3 +14519,44 @@ independent negatives say it is not an index shift (addenda 198, 199, 203). With
 **Process.** m4's `3n−3` corollary duplicates `M3Rank`'s unconditional theorem; the tree's is the one to cite.
 The unconditional finitary version (explicit distance table, `decide`-checked) is in flight as `smw86uwnd` m6's
 direction and gives `minLen (Tail n) = tri(n−1)` for `n = 4..8` without any of this machinery.
+
+### §48 addendum 207: **LEG 2 IS A THEOREM**; last-write order corrected; parity/waste law (gate **4575**)
+
+Three modules integrated (gate 4505 -> **4575 theorems**, 0 non-standard axioms).
+
+**(1) `Strips11.IvCross` — LEG 2 PROVED** (swarm `smw86i6c3` m1). The three-leg reduction now reads
+
+    minLen_three_leg : n + (n−1) + (n−2) + minLen (TgtTask n) <= minLen (T n)
+
+with **legs 1 and 2 discharged** and only leg 3 named. The invariant is `Iv q s` = "on `[1,n−2]` the state is
+`1^q 0^(n−2−q)`, `x(n−1) = 1`, **`x 0` free**". `iv_step` gives `q−1 <= q' <= q+1` with **exactly one escape,
+`jumpDn 1` at `q = n−2`, whose source is the corridor state `0 1^(n−1)`**; `goal_not_iv` needs `q >= n/2` for
+`x(n/2) = 1` and `q < n/2` for `x(n/2−1) = 0`. So `q` climbs `0 -> n−2` one per step and the goal is outside —
+`leg2_length`, `minLen_src_ge`.
+
+This **supersedes addendum 197's formulation**: `Sbar` ("no `0` with a `1` to its right") is the same object
+with the index made monotone, and `Iv` is strictly better — freeing `x 0` is what makes the family *closed*
+(`Suf` pins `x 0 = 1` and is only half-closed, which is why earlier attempts stalled), the count is free from
+the step lemma, and the cut is a corollary. Together with `TwoGoalAssemble.two_goal_law_of_legs12` and
+`leg2_of_cut`, **the two-goal law is now conditional on leg 3 alone**: `(m−2)(m−3)/2 <= Dist (zState m)`.
+
+**(2) `Strips11.LastOrder`** (swarm `smw86mlw7` m7). Addendum 19's last-write order was prose and **one half of
+it is false**: `positive_does_not_point_backward`, witness `posTask` (n = 4, minLen 6), where the last write of
+`x1` reads `x0`'s final value while `x0` is written five positions later. The surviving half is
+`dep_later`/`dep_rank_lt`/`no_dep_cycle`/`no_neg_total_rel`, corrected into `exists_nonneg_last_write` (every
+valid plan has a *starter*). Plus `minLen_le_of_schedule`: a **goal-side** rank on literals (not on `D`) gives
+`minLen <= n` and even a plan of length exactly `|{init != z}|`, which is addendum 18's "(+)-acyclic ⟹ `L <= n`"
+stated so that cyclicity of `D` is irrelevant (`cycTask` has a `D`-cycle and attains it).
+
+**(3) `Strips11.ParityWaste`** (swarm `smw86mlw7` m1). Hypothesis-free parity/waste law for shortest plans:
+`run_parity` (a variable ends where it started iff written an even number of times), `two_le_writes_of_return`
+(written at all + ends where it started ⟹ at least **two** writes — the "+1 for free" rule that upgrades every
+"at least one write" bound in this tree), `minLen_parity_total` (the parity of `minLen` is the Hamming distance
+from init to target), `two_mul_touched_le`.
+
+**CAUTION on one claim in (3), not accepted as stated.** "The criterion 'exceeding `tri(n)` requires `>= 2`
+sources' is FALSE because `gateT` has one source per variable" depends on whether a *self-read* counts as a
+source: `gateT`'s gate variable `x 0` is written by `R_L = {(0,0),(0,1),(1,1)}`, whose first two actions read
+`x 0` itself. Under "self counts" it has two sources and the criterion survives on `gateT`; under "self excluded"
+it has one and the criterion fails. **`VCP78`/`VCP9`'s `tri(n) − 1` unique-source law must be checked for which
+convention it used before the record is changed.** Nothing in the tree was altered on this point.
