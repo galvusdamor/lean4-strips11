@@ -4355,6 +4355,44 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.TwoGoalAll.minLen_le_tri
 #print axioms Strips11.TwoGoalAll.plan_length
 
+-- TwoGoalAssemble.lean
+#print axioms Strips11.M4A.StartTask_init
+#print axioms Strips11.M4A.StartTask_goal
+#print axioms Strips11.M4A.StartTask_acts
+#print axioms Strips11.M4A.StartTask_valid_iff
+#print axioms Strips11.M4A.Dist_allOnes
+#print axioms Strips11.M4A.solvable_allOnes
+#print axioms Strips11.M4A.sufZero_apply
+#print axioms Strips11.M4A.zState_apply
+#print axioms Strips11.M4A.suf_sufZero
+#print axioms Strips11.M4A.eq_sufZero_of_suf
+#print axioms Strips11.M4A.Dist_le_length
+#print axioms Strips11.M4A.solves_suffix
+#print axioms Strips11.M4A.Dist_le_suffix
+#print axioms Strips11.M4A.Dist_ge_of_cross
+#print axioms Strips11.M4A.cross_sufZero
+#print axioms Strips11.M4A.dist_allOnes_ge
+#print axioms Strips11.M4A.solvable_sufZero
+#print axioms Strips11.M4A.even_mul_pred
+#print axioms Strips11.M4A.tri_three_legs
+#print axioms Strips11.M4A.tri3_split
+#print axioms Strips11.M4A.leg2_of_cut
+#print axioms Strips11.M4A.dist_chain
+#print axioms Strips11.M4A.tail_ge
+#print axioms Strips11.M4A.two_goal_law
+#print axioms Strips11.M4A.tail_ge_of_shift
+#print axioms Strips11.M4A.eq_zState_of
+#print axioms Strips11.M4A.one_le_Dist_of_not_goal
+#print axioms Strips11.M4A.leg2_of_cut_T
+#print axioms Strips11.M4A.leg2_of_cut_state
+#print axioms Strips11.M4A.shift_of_projection
+#print axioms Strips11.M4A.minLen_T_ge_three
+#print axioms Strips11.M4A.minLen_T_ge_three_mul
+#print axioms Strips11.M4A.tail_ge_of_legs12
+#print axioms Strips11.M4A.two_goal_law_of_legs12
+#print axioms Strips11.M4A.minLen_Tail_eq
+#print axioms Strips11.M4A.minLen_Tail_eq_of_legs12
+
 -- TwoGoalCap.lean
 #print axioms Strips11.M6Cap.chainFrom_append
 #print axioms Strips11.M6Cap.litPotential_le_chain
@@ -6056,6 +6094,22 @@ import Lean.Util.FoldConsts
 
 -- TwoGoalAll.lean
 #check @Strips11.TwoGoalAll.minLen_le_tri
+
+-- TwoGoalAssemble.lean
+#check @Strips11.M4A.dist_allOnes_ge
+#check @Strips11.M4A.tri3_split
+#check @Strips11.M4A.dist_chain
+#check @Strips11.M4A.tail_ge
+#check @Strips11.M4A.two_goal_law
+#check @Strips11.M4A.tail_ge_of_shift
+#check @Strips11.M4A.leg2_of_cut_T
+#check @Strips11.M4A.leg2_of_cut_state
+#check @Strips11.M4A.shift_of_projection
+#check @Strips11.M4A.minLen_T_ge_three
+#check @Strips11.M4A.minLen_T_ge_three_mul
+#check @Strips11.M4A.tail_ge_of_legs12
+#check @Strips11.M4A.two_goal_law_of_legs12
+#check @Strips11.M4A.minLen_Tail_eq
 
 -- TwoGoalCap.lean
 #check @Strips11.M6Cap.litPotential_le_chain

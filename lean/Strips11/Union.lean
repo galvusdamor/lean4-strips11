@@ -169,6 +169,7 @@ import Strips11.TwoGoal8
 import Strips11.TwoGoal8b
 import Strips11.TwoGoal9
 import Strips11.TwoGoalAll
+import Strips11.TwoGoalAssemble
 import Strips11.TwoGoalCap
 import Strips11.TwoGoalCount
 import Strips11.TwoGoalFlow
