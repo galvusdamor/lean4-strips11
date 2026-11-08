@@ -14399,3 +14399,39 @@ source closure, `TwoGoalNoCopy`'s pair negative) all point at the same survivor:
 with a time order. This is the first theorem of that exact form, and it is the natural input for a leg-3
 argument, because "everything left to pay is on the remaining `n−3` positions after the tail is frozen" is
 what a window induction needs to start.
+
+### §48 addendum 203: the two-goal lower bound improves to **`3n−3`**, by the first technique immune to *both* closures (gate **4398**)
+
+`Strips11.M3Rank` (swarm `smw86i6c3` m3, accepted and integrated; gate 4384 -> **4398 theorems**, 0 non-standard
+axioms). **This supersedes the "best all-`n` bound is `2n`" line of addendum 195(1).** The chain is now
+
+    n/2+1 -> n -> n+1 -> n+n/2 -> 2n-1 -> 2n -> 3n-3          (best: m3, `minLen_T_ge_three`, n >= 4)
+
+with `2n−3 <= minLen (Tail n)` as the tail form. Still linear, still not the law (`tri n`), but the first
+improvement since addendum 194 and it is all-`n`.
+
+**(1) The two ingredients.** (i) An **escape family** `F`: states whose ones are exactly `{n−1} ∪ [lo,hi]` with
+`lo <= 1`, `hi <= n−3`. `Suf 0 ∈ F`, no goal state is in `F`, and `F` is closed under every valid step **except**
+`x(n−2) := 1` (`InF_step`, `InF_run`) — so every solving plan from `Suf 0` must make `x(n−2)` true. (ii) A
+**rank on 1-writes**: `rho i = i` for `i < n−1`, `rho (n−1) = 0`, and every `1`-write satisfies
+`rho(eff) <= rho(pre) + 1` — `up` is equality, `jumpUp j` needs `j <= n−j+1`, which is exactly its side
+condition `2j <= n−1`. Hence from a state whose ones all have `rho = 0` (which `Suf 0` is), `x p` cannot be true
+before time `rho p`, so `x(n−2)` costs `n−2` (`first_one_ge`). With `suf_chain`'s `n−1` this is `2n−3` for the
+tail and `3n−3` for `T n`.
+
+**(2) WHY THIS ONE MATTERS MORE THAN ITS CONSTANT.** Every closure in the record is about *states* or *counts*:
+a decaying state potential dies on `Path6`'s reachable 2-cycle (`path6_not_descends_reachable`), and every
+per-plan count relation dies on padding, which `M5Pad` has now made a theorem (`pumpIter`: length
+`tri(n−1) + 2k` with no sterile step). **A time-indexed rank is immune to both at once**: it does not compare
+states, and padding cannot make a `1` appear *earlier* — inserting steps only increases the time at which a
+literal becomes true. `rho` is therefore the first method in the campaign that survives all five closures and
+the padding dead end simultaneously, and the natural next question is how far a *sequence* of such ranks can be
+iterated (the bound is `rho` applied once from `Suf 0`; the goal needs `x k = 1` **and** `x(k−1) = 0` after it,
+which is a second application).
+
+**(3) A NEGATIVE, agreeing with addenda 198 and 199 from a third direction.** m3 also shows there is **no
+forgetful plan-erasure `T n -> T n'` for `n' < n`**, so leg 3 is not a plain index shift. That is the same
+conclusion reached from the block projection (198: the block's `seedUp` has no counterpart) and from the cut
+analysis (199: `z` is the last cut state, and the block-Suf 0 state is avoidable at cost 1). Three independent
+routes now agree, so the search for a cheap shift should stop and leg 3 should be attacked with a time-indexed
+argument on windows.
