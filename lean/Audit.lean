@@ -2261,6 +2261,81 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Pn9.P9_minLen
 #print axioms Strips11.Pn9.P9_goal_card
 
+-- PnAll.lean
+#print axioms Strips11.PnAll.run_append
+#print axioms Strips11.PnAll.Valid_append
+#print axioms Strips11.PnAll.VRun.nil
+#print axioms Strips11.PnAll.VRun.append
+#print axioms Strips11.PnAll.mod_two_add_two
+#print axioms Strips11.PnAll.mod_two_succ
+#print axioms Strips11.PnAll.step_aOP
+#print axioms Strips11.PnAll.step_wAct
+#print axioms Strips11.PnAll.step_kAct
+#print axioms Strips11.PnAll.setB_upd
+#print axioms Strips11.PnAll.run_swp
+#print axioms Strips11.PnAll.run_descR
+#print axioms Strips11.PnAll.VRun_w
+#print axioms Strips11.PnAll.VRun_k
+#print axioms Strips11.PnAll.setB_full
+#print axioms Strips11.PnAll.setB_final
+#print axioms Strips11.PnAll.VRun_phase1
+#print axioms Strips11.PnAll.setB_ladfin
+#print axioms Strips11.PnAll.VRun_ladStep
+#print axioms Strips11.PnAll.VRun_ladder
+#print axioms Strips11.PnAll.mem_acts
+#print axioms Strips11.PnAll.goal_sat
+#print axioms Strips11.PnAll.swp_length
+#print axioms Strips11.PnAll.descR_length
+#print axioms Strips11.PnAll.ladStep_length
+#print axioms Strips11.PnAll.phase1_length
+#print axioms Strips11.PnAll.waveE_length
+#print axioms Strips11.PnAll.waveO_length
+#print axioms Strips11.PnAll.ladder_length
+#print axioms Strips11.PnAll.ladlen_odd
+#print axioms Strips11.PnAll.ladlen_even
+#print axioms Strips11.PnAll.P_ladder_even
+#print axioms Strips11.PnAll.P_ladder_odd
+#print axioms Strips11.PnAll.P_ladder_length_odd
+#print axioms Strips11.PnAll.even?_succ
+#print axioms Strips11.PnAll.altF_shift
+#print axioms Strips11.PnAll.altF_flip
+#print axioms Strips11.PnAll.altF_self_neg
+#print axioms Strips11.PnAll.altF_neg_shift
+#print axioms Strips11.PnAll.vE_odd
+#print axioms Strips11.PnAll.vO_even
+#print axioms Strips11.PnAll.glF_even
+#print axioms Strips11.PnAll.glF_odd
+#print axioms Strips11.PnAll.glF_even_of_three
+#print axioms Strips11.PnAll.glF_odd_of_four
+#print axioms Strips11.PnAll.stA1_apply
+#print axioms Strips11.PnAll.stA2_apply
+#print axioms Strips11.PnAll.stB1_apply
+#print axioms Strips11.PnAll.stB2_apply
+#print axioms Strips11.PnAll.stA1_eq_vE
+#print axioms Strips11.PnAll.stB1_eq_vE
+#print axioms Strips11.PnAll.stA2_eq_vO
+#print axioms Strips11.PnAll.stB2_eq_vO
+#print axioms Strips11.PnAll.stA1_last
+#print axioms Strips11.PnAll.stB1_last
+#print axioms Strips11.PnAll.stA2_last
+#print axioms Strips11.PnAll.stB2_last
+#print axioms Strips11.PnAll.stC1_eq_glP
+#print axioms Strips11.PnAll.stC2_eq_glP
+#print axioms Strips11.PnAll.VRun_waveE
+#print axioms Strips11.PnAll.VRun_waveO
+#print axioms Strips11.PnAll.VRun_planE
+#print axioms Strips11.PnAll.VRun_planO
+#print axioms Strips11.PnAll.P_solves_even
+#print axioms Strips11.PnAll.P_solves_odd
+#print axioms Strips11.PnAll.planE_len
+#print axioms Strips11.PnAll.planO_len
+#print axioms Strips11.PnAll.minLen_even
+#print axioms Strips11.PnAll.minLen_odd
+#print axioms Strips11.PnAll.two_mul_minLen_even
+#print axioms Strips11.PnAll.two_mul_minLen_odd
+#print axioms Strips11.PnAll.two_mul_minLen_le_even
+#print axioms Strips11.PnAll.two_mul_minLen_le_odd
+
 -- PnCert10.lean
 #print axioms Strips11.PnCert10.encv_lt
 #print axioms Strips11.PnCert10.rho_init
@@ -4445,6 +4520,10 @@ import Lean.Util.FoldConsts
 
 -- Pn9.lean
 #check @Strips11.Pn9.P9_minLen
+
+-- PnAll.lean
+#check @Strips11.PnAll.minLen_even
+#check @Strips11.PnAll.minLen_odd
 
 -- Pump.lean
 #check @Strips11.M11Pump.repCount_add_card

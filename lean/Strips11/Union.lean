@@ -98,6 +98,7 @@ import Strips11.Pn6
 import Strips11.Pn7
 import Strips11.Pn8
 import Strips11.Pn9
+import Strips11.PnAll
 import Strips11.PnCert10
 import Strips11.Pump
 import Strips11.QuadAll
