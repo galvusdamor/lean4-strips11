@@ -14300,3 +14300,51 @@ addendum 198(3) (the waves are real as a description of the extremal plan, not a
 The distance histogram from `z` is also recorded, since it is the shape a potential must reproduce: at `n = 9`
 the counts of states at distance `1, 2, 3, ...` from the goal are `96, 32, 16, 16, 16, 8, 8, 8, 8, 4, 4, ...` —
 the `2^{-k}` halving is the signature of the shrinking window.
+
+### §48 addendum 200: padding control is IMPOSSIBLE (machine-checked), and the two-goal goal is **not** the class maximum
+
+Two results from `smw86i6c3` m5, both judged and accepted; the second one changes what the campaign's main
+lower-bound target is worth.
+
+**(1) `M5Pad.lean` — the padding dead end is now a theorem, not an observation.** (Rebuilt by me, standard
+axioms.) Three parts:
+* `prune_run` / `prune_valid`: deleting every step whose effect already holds preserves validity **and** the
+  final state, so `exists_shortest_sterileFree` — every solvable task has a shortest solving plan with no such
+  step. "No padding" read as a step-local condition is therefore FREE and forbids nothing.
+* `pumpPair = [seedDn, up (n−3)]` is an explicit 2-cycle at the **all-ones** state: `seedDn` needs
+  `x (n−2) = 1` and writes it `0`, `up (n−3)` needs `x (n−3) = 1` and restores it. Both actions are in
+  `(T hn).acts` and both are non-sterile, so `pumpIter k ++ tailPlan` is a solving plan of `Tail n` of length
+  `n(n−1)/2 + 2k` with **no** sterile step, for every `k`.
+* Hence no plan-class condition of the "no useless step" kind can control padding; only loop-freeness does,
+  and loop-freeness *is* shortest-plan-ness, so control by hypothesis is circular. Addendum 195(2)'s dead end
+  is not repairable: per-position bounds with min-based derivations remain the only shape.
+
+**(2) THE CLASS MAXIMUM IS NOT THE TWO-GOAL GOAL.** m5 computed, and I **re-derived independently** with a
+single BFS per `n` giving the full distance table from `0^n` (`.scratch/ecc2.py`), for `n = 4..14`:
+
+    ecc(0^n)  =  tri(n) + n − 3        (unique maximiser, every n)
+    maximiser =  F_n = 1^(n/2−1) 0 1 0^(n/2−2) 1
+    max over goals with |G| = 2  =  tri(n),  attained exactly at the two-goal goal {x(n/2−1)=0, x(n/2)=1}
+
+So the two-goal goal is extremal only **inside its own `|G| = 2` class**. `F_n` contains both of its literals
+and is harder by `n−3`. Consequences, and they matter:
+
+* **A proof of `minLen(T n) = tri n` is not a class bound.** The campaign's headline target is a calibration of
+  the family, not of the class. The class constant stays `1/2` (`n²/2 + 3n/2 − 3`), so nothing about
+  `PolyPlans` changes, but no future addendum may write "the two-goal law gives the class bound".
+* The dichotomy's conclusion improves on the same witness: `p n >= (tri n + n − 3)/n`, i.e. `p n >= n/2 + 1 − 3/n`.
+* The upper side is a hand plan and the lower side is computation at eleven consecutive `n` with a fit:
+  `tri(n) + n − 3` is **not** a theorem. The step that *is* easy to machine-check — `minLen` is monotone in the
+  goal, so the maximum over all goals is attained at a total goal — should be, and it turns the hand
+  argument's first line into a theorem.
+
+**(3) Also from the same submission, the per-position count target for `Tail n`** (computation): the optimal
+count vector is unique and equals the pointwise minimum over *all* solving plans,
+`ones_i = min(i, n−1−i)`, `zeros_i = min(i, n−2−i) + 1` for `i <= n−2`, `zeros_{n−1} = 0`, summing to
+`n(n−1)/2` in both parities. Combined with (1) this says padding never *reduces* a count and no non-trivial
+pairwise relation survives among optimal plans: the whole content is per-position.
+
+**Integration status.** `Sandwich.lean` (addendum 196's swarm, m9) is in the tree with module and `Union`
+built; the audit gate was re-run after a deadlock in my own build wrapper (I held `flock` and `check.sh` tried
+to take it again — do not wrap `check.sh` in `flock`, it takes the lock itself). `M5Pad.lean` is queued for the
+same treatment.
