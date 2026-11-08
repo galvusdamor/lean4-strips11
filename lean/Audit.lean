@@ -3920,6 +3920,59 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M9Seg.minLen_le_two_pow_pred
 #print axioms Strips11.M9Seg.minLen_le_two_pow_of_cut
 
+-- SelfRank.lean
+#print axioms Strips11.SelfRank.rankedSL_of_ranked
+#print axioms Strips11.SelfRank.rho_lt_justR_sl
+#print axioms Strips11.SelfRank.rho_add_le_rIter_sl
+#print axioms Strips11.SelfRank.card_level_le_terminals_rank_sl
+#print axioms Strips11.SelfRank.length_le_sum_rho_sl
+#print axioms Strips11.SelfRank.minLen_le_sum_rank_sl
+#print axioms Strips11.SelfRank.dep'_single
+#print axioms Strips11.SelfRank.depReach'_trans
+#print axioms Strips11.SelfRank.depReach'_refl
+#print axioms Strips11.SelfRank.rhoStar'_def
+#print axioms Strips11.SelfRank.dep'_no_cycle
+#print axioms Strips11.SelfRank.rhoStar'_ranked
+#print axioms Strips11.SelfRank.rankedSL_of_acyclicD'
+#print axioms Strips11.SelfRank.acyclicD'_of_rankedSL
+#print axioms Strips11.SelfRank.sum_rhoStar'_le
+#print axioms Strips11.SelfRank.minLen_le_tri_of_no_selfCycle
+#print axioms Strips11.SelfRank.minLen_le_tri_of_no_selfCycle'
+#print axioms Strips11.SelfRank.minLen_le_tri_of_acyclic_sl
+#print axioms Strips11.SelfRank.minLen_le_tri_of_acyclic_recovered
+#print axioms Strips11.SelfRank.dep'_step
+#print axioms Strips11.SelfRank.rIter_transGen_dep'
+#print axioms Strips11.SelfRank.rIter_depReach'
+#print axioms Strips11.SelfRank.rIter_get
+#print axioms Strips11.SelfRank.no_repeat
+#print axioms Strips11.SelfRank.chainVars_nodup_of_acyclicD'
+#print axioms Strips11.SelfRank.laps_eq_zero_of_acyclicD'
+#print axioms Strips11.SelfRank.lev_le_of_acyclicD'
+#print axioms Strips11.SelfRank.depth_le_n_of_acyclicD'
+#print axioms Strips11.SelfRank.length_le_n_sq_of_acyclicD'
+#print axioms Strips11.SelfRank.minLen_le_n_sq_of_acyclicD'
+#print axioms Strips11.SelfRank.sat_pre_take
+#print axioms Strips11.SelfRank.run_take_succ_apply
+#print axioms Strips11.SelfRank.run_take_succ_val
+#print axioms Strips11.SelfRank.chain_val
+#print axioms Strips11.SelfRank.chain_arc
+#print axioms Strips11.SelfRank.chain_rank_lt
+#print axioms Strips11.SelfRank.chain_rank_add
+#print axioms Strips11.SelfRank.lev_le_of_copyRank
+#print axioms Strips11.SelfRank.depth_le_of_copyRank
+#print axioms Strips11.SelfRank.length_le_mul_of_copyRank
+#print axioms Strips11.SelfRank.minLen_le_mul_of_copyRank
+#print axioms Strips11.SelfRank.minLen_le_two_n_sq_of_copyRank
+#print axioms Strips11.SelfRank.exists_plan_length_le_mul_of_copyRank
+#print axioms Strips11.SelfRank.ex_selfLoop
+#print axioms Strips11.SelfRank.ex_not_acyclicD
+#print axioms Strips11.SelfRank.ex_dep'
+#print axioms Strips11.SelfRank.ex_dep'_lt
+#print axioms Strips11.SelfRank.ex_acyclicD'
+#print axioms Strips11.SelfRank.ex_solves
+#print axioms Strips11.SelfRank.ex_solvable
+#print axioms Strips11.SelfRank.ex_bound
+
 -- SelfReturn.lean
 #print axioms Strips11.M12Sep.legal
 #print axioms Strips11.M12Sep.goal
@@ -5869,6 +5922,28 @@ import Lean.Util.FoldConsts
 #check @Strips11.M9Seg.minLen_le_two_pow_split
 #check @Strips11.M9Seg.minLen_le_two_pow_pred
 #check @Strips11.M9Seg.minLen_le_two_pow_of_cut
+
+-- SelfRank.lean
+#check @Strips11.SelfRank.rho_lt_justR_sl
+#check @Strips11.SelfRank.length_le_sum_rho_sl
+#check @Strips11.SelfRank.minLen_le_sum_rank_sl
+#check @Strips11.SelfRank.dep'_single
+#check @Strips11.SelfRank.rhoStar'_ranked
+#check @Strips11.SelfRank.minLen_le_tri_of_no_selfCycle
+#check @Strips11.SelfRank.minLen_le_tri_of_acyclic_sl
+#check @Strips11.SelfRank.no_repeat
+#check @Strips11.SelfRank.chainVars_nodup_of_acyclicD'
+#check @Strips11.SelfRank.laps_eq_zero_of_acyclicD'
+#check @Strips11.SelfRank.depth_le_n_of_acyclicD'
+#check @Strips11.SelfRank.chain_val
+#check @Strips11.SelfRank.chain_arc
+#check @Strips11.SelfRank.chain_rank_lt
+#check @Strips11.SelfRank.lev_le_of_copyRank
+#check @Strips11.SelfRank.depth_le_of_copyRank
+#check @Strips11.SelfRank.length_le_mul_of_copyRank
+#check @Strips11.SelfRank.minLen_le_mul_of_copyRank
+#check @Strips11.SelfRank.minLen_le_two_n_sq_of_copyRank
+#check @Strips11.SelfRank.ex_acyclicD'
 
 -- SelfReturn.lean
 #check @Strips11.M12Sep.selfs
