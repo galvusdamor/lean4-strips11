@@ -14672,3 +14672,15 @@ none of the three swarms that closed this session would have told me.
 (the split at `z` with prefix `>= 2M+1`) from `SufCross.suf_chain` + `IvCross.leg2_length`, then invoke the
 strong induction with bases `minLen (Tail 4) >= 6`, `minLen (Tail 5) >= 10`, giving
 `minLen (T n) = tri n` for all `n`. Do not write "the two-goal law is proved" until that declaration exists.
+
+### §48 addendum 212: CORRECTION to addendum 211 — `TwoGoalFinite` certifies **n = 4..9**, not 4..8
+
+Checked in the tree rather than taken from the member's report: `lean/Strips11/TwoGoalFinite.lean` contains six
+namespaces `N4, N5, N6, N7, N8, N9`, each with `minLen_T_tri`, and
+
+    #check @Strips11.TwoGoalFinite.N9.minLen_T_tri :
+      minLen (T hn) = 9 * (9 + 1) / 2
+
+so the certified range is **n = 4..9** (values 10, 15, 21, 28, 36, 45). Addendum 211's "n = 4..8" is wrong; the
+rest of that addendum stands. This is the second time in two sessions that a range was recorded from a report
+rather than from the file — check the file, not the report, for anything that is a range or a count.
