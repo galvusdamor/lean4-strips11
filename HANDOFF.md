@@ -13727,3 +13727,41 @@ class of size `n` (`c* = n`), `RingT`/the flip ring are one class, and the two-g
 hub (`c* = 5`) is the only extremal family the route covers, and the engine is already covered by `CopyCore`.  So
 this closes a prose gap in a *sufficient* condition whose hypothesis fails at all the hard instances — real progress
 on the record's integrity, no progress on the question.  Do not let it be quoted as more.
+
+### §48 addendum 180: **CORRECTION to addendum 178** — eight accepted results were not in the tree; they are now, and the "is it in the tree?" audit becomes a standing rule
+
+**(1) The correction.**  Addendum 178 listed as established a set of results that had been *judged and accepted but
+never integrated*: `GateTrack` (the closed-track ceiling `minLen ≤ n(n+3)/2`), `Dense` (the all-valid-plans run bound
+is unbounded), `Mono`/`VCP7`/`VCP8` (the value-conserving class), `QuadAll` (`quadT` exact), and the declarations
+`shortRunBound_ge_succ` / `not_shortRunBound_half` / `kernel_cascade` / `level_law`.  At the commit that carried
+addendum 178 the tree contained **none** of them, so statements like "`p n ≥ n−1` is machine-checked" were true only
+of the member's directory.  Caught by a swarm member who ran `git show --name-only HEAD` and then checked the tree,
+the history and the filesystem for every named declaration — the right method, and it is now the standing rule:
+
+> **"machine-checked" means a declaration in `lean/Strips11/` whose `#print axioms` the gate has seen.**  A result
+> verified only in a member's directory is "verified by the member, not integrated", and must be labelled that way.
+
+**(2) All eight are now integrated**, each rebuilt by the assistant, gate green at **3255 theorems** (was 3026):
+
+| module | content |
+|---|---|
+| `Phantom.lean` | `not_shortRunBound_half`, no constant run bound `C ≤ 6`, `p 4 ≥ 4`, `p 6 ≥ 4`, a **reusable one-class refutation lemma** |
+| `RunBound4.lean` | `OneClass` for the certified closed tracks `N4..N8` (derived from the `k`-cycle; **absent from the tree before**), `p 4 ≥ 7` with `n4_depth_lower`'s hypothesis discharged, `p 5 ≥ 4, p 6 ≥ 7, p 7 ≥ 5, p 8 ≥ 6` |
+| `KernelCascade.lean` | `kernel_cascade` (twist-free: read-dependence + aligned init + anti-aligned goal ⟹ `wc y + 1 ≤ wc x`) and `level_law` (`\|π\| ≥ m(m+1)/2` for **arbitrary per-edge twists**) |
+| `RunParam.lean` | `shortRunBound_ge_succ` (**`p n ≥ n−1` for all n**), `not_shortRunBound_half`, `p 4 ≥ 9` (`Closed14`), `p 6 ≥ 17` (`Path6`) |
+| `GateTrack.lean` | the all-`n` closed-track ceiling `2·minLen ≤ (L+1)(L+4)` i.e. `minLen ≤ n(n+3)/2`; `gateT` = copy ring **+ one gate action** |
+| `Dense.lean` | the all-valid-plans run bound is **unbounded** at constant 9 ⟹ the shortest-plan restriction in `ShortRunBound` is essential |
+| `Mono.lean` | value conservation preserves a monochromatic state ⟹ chain/cascade certificates are **vacuous** on the value-conserving class |
+| `QuadAll.lean` | `quadT` **exact for all `n`**: `minLen = tri(n−1)` even, `tri(n−2)` odd, and `minLen < tri n` |
+
+**(3) What addendum 178's retractions still stand on, now that they are in the tree.**  `p n ≥ n−1` for all `n` is
+`RunParam.shortRunBound_ge_succ`; the refutation of `(n−1)/2` is `RunParam.not_shortRunBound_half`; "constant `p`
+forces linear plans" is `smw5hay81`'s `minLen_le_const_mul_of_shortRunBound_const` — that one is **still not
+integrated** and is the last known gap, to be added with the next batch.  `p n ≥ n−1` and `p 6 ≥ 17`/`p 10 ≥ 28`
+together mean the run parameter's constant is **~3, not `1/2`** — the retraction of my `p = 1/2 + o(1)` conjecture
+stands.
+
+**(4) The lesson, recorded for the next session.**  The failure mode was mine, not a member's: I treated "accepted"
+as "in the record" and the two are different steps.  The gate cannot catch it, because the gate only checks what is
+in the tree.  Every addendum from here must name the module it rests on, and a claim whose module is not in
+`lean/Strips11/` must be written as member-verified, not established.

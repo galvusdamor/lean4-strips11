@@ -774,6 +774,64 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.A3Count.polyPlans_of_polyExc'
 #print axioms Strips11.A3Count.polyPlans_of_poly_moves
 
+-- Dense.lean
+#print axioms Strips11.Dense.pi_len
+#print axioms Strips11.Dense.ix_val
+#print axioms Strips11.Dense.valid
+#print axioms Strips11.Dense.j0
+#print axioms Strips11.Dense.j1
+#print axioms Strips11.Dense.j2
+#print axioms Strips11.Dense.j3
+#print axioms Strips11.Dense.j4
+#print axioms Strips11.Dense.j5
+#print axioms Strips11.Dense.j6
+#print axioms Strips11.Dense.j7
+#print axioms Strips11.Dense.j8
+#print axioms Strips11.Dense.j9
+#print axioms Strips11.Dense.j10
+#print axioms Strips11.Dense.j11
+#print axioms Strips11.Dense.j12
+#print axioms Strips11.Dense.j13
+#print axioms Strips11.Dense.j14
+#print axioms Strips11.Dense.j15
+#print axioms Strips11.Dense.j16
+#print axioms Strips11.Dense.j17
+#print axioms Strips11.Dense.j18
+#print axioms Strips11.Dense.j19
+#print axioms Strips11.Dense.j20
+#print axioms Strips11.Dense.j21
+#print axioms Strips11.Dense.j22
+#print axioms Strips11.Dense.j23
+#print axioms Strips11.Dense.j24
+#print axioms Strips11.Dense.j25
+#print axioms Strips11.Dense.j26
+#print axioms Strips11.Dense.j27
+#print axioms Strips11.Dense.j28
+#print axioms Strips11.Dense.j29
+#print axioms Strips11.Dense.j30
+#print axioms Strips11.Dense.j31
+#print axioms Strips11.Dense.j32
+#print axioms Strips11.Dense.j33
+#print axioms Strips11.Dense.j34
+#print axioms Strips11.Dense.j35
+#print axioms Strips11.Dense.j36
+#print axioms Strips11.Dense.j37
+#print axioms Strips11.Dense.j38
+#print axioms Strips11.Dense.j39
+#print axioms Strips11.Dense.j40
+#print axioms Strips11.Dense.j41
+#print axioms Strips11.Dense.j42
+#print axioms Strips11.Dense.j43
+#print axioms Strips11.Dense.j44
+#print axioms Strips11.Dense.j45
+#print axioms Strips11.Dense.j46
+#print axioms Strips11.Dense.j47
+#print axioms Strips11.Dense.jlast
+#print axioms Strips11.Dense.lev_last
+#print axioms Strips11.Dense.lev_zero
+#print axioms Strips11.Dense.depth_ge
+#print axioms Strips11.Dense.not_intraClassBound
+
 -- DetEffect.lean
 #print axioms Strips11.DetEffect.noOpFree_of_shortest
 #print axioms Strips11.DetEffect.val_ne_of_block
@@ -1144,6 +1202,53 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.grne_of_grpoly_of_le
 #print axioms Strips11.grne_forms
 
+-- GateTrack.lean
+#print axioms Strips11.M4Gate.alt_zero
+#print axioms Strips11.M4Gate.alt_succ
+#print axioms Strips11.M4Gate.not_alt_eq
+#print axioms Strips11.M4Gate.cp_mem
+#print axioms Strips11.M4Gate.gw_mem
+#print axioms Strips11.M4Gate.gcopy_mem
+#print axioms Strips11.M4Gate.ginit_zero
+#print axioms Strips11.M4Gate.ginit_pos
+#print axioms Strips11.M4Gate.mem_ggoal
+#print axioms Strips11.M4Gate.sat_ggoal
+#print axioms Strips11.M4Gate.sweep_len
+#print axioms Strips11.M4Gate.sweep_run
+#print axioms Strips11.M4Gate.gw_step
+#print axioms Strips11.M4Gate.gcopy_step
+#print axioms Strips11.M4Gate.rnd_len
+#print axioms Strips11.M4Gate.rnd_run
+#print axioms Strips11.M4Gate.inv_zero_at
+#print axioms Strips11.M4Gate.inv_last
+#print axioms Strips11.M4Gate.inv_at_last
+#print axioms Strips11.M4Gate.planm_run
+#print axioms Strips11.M4Gate.planm_run_last
+#print axioms Strips11.M4Gate.desc_len
+#print axioms Strips11.M4Gate.desc_run
+#print axioms Strips11.M4Gate.desc_final
+#print axioms Strips11.M4Gate.plan_solves
+#print axioms Strips11.M4Gate.tri_succ
+#print axioms Strips11.M4Gate.mul_pred_add
+#print axioms Strips11.M4Gate.two_mul_tri
+#print axioms Strips11.M4Gate.planm_len
+#print axioms Strips11.M4Gate.plan_len
+#print axioms Strips11.M4Gate.gateT_minLen_le
+#print axioms Strips11.M4Gate.gateT_solvable
+#print axioms Strips11.M4Gate.gateT_closedTrack
+#print axioms Strips11.M4Gate.mem_effVars_all
+#print axioms Strips11.M4Gate.dep_step
+#print axioms Strips11.M4Gate.dep_gate
+#print axioms Strips11.M4Gate.depReach_up
+#print axioms Strips11.M4Gate.depReach_last
+#print axioms Strips11.M4Gate.depReach_zero
+#print axioms Strips11.M4Gate.depReach_of_zero
+#print axioms Strips11.M4Gate.depReach_of_zero'
+#print axioms Strips11.M4Gate.gateT_oneClass
+#print axioms Strips11.M4Gate.rank_up
+#print axioms Strips11.M4Gate.gateT_not_ranked
+#print axioms Strips11.M4Gate.gateT_record
+
 -- Gauge.lean
 #print axioms Strips11.flipState_apply
 #print axioms Strips11.flipState_involutive
@@ -1449,6 +1554,24 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Kernel.exTask_kernel_card
 #print axioms Strips11.M1Kernel.exTask_bipolar_card
 
+-- KernelCascade.lean
+#print axioms Strips11.M7K.AL_le_one
+#print axioms Strips11.M7K.AL_of_eq
+#print axioms Strips11.M7K.AL_of_ne
+#print axioms Strips11.M7K.step_AL
+#print axioms Strips11.M7K.kernel_aux
+#print axioms Strips11.M7K.kernel_cascade
+#print axioms Strips11.M7K.cascade_id
+#print axioms Strips11.M7K.bne_neg
+#print axioms Strips11.M7K.FR_lic
+#print axioms Strips11.M7K.FR_init_aligned
+#print axioms Strips11.M7K.FR_mem_goal
+#print axioms Strips11.M7K.FR_lower
+#print axioms Strips11.M7K.FR_exact
+#print axioms Strips11.M7K.level_law
+#print axioms Strips11.M7K.chain_length_le
+#print axioms Strips11.M7K.copy_ring_level
+
 -- L4Energy.lean
 #print axioms Strips11.M5L4.eff_valid
 #print axioms Strips11.M5L4.eff_length_le
@@ -1689,6 +1812,12 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Increment.polyReloc_iff_exists_RelocMarg
 #print axioms Strips11.Increment.polyPlans_iff_exists_RelocMarg
 #print axioms Strips11.Increment.inNP_of_RelocMarg
+
+-- Mono.lean
+#print axioms Strips11.M10Mono.mono_step
+#print axioms Strips11.M10Mono.mono_run
+#print axioms Strips11.M10Mono.minLen_eq_zero_of_mono
+#print axioms Strips11.M10Mono.two_colours_of
 
 -- Negative.lean
 #print axioms Strips11.tokenCount_eq_sum
@@ -2014,6 +2143,15 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Reverse.peelRelocPoly_of_peelRelocBound
 #print axioms Strips11.Reverse.inNP_of_peelRelocPoly
 
+-- Phantom.lean
+#print axioms Strips11.M2Phantom.not_shortRunBound_of_oneClass
+#print axioms Strips11.M2Phantom.not_shortRunBound_half
+#print axioms Strips11.M2Phantom.not_shortRunBound_const
+#print axioms Strips11.M2Phantom.p_four_ge_four
+#print axioms Strips11.M2Phantom.p_six_ge_four
+#print axioms Strips11.M2Phantom.p_six_ge_seven
+#print axioms Strips11.M2Phantom.p_six_ge_seven'
+
 -- Phi.lean
 #print axioms Strips11.Witness.mem_wrong
 #print axioms Strips11.Witness.phi_eq_zero_iff
@@ -2187,6 +2325,41 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Pump.pairsAll_eq_union
 #print axioms Strips11.M11Pump.excess_eq_repCount_sub
 #print axioms Strips11.M11Pump.exists_noRepeat
+
+-- QuadAll.lean
+#print axioms Strips11.Quad.wpfx_le
+#print axioms Strips11.Quad.wpfx_gt
+#print axioms Strips11.Quad.lvl_self
+#print axioms Strips11.Quad.lvl_up
+#print axioms Strips11.Quad.lvl_zero_val
+#print axioms Strips11.Quad.lvl_succ_val
+#print axioms Strips11.Quad.lvl_step
+#print axioms Strips11.Quad.lvl_init
+#print axioms Strips11.Quad.fillUp_zero
+#print axioms Strips11.Quad.fillUp_succ
+#print axioms Strips11.Quad.fillUp_length
+#print axioms Strips11.Quad.copyTo_pre
+#print axioms Strips11.Quad.set_apply
+#print axioms Strips11.Quad.wpfx_step
+#print axioms Strips11.Quad.fillUp_run
+#print axioms Strips11.Quad.lvl_phase
+#print axioms Strips11.Quad.planDn_zero
+#print axioms Strips11.Quad.planDn_succ
+#print axioms Strips11.Quad.planDn_length
+#print axioms Strips11.Quad.planDn_spec
+#print axioms Strips11.Quad.lvl_zero_at
+#print axioms Strips11.Quad.lvl_zero_sat
+#print axioms Strips11.Quad.quad_plan_solves
+#print axioms Strips11.Quad.quad_minLen_le_of
+#print axioms Strips11.Quad.quad_minLen_le_even
+#print axioms Strips11.Quad.quad_minLen_le_odd
+#print axioms Strips11.Quad.quad_plan_solves_even
+#print axioms Strips11.Quad.quad_plan_solves_odd
+#print axioms Strips11.Quad.quadT_minLen_even
+#print axioms Strips11.Quad.quadT_minLen_odd
+#print axioms Strips11.Quad.quadT_two_mul_minLen_even
+#print axioms Strips11.Quad.quadT_two_mul_minLen_odd
+#print axioms Strips11.Quad.quadT_lt_acyclic_cap
 
 -- QuadFamily.lean
 #print axioms Strips11.Quad.pv_val
@@ -2807,6 +2980,78 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Rules.minLen_congr_of_acts
 #print axioms Strips11.M1Rules.minLen_filter_noopActs
 #print axioms Strips11.M1Rules.minLen_filter_deadGuard
+
+-- RunBound4.lean
+#print axioms Strips11.M2RunBound4.dep_n4
+#print axioms Strips11.M2RunBound4.oneClass_n4
+#print axioms Strips11.M2RunBound4.p_four_ge_seven
+#print axioms Strips11.M2RunBound4.p_four_ge_three
+#print axioms Strips11.M2RunBound4.dep_n5
+#print axioms Strips11.M2RunBound4.oneClass_n5
+#print axioms Strips11.M2RunBound4.dep_n6
+#print axioms Strips11.M2RunBound4.oneClass_n6
+#print axioms Strips11.M2RunBound4.dep_n7
+#print axioms Strips11.M2RunBound4.oneClass_n7
+#print axioms Strips11.M2RunBound4.dep_n8
+#print axioms Strips11.M2RunBound4.oneClass_n8
+#print axioms Strips11.M2RunBound4.p_five_ge_four
+#print axioms Strips11.M2RunBound4.p_seven_ge_five
+#print axioms Strips11.M2RunBound4.p_eight_ge_six
+
+-- RunParam.lean
+#print axioms Strips11.M7RunParam.justR_eq_some_of
+#print axioms Strips11.M7RunParam.nxt_gt_of
+#print axioms Strips11.M7RunParam.getElem_of_getElem?
+#print axioms Strips11.M7RunParam.wave_getElem?
+#print axioms Strips11.M7RunParam.plan_getElem?
+#print axioms Strips11.M7RunParam.writeFrom_eff
+#print axioms Strips11.M7RunParam.writeFrom_pre_var
+#print axioms Strips11.M7RunParam.wvar_plan
+#print axioms Strips11.M7RunParam.preAt_plan
+#print axioms Strips11.M7RunParam.justR_wave
+#print axioms Strips11.M7RunParam.lev_wave_ge
+#print axioms Strips11.M7RunParam.fullPlan_length_pos
+#print axioms Strips11.M7RunParam.oneClass_ringT
+#print axioms Strips11.M7RunParam.ringT_lev_ge
+#print axioms Strips11.M7RunParam.shortRunBound_ge_succ
+#print axioms Strips11.M7RunParam.shortRunBound_ge_pred
+#print axioms Strips11.M7RunParam.not_shortRunBound_half
+#print axioms Strips11.M7RunParam.justR_link
+#print axioms Strips11.M7RunParam.Path6Tab.pl_len
+#print axioms Strips11.M7RunParam.Path6Tab.J0
+#print axioms Strips11.M7RunParam.Path6Tab.J1
+#print axioms Strips11.M7RunParam.Path6Tab.J2
+#print axioms Strips11.M7RunParam.Path6Tab.J3
+#print axioms Strips11.M7RunParam.Path6Tab.J4
+#print axioms Strips11.M7RunParam.Path6Tab.J5
+#print axioms Strips11.M7RunParam.Path6Tab.J6
+#print axioms Strips11.M7RunParam.Path6Tab.J7
+#print axioms Strips11.M7RunParam.Path6Tab.J8
+#print axioms Strips11.M7RunParam.Path6Tab.J9
+#print axioms Strips11.M7RunParam.Path6Tab.J10
+#print axioms Strips11.M7RunParam.Path6Tab.J11
+#print axioms Strips11.M7RunParam.Path6Tab.J12
+#print axioms Strips11.M7RunParam.Path6Tab.J13
+#print axioms Strips11.M7RunParam.Path6Tab.J14
+#print axioms Strips11.M7RunParam.Path6Tab.J15
+#print axioms Strips11.M7RunParam.Path6Tab.lev_ge
+#print axioms Strips11.M7RunParam.Path6Tab.minLen_eq
+#print axioms Strips11.M7RunParam.Path6Tab.run_ge
+#print axioms Strips11.M7RunParam.Closed14Tab.pl_len
+#print axioms Strips11.M7RunParam.Closed14Tab.J0
+#print axioms Strips11.M7RunParam.Closed14Tab.J1
+#print axioms Strips11.M7RunParam.Closed14Tab.J2
+#print axioms Strips11.M7RunParam.Closed14Tab.J3
+#print axioms Strips11.M7RunParam.Closed14Tab.J4
+#print axioms Strips11.M7RunParam.Closed14Tab.J5
+#print axioms Strips11.M7RunParam.Closed14Tab.J6
+#print axioms Strips11.M7RunParam.Closed14Tab.J7
+#print axioms Strips11.M7RunParam.Closed14Tab.lev_ge
+#print axioms Strips11.M7RunParam.Closed14Tab.minLen_eq
+#print axioms Strips11.M7RunParam.Closed14Tab.run_ge
+#print axioms Strips11.M7RunParam.not_shortRunBound_three_sub_two
+#print axioms Strips11.M7RunParam.not_shortRunBound_linear
+#print axioms Strips11.M7RunParam.run_ge_table
 
 -- SCC8.lean
 #print axioms Strips11.SCC8.scc_closure
@@ -3563,6 +3808,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.A3Count.polyPlans_of_polyExc'
 #check @Strips11.A3Count.polyPlans_of_poly_moves
 
+-- Dense.lean
+#check @Strips11.Dense.lev_zero
+#check @Strips11.Dense.not_intraClassBound
+
 -- DetEffect.lean
 #check @Strips11.DetEffect.val_ne_of_block
 #check @Strips11.DetEffect.writes_card_le_one
@@ -3639,6 +3888,19 @@ import Lean.Util.FoldConsts
 
 -- GRneAlias.lean
 #check @Strips11.grne_forms
+
+-- GateTrack.lean
+#check @Strips11.M4Gate.sweep_run
+#check @Strips11.M4Gate.rnd_run
+#check @Strips11.M4Gate.planm_run
+#check @Strips11.M4Gate.desc_run
+#check @Strips11.M4Gate.plan_solves
+#check @Strips11.M4Gate.plan_len
+#check @Strips11.M4Gate.gateT_minLen_le
+#check @Strips11.M4Gate.gateT_closedTrack
+#check @Strips11.M4Gate.gateT_oneClass
+#check @Strips11.M4Gate.gateT_not_ranked
+#check @Strips11.M4Gate.gateT_record
 
 -- Gauge.lean
 #check @Strips11.minLen_gauge
@@ -3744,6 +4006,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M1Kernel.minLen_le_quadratic_of_few_read
 #check @Strips11.M1Kernel.writes_le_one_of_notMem_kernel
 
+-- KernelCascade.lean
+#check @Strips11.M7K.step_AL
+#check @Strips11.M7K.kernel_aux
+#check @Strips11.M7K.kernel_cascade
+#check @Strips11.M7K.FR_lic
+#check @Strips11.M7K.FR_init_aligned
+#check @Strips11.M7K.FR_mem_goal
+#check @Strips11.M7K.FR_lower
+#check @Strips11.M7K.FR_exact
+#check @Strips11.M7K.level_law
+#check @Strips11.M7K.chain_length_le
+#check @Strips11.M7K.copy_ring_level
+
 -- L4Energy.lean
 #check @Strips11.M5L4.eff_length_le
 #check @Strips11.M5L4.exists_plan_length_le_of_descends
@@ -3828,6 +4103,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.Increment.polyReloc_of_RelocMarg
 #check @Strips11.Increment.RelocMarg_of_polyReloc
 #check @Strips11.Increment.polyReloc_iff_exists_RelocMarg
+
+-- Mono.lean
+#check @Strips11.M10Mono.mono_step
+#check @Strips11.M10Mono.minLen_eq_zero_of_mono
 
 -- Negative.lean
 #check @Strips11.tokenCount_le_of_tgRun
@@ -3921,6 +4200,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.Reverse.polyPlans_iff_peelRelocPoly
 #check @Strips11.Reverse.inNP_of_peelRelocPoly
 
+-- Phantom.lean
+#check @Strips11.M2Phantom.not_shortRunBound_of_oneClass
+#check @Strips11.M2Phantom.not_shortRunBound_half
+#check @Strips11.M2Phantom.not_shortRunBound_const
+#check @Strips11.M2Phantom.p_four_ge_four
+#check @Strips11.M2Phantom.p_six_ge_four
+#check @Strips11.M2Phantom.p_six_ge_seven
+
 -- Phi.lean
 #check @Strips11.Witness.phi_identity
 #check @Strips11.Witness.exists_solve_of_repair
@@ -3962,6 +4249,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Pump.pairsAll_eq_union
 #check @Strips11.M11Pump.excess_eq_repCount_sub
 #check @Strips11.M11Pump.exists_noRepeat
+
+-- QuadAll.lean
+#check @Strips11.Quad.quadT_minLen_even
+#check @Strips11.Quad.quadT_minLen_odd
 
 -- QuadFamily.lean
 #check @Strips11.Quad.quadT_four_solvable
@@ -4156,6 +4447,20 @@ import Lean.Util.FoldConsts
 #check @Strips11.M1Rules.minLen_congr_of_acts
 #check @Strips11.M1Rules.minLen_filter_noopActs
 #check @Strips11.M1Rules.minLen_filter_deadGuard
+
+-- RunBound4.lean
+#check @Strips11.M2RunBound4.dep_n4
+#check @Strips11.M2RunBound4.oneClass_n4
+#check @Strips11.M2RunBound4.p_four_ge_seven
+
+-- RunParam.lean
+#check @Strips11.M7RunParam.justR_wave
+#check @Strips11.M7RunParam.lev_wave_ge
+#check @Strips11.M7RunParam.ringT_lev_ge
+#check @Strips11.M7RunParam.shortRunBound_ge_succ
+#check @Strips11.M7RunParam.not_shortRunBound_half
+#check @Strips11.M7RunParam.not_shortRunBound_three_sub_two
+#check @Strips11.M7RunParam.run_ge_table
 
 -- SCC8.lean
 #check @Strips11.SCC8.scc_closure

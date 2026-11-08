@@ -40,6 +40,7 @@ import Strips11.CopyCore
 import Strips11.CoreComm
 import Strips11.Cost
 import Strips11.CountA3
+import Strips11.Dense
 import Strips11.DetEffect
 import Strips11.Dichotomy
 import Strips11.Distance
@@ -56,6 +57,7 @@ import Strips11.ExcessLocal
 import Strips11.FlipRank
 import Strips11.FormDict
 import Strips11.GRneAlias
+import Strips11.GateTrack
 import Strips11.Gauge
 import Strips11.Grne2
 import Strips11.GuardDet
@@ -67,6 +69,7 @@ import Strips11.HubCert
 import Strips11.Interface
 import Strips11.Justify
 import Strips11.Kernel
+import Strips11.KernelCascade
 import Strips11.L4Energy
 import Strips11.Laps
 import Strips11.LapsAppend
@@ -77,6 +80,7 @@ import Strips11.M11Ring
 import Strips11.M8RelocRefute
 import Strips11.Main
 import Strips11.Marginal
+import Strips11.Mono
 import Strips11.Negative
 import Strips11.NetConfFree
 import Strips11.NoFlip
@@ -88,6 +92,7 @@ import Strips11.Path6Classes
 import Strips11.Path7
 import Strips11.Path8
 import Strips11.Peel
+import Strips11.Phantom
 import Strips11.Phi
 import Strips11.Pn6
 import Strips11.Pn7
@@ -95,6 +100,7 @@ import Strips11.Pn8
 import Strips11.Pn9
 import Strips11.PnCert10
 import Strips11.Pump
+import Strips11.QuadAll
 import Strips11.QuadFamily
 import Strips11.QuadLaw
 import Strips11.QuadWrites2
@@ -119,6 +125,8 @@ import Strips11.RingMax
 import Strips11.RingT
 import Strips11.Rounds
 import Strips11.Rules
+import Strips11.RunBound4
+import Strips11.RunParam
 import Strips11.SCC8
 import Strips11.SCCReduction
 import Strips11.SegBound
