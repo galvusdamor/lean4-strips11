@@ -29,9 +29,15 @@ Usage (from anywhere in the repository):
 
 Exit status 0 if nothing is MISSING, 1 otherwise.
 
-Caveat, the same one the record keeps making: a name resolving is not a statement
-being true, and this tool says nothing about hypotheses.  Cite by qualified name
-AND hypothesis count (`#check @name`).
+Caveats, and the second one matters for the historical addenda:
+
+  * a name resolving is not a statement being true, and this tool says nothing about
+    hypotheses.  Cite by qualified name AND hypothesis count (`#check @name`);
+  * the tool cannot tell "cited as a tree theorem" from "cited as a member's
+    result".  Addenda 60-90 routinely describe *judged member files* with Lean names
+    that were never integrated (`Free.free_six_versus_honest_thirtynine`,
+    `Witness.polyPlans_iff_exists_liveRepair`, ...).  For those, MISSING is expected
+    and correct; read the surrounding sentence before treating it as an error.
 """
 import argparse
 import os

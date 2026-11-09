@@ -17522,3 +17522,34 @@ cannot decide. But it does mean the all-bijective class constant is now one lemm
 `minLen ≤ ⌊n²/4⌋ + n` for all-bijective closed tracks would follow from the chip bound plus a
 sheet-flip play of length `≤ n` at every reachable pair, and the computed maximum says nothing better
 is possible.
+### §48 addendum 279: the whole-record citation scan — addenda 197–278 are tree-exact, the older stratum describes member work (gate **6534**)
+
+`python3 lean/tools/citecheck.py --all`: **228** distinct names cited across all addenda, **157**
+qualified correctly, **60** WEAK (declaration exists, the record names the module rather than the
+namespace — `ChainProfile.x` for `M7Profile.x`, `ChainAny.x` for `M6Any.x`, …; cosmetic), **11**
+MISSING. Of the eleven:
+
+* **1 is the known error**: `FlipTrack.flipT_minLen_exact` (addendum 268(1)).
+* **1 is an artifact**: `EngCert10.olean` is a file, not a declaration.
+* **9 are MEMBER-FILE names from addenda 72–74**, describing work that was judged but never
+  integrated: `Free.free_six_versus_honest_thirtynine`, `Free.frun_of_tgRun`,
+  `Pump.pre_eq_of_pre_var_eq`, `Pump.traj_holds`, `TGStep.move`, `TGStep.split`,
+  `ACTradeoff.endpoint`, `Witness.not_repairBound_hypothesis`,
+  `Witness.polyPlans_iff_exists_liveRepair`. `ACTradeoff.lean` does not exist at all; `Pump.lean`
+  does, but not with that theorem; `Free.lean` and `Return.lean` do not exist.
+
+**The consequence that matters, and it corrects an over-read the memory index invites.**
+`Witness.polyPlans_iff_exists_liveRepair` is **NOT in the tree**, and neither is `RepairBoundLive`.
+The record's *live-repair* equivalence is a member result; the tree's repair equivalence is
+**`RepairIff.polyRepairGood_iff_polyPlans : PolyPlans ↔ PolyRepairGood`**, with
+`polyRepairGood_iff_polyCoReachGood` alongside it. **Any list of the equivalent forms must cite
+`PolyRepairGood`, not `RepairBoundLive`.** Addendum 74 itself is honest — it says "m2 (judged; both
+files build on standard axioms)", not "integrated" — but a reader skimming for Lean names will take
+them for tree theorems.
+
+**So the record now has a clean stratification, and it should be quoted this way:**
+* addenda **197–278**: every cited theorem name is a declaration in `lean/Strips11/`, with the single
+  known exception of `flipT_minLen_exact` (268(1)) — 30 of 31 qualified exactly in 269–278;
+* addenda **≤ 196**: names may be *member-file* results. Treat "judged" as "verified by the
+  coordinator in a member directory", never as "in the tree"; the standing rule since addendum 180
+  says exactly this, and the tool now measures it.
