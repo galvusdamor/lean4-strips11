@@ -134,6 +134,7 @@ import Strips11.M3Zero
 import Strips11.M4AuditFindings
 import Strips11.M4Boundary
 import Strips11.M4Lip
+import Strips11.M4Profile
 import Strips11.M4Table
 import Strips11.M5Cert
 import Strips11.M5Exact

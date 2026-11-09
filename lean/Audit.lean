@@ -3629,6 +3629,54 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Lip.tn5_last_edge_ok
 #print axioms Strips11.M4Lip.tn_family_gap
 
+-- M4Profile.lean
+#print axioms Strips11.M4Profile.key_self
+#print axioms Strips11.M4Profile.key_of_ne
+#print axioms Strips11.M4Profile.key_set_of_var
+#print axioms Strips11.M4Profile.key_set
+#print axioms Strips11.M4Profile.key_congr
+#print axioms Strips11.M4Profile.key_step_self
+#print axioms Strips11.M4Profile.projKeys_nil
+#print axioms Strips11.M4Profile.projKeys_eq_of_key_eq
+#print axioms Strips11.M4Profile.projKeys_cons_self
+#print axioms Strips11.M4Profile.wcnt_add_card_projKeys_le
+#print axioms Strips11.M4Profile.wcnt_le_length_sub_card
+#print axioms Strips11.M4Profile.wcnt_le_repeats
+#print axioms Strips11.M4Profile.card_projKeys_pos
+#print axioms Strips11.M4Profile.shortest_two_bounds
+#print axioms Strips11.M4Profile.repeats_imp_p2n
+#print axioms Strips11.M4Profile.sat_step_iff
+#print axioms Strips11.M4Profile.valid_iff_sat_start
+#print axioms Strips11.M4Profile.run_apply_of_no_write
+#print axioms Strips11.M4Profile.run_agree_off
+#print axioms Strips11.M4Profile.run_agree_of_no_write_then
+#print axioms Strips11.M4Profile.mem_of_mem_erase
+#print axioms Strips11.M4Profile.solve_erase_write
+#print axioms Strips11.M4Profile.wcnt_append
+#print axioms Strips11.M4Profile.filter_eq_nil
+#print axioms Strips11.M4Profile.filter_cons_self
+#print axioms Strips11.M4Profile.wcnt_pos
+#print axioms Strips11.M4Profile.exists_decomp_last_write
+#print axioms Strips11.M4Profile.exists_two_writes_decomp
+#print axioms Strips11.M4Profile.wcnt_le_one_of_shortest
+#print axioms Strips11.M4Profile.minLen_le_of_noCross
+#print axioms Strips11.M4Profile.copy2_noCross
+#print axioms Strips11.M4Profile.copy2_solves
+#print axioms Strips11.M4Profile.copy2_not_solves_nil
+#print axioms Strips11.M4Profile.copy2_minLen
+#print axioms Strips11.M4Profile.copy2_wcnt
+#print axioms Strips11.M4Profile.copy2_bounds_attained
+#print axioms Strips11.M4Profile.Path6_repeat_sharper
+#print axioms Strips11.M4Profile.mix_of_noCross
+#print axioms Strips11.M4Profile.mix_of_effectsDetermined
+#print axioms Strips11.M4Profile.valid_of_agree_off
+#print axioms Strips11.M4Profile.solve_erase_write_noRead
+#print axioms Strips11.M4Profile.wcnt_le_one_of_shortest_mix
+#print axioms Strips11.M4Profile.minLen_le_of_mix
+#print axioms Strips11.M4Profile.flipBoth_mix
+#print axioms Strips11.M4Profile.flipBoth_not_noCross
+#print axioms Strips11.M4Profile.N2_repeat_tight
+
 -- M4Table.lean
 #print axioms Strips11.M4Table.coreTask_empty
 #print axioms Strips11.M4Table.eq_empty_of_all_not_unipolar
@@ -8880,6 +8928,27 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Lip.length_le_of_srcMap_arc
 #check @Strips11.M4Lip.sharp6_funSrc_needed
 #check @Strips11.M4Lip.tn5_srcAt_needed
+
+-- M4Profile.lean
+#check @Strips11.M4Profile.key_step_self
+#check @Strips11.M4Profile.wcnt_add_card_projKeys_le
+#check @Strips11.M4Profile.wcnt_le_length_sub_card
+#check @Strips11.M4Profile.shortest_two_bounds
+#check @Strips11.M4Profile.repeats_imp_p2n
+#check @Strips11.M4Profile.valid_iff_sat_start
+#check @Strips11.M4Profile.run_agree_off
+#check @Strips11.M4Profile.run_agree_of_no_write_then
+#check @Strips11.M4Profile.solve_erase_write
+#check @Strips11.M4Profile.exists_decomp_last_write
+#check @Strips11.M4Profile.exists_two_writes_decomp
+#check @Strips11.M4Profile.wcnt_le_one_of_shortest
+#check @Strips11.M4Profile.minLen_le_of_noCross
+#check @Strips11.M4Profile.copy2_bounds_attained
+#check @Strips11.M4Profile.Path6_repeat_sharper
+#check @Strips11.M4Profile.valid_of_agree_off
+#check @Strips11.M4Profile.solve_erase_write_noRead
+#check @Strips11.M4Profile.wcnt_le_one_of_shortest_mix
+#check @Strips11.M4Profile.N2_repeat_tight
 
 -- M4Table.lean
 #check @Strips11.M4Table.class_collapses_of_all_bipolar

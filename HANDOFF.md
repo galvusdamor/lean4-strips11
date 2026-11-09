@@ -18204,3 +18204,38 @@ then apply `GateFree`" must re-derive `SrcMap` for the replaced task; it does no
 **(4) `exists_noSelf_task_src` is the right normal form for direction 2's class proof**: up to real
 moves, a task is a family of `2n` pairs `(src0 e, src1 e)` of *other* variables — the `BlockDict`
 dictionary plus `NoSelf` in one statement.
+### §48 addendum 293: a hypothesis-free sharpening of the profile bound, and a new LINEAR class `Mix` (gate **7329**)
+
+`Strips11.M4Profile` (round twenty-two m4, accepted; gate 7283 → **7329**).
+
+**(1) Flips are exactly the steps where the projection stands still, and that is a theorem.**
+
+    wcnt_add_card_projKeys_le : wcnt π v + #(v-erased projections of the states π visits) ≤ |π| + 1
+    wcnt_le_length_sub_card   : wcnt π v ≤ |π| + 1 − #(distinct projections)
+
+**Zero hypotheses.** The reason is the one-line fact the record had never isolated: a flip of `v` is
+precisely a step where the `v`-erased projection does **not** change, so
+`flips ≤ steps − projection-changes ≤ |π| + 1 − #distinct projections`. **Strictly sharper than
+`FlipProfile.two_mul_wcnt_le` on the record's own extremal task**: `Path6_repeat_sharper` gives 14
+(`39 + 1 − 26`) where the pair bound gives 20. So the frontier object is now the number of **repeats** of
+a projection, not the flip count directly — `repeats_imp_p2n` states the implication exactly, and since
+`P2n` is false at `n = 7` (addendum 290) the repeats are where the growth has to be looked for.
+
+`N2_repeat_tight`: at `n = 2` both bounds are tight, so `PrefInj` alone cannot beat `(|π|+1)/2` — the
+hypothesis-free route has a floor.
+
+**(2) `Mix` — a new class with a LINEAR bound, strictly wider than `NoCross`.**
+
+    Mix T              := ∀ v, (no action reads v) ∨ (every action writing v writes the same value)
+    mix_of_noCross     : NoCross T → Mix T
+    wcnt_le_one_of_shortest_mix : Mix T → shortest → wcnt π v ≤ 1     -- each variable written at most once
+    minLen_le_of_mix   : Mix T → T.Solvable → minLen T ≤ n
+
+`flipBoth_mix` / `flipBoth_not_noCross` machine-check that `Mix` is STRICTLY wider than `NoCross`, and
+`copy2_bounds_attained` that it is sharp. So `Mix` contains `NoCross` and `DetEffect.EffectsDetermined`
+and gives `minLen ≤ n` — the fifth linear-or-better class bound in the tree and the widest.
+
+**(3) What is NOT done, and the diagnosis is worth keeping.** No `P2n`-style profile bound for the
+acyclic/ranked class: the rank charge per variable is per *re-feed of a guard*, i.e. `2^level`, not `2n`
+— so the rank shadow argument of the round's direction 2 does not give a linear charge. And the
+one-cycle extension only cites `RelocCycle`'s `4n² + 2n`.
