@@ -880,6 +880,66 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.ChipCycle.card_ann
 #print axioms Strips11.ChipCycle.key_identity
 
+-- ChipExact.lean
+#print axioms Strips11.M6Exact.bitZ_true
+#print axioms Strips11.M6Exact.bitZ_false
+#print axioms Strips11.M6Exact.bitZ_nonneg
+#print axioms Strips11.M6Exact.bitZ_le_one
+#print axioms Strips11.M6Exact.bitZ_not
+#print axioms Strips11.M6Exact.bitZ_eq_one_iff
+#print axioms Strips11.M6Exact.bitZ_eq_zero_iff
+#print axioms Strips11.M6Exact.bitZ_eq
+#print axioms Strips11.M6Exact.annZ_nonneg
+#print axioms Strips11.M6Exact.annZ_eq
+#print axioms Strips11.M6Exact.kcount_nil
+#print axioms Strips11.M6Exact.kcount_single
+#print axioms Strips11.M6Exact.kcount_single_Z
+#print axioms Strips11.M6Exact.kcount_cons
+#print axioms Strips11.M6Exact.kcount_append
+#print axioms Strips11.M6Exact.kcount_single_prv_Z
+#print axioms Strips11.M6Exact.kcount_cons_Z
+#print axioms Strips11.M6Exact.kcount_cons_prv_Z
+#print axioms Strips11.M6Exact.xcount_nil
+#print axioms Strips11.M6Exact.xcount_cons
+#print axioms Strips11.M6Exact.xcount_cons_Z
+#print axioms Strips11.M6Exact.xcount_append
+#print axioms Strips11.M6Exact.balance_step
+#print axioms Strips11.M6Exact.bitZ_chipRun_eq
+#print axioms Strips11.M6Exact.balance_law
+#print axioms Strips11.M6Exact.sum_prv
+#print axioms Strips11.M6Exact.sum_nxt
+#print axioms Strips11.M6Exact.sum_singZ
+#print axioms Strips11.M6Exact.sum_kcount
+#print axioms Strips11.M6Exact.pot_zero
+#print axioms Strips11.M6Exact.pot_succ
+#print axioms Strips11.M6Exact.prv_succ
+#print axioms Strips11.M6Exact.prv_zero
+#print axioms Strips11.M6Exact.sum_shift_dx
+#print axioms Strips11.M6Exact.pot_diff
+#print axioms Strips11.M6Exact.minv_le
+#print axioms Strips11.M6Exact.le_minv
+#print axioms Strips11.M6Exact.eq_const_of_prv_step
+#print axioms Strips11.M6Exact.length_ge_pot
+#print axioms Strips11.M6Exact.cw_lt
+#print axioms Strips11.M6Exact.add_mod_mod
+#print axioms Strips11.M6Exact.siteOf_zero
+#print axioms Strips11.M6Exact.nxt_siteOf
+#print axioms Strips11.M6Exact.siteOf_cw
+#print axioms Strips11.M6Exact.siteOf_inj
+#print axioms Strips11.M6Exact.cw_siteOf
+#print axioms Strips11.M6Exact.prv_siteOf
+#print axioms Strips11.M6Exact.sum_diff_zero
+#print axioms Strips11.M6Exact.exists_good_move
+#print axioms Strips11.M6Exact.annN_zero
+#print axioms Strips11.M6Exact.xcount_cons_N
+#print axioms Strips11.M6Exact.xcount_cons_cast
+#print axioms Strips11.M6Exact.annN_casts_annZ
+#print axioms Strips11.M6Exact.flow_realisable
+#print axioms Strips11.M6Exact.exists_play_of_profile
+#print axioms Strips11.M6Exact.chip_exact_distance
+#print axioms Strips11.M6Exact.xcount_admissible
+#print axioms Strips11.M6Exact.chip_minLen_eq
+
 -- ClassWitness.lean
 #print axioms Strips11.Witness.chainTask2_isRank
 #print axioms Strips11.Witness.chainTask2_rank_lt
@@ -1925,6 +1985,37 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Gate.rank_up
 #print axioms Strips11.M4Gate.gateT_not_ranked
 #print axioms Strips11.M4Gate.gateT_record
+
+-- Gating.lean
+#print axioms Strips11.M3Arc.reserv_of_eq
+#print axioms Strips11.M3Arc.reserv_of_ne
+#print axioms Strips11.M3Arc.reserv_eff
+#print axioms Strips11.M3Arc.reserv_idem
+#print axioms Strips11.M3Arc.reserv_mem
+#print axioms Strips11.M3Arc.reserv_valid
+#print axioms Strips11.M3Arc.run_gate_left
+#print axioms Strips11.M3Arc.run_gate_right
+#print axioms Strips11.M3Arc.no_block_of_gate
+#print axioms Strips11.M3Arc.wcnt_le_two_of_gating
+#print axioms Strips11.M3Arc.minLen_le_mul_of_gating
+#print axioms Strips11.M3Arc.minLen_le_sq_add
+#print axioms Strips11.M3Arc.succ_iterate_n
+#print axioms Strips11.M3Arc.succ_iterate_gap
+#print axioms Strips11.M3Arc.gap_pos
+#print axioms Strips11.M3Arc.gap_le
+#print axioms Strips11.M3Arc.iterate_eq_self
+#print axioms Strips11.M3Arc.chain_iterate
+#print axioms Strips11.M3Arc.iterate_inj
+#print axioms Strips11.M3Arc.sum_range_succ_iterate
+#print axioms Strips11.M3Arc.gauss_id
+#print axioms Strips11.M3Arc.gauss_up
+#print axioms Strips11.M3Arc.sum_range_peel
+#print axioms Strips11.M3Arc.two_block_arith
+#print axioms Strips11.M3Arc.two_gate_sum
+#print axioms Strips11.M3Arc.minLen_le_two_gate
+#print axioms Strips11.M3Arc.sharp6_gate0
+#print axioms Strips11.M3Arc.sharp6_gate1
+#print axioms Strips11.M3Arc.sharp6_bound
 
 -- Gauge.lean
 #print axioms Strips11.flipState_apply
@@ -4382,6 +4473,85 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.minLen_le_n_mul_of_repairBoundGood
 #print axioms Strips11.Witness.minLen_le_of_polyRepairGood
 
+-- ResidFamily.lean
+#print axioms Strips11.M5Resid.v0_val
+#print axioms Strips11.M5Resid.vLast_val
+#print axioms Strips11.M5Resid.resEps_prv
+#print axioms Strips11.M5Resid.defect_resEps
+#print axioms Strips11.M5Resid.single_self
+#print axioms Strips11.M5Resid.single_of_ne
+#print axioms Strips11.M5Resid.chipStep_single
+#print axioms Strips11.M5Resid.orbit_length
+#print axioms Strips11.M5Resid.eq_orbit_of_chipValid
+#print axioms Strips11.M5Resid.chipValid_orbit
+#print axioms Strips11.M5Resid.chipValid_single_iff
+#print axioms Strips11.M5Resid.defect_zero_resEps
+#print axioms Strips11.M5Resid.site_val
+#print axioms Strips11.M5Resid.nxt_site
+#print axioms Strips11.M5Resid.site_zero
+#print axioms Strips11.M5Resid.site_of_lt
+#print axioms Strips11.M5Resid.site_n
+#print axioms Strips11.M5Resid.site_last
+#print axioms Strips11.M5Resid.site_add_n
+#print axioms Strips11.M5Resid.site_add_two_n
+#print axioms Strips11.M5Resid.site_mod_two_n
+#print axioms Strips11.M5Resid.nxt_iterate_v0
+#print axioms Strips11.M5Resid.sweep_length
+#print axioms Strips11.M5Resid.sweep_succ
+#print axioms Strips11.M5Resid.orbit_eq_map
+#print axioms Strips11.M5Resid.orbit_v0_eq_sweep
+#print axioms Strips11.M5Resid.togStep_apply
+#print axioms Strips11.M5Resid.togValid_iff_sweep
+#print axioms Strips11.M5Resid.sA_zero
+#print axioms Strips11.M5Resid.sB_n
+#print axioms Strips11.M5Resid.sB_n_eq_sA_zero
+#print axioms Strips11.M5Resid.togStep_sA
+#print axioms Strips11.M5Resid.togStep_sA_n
+#print axioms Strips11.M5Resid.togStep_sB
+#print axioms Strips11.M5Resid.togStep_sB_last
+#print axioms Strips11.M5Resid.site_sub_n
+#print axioms Strips11.M5Resid.st_succ
+#print axioms Strips11.M5Resid.tstate_zero
+#print axioms Strips11.M5Resid.tstate_succ
+#print axioms Strips11.M5Resid.sweep_run
+#print axioms Strips11.M5Resid.tgt_eq_sB
+#print axioms Strips11.M5Resid.tstate_two_n_sub_one
+#print axioms Strips11.M5Resid.tstate_n_sub_one
+#print axioms Strips11.M5Resid.tstate_eq_tgt
+#print axioms Strips11.M5Resid.kcount_nil
+#print axioms Strips11.M5Resid.kcount_append
+#print axioms Strips11.M5Resid.kcount_single
+#print axioms Strips11.M5Resid.kcount_sweep_le
+#print axioms Strips11.M5Resid.sweep_two_n_sub_one
+#print axioms Strips11.M5Resid.kcount_sweep_two_n_sub_one
+#print axioms Strips11.M5Resid.kcount_sweep_last
+#print axioms Strips11.M5Resid.kcount_sweep_other
+#print axioms Strips11.M5Resid.resid_plan
+#print axioms Strips11.M5Resid.resid_lower
+#print axioms Strips11.M5Resid.resid_unique
+#print axioms Strips11.M5Resid.resid_profile
+#print axioms Strips11.M5Resid.resid_cheap
+#print axioms Strips11.M5Resid.compl_tgt
+#print axioms Strips11.M5Resid.tstate_eq_sA
+#print axioms Strips11.M5Resid.resid_compl_plan
+#print axioms Strips11.M5Resid.resid_compl_lower
+#print axioms Strips11.M5Resid.kcount_sweep_n_sub_one
+#print axioms Strips11.M5Resid.mem_resActs
+#print axioms Strips11.M5Resid.resActs_form
+#print axioms Strips11.M5Resid.mem_resGoal
+#print axioms Strips11.M5Resid.resTask_bij
+#print axioms Strips11.M5Resid.resTask_closed
+#print axioms Strips11.M5Resid.run_eq_togRun
+#print axioms Strips11.M5Resid.shortest_toggle
+#print axioms Strips11.M5Resid.resTask_plan
+#print axioms Strips11.M5Resid.resTask_solvable
+#print axioms Strips11.M5Resid.resTask_lower
+#print axioms Strips11.M5Resid.resTask_minLen
+#print axioms Strips11.M5Resid.resTask_c2
+#print axioms Strips11.M5Resid.resTask_bound
+#print axioms Strips11.M5Resid.resTask_profile
+#print axioms Strips11.M5Resid.resTask_bound_sharp
+
 -- Residual.lean
 #print axioms Strips11.Witness.solvable_of_exists_len
 #print axioms Strips11.Witness.exists_len_of_solvable
@@ -5092,6 +5262,57 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.Sens.increment_eq
 #print axioms Strips11.Witness.Sens.exists_erase_minLen_le_succ_of_total
 #print axioms Strips11.Witness.Sens.exists_restrictTask_le_succ_of_total
+
+-- SharpChain.lean
+#print axioms Strips11.M7Sharp.stepsTo_lt
+#print axioms Strips11.M7Sharp.stepsTo_le
+#print axioms Strips11.M7Sharp.stepsTo_iterate
+#print axioms Strips11.M7Sharp.stepsTo_inj
+#print axioms Strips11.M7Sharp.sum_stepsTo
+#print axioms Strips11.M7Sharp.wcnt_le_add_stepsTo
+#print axioms Strips11.M7Sharp.length_eq_sum_wcnt
+#print axioms Strips11.M7Sharp.wcnt_eq_M2
+#print axioms Strips11.M7Sharp.length_eq_sum_wcnt_M2
+#print axioms Strips11.M7Sharp.sum_wcnt_agree
+#print axioms Strips11.M7Sharp.length_le_sharp
+#print axioms Strips11.M7Sharp.sharp_implies_old
+#print axioms Strips11.M7Sharp.length_le_sharp_at
+#print axioms Strips11.M7Sharp.minLen_le_sharp_at
+#print axioms Strips11.M7Sharp.half_mul_two
+#print axioms Strips11.M7Sharp.arith_two_key
+#print axioms Strips11.M7Sharp.arith_one_key
+#print axioms Strips11.M7Sharp.arith_two_doubled
+#print axioms Strips11.M7Sharp.arith_one_doubled
+#print axioms Strips11.M7Sharp.arith_two_form
+#print axioms Strips11.M7Sharp.arith_one_form
+#print axioms Strips11.M7Sharp.length_le_sharp_two
+#print axioms Strips11.M7Sharp.length_le_sharp_one
+#print axioms Strips11.M7Sharp.length_le_sharp_zero
+#print axioms Strips11.M7Sharp.length_le_sharp_of_shortest_cheap
+#print axioms Strips11.M7Sharp.minLen_le_sharp_of_exists_cheap
+#print axioms Strips11.M7Sharp.minLen_le_sharp_of_exists_two
+#print axioms Strips11.M7Sharp.minLen_le_sharp_of_all_two
+#print axioms Strips11.M7Sharp.minLen_le_sharp_of_exists_one
+#print axioms Strips11.M7Sharp.minLen_le_sharp_of_all_one
+#print axioms Strips11.M7Sharp.minLen_le_sharp_of_exists_zero
+#print axioms Strips11.M7Sharp.profile_four
+#print axioms Strips11.M7Sharp.profile_six
+#print axioms Strips11.M7Sharp.profile_eight
+#print axioms Strips11.M7Sharp.minLen_eq_sharp_two_four
+#print axioms Strips11.M7Sharp.minLen_eq_sharp_two_six
+#print axioms Strips11.M7Sharp.minLen_eq_sharp_two_eight
+#print axioms Strips11.M7Sharp.sharp_two_attained
+#print axioms Strips11.M7Sharp.certified_values
+#print axioms Strips11.M7Sharp.exists_one_false
+#print axioms Strips11.M7Sharp.on_the_c2_boundary
+#print axioms Strips11.M7Sharp.closed_forms_table
+#print axioms Strips11.M7Sharp.stepsTo_check_three
+#print axioms Strips11.M7Sharp.stepsTo_check_four
+#print axioms Strips11.M7Sharp.stepsTo_check_five
+#print axioms Strips11.M7Sharp.stepsTo_check_six
+#print axioms Strips11.M7Sharp.stepsTo_check_seven
+#print axioms Strips11.M7Sharp.stepsTo_check_eight
+#print axioms Strips11.M7Sharp.record_table
 
 -- SignedDep.lean
 #print axioms Strips11.M4.exists_wrong_of_negCycle
@@ -6553,6 +6774,15 @@ import Lean.Util.FoldConsts
 #check @Strips11.ChipCycle.recoding_not_exact
 #check @Strips11.defect_not
 
+-- ChipExact.lean
+#check @Strips11.M6Exact.balance_step
+#check @Strips11.M6Exact.balance_law
+#check @Strips11.M6Exact.length_ge_pot
+#check @Strips11.M6Exact.flow_realisable
+#check @Strips11.M6Exact.exists_play_of_profile
+#check @Strips11.M6Exact.chip_exact_distance
+#check @Strips11.M6Exact.chip_minLen_eq
+
 -- ClassWitness.lean
 #check @Strips11.Witness.chainTask2_isRank
 #check @Strips11.Witness.chainTask2_effectsDetermined
@@ -6831,6 +7061,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Gate.gateT_oneClass
 #check @Strips11.M4Gate.gateT_not_ranked
 #check @Strips11.M4Gate.gateT_record
+
+-- Gating.lean
+#check @Strips11.M3Arc.reserv_mem
+#check @Strips11.M3Arc.reserv_valid
+#check @Strips11.M3Arc.no_block_of_gate
+#check @Strips11.M3Arc.wcnt_le_two_of_gating
+#check @Strips11.M3Arc.minLen_le_mul_of_gating
+#check @Strips11.M3Arc.minLen_le_sq_add
+#check @Strips11.M3Arc.chain_iterate
+#check @Strips11.M3Arc.sum_range_succ_iterate
+#check @Strips11.M3Arc.two_gate_sum
+#check @Strips11.M3Arc.minLen_le_two_gate
+#check @Strips11.M3Arc.sharp6_bound
 
 -- Gauge.lean
 #check @Strips11.minLen_gauge
@@ -7520,6 +7763,31 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.polyCoReachGood_iff_polyPlans
 #check @Strips11.Witness.minLen_le_n_mul_of_repairBoundGood
 
+-- ResidFamily.lean
+#check @Strips11.M5Resid.eq_orbit_of_chipValid
+#check @Strips11.M5Resid.chipValid_orbit
+#check @Strips11.M5Resid.togValid_iff_sweep
+#check @Strips11.M5Resid.tstate_eq_tgt
+#check @Strips11.M5Resid.kcount_nil
+#check @Strips11.M5Resid.kcount_sweep_le
+#check @Strips11.M5Resid.resid_plan
+#check @Strips11.M5Resid.resid_lower
+#check @Strips11.M5Resid.resid_unique
+#check @Strips11.M5Resid.resid_profile
+#check @Strips11.M5Resid.resid_cheap
+#check @Strips11.M5Resid.resid_compl_plan
+#check @Strips11.M5Resid.resid_compl_lower
+#check @Strips11.M5Resid.kcount_sweep_n_sub_one
+#check @Strips11.M5Resid.run_eq_togRun
+#check @Strips11.M5Resid.shortest_toggle
+#check @Strips11.M5Resid.resTask_plan
+#check @Strips11.M5Resid.resTask_lower
+#check @Strips11.M5Resid.resTask_minLen
+#check @Strips11.M5Resid.resTask_c2
+#check @Strips11.M5Resid.resTask_bound
+#check @Strips11.M5Resid.resTask_profile
+#check @Strips11.M5Resid.resTask_bound_sharp
+
 -- Residual.lean
 #check @Strips11.Witness.minLen_le_of_GR
 #check @Strips11.Witness.polyPlans_of_GR
@@ -7697,6 +7965,34 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.Sens.increment_eq
 #check @Strips11.Witness.Sens.exists_erase_minLen_le_succ_of_total
 #check @Strips11.Witness.Sens.exists_restrictTask_le_succ_of_total
+
+-- SharpChain.lean
+#check @Strips11.M7Sharp.stepsTo_iterate
+#check @Strips11.M7Sharp.stepsTo_inj
+#check @Strips11.M7Sharp.sum_stepsTo
+#check @Strips11.M7Sharp.wcnt_le_add_stepsTo
+#check @Strips11.M7Sharp.sum_wcnt_agree
+#check @Strips11.M7Sharp.length_le_sharp
+#check @Strips11.M7Sharp.sharp_implies_old
+#check @Strips11.M7Sharp.length_le_sharp_at
+#check @Strips11.M7Sharp.minLen_le_sharp_at
+#check @Strips11.M7Sharp.arith_two_form
+#check @Strips11.M7Sharp.arith_one_form
+#check @Strips11.M7Sharp.length_le_sharp_two
+#check @Strips11.M7Sharp.length_le_sharp_one
+#check @Strips11.M7Sharp.length_le_sharp_zero
+#check @Strips11.M7Sharp.length_le_sharp_of_shortest_cheap
+#check @Strips11.M7Sharp.minLen_le_sharp_of_exists_cheap
+#check @Strips11.M7Sharp.minLen_le_sharp_of_exists_two
+#check @Strips11.M7Sharp.minLen_le_sharp_of_all_two
+#check @Strips11.M7Sharp.minLen_le_sharp_of_exists_one
+#check @Strips11.M7Sharp.minLen_le_sharp_of_all_one
+#check @Strips11.M7Sharp.minLen_le_sharp_of_exists_zero
+#check @Strips11.M7Sharp.minLen_eq_sharp_two_four
+#check @Strips11.M7Sharp.minLen_eq_sharp_two_six
+#check @Strips11.M7Sharp.minLen_eq_sharp_two_eight
+#check @Strips11.M7Sharp.sharp_two_attained
+#check @Strips11.M7Sharp.exists_one_false
 
 -- SignedDep.lean
 #check @Strips11.M4.exists_wrong_of_negCycle

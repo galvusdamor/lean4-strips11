@@ -40,6 +40,7 @@ import Strips11.Charge
 import Strips11.Chip
 import Strips11.ChipCover
 import Strips11.ChipCycle
+import Strips11.ChipExact
 import Strips11.ClassWitness
 import Strips11.CloCert10
 import Strips11.Closed14
@@ -82,6 +83,7 @@ import Strips11.GateLower
 import Strips11.GatePos
 import Strips11.GateScope
 import Strips11.GateTrack
+import Strips11.Gating
 import Strips11.Gauge
 import Strips11.Grne2
 import Strips11.GuardDet
@@ -171,6 +173,7 @@ import Strips11.RelocPot
 import Strips11.RelocSum
 import Strips11.RepairGood
 import Strips11.RepairIff
+import Strips11.ResidFamily
 import Strips11.Residual
 import Strips11.RingAllInit
 import Strips11.RingClass
@@ -189,6 +192,7 @@ import Strips11.SegBound
 import Strips11.SelfRank
 import Strips11.SelfReturn
 import Strips11.Sens
+import Strips11.SharpChain
 import Strips11.SignedDep
 import Strips11.SingleEffect
 import Strips11.SingleGoal
