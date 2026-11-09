@@ -1717,6 +1717,11 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Gate.RingInstance.excess_gate_ringT
 #print axioms Strips11.M2Gate.RingInstance.ringT_reFeed_fails_shortest
 
+-- GateScope.lean
+#print axioms Strips11.GateScope.minLen_le_mul_of_wcnt_le
+#print axioms Strips11.GateScope.all_cycle_mechanism_is_trivial
+#print axioms Strips11.GateScope.gateFree_conclusion_of_all_cycle
+
 -- GateTrack.lean
 #print axioms Strips11.M4Gate.alt_zero
 #print axioms Strips11.M4Gate.alt_succ
@@ -6405,6 +6410,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.M2Gate.RingInstance.minLen_ringT_le_sq_add
 #check @Strips11.M2Gate.RingInstance.excess_gate_ringT
 #check @Strips11.M2Gate.RingInstance.ringT_reFeed_fails_shortest
+
+-- GateScope.lean
+#check @Strips11.GateScope.minLen_le_mul_of_wcnt_le
+#check @Strips11.GateScope.all_cycle_mechanism_is_trivial
 
 -- GateTrack.lean
 #check @Strips11.M4Gate.sweep_run

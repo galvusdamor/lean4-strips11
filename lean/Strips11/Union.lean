@@ -73,6 +73,7 @@ import Strips11.GateExact
 import Strips11.GateFree
 import Strips11.GateLower
 import Strips11.GatePos
+import Strips11.GateScope
 import Strips11.GateTrack
 import Strips11.Gauge
 import Strips11.Grne2
