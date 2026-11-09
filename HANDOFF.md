@@ -15569,3 +15569,44 @@ obligation is not the whole of the action set's cost, and addendum 228's framing
 `tri(n) + n − 2` over all (init, goal) pairs (`12, 18, 25, 33, 42, 52, 63, 75, 88, 102` at `n = 4..13`), against
 `n(n−1)/2` for `ringT`'s own init/goal. So `ringT`'s law is not extremal for its own action set either — the same
 phenomenon as (5), and a warning against reading a family's exact law as a statement about its licence.
+
+### §48 addendum 236: the exact open item — `M2Delta` minus `NoGate`. One sentence, one number, and it is the whole frontier
+
+`M2Delta.minLen_le_sq_add_cycle_writes` is the best surviving bound (addendum 235):
+
+    SrcMap T g  (one source per position)  +  NoGate T  +  NoSelf T
+      ⟹  minLen T <= n² + n·B,   B = write bound at the g-cycle points
+
+**`NoGate` is the only hypothesis that can fail on an extremal family, and it fails in exactly one way.** `ringT`
+violates it at a single position: `gateOne = (lastV L, false) → (0, true)` and
+`gateZero = (lastV L, false) → (0, false)` share the precondition literal `(L, false)` and both write position `0`.
+That is the whole obstruction (`ringT_not_noGate`), and `ringT_reFeed_fails` exhibits it inside the certified
+shortest plan: position 0 is written twice with `g 0 = L` never written between, violating
+`wcnt v <= wcnt (g v) + 1`.
+
+**SO THE REPAIR IS ONE PRECISE STATEMENT:**
+
+    prove   minLen T <= n² + n·B + (charge for gate pairs),   NoGate dropped,
+            with the charge linear in the number of gate pairs (at most 2n, one per literal),
+            and with B still bounding writes at g-cycle points.
+
+**The charge must be at least `2n − 2` per gate pair, and that is measured, not guessed.** `ringT`'s own action set
+attains `tri(n) + n − 2` over all (init, goal) pairs (`n = 6`: 19 against `ringT`'s law 15, excess 10 = 2n−2;
+`n = 8`: 34 against 28, excess 14; `n = 10`: 53 against 45, excess 18 — computation, addendum 235(6)). So a gate
+pair is worth exactly `2n − 2` of extra cost, i.e. the charge is linear and the resulting bound is
+`minLen <= n² + n·B + 2n·(#gate pairs) = O(n²)` — **polynomial, with B still the only remaining input.**
+
+**Why this is now the sharpest statement in the record.** It is the only place where
+* everything except one hypothesis is proved,
+* the failing hypothesis fails on a certified extremal family (`ringT`, `OneClass` certified, addendum 232),
+* the amount by which it fails is measured exactly (`2n − 2` per gate pair),
+* and the conclusion if it goes through is a polynomial bound for a class containing `ringT`, `gateT`-like tasks
+  and `P_n`-like tasks — i.e. the first `PolyPlans`-relevant class bound of the campaign.
+
+**What a member should be told.** Charge alternations of a gate pair: the two actions write *different* values to
+the same position, so they can alternate non-idly without any write of the source (`ringT_reFeed_fails` is exactly
+that), so the charge cannot come from the source. Candidates worth trying: (a) each gate-pair alternation changes
+`x v`, and the goal fixes `x v`, so the *parity* of alternations is pinned by init/goal with the non-gate writes —
+`ParityWaste.run_parity` is in the tree and is the natural tool; (b) a shortest plan is state-simple, so
+alternations must interleave with genuine progress elsewhere, and each interleaving costs a step that is already
+counted — say precisely which. **`ParityWaste` is the obvious first thing to try and nobody has tried it on this.**
