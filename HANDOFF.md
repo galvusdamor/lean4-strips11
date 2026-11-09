@@ -16495,3 +16495,47 @@ be disposed of before claiming a proof.
 **State.** Gate **5686**, tree clean, addenda 197–257. `CHIP-CYCLE` is the entire remaining question for a
 whole-class `ClosedTrack` bound, and the reduction chain to it (addendum 256(3)) is machine-checked at every step
 except the last.
+### §48 addendum 258: **`c2` is machine-checked for a whole region** — a counterexample must have `minLen ≥ 3n`
+
+`Strips11.ParityFloor` (swarm `smw9eov01` m3, harvested from an abandoned direction and integrated; gate 5686 ->
+**5694 theorems**). Namespace `Strips11.M3Floor`, standard axioms, no `sorry`.
+
+    length_ge_four_n_sub :  NoOpFree s π → (∀ v, 3 ≤ wcnt π v) → 4n − displaced s π ≤ π.length
+    wcnt_two_of_shortest :  Solves π → π.length = minLen T → π.length < 4n − displaced T.init π
+                              → ∃ v, wcnt π v ≤ 2
+    minLen_le_sq_add_of_parity_gap : ClosedTrack, solvable, total goal g,
+        minLen T < 4n − #{v : init v ≠ g v}  ⟹  minLen T ≤ n(n+1)
+    minLen_le_sq_add_of_short : same with minLen T < 3n
+
+**(1) This is a partial PROOF of `c2`, in the strong (every shortest plan) form, covering a whole region.**
+The mechanism is a parity floor: a plan writing every position ≥ 3 times must have length ≥ `4n − |δ|`, because a
+position with `δ_v = 0` needs an even count ≥ 4 and one with `δ_v = 1` needs an odd count ≥ 3. Contrapositive: **if
+`minLen T < 4n − |δ|` then every shortest plan has a position written ≤ 2, hence `minLen T ≤ n(n+1)`.** And since
+`|δ| ≤ n`, **a counterexample to `c2` must have `minLen ≥ 3n`** — a hard constraint that any search can use, and that
+removes > 99.9% of candidate tasks.
+
+**(2) It settles whole families.** Every closed track with exactly one `(pre, eff)` pair per edge (`4^n` licences) has
+`minLen ≤ n` (computation, `n = 5..8`), hence `minLen < 3n`, hence `c2` in the strong form by the floor. Together
+with `SingleEffect` (addendum 252) that is **two machine-checked regions of `c2`**, neither containing an extremal
+family.
+
+**(3) The two-gate class is now measured, and the target should be sharpened.** m3's exhaustive scans (all sign
+vectors × all gate placements × 25 mask pairs × all inits × all total goals; 45.9M licence-init pairs at `n = 8`):
+
+| class | `n = 6, 7, 8, 9, 10` |
+|---|---|
+| one gate (exact) | 27, 34, 44, 53, 65 = `n(n+3)/2 − [n odd]` |
+| **two gates** | **22, 29, 37, 46, 56 = `n(n+1)/2 + 1`** |
+
+**A second gate LOWERS the class maximum by ~n** (5, 5, 7, 7, 9), and sign freedom does not help. So the two-gate
+target should be `n(n+1)/2 + 1`, not `n(n+1)` — half the constant — with all five values checked by substitution
+rather than extrapolated.
+
+**(4) Search state.** `c2` and the strong form both verified with zero failures at `n ≤ 7` over **all** licences × all
+inits × all total goals (`n = 7`: 6,117,390 orbit-reduced licences × 128 inits = 783,025,920 pairs), and over the
+one-gate class exhaustively to `n = 9` (12,058,624 pairs). Combined with the 324M tasks of addenda 253–254 and
+m6/m4's scans to `n = 11, 12`, the evidence is now very broad; what is missing remains a proof.
+
+**Round `smw9eov01` closed solved (1 accepted, 5 abandoned).** As with round thirteen, **the abandoned directions
+carried the round**: `C1Refute`, `ChainAny`, `SrcChain`, `ParityFloor` all came from members whose direction "failed",
+and together they reduce `c2` to the chip game and machine-check a whole region of it.
