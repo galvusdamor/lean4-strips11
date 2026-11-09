@@ -15446,3 +15446,32 @@ copy, same cycle) and `Copy6` is a 7-edge case check.
 its second argument makes `u.val + (d+1)` definitionally `(u.val + d) + 1`, so no rewrite is needed in the induction
 step; and truncated subtraction must be handled by `Nat.add_sub_of_le`, never by `omega`. Both are in the file's
 header because they cost three build cycles in `PnOneClass` before being understood.
+
+### §48 addendum 233: `flipT` certified — five families are now frontier instances, and the `delta = 1` target has three certified
+
+`Strips11.FlipOC` (written by me; gate 5270 -> **5271 theorems**).
+
+    oneClass_flipT (L) (h : 0 < L) : SCCRed.OneClass (M12Flip.flipT L h)
+
+Its dependency graph is the single cycle `0 -> 1 -> ... -> L -> 0` (the flip `fl b` gives `0 -> 1`, the copies
+`cp L u _ v` with `1 <= u <= L-1` give the rest, `gw c`/`gcopy` give `L -> 0`), so `ChainClass.oneClass_of_chain`
+applies directly. Two small traps: `cp_mem_f` needs its implicit `u : Fin L` supplied explicitly
+(`(u := ⟨j.val, hu⟩)`) so that `u.isLt` matches the `hu` used in the goal, and the flip's membership lemma is
+`fl_mem`, not a `facts_mem`.
+
+**Certified `OneClass` families — now FIVE, all for every `n`:**
+
+    M4Gate.gateT     gateT_oneClass        all L >= 1
+    TwoGoalAll.T n   M7OC.T_oneClass       all n >= 3
+    PnAll.P n        PnOC.oneClass_P       all n >= 3
+    M7Ring.ringT     RingOC.oneClass_ringT all L >= 1
+    M12Flip.flipT    FlipOC.oneClass_flipT all L >= 1
+
+**Still computation only:** `Copy6`, `VCP78`/`VCP9`, `M11Ring.ringT`, `M8Ring.ClosedTrack`.
+
+**Consequence for the `delta = 1` target (addendum 229):** three of its four families are now certified
+(`gateT`, `ringT`, `flipT`); only `Copy6` remains computation. `Copy6`'s graph is *not* a chain
+(`(0,1),(0,2),(1,0),(2,3),(3,4),(4,5),(5,0)`), so `ChainClass` does not apply and it needs a two-climb argument
+(every node reaches `0` by `1->0` or `2->3->4->5->0`; `0` reaches everything by `0->1` or `0->2->...`). That is the
+last certification needed for the `delta = 1` containment claim to be entirely certified, and it is a 30-line proof
+by the pattern above.
