@@ -1555,6 +1555,19 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.grne_of_grpoly_of_le
 #print axioms Strips11.grne_forms
 
+-- Gap.lean
+#print axioms Strips11.M4Gap.lit_congr
+#print axioms Strips11.M4Gap.gateT_depCut
+#print axioms Strips11.M4Gap.P_depCut
+#print axioms Strips11.M4Gap.gateT_step
+#print axioms Strips11.M4Gap.gateT_chain
+#print axioms Strips11.M4Gap.gateT_not_posRanked
+#print axioms Strips11.M4Gap.P_step
+#print axioms Strips11.M4Gap.P_chain
+#print axioms Strips11.M4Gap.P_not_posRanked
+#print axioms Strips11.M4Gap.Pcut_posRanked
+#print axioms Strips11.M4Gap.gateTcut_posRanked
+
 -- GateExact.lean
 #print axioms Strips11.M5Gate.f1_val
 #print axioms Strips11.M5Gate.f0_ne_f1
@@ -2321,6 +2334,42 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Ring.plan9_solves
 #print axioms Strips11.M11Ring.ring4_solvable
 #print axioms Strips11.M11Ring.ring4_minLen
+
+-- M2Delta.lean
+#print axioms Strips11.M2Delta.wcnt_nil
+#print axioms Strips11.M2Delta.wcnt_eq_zero_of_no_write
+#print axioms Strips11.M2Delta.noIdle_append_left
+#print axioms Strips11.M2Delta.srcMap_of_srcUniq
+#print axioms Strips11.M2Delta.dep_eq_source
+#print axioms Strips11.M2Delta.reach_eq_iterate
+#print axioms Strips11.M2Delta.isDPath_reach
+#print axioms Strips11.M2Delta.path_mem_orbit
+#print axioms Strips11.M2Delta.path_unique_of_length
+#print axioms Strips11.M2Delta.run_eq_of_forall_ne
+#print axioms Strips11.M2Delta.between_writes_pre_eq
+#print axioms Strips11.M2Delta.between_writes_idle
+#print axioms Strips11.M2Delta.noIdle_append_right
+#print axioms Strips11.M2Delta.wcnt_le_source
+#print axioms Strips11.M2Delta.wcnt_le_iterate
+#print axioms Strips11.M2Delta.RingObstruction.writeFrom_eff
+#print axioms Strips11.M2Delta.RingObstruction.writeFrom_pre_var
+#print axioms Strips11.M2Delta.RingObstruction.ringT_pre_eq
+#print axioms Strips11.M2Delta.RingObstruction.srcUniq_ringT
+#print axioms Strips11.M2Delta.RingObstruction.noSelf_ringT
+#print axioms Strips11.M2Delta.RingObstruction.ringT_not_noGate
+#print axioms Strips11.M2Delta.RingObstruction.ringT_gate_pair
+#print axioms Strips11.M2Delta.RingObstruction.ringPlan2_valid
+#print axioms Strips11.M2Delta.RingObstruction.ringPlan2_solves
+#print axioms Strips11.M2Delta.RingObstruction.ringPlan2_length
+#print axioms Strips11.M2Delta.RingObstruction.ringPlan2_wcnt_zero
+#print axioms Strips11.M2Delta.RingObstruction.ringPlan2_wcnt_last
+#print axioms Strips11.M2Delta.RingObstruction.ringT_reFeed_fails
+#print axioms Strips11.M2Delta.wcnt_cons'
+#print axioms Strips11.M2Delta.sum_wcnt
+#print axioms Strips11.M2Delta.minLen_le_depth_add_cycle_writes
+#print axioms Strips11.M2Delta.minLen_le_mul_add_of_cycle_writes
+#print axioms Strips11.M2Delta.exists_cycle_iterate
+#print axioms Strips11.M2Delta.minLen_le_sq_add_cycle_writes
 
 -- M2Half.lean
 #print axioms Strips11.M2Half.zeros_nil
@@ -3237,6 +3286,102 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Pn9.P9_minLen_ge
 #print axioms Strips11.Pn9.P9_minLen
 #print axioms Strips11.Pn9.P9_goal_card
+
+-- Pn9OneClass.lean
+#print axioms Strips11.M5Pn9.hdep_0_1
+#print axioms Strips11.M5Pn9.hdep_1_2
+#print axioms Strips11.M5Pn9.hdep_2_0
+#print axioms Strips11.M5Pn9.hdep_2_3
+#print axioms Strips11.M5Pn9.hdep_3_4
+#print axioms Strips11.M5Pn9.hdep_4_5
+#print axioms Strips11.M5Pn9.hdep_5_6
+#print axioms Strips11.M5Pn9.hdep_6_7
+#print axioms Strips11.M5Pn9.hdep_7_8
+#print axioms Strips11.M5Pn9.hdep_8_0
+#print axioms Strips11.M5Pn9.chain_0_0
+#print axioms Strips11.M5Pn9.chain_0_1
+#print axioms Strips11.M5Pn9.chain_0_2
+#print axioms Strips11.M5Pn9.chain_0_3
+#print axioms Strips11.M5Pn9.chain_0_4
+#print axioms Strips11.M5Pn9.chain_0_5
+#print axioms Strips11.M5Pn9.chain_0_6
+#print axioms Strips11.M5Pn9.chain_0_7
+#print axioms Strips11.M5Pn9.chain_0_8
+#print axioms Strips11.M5Pn9.chain_1_0
+#print axioms Strips11.M5Pn9.chain_1_1
+#print axioms Strips11.M5Pn9.chain_1_2
+#print axioms Strips11.M5Pn9.chain_1_3
+#print axioms Strips11.M5Pn9.chain_1_4
+#print axioms Strips11.M5Pn9.chain_1_5
+#print axioms Strips11.M5Pn9.chain_1_6
+#print axioms Strips11.M5Pn9.chain_1_7
+#print axioms Strips11.M5Pn9.chain_1_8
+#print axioms Strips11.M5Pn9.chain_2_0
+#print axioms Strips11.M5Pn9.chain_2_1
+#print axioms Strips11.M5Pn9.chain_2_2
+#print axioms Strips11.M5Pn9.chain_2_3
+#print axioms Strips11.M5Pn9.chain_2_4
+#print axioms Strips11.M5Pn9.chain_2_5
+#print axioms Strips11.M5Pn9.chain_2_6
+#print axioms Strips11.M5Pn9.chain_2_7
+#print axioms Strips11.M5Pn9.chain_2_8
+#print axioms Strips11.M5Pn9.chain_3_0
+#print axioms Strips11.M5Pn9.chain_3_1
+#print axioms Strips11.M5Pn9.chain_3_2
+#print axioms Strips11.M5Pn9.chain_3_3
+#print axioms Strips11.M5Pn9.chain_3_4
+#print axioms Strips11.M5Pn9.chain_3_5
+#print axioms Strips11.M5Pn9.chain_3_6
+#print axioms Strips11.M5Pn9.chain_3_7
+#print axioms Strips11.M5Pn9.chain_3_8
+#print axioms Strips11.M5Pn9.chain_4_0
+#print axioms Strips11.M5Pn9.chain_4_1
+#print axioms Strips11.M5Pn9.chain_4_2
+#print axioms Strips11.M5Pn9.chain_4_3
+#print axioms Strips11.M5Pn9.chain_4_4
+#print axioms Strips11.M5Pn9.chain_4_5
+#print axioms Strips11.M5Pn9.chain_4_6
+#print axioms Strips11.M5Pn9.chain_4_7
+#print axioms Strips11.M5Pn9.chain_4_8
+#print axioms Strips11.M5Pn9.chain_5_0
+#print axioms Strips11.M5Pn9.chain_5_1
+#print axioms Strips11.M5Pn9.chain_5_2
+#print axioms Strips11.M5Pn9.chain_5_3
+#print axioms Strips11.M5Pn9.chain_5_4
+#print axioms Strips11.M5Pn9.chain_5_5
+#print axioms Strips11.M5Pn9.chain_5_6
+#print axioms Strips11.M5Pn9.chain_5_7
+#print axioms Strips11.M5Pn9.chain_5_8
+#print axioms Strips11.M5Pn9.chain_6_0
+#print axioms Strips11.M5Pn9.chain_6_1
+#print axioms Strips11.M5Pn9.chain_6_2
+#print axioms Strips11.M5Pn9.chain_6_3
+#print axioms Strips11.M5Pn9.chain_6_4
+#print axioms Strips11.M5Pn9.chain_6_5
+#print axioms Strips11.M5Pn9.chain_6_6
+#print axioms Strips11.M5Pn9.chain_6_7
+#print axioms Strips11.M5Pn9.chain_6_8
+#print axioms Strips11.M5Pn9.chain_7_0
+#print axioms Strips11.M5Pn9.chain_7_1
+#print axioms Strips11.M5Pn9.chain_7_2
+#print axioms Strips11.M5Pn9.chain_7_3
+#print axioms Strips11.M5Pn9.chain_7_4
+#print axioms Strips11.M5Pn9.chain_7_5
+#print axioms Strips11.M5Pn9.chain_7_6
+#print axioms Strips11.M5Pn9.chain_7_7
+#print axioms Strips11.M5Pn9.chain_7_8
+#print axioms Strips11.M5Pn9.chain_8_0
+#print axioms Strips11.M5Pn9.chain_8_1
+#print axioms Strips11.M5Pn9.chain_8_2
+#print axioms Strips11.M5Pn9.chain_8_3
+#print axioms Strips11.M5Pn9.chain_8_4
+#print axioms Strips11.M5Pn9.chain_8_5
+#print axioms Strips11.M5Pn9.chain_8_6
+#print axioms Strips11.M5Pn9.chain_8_7
+#print axioms Strips11.M5Pn9.chain_8_8
+#print axioms Strips11.M5Pn9.reach_all
+#print axioms Strips11.M5Pn9.P9_oneClass
+#print axioms Strips11.M5Pn9.nine_record_ge_56
 
 -- PnAll.lean
 #print axioms Strips11.PnAll.run_append
@@ -6113,6 +6258,14 @@ import Lean.Util.FoldConsts
 -- GRneAlias.lean
 #check @Strips11.grne_forms
 
+-- Gap.lean
+#check @Strips11.M4Gap.gateT_step
+#check @Strips11.M4Gap.gateT_not_posRanked
+#check @Strips11.M4Gap.P_step
+#check @Strips11.M4Gap.P_not_posRanked
+#check @Strips11.M4Gap.Pcut_posRanked
+#check @Strips11.M4Gap.gateTcut_posRanked
+
 -- GateExact.lean
 #check @Strips11.M5Gate.wc01_aux
 #check @Strips11.M5Gate.wc_f0_ge
@@ -6380,6 +6533,26 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Ring.ring_no_linear_bound
 #check @Strips11.M11Ring.every_var_on_cycle
 #check @Strips11.M11Ring.ring4_minLen
+
+-- M2Delta.lean
+#check @Strips11.M2Delta.srcMap_of_srcUniq
+#check @Strips11.M2Delta.dep_eq_source
+#check @Strips11.M2Delta.reach_eq_iterate
+#check @Strips11.M2Delta.isDPath_reach
+#check @Strips11.M2Delta.path_mem_orbit
+#check @Strips11.M2Delta.path_unique_of_length
+#check @Strips11.M2Delta.between_writes_pre_eq
+#check @Strips11.M2Delta.between_writes_idle
+#check @Strips11.M2Delta.wcnt_le_source
+#check @Strips11.M2Delta.RingObstruction.ringT_pre_eq
+#check @Strips11.M2Delta.RingObstruction.srcUniq_ringT
+#check @Strips11.M2Delta.RingObstruction.ringT_not_noGate
+#check @Strips11.M2Delta.RingObstruction.ringT_reFeed_fails
+#check @Strips11.M2Delta.wcnt_cons'
+#check @Strips11.M2Delta.minLen_le_depth_add_cycle_writes
+#check @Strips11.M2Delta.minLen_le_mul_add_of_cycle_writes
+#check @Strips11.M2Delta.exists_cycle_iterate
+#check @Strips11.M2Delta.minLen_le_sq_add_cycle_writes
 
 -- M2Half.lean
 #check @Strips11.M2Half.inv_aux

@@ -68,6 +68,7 @@ import Strips11.FlipRank
 import Strips11.FlipTrack
 import Strips11.FormDict
 import Strips11.GRneAlias
+import Strips11.Gap
 import Strips11.GateExact
 import Strips11.GateLower
 import Strips11.GateTrack
@@ -96,6 +97,7 @@ import Strips11.LitPotential
 import Strips11.Locks
 import Strips11.M10Tent
 import Strips11.M11Ring
+import Strips11.M2Delta
 import Strips11.M2Half
 import Strips11.M3Gate9
 import Strips11.M3Hunt
@@ -130,6 +132,7 @@ import Strips11.Pn6
 import Strips11.Pn7
 import Strips11.Pn8
 import Strips11.Pn9
+import Strips11.Pn9OneClass
 import Strips11.PnAll
 import Strips11.PnCert10
 import Strips11.PnOneClass
