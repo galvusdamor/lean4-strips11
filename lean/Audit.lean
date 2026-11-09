@@ -1597,6 +1597,20 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.GuardDet.exTask_solves
 #print axioms Strips11.GuardDet.exTask_minLen
 
+-- HLegs.lean
+#print axioms Strips11.M4H.sufZero_eq_Src
+#print axioms Strips11.M4H.zState_eq_Tgt
+#print axioms Strips11.M4H.cut_sufZero
+#print axioms Strips11.M4H.h2_legs
+#print axioms Strips11.M4H.h12
+#print axioms Strips11.M4H.hlegs
+#print axioms Strips11.M4H.cut_legs12
+#print axioms Strips11.M4H.zst_eq_zState
+#print axioms Strips11.M4H.hlegs_shift
+#print axioms Strips11.M4H.tail_bound_step12
+#print axioms Strips11.M4H.two_goal_law_of_leg3
+#print axioms Strips11.M4H.tail_law_of_leg3
+
 -- Hamming.lean
 #print axioms Strips11.Increment.not_GR
 #print axioms Strips11.Increment.minLen_le_of_GRne
@@ -5597,6 +5611,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.GuardDet.writes_card_le_two
 #check @Strips11.GuardDet.length_le_two_mul
 #check @Strips11.GuardDet.minLen_le_two_mul
+
+-- HLegs.lean
+#check @Strips11.M4H.cut_sufZero
+#check @Strips11.M4H.h2_legs
+#check @Strips11.M4H.h12
+#check @Strips11.M4H.cut_legs12
+#check @Strips11.M4H.hlegs_shift
+#check @Strips11.M4H.tail_bound_step12
+#check @Strips11.M4H.two_goal_law_of_leg3
+#check @Strips11.M4H.tail_law_of_leg3
 
 -- Hamming.lean
 #check @Strips11.Increment.not_GR
