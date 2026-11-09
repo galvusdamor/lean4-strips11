@@ -5790,6 +5790,38 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7Audit.CP_copyPair_12
 #print axioms Strips11.M7Audit.class_chain_claim_false
 
+-- Round21Audit.lean
+#print axioms Strips11.M3Audit.N4_OneClass
+#print axioms Strips11.M3Audit.N4_OneClass_exact
+#print axioms Strips11.M3Audit.N2.dep_1_0
+#print axioms Strips11.M3Audit.N2.dep_0_1
+#print axioms Strips11.M3Audit.N2_OneClass
+#print axioms Strips11.M3Audit.N2_OneClass_exact
+#print axioms Strips11.M3Audit.N3.dep_1_0
+#print axioms Strips11.M3Audit.N3.dep_2_0
+#print axioms Strips11.M3Audit.N3.dep_0_1
+#print axioms Strips11.M3Audit.N3.dep_0_2
+#print axioms Strips11.M3Audit.N3_OneClass
+#print axioms Strips11.M3Audit.N3_OneClass_exact
+#print axioms Strips11.M3Audit.N5.dep_1_0
+#print axioms Strips11.M3Audit.N5.dep_3_1
+#print axioms Strips11.M3Audit.N5.dep_0_2
+#print axioms Strips11.M3Audit.N5.dep_2_4
+#print axioms Strips11.M3Audit.N5.dep_4_3
+#print axioms Strips11.M3Audit.N5.to_zero
+#print axioms Strips11.M3Audit.N5.from_zero
+#print axioms Strips11.M3Audit.N5_OneClass
+#print axioms Strips11.M3Audit.N5_OneClass_exact
+#print axioms Strips11.M3Audit.n5_classMax_ge_29
+#print axioms Strips11.M3Audit.n5_record_24_is_not_the_record
+#print axioms Strips11.M3Audit.n5_record_dominated
+#print axioms Strips11.M3Audit.n5_bracket
+#print axioms Strips11.M3Audit.n5_bracket_pointwise
+#print axioms Strips11.M3Audit.p_two_ge_two
+#print axioms Strips11.M3Audit.p_three_ge_three
+#print axioms Strips11.M3Audit.p_four_ge_four'
+#print axioms Strips11.M3Audit.p_five_ge_five
+
 -- Rounds.lean
 #print axioms Strips11.Rounds.writesOf_le_length
 #print axioms Strips11.Rounds.length_eq_sum_writesOf
@@ -9156,6 +9188,15 @@ import Lean.Util.FoldConsts
 #check @Strips11.M7Audit.chap_eq_of_between
 #check @Strips11.M7Audit.chain_le_one_V8
 #check @Strips11.M7Audit.class_chain_claim_false
+
+-- Round21Audit.lean
+#check @Strips11.M3Audit.N4_OneClass_exact
+#check @Strips11.M3Audit.N2_OneClass_exact
+#check @Strips11.M3Audit.N3_OneClass_exact
+#check @Strips11.M3Audit.N5_OneClass
+#check @Strips11.M3Audit.N5_OneClass_exact
+#check @Strips11.M3Audit.n5_record_24_is_not_the_record
+#check @Strips11.M3Audit.n5_bracket
 
 -- Rounds.lean
 #check @Strips11.Rounds.length_le_mul

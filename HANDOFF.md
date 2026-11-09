@@ -17665,8 +17665,8 @@ states, gives `dist(0000 → 0001) = 15`, validates the Hamiltonian plan `0 2 3 
 
 **(4) The exponential does NOT continue, which is why this is a small-`n` phenomenon.** `Path6`'s
 optimum is 39 at `n = 6` (the literature's exact value, two weeks on one core), far below 63, and m6
-certifies 24 at `n = 5` while neither excluding 31 nor confirming the literature's 29. The ladder
-3, 7, 15, (24…31), 39 is consistent with the record's standing observation that the `minLen/n²` ratio
+certifies 24 at `n = 5`, but the tree's own record is 29 (`M5Cert.T_minLen`, addendum 280) and 31 is excluded by 282, so the `n = 5` maximum is in {29, 30}. The ladder
+3, 7, 15, (29…30), 39 is consistent with the record's standing observation that the `minLen/n²` ratio
 FALLS with `n`; it is not evidence for an exponential class maximum.
 
 **Method note worth keeping.** m6's `∃ task with minLen = 2ⁿ − 1` search is *complete*: a Hamiltonian
@@ -17710,7 +17710,7 @@ eccentricity 15 — so the criterion and the search agree with `ClassMax`'s mach
 **(3) What this settles and what it does not.** The trivial counting bound is attained at `n ≤ 4` and
 **not** at `n = 5` or `n = 6`, so the `n ≤ 4` exactness is a small-`n` phenomenon and **not** the start
 of an exponential class maximum. It is therefore *not* evidence against `PolyPlans`; if anything the
-ladder `3, 7, 15, ≤ 30, 39` at `n = 2..6` (the `n = 5` upper end is m6's 24 certified, the literature's
+ladder `3, 7, 15, {29, 30}, 39` at `n = 2..6` (the `n = 5` value is 29, `M5Cert.T_minLen`, machine-checked; 31 excluded by this addendum's search, 30 open, the literature's
 29 unverified; the `n = 6` value 39 is `Path6`'s, optimal per the literature) flattens, consistent with
 the standing observation that `minLen/n²` falls with `n`. It does **not** bound the class maximum: the
 `2ⁿ − 1` question is only the extreme case, and the exact maximum at `n = 5` is still open between 24
@@ -17719,7 +17719,7 @@ and 30.
 **(4) The clean reformulation this leaves, and it should be the next brief.**
 `PolyPlans` is *exactly* the statement that **the directed diameter of a STRIPS-1-1 transition digraph
 on `2ⁿ` states is polynomial in `n`** (the class maximum over inits and goals is the diameter, by the
-gauge). The known values are `3, 7, 15, ≤30, 39`; the trivial bound `2ⁿ − 1` is attained only at
+gauge). The known values are `3, 7, 15, {29,30}, 39` (29 attained by `M5Cert`, 31 excluded); the trivial bound `2ⁿ − 1` is attained only at
 `n ≤ 4`; and every family in the tree sits at `~n²/2` to `~n²`. So the question is a diameter question
 about a specific class of digraphs — actions are "set coordinate `v` to `c`, guarded by one literal" —
 and that is the form any proof must attack.
@@ -17909,3 +17909,42 @@ reading and the one to keep.
 the plan counts (1, 1, 2, 486, 29760 — reproducing addendum 178's counts) and the rigidity observation
 (all shortest plans of each of those tasks agree on the profile) are computation. `Path6_profile` is
 machine-checked; no `n`-law is claimed from five values.
+### §48 addendum 287: **CORRECTION — the `n = 5` record is 29, not 24** (the tree had it first), and the audit that found it (gate **7063**)
+
+`Strips11.Round21Audit` (round twenty-one m3, accepted; gate 7033 → **7063**). The audit found a real
+error and it is mine.
+
+**(1) CORRECTION, and it changes the `n = 5` picture.** Addenda 281 and 282 call 24 "the record" at
+`n = 5` and write the ladder as `(24…31)`. **False**: `M5Cert.T_minLen : minLen T = 29` at `n = 5` has
+been in the tree since addendum 280 (gate **6832**), i.e. *before* `ClassMax` arrived (gate 6928). A
+harvest integrated earlier answered a question a later harvest asked, and I did not check the tree
+before quoting the later one. Corrected in all four places. The machine-checked bracket is
+
+    n5_bracket : (∃ T : Task (Fin 5), minLen T = 29) ∧ (∀ T : Task (Fin 5), Solvable → minLen T ≤ 31)
+
+so with addendum 282's exclusion of 31 (computation) **the `n = 5` maximum is exactly `29` or `30`**, and
+the literature's 29 is consistent with everything here. The ladder is `3, 7, 15, {29,30}, 39` at
+`n = 2..6`, not `(24…31)`.
+
+**(2) `SCCRed.OneClass` is now proved for the extremal tasks it was cited for**
+(`N2/N3/N4/N5_OneClass_exact`), giving `p_two_ge_two`, `p_three_ge_three` as new entries of the
+`p`-ladder; `p_four_ge_four'` and `p_five_ge_five` are **dominated** and must not be cited as
+improvements (the record already has `p_eight_ge_18`, `p_nine_ge_23`, `p_ten_ge_28`).
+
+**(3) The audit's confirmations.** `classMax_four`'s upper half really is over ALL tasks; `Cert8bOneClass`
+covers all eight variables; the five `M*Cert` lower bounds are sound potential certificates and their
+values reproduce under an independent BFS; `DelFirst`'s `n ≤ 1` boundary is closed by
+`M4Audit.Boundary.minLen_le_of_bij_all`.
+
+**(4) The strongest independent validation the Hamiltonian search has had.** m3 re-implemented addendum
+282's search from scratch and *validated it against pruning-free enumeration*: 2, 6 and 96 solutions at
+`n = 2, 3, 4` — a stronger soundness check than mine, which verified only one witness per size. It then
+reproduced the `n = 7` negative at 14 051 822 nodes (mine: 193 746 932; different implementations, same
+answer) and reports `n = 8` out of reach.
+
+**(5) `EncInj.lean` is member-verified, NOT integrated.** It proves `Function.Injective` for the five
+certificates' encodings — which is exactly what their `T_minLen_ge` `decide` proofs rest on, so this
+closes the soundness question on the `OneClass` certificates — but it costs **130 s and 14.2 GB peak**
+(`maxRecDepth 4·10⁶`, a `decide` over `2^n × 2^n` pairs at `n = 10`). That is `EngCert13` territory: it
+would make every full rebuild need the machine to itself. **Cite it as "verified by the member, not
+integrated", never as machine-checked in the tree.**
