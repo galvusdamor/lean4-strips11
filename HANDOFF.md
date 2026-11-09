@@ -16790,3 +16790,49 @@ quantifier is inside.**
 `P = 2^{n−1}`) where it is verified with `c = 1`. The single-effect, single-pre and gating cases are already proved
 (addenda 252, 255). **So a whole-class `ClosedTrack` bound is now one explicit family away** — with the honest caveat
 that a `ClosedTrack` bound is still not a `PolyPlans` bound.
+### §48 addendum 265: `c2`-all-bijective holds with **`c = 1`**, not `c = 2` — the payoff is `n(n+1)/2`, and the chip link's failure is now machine-checked
+
+`Strips11.ChipCover` (swarm `smw9ibcog` m5, accepted and integrated after namespace surgery; gate 5788 -> **5801
+theorems**).
+
+**(1) THE SHARPER CONSTANT, verified by me.** m5 reports the toggle worst value is **1**, not 2. I verified the
+**existential** form — the form `ChainAny` needs — over all `(δ, P)` at `n = 3..10`:
+
+    for every task there is a shortest toggle sequence with some coordinate toggled at most ONCE,
+    worst value exactly 1, attained at δ = 1, P = all-ones, profile [1,1,…,1].
+
+So **`c2`-all-bijective holds with `c = 1`**, and via the sharp chain bound (addendum 261)
+
+    all-bijective closed tracks:   minLen  <=  n·1 + n(n−1)/2  =  n(n+1)/2,
+
+better than the `n(n+3)/2` the record has been carrying, and comfortably above the toggle diameter m5 measures
+(8, 11, 15, 19, 24, 29 at `n = 4..9`, all below `n(n+1)/2`).
+
+**(2) The chip link's failure is now machine-checked, not just computed.** `defect_togStep` gives equivariance and the
+`n = 3`, `δ = (1,0,1)`, `P = (1,1,0)` witness gives chip `minLen = 1` against toggle `2`
+(`chip_wit_short`, `tog_wit_not_one`, `recoding_not_exact`). Diameters: **chip 4, 6, 9, 12, 16, 20 against toggle
+8, 11, 15, 19, 24, 29** (`n = 4..9`) — the sharpest single measurement of the gauge gap. **Third independent arrival
+at the same correction** (m4, me, m5); treat it as settled.
+
+**(3) m5's Theorem A is the strongest statement in the round and is NOT machine-checked.** An exact closed form
+
+    minLen(A, B)  =  min over annihilation profiles x of  Σ_v Φ_x(v) − n·min_v Φ_x(v),
+    where  Φ_x(v) − Φ_x(v−1) = c_v − 2 x_v,   c = 1_A − 1_B
+
+would make the chip game completely solved. It lives in `proof.md`; the construction is simulated (7,805 instances,
+`n <= 7`) and `minLen = min_x A(x)` checked at `n <= 7`. **The machine-checked content of `ChipCover.lean` is the
+cover witness and equivariance only.** A future member should formalise Theorem A — it is the one piece of this
+round that would be a *theorem about the chip game* rather than a bound.
+
+**(4) OPERATIONAL: the namespace trap bit twice more.** `ChipCover` needed three fixes: the member's file opened
+top-level `namespace ChipCycle` (outside `Strips11`), then kept a `section General` after the point where I first
+closed `Strips11`, then had trailing `#print axioms` lines with bare names. **Every one of these is invisible until the
+gate's `expected != got` check fires.** For future integrations, the reliable procedure is: wrap the whole file body
+in one `namespace Strips11 … end Strips11`, requalify every `#print axioms` name, and confirm the theorem count
+matches exactly.
+
+**State.** Gate **5801**, tree clean, addenda 197–265. Round seventeen closed solved (4 accepted: m2's floor sharpness,
+m4's formalised reduction + gauge gap, m6's sharp CHIP-CYCLE, m5's `c=1` + cover witness). **Where the direction
+stands:** `minLen ≤ n·c + n(n−1)/2` ⟸ `c2` ⟸ `c2`-all-bijective, which holds with `c = 1` and is **proved except for
+the one family `δ = 1`, `P = 2^{n−1}`** (where the profile is `[2,…,2,1]`, so `c = 1` too). A whole-class
+`ClosedTrack` bound is one family away — and a `ClosedTrack` bound is still not a `PolyPlans` bound.
