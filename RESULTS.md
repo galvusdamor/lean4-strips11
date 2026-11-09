@@ -8,163 +8,111 @@ unary-STRIPS reachability set from `0^n` polynomial? It is open; NP-hardness is 
 the state of the art (Edelkamp-Fink-Gregor-Jonsson-Nebel, arXiv:2602.08708, Feb 2026) says so
 explicitly.
 
-**Machine-checked base.** `lean/` — 182 modules, `cd lean && ./check.sh` builds all of them, then
-`Union.lean` (all in one file) and `Audit.lean`. Every theorem depends only on
-`propext`, `Classical.choice`, `Quot.sound`; no `sorry`. `lean/STATUS.md` is the generated
-inventory (every theorem, statement, axioms, corollary graph).  Gate at the last commit:
-**5841 theorems, 0 non-standard axioms.**
+**Machine-checked base.** `lean/` — `cd lean && ./check.sh` builds every module in computed
+dependency order, then `Union.lean` (all of them at once) and `Audit.lean`. Every theorem depends only
+on `propext`, `Classical.choice`, `Quot.sound`; no `sorry`. `lean/STATUS.md` is the generated
+inventory (every theorem, statement, axioms, corollary graph). Gate at the current commit
+`97c8a5e`: **7419 theorems, 0 non-standard axioms.** Do not trust a recorded count — measure it
+(`python3 lean/tools/theorems.py Strips11 | wc -l`); this number has moved twenty times.
 
-> ## STATUS AS OF ADDENDUM 281 — **read this block first; every block below it is superseded**
+> ## STATUS AS OF ADDENDUM 297 — **read this block first; every block below it is superseded**
 >
-> Gate at the last commit: **6928 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
-> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–281** are the
-> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–281 carry
-> corrections to 266's own text (see "Corrections since 266" below).
+> Gate at the last commit: **7419 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
+> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda
+> **197–297** are the authoritative narrative; **addendum 178** lists which earlier addenda are FALSE;
+> **193** carries the standing rules; **268–297** carry corrections to the text of 266 and of each other
+> (a correction against the record outranks any new result).
 >
 > ### The question
-> `PolyPlans` — does every solvable `n`-variable STRIPS-1-1 task have a polynomial-length plan? —
-> **is still open. Not proved, not refuted.** Confirmed against the literature (arXiv:2602.08708, Feb 2026): "no
-> proof of containment in NP nor for PSPACE-hardness". `PolyPlans` is equivalent to `∃ p, IsPoly p ∧ ShortRunBound p`
-> (`SCCReduction`), i.e. to bounding one intra-`D`-SCC run of a justification chain, and the case reduces to a single
-> strongly connected `D`.
+> `PolyPlans` — does every solvable `n`-variable STRIPS-1-1 task have a polynomial-length plan? — **is still
+> open. Not proved, not refuted.** The literature agrees (arXiv:2602.08708, Feb 2026): no proof of
+> containment in NP and none of PSPACE-hardness. No polynomial plan bound, no counterexample.
 >
-> ### What is settled (machine-checked)
-> * Acyclic `D`: `minLen ≤ tri(|effVars|) ≤ n(n−1)/2` (`ACap`), widened to `Dep'`-acyclicity (`SelfRank`); this
->   dominates the literature's acyclic `δ n²` for every `δ ≥ 1/2`. `CoreRank` adds a polynomial class with cyclic
->   `D`, **vacuous without unipolar variables** (`M4Table`).
-> * **The two-goal law: `minLen (T n) = n(n+1)/2` for all `n ≥ 4`, hypothesis-free** (`TwoGoalLaw`), with
->   `T n` certified `OneClass` (`M7OC`) and cross-checked against kernel-evaluated distances at `n = 4..9`
->   (`TwoGoalFinite`). It refutes every *linear* run parameter; it is calibration, not resolution.
-> * `T n` is **not** the class maximum: over goals of the same action set it is `tri(n) + n − 3` (`M5Far`).
-> * Exact laws: `RingT` `n(n−1)/2`; `gateT` `L(L+3)/2 + L + [L even]`; `quadT`; `T n`; `P_n ≤ n(n+5)/2` with the
->   `−3/−7` form corroborated to `n = 20`.
-> * **`KFlip`: `minLen ≤ n(n+3)/2` for a closed track with ANY sign vector and one gate, all init and goals — one
->   theorem containing `gateT` (`k = 0`) and `flipT` (`k = 1`), ATTAINED at even `n`** (`KFlip`). `flipT`, not
->   `gateT`, is the extremal closed track.
-> * **THE `G`-GATE LAW, UNCONDITIONAL FOR EVERY GATE SET** (`GatingG`): a closed track with a nonempty set `G` of
->   gating positions has `minLen ≤ 2n + (n−|G|)(n−|G|+1)/2`. `G = 1` gives `n(n+3)/2` (so `KFlip`'s constant is an
->   instance), `G = 2` gives `n(n+1)/2 + 1` (so `Sharp6`'s `22` is an instance). **No `c2` hypothesis**, and the
->   formula is attained at all four machine-checked extremal points (`Closed14` 14, `N6` 27, `N8` 44, `Sharp6` 22).
->   Reusable core: `sum_wcnt_le_of_cheap` — a per-position write bound `≤ c` on `k` positions gives
->   `Σ wcnt ≤ c·n + (n−k)(n−k+1)/2` with **no hypothesis on the other `n−k`**. This supersedes the `c2`-per-run
->   conditional `TwoGate.minLen_le_two_gate_runs`; the **two-sided Lipschitz law** on functional edges
->   (`TwoGate.wcnt_succ_le_wcnt_add_one`) remains as a technique.
-> * **`TOGGLE-1` IS A THEOREM** (`DelFirst`): in every shortest toggle play some site is used **at most once**, hence
->   **`minLen ≤ n(n+1)/2` for EVERY solvable all-bijective closed track, unconditionally** (`minLen_le_of_bij`,
->   three hypotheses). No `c2` route was needed: `delFirst` (delete the first occurrence of every site) twice is
->   legal, strictly shorter and returns to the same endpoint. Combinatorial core `prv_mem_take`: a repeated site has
->   its predecessor earlier in a legal play.
-> * **The licence trichotomy** (`SingleEffect`): every closed-track edge is single-effect, transport (copy/flip) or
->   gate; every extremal family is transports + exactly one gate.
-> * **`c2` machinery**: the chain reduction `minLen ≤ n·c + n(n−1)/2` (sharp at `c = 2`, giving `n(n+3)/2`);
->   `c2` proved for single-effect / single-pre / gating edges, and **`c = 1` now PROVED for the all-bijective case**
->   (`DelFirst`, above) — it had been verified to `n = 10` with one family open. `c = 1` for the whole class is
->   **machine-checked FALSE** (`C1Refute`).
-> * **`CHIP-CYCLE` is TRUE with constant 0** (`M5Exact`, `exists_unused_site_of_shortest`, `chipCycle_true`): every
->   shortest chip play leaves a site **unused**, hypothesis-free, for every instance. And its failure to imply `c2`
->   is **machine-checked**: the defect map is 2-to-1, so the chip game is a gauge quotient of the toggle game, and
->   the toggle statement is only available in the *goal-set* form (`toggle_unused_site_of_goal`).
-> * **The exact chip distance, packaged** (`M5Exact`): the minimum over profiles is attained
->   (`exists_shortest_play`, `chipLen_eq_min_pval`); reachability is exactly counting (`reachable_iff`:
->   `B` reachable from `A` iff `|A| − |B| = 2q`); and the `2m`-cycle halves are at distance exactly `m²`
->   (`chipLen_half_exact`). Calibration: the chip diameter is `Θ(n²)`, so this route cannot decide `PolyPlans`.
-> * **The `δ`/levels route is REFUTED at constant 1** (`LevMech`, a machine-checked negative): `Path6` has
->   `n = 6`, `minLen = 39 > 36`, so **no shortest plan has at most `n` levels** (`not_levelBound_one`,
->   `path6_levels_ge_seven`). The mechanism itself is `π.length ≤ depth π · (n · levMult π)` with the **plan's**
->   multiplicity, not a function `δ(D)` of the action graph; and `polyPlans_of_levelBound` shows a level bound is
->   an intermediate form of the frontier, not a way around it.
+> ### Both remaining questions are per-variable counting statements (the shape of the last five rounds)
+> The campaign has narrowed to two statements about **how often a single variable moves**. Neither is proved.
 >
-> * **`CoreRank`'s containment table is COMPLETE** (`ResetRank`): for every `U`, `T n` fails `CoreRank`'s
->   hypothesis (`T_coreRank_excluded`, `n ≥ 4`) — the sixth family, and the only one for which
->   `class_collapses_of_all_bipolar` does not apply, since `T n` HAS a unipolar variable. The same file
->   generalises the framework: `π.length ≤ (q+1)·Σρ + q` for an ARBITRARY set `S` and an ARBITRARY rank `ρ` of
->   the blocked task (no acyclicity, no unipolarity), and states the structural negative that an acyclic rank on
->   `V∖S` **cannot** bound `S`-writes (only `2^|S|` per maximal run, and the number of runs is invisible to the
->   rank).
-> * **Two widenings of the profile technology, both CLOSED with machine-checked scope statements.** `M4Lip`: the
->   two-sided Lipschitz law is edge-local (`SrcAt` + `FunSrc` + `u ≠ v`, no `ClosedTrack`/`NoGate`/`NoSelf`/`NoIdle`),
->   but `SrcAt` fails at 9 of the 10 `D`-edges of `T 5` and on `Sharp6` (the sharp two-gate instance) the reverse
->   half fails by 3 — so no one-sided control at gates can be sharp. `ProfileGen`: under a functional read→write map
->   a single `D`-SCC makes the variable set ONE orbit (`effMap_singleSCC_orbit`), i.e. a closed track up to
->   relabelling; and `no_length_bound_from_balance` says nothing derivable from the balance system alone bounds a
->   plan length above `n`.
-> * **The deletion chain is FALSE for every constant** (`KShape`): `¬ GRne C` for every `C`, so
->   `polyPlans_of_GRne` / `inNP_of_GRne` are vacuous and `Grne2.lean`'s "needs `C ≥ 3`" is superseded.
->   At `T n` every goal deletion costs exactly `n(n−1)/2` (`deletion_increment`) and deleting `x(n/2)=1`
->   is FREE (`exists_free_deletion`) — one literal carries the whole quadratic cost. Every sub-quadratic
->   `GRpoly f` is false; any polynomial price proves `PolyPlans` (`polyPlans_of_GRpoly`).
-> * **The runs problem IS the write-profile problem** (`Runs`): `#S-writes ≤ #runs·2^|S|`
->   (`card_filter_le_runs`), and at a FEEDBACK VERTEX "polynomially many runs" and `wcnt π v ≤ poly(n)`
->   are the same inequality (`runs_length_eq_wcnt` + `length_le_of_feedback_vertex`). All three candidate
->   run-classes fail, machine-checked (`Ex4.class_A_fails`: a 4-variable task where every shortest plan
->   has 2 runs; an unread `S` is just `ACap`; re-preparation is a tally).
-> * **`hjust` is free on shortest plans** (`M4Audit.hjust_of_shortest`), hence `Path6`: EVERY shortest
->   plan has `depth ≥ 7` (`path6_every_shortest_ge_seven`), and `DelFirst`'s bound holds for every `n`
->   (`M4Audit.Boundary.minLen_le_of_bij_all`).
-> * **The chip diameter is exactly `⌊n²/4⌋` for EVERY `n`** (`Quarter`: `chipLen_le_quarter` for every
->   pair, `m²` at `n = 2m`, `m(m+1)` at `n = 2m+1`) — the first exact all-`n` law for the chip game, and
->   it is proved, not computed. It does NOT transfer to the toggle game: `not_every_sheet_flip` (from
->   all-false/all-false no move is legal), so the sheet correction is only available where the flip
->   exists.
-> * **NO constant write-profile bound on the general single-`D`-SCC class** (`ProfBound`):
->   `no_uniform_profile_constant` for `C ≤ 4` at `n = 6`, witnessed by `Path6`, where EVERY solving plan
->   writes EVERY variable ≥ 5 times (`wcnt_ge_five`). The technique is new and dual to everything else
->   in the tree: `wcnt_ge_of_pot`, a LOWER-bound potential (rises by ≤ 1 per write of `v`, 0 at the
->   goal). So a profile theorem for the frontier must be a growing bound.
-> * **The all-bijective class maximum is `⌊n²/4⌋ + n`** — *computation only* (addendum 273): toggle diameter
->   `= chip diameter + sheet cost`, both computed exactly. So `DelFirst`'s proved `n(n+1)/2` is the best proved
->   constant but is loose by a factor approaching 2.
+> **(I) `PolyPlans` ⟺ `max_v wcnt ≤ 4n`** on shortest plans of `NoSelf` tasks. Since `Σ_v wcnt π v = |π|`,
+> a bound on one variable's write count is a length bound rescaled by `n`
+> (`FlipProfile.profile_imp_length : (∀ v, wcnt π v ≤ p) → minLen ≤ n·p`). The constant cannot be lowered:
+> the farthest-goal engine's exact profile is `(n−4, 2n−7, 2n−7, n−4, 4n−13, n−5, …, 1)`, so
+> `max_v wcnt = 4n − 13` on that family. `P2n` (`≤ 2n`) is **FALSE**, refuted three independent ways at
+> `n = 7` (`M3Eng7`, `P2nRefute`, and a third member-verified copy); at `n = 6` it is *attained*
+> (`N6Attains.two_n_attained_at_six`), so the crossing is bracketed. `M3Eng7.T_minLen : minLen T = 38` is
+> the first machine-checked **optimality** for the engine. Profile ladder (corrected in 295):
+> **`2, 3, 5, 9, 12` at `n = 2..6`**; worst observed ratio `max_v wcnt / n` is **3.0**.
+> Known structure: `wcnt π v ≤ |π| + 1 − #(distinct v-erased projections)`, hypothesis-free
+> (`M4Profile.wcnt_le_length_sub_card`); `2·wcnt ≤ |π|+1` (`FlipProfile.two_mul_wcnt_le`); `wcnt ≤ 2^{n−1}`
+> (`FlipProfile.wcnt_le_two_pow_sub_one`); and from 297 the **sandwich** `wcnt ≤ #doubled ≤ #keys`, which
+> **proves the mirror route dead** — bounding the projection count cannot yield any `c·n` bound with
+> `c ≤ 4`. `M3Rep.profile_four_n_of_minLen` reduces (I) to **tasks with `8n ≤ minLen`**: it is automatic
+> below that. The exact interface a proof must fill is `M3Rep.minLen_le_of_repeats :
+> (∀ v, |π|+1 − #projKeys v ≤ c) → minLen ≤ n·c`, whose `c = 4n` instance gives `minLen ≤ 4n²`.
 >
-> ### Corrections since 266 (each costs a stale sentence somewhere below)
-> * **268(6)**: `ChipExact` already had the flow-realisability upper half at HEAD; the packaging, not the half, was
->   missing (now in `M5Exact`).
-> * **270 (C10)**: `chain_L_le_one` is **not a declaration** at HEAD — addendum 178 cited it; the instance is now
->   machine-checked for `M4VCP.V8` (`chain_le_one_V8`) and the class-level reading is **FALSE**
->   (`class_chain_claim_false`: a solvable value-conserving 3-variable task with copy pairs `0→1` and `1→2`).
-> * **270 (C1)**: `GateFree`'s `NoIdle` hypothesis is unused (`no_idle_droppable`).
-> * **270 (C3, C4, C5)**: `minLen_le_one_arc` is dominated by `SharpChain` and inapplicable at `Closed14`; the
->   "`G` gate edges" formula was docstring-only (now a theorem, `GatingG`); `check_one_gate` prints the ceiling, not
->   `gateT`'s values (25 vs 27 at `n = 6`), and `SharpChain`'s header overstates the `flipT` match at odd `n`.
-> * **271(2)**: 269(3)'s "the only remaining conditional constant is the two-gate one" was false —
->   `M3Arc.minLen_le_two_gate` (two distinct gating positions) was already unconditional in the tree.
+> **(II) `minLen = 2ⁿ − 1` is unattainable for every `n ≥ 5`** — the trivial diameter bound is the
+> conjecture's target, and it is **attained only at `n ≤ 4`** (addendum 281, machine-checked:
+> the exact class maximum at `n ≤ 4` is `2ⁿ − 1`). `HamCrit.exists_minLen_top_iff` makes this a
+> **Hamiltonian-path criterion, both directions**, so the `n = 5, 6, 7` exhaustive negatives are citable
+> (`minLen_ne_top_of_no_geodesicEnum`: 703 646 / 11 518 417 / 193 746 932 nodes). Since `K·n ≥ 2ⁿ − 1`
+> fails for `n ≥ 7` once `K ≤ 18`, (II) follows from: **each variable flips at most 18 times in a geodesic
+> Hamiltonian enumeration** — computed 7 for `n ≤ 22` (392 967 007 nodes at `n = 22`), unproved. Guard
+> counting on this route is **PROVED vacuous** (`M8Concentration`, addendum 296).
 >
-> ### A framing correction: what "extremal" means
-> * **The exact class maximum at `n = 2, 3, 4` is `3, 7, 15 = 2ⁿ − 1`** (`ClassMax`), i.e. the trivial
->   counting bound is ATTAINED at `n ≤ 4` (`minLen_le_two_pow_sub_one` is the matching upper bound, and
->   `classMax_four` pairs it with an attaining task). `N4.T` has `minLen = 15`, beating every family at
->   `n = 4` (`Closed14` = 14, `RingMax.N4` = 12, `T 4` = 10); it is single-`D`-SCC and its shortest plan
->   is a Hamiltonian path through all 16 states.
-> * So **`n(n+3)/2` is FALSE at `n = 4` as a statement about all tasks**, and the six extremal families
->   are **not** extremal at `n = 4`. Every "the extremal families" sentence needs the qualifier "for the
->   family ladder"; the class maximum is a different object. The closed-track laws (`KFlip`, `GatingG`,
->   `DelFirst`) are class laws and are untouched by this.
-> * The exponential does **not** continue: `Path6`'s optimum is 39 at `n = 6`, and the certified `n = 5`
->   value is 24. The ladder `3, 7, 15, (24…31), 39` is consistent with the falling `minLen/n²` ratio.
+> ### The reduction, and it is the campaign's main structural gain
+> **`PolyPlans` ⟺ the directed diameter of a machine-checked digraph on `2ⁿ` states is `poly(n)`.**
+> `BlockDict.blocked_iff_vars` + `exists_task_digraph`: a toggle `v := c` is enabled at `S` iff `S` lies
+> outside the subcube blocked by the action's precondition literals. **CORRECTION 289: the correspondence
+> is an INCLUSION, not an interchange** — `exists_no_cfg_dictionary` exhibits a task whose effect literal is
+> enabled everywhere and which is therefore not a `Cfg` image, since a `Cfg` is a *consistent partial
+> assignment*. The exact criterion is `exists_blocking_cfg_iff_disjoint`, and the proposed repair is
+> **FALSE** (`cfgify_is_not_monotone`: dropping the duplicated polarity can drop `minLen` from 1 to 0). The
+> dictionary is sound for witnesses, not for negatives.
+> `M6SelfFree.classMax_at_zero` is the **search-space theorem**: the class maximum over all tasks equals the
+> maximum over **action sets alone**, at `init = 0ⁿ`, total goal. **Gauge trap, record it beside every
+> normalisation: `ecc(0ⁿ)` is not gauge-invariant** — quotient by the gauge, OR pin `init = 0ⁿ`, never both.
 >
-> ### Where the difficulty is NOT — four independent arguments
-> 1. **Containment** (`M4Table`): every structural polynomial class excludes every extremal family.
-> 2. **Path multiplicity** (addendum 218): `δ ≤ 6` on every extremal family, exponential on the cheapest.
-> 3. **Elimination** (`Elim`): backward elimination gives lower bounds only; goal costs do not add up.
-> 4. **Counting** (`FloorSharp`): the parity floor has zero slack — no count-based threshold can widen it; only
->    shortest-ness can.
+> ### What is settled (machine-checked, all axiom-clean)
+> * **The two-goal law is now a DECLARATION, not a composite**: `M2B.two_goal_law :
+>   minLen (T n) = n(n+1)/2` for every `n ≥ 4`, and `M2B.tail_law : minLen (Tail n) = n(n−1)/2`,
+>   both with no hypothesis beyond `n ≥ 4`. This **supersedes the older record entries that describe it as
+>   assembled-but-undeclared**; it refutes every *linear* run parameter and is calibration, not resolution
+>   (a quadratic lower bound is consistent with `PolyPlans` being true).
+> * Acyclic `D`: `minLen ≤ tri(|effVars|) ≤ n(n−1)/2` (`ACap`), four independent proofs; widened to
+>   `Dep'`-acyclicity (`SelfRank`). `CoreRank` adds a polynomial class with cyclic `D` but is **vacuous
+>   without unipolar variables** (`M4Table`), and `T_coreRule_excluded` shows no `U` works on `T n`.
+> * Exact laws: `T n`/`Tail n` (all `n ≥ 4`); `RingT` `n(n−1)/2`; `gateT` `L(L+3)/2 + L + [L even]`;
+>   `quadT`; `KFlip`; the `G`-gate law; `P_n` at `n = 8, 9, 10` only (**no all-`n` theorem**); the chip
+>   diameter `⌊n²/4⌋` for every `n` (addendum 278).
+> * **A new LINEAR class `Mix`** (`M4Profile.minLen_le_of_mix`, addendum 293): `∀ v`, either nothing reads
+>   `v` or every writer of `v` writes the same value ⟹ `minLen ≤ n`. Strictly contains `NoCross` and
+>   `DetEffect.EffectsDetermined`. Linear classes never settle the question but they are what a proof would
+>   extend.
+> * **Two-goal bound `minLen ≤ 2n² + 2n + 1`** (`M2TwoGoal.minLen_le_two_goal`), improved from `4n²+4n+1`
+>   because a token-game configuration is a **partial assignment**, so the count is `Σ_{k≤c} C(2n,k)`;
+>   this also improves the general goal-card bound `minLen_le_goal_card` at every size.
+> * Class maxima at small `n`: `3, 7, 15, 29` at `n = 2,3,4,5`, all four machine-checked (`29` needs
+>   `M5Cert.T_minLen` plus three independent exclusions of 30). `n = 6` is **39 in the literature, not
+>   verified here**. `OneClass` ladder `29, 39, 49, 59, 62, 77` at `n = 5..10`.
+> * **A real restriction, not a normalisation** (addendum 288): one action per effect literal gives class
+>   maxima `3, 6, 14, 24` at `n = 2..5` against the general `3, 7, 15, 29`. Every brief must say which
+>   convention it is in.
 >
-> ### Retracted — do not reinstate
-> `p n ≥ (n−1)/2` → **`n−1`**. "`minLen ≤ C n²` ⟺ `p` bounded" → **false**; constant `p` forces linear plans. Engine
-> law `L(L+1)/2 + 10⌈L/2⌉ + 5` → `L(L+1)/2 + 15 + 20⌊L/2⌋`. "Every extremal family has `|G| = n`" → false. "Every
-> extremal family is bipolar" → false for `T n`. "`ring_class_law` is FALSE" → true, with a gate hypothesis. Half the
-> last-write order is false (`LastOrder`). `2·minLen (gateT L) = L²+5L+[L even]` → **`+2[L even]`**. The chip game's
-> constant is **0, not 2**. `Provenance.Shaped` is defective — use `Barrier.Shaped2`.
+> ### Corrections carried by 282–297, in one place
+> * 287: the `n = 5` class maximum is **29**, not 24 (the tree had it first).
+> * 286 → 295: the profile ladder is **`2, 3, 5, 9, 12`**, not `2, 3, 5, 7, 10`; the `n = 5` rung is 9.
+> * 294 → 295: `4n − 13` is the **engine's** exact profile over all its shortest plans, **not the class
+>   maximum** — at `n = 8` the class reaches 19 where `4n − 17 = 15`. What survives is only
+>   "`c ≥ 4` is necessary".
+> * 289: the dictionary is an inclusion, not an interchange; its repair is false.
+> * 293: `minLen ≤ n²/2 + 3n` is false (93.5 < 96 at `n = 11`) — read it as "the constant 3 is refuted at
+>   `n = 11`", not as a lower bound.
+> * 278/297: **a `ClosedTrack` or single-family bound is not a `PolyPlans` bound.** Every extremal family
+>   here is a family law; none is a class law.
 >
-> ### Standing rules
-> "Machine-checked" means a declaration in `lean/Strips11/` whose `#print axioms` the gate has seen. **Cite by
-> qualified name and hypothesis count** — `#print axioms` cannot distinguish conditional from unconditional, and bare
-> `tri` is ambiguous (`M4Gate.tri` vs `Quad.tri`). Check every range, count and closed form against the **file** and
-> against all its values by substitution. Label computation as computation. **A file whose `namespace` is not inside
-> `Strips11` breaks the audit gate silently** — check after every integration. **Read the findings of abandoned
-> directions before closing a round**: they have carried three of the last four rounds. **A `ClosedTrack` bound is not
-> a `PolyPlans` bound**, and every brief must say so first.
-
-
+> ### What is left, stated honestly
+> One research problem, in two equivalent-counting forms. (I) is the main line and every round since
+> twenty-one has been a reduction of it; (II) is the independent family question. Neither has a proof
+> sketch that survives. No equivalent form of `PolyPlans` may be added — seventeen exist, and
+> `polyPlans_iff_profile` is a **rescaling**, not an eighteenth (addendum 286).
 ## What is proved
 
 * Theorem A: plans = token-game runs, equal shortest lengths. The token game is pebble motion on the
@@ -224,10 +172,10 @@ Every one of these is *equivalent* to `PolyPlans`, so a proof of any one of them
 | currency | quantity to bound polynomially | where |
 |---|---|---|
 | length | `|pi|` | `Witness.PolyPlans` |
-| excess | `|pi| - |pairsAll|` = returning moves - start tokens | `Relax.polyPlans_iff_excessPoly` |
-| repeats | `#REPEATS` = steps re-entering an occupied (token,var) pair | `ExcDecomp.polyPlans_iff_repeatBound` |
-| waste | `sum_v waste(v)` = writes that do not fix `v` to a reference value | `Waste.polyPlans_iff_polyWaste` |
-| good repair | `M_good`: steps to improve one wrong goal literal, staying on a solving path | `RepairGood.polyPlans_of_repairGood` |
+| excess | `|pi| - |pairsAll|` = returning moves - start tokens | `M4Relax.polyPlans_iff_excessPoly` |
+| repeats | `#REPEATS` = steps re-entering an occupied (token,var) pair | `M2Exc.polyPlans_iff_repeatBound` |
+| waste | `sum_v waste(v)` = writes that do not fix `v` to a reference value | `M3Waste.polyPlans_iff_polyWaste` |
+| good repair | `M_good`: steps to improve one wrong goal literal, staying on a solving path | `Witness.polyPlans_of_repairGood` |
 
 The last is the most promising: its hypothesis is *satisfiable* on every instance in the tree, *local*
 (one state, one short plan) and *measured* -- `M_good = 5.17n, 5.00n, 3.88n, 5.38n, 5.88n` on

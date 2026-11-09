@@ -142,6 +142,9 @@ def main():
                     help='first addendum to scan (default 200)')
     ap.add_argument('--to', dest='hi', type=int, default=10 ** 9)
     ap.add_argument('--all', action='store_true', help='scan every addendum')
+    ap.add_argument('--file', dest='path', default=None,
+                    help='scan this markdown file instead of the addenda of HANDOFF.md '
+                         '(RESULTS.md, PLAN.md); the whole file is one block')
     args = ap.parse_args()
 
     declared = sorted({d['name'] for d in inventory(Path(SRC))} | defined_names(Path(SRC)))
@@ -158,7 +161,14 @@ def main():
         print('no addenda found in HANDOFF.md', file=sys.stderr)
         return 1
     lo = 0 if args.all else args.lo
-    body = '\n'.join(b for n, b in blocks if lo <= n <= args.hi)
+    if args.path:
+        # RESULTS.md and PLAN.md are prose, not addenda: one block, no numbering.
+        src = args.path if os.path.isabs(args.path) else os.path.join(REPO, args.path)
+        body = open(src, encoding='utf-8').read()
+        label = os.path.relpath(src, REPO)
+    else:
+        body = '\n'.join(b for n, b in blocks if lo <= n <= args.hi)
+        label = None
     names = cited_names(body)
     if not names:
         print('no cited names found', file=sys.stderr)
@@ -191,7 +201,8 @@ def main():
             missing.append(tok)
 
     hi = '' if args.hi >= 10 ** 9 else f'-{args.hi}'
-    print(f'scanned addenda {lo}{hi}: {len(names)} distinct cited names against '
+    where = label if label else f'addenda {lo}{hi}'
+    print(f'scanned {where}: {len(names)} distinct cited names against '
           f'{len(declared)} declared theorems')
     print(f'  qualified correctly: {len(ok)}')
     if weak:

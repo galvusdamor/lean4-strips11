@@ -18393,3 +18393,63 @@ mechanical. Nothing in the file was altered.
 
 Axioms: `propext`, `Classical.choice`, `Quot.sound`. No `sorry`, no `native_decide`; the `decide`s are
 over the concrete tasks `Path6`, `ClassMax.N2` and `M3Eng7`.
+
+### §48 addendum 298: **CORRECTION — the two-goal law IS a declaration**, and `RESULTS.md` is refreshed to 297 with every citation checked
+
+**(1) A standing warning in this record is WRONG, and it was wrong before this round.** Addendum 286's
+neighbourhood and several swarm briefs carry the instruction *"the composite `minLen (T n) = tri n` is
+not a Lean declaration yet — never write 'the two-goal law is proved'"*. It is declared, and it has
+been. Verified at HEAD `97c8a5e` by direct elaboration, not by citation:
+
+```
+@Strips11.M2B.two_goal_law : ∀ {n : ℕ} (hn : 2 ≤ n), 4 ≤ n →
+  Strips11.Witness.minLen (Strips11.TwoGoalAll.T hn) = n * (n + 1) / 2
+@Strips11.M2B.tail_law     : ∀ {n : ℕ} (hn : 2 ≤ n), 4 ≤ n →
+  Strips11.Witness.minLen (Strips11.M9.Tail hn) = n * (n - 1) / 2
+'Strips11.M2B.two_goal_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Strips11.M2B.tail_law'     depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+All-`n` for `n ≥ 4`, no hypothesis beyond `n ≥ 4`. Cite them as **`M2B.two_goal_law`** and
+**`M2B.tail_law`** — `TwoGoalLaw.two_goal_law` is the MODULE name and does not resolve (the same
+module/namespace confusion this tool was built to catch; `M4A.two_goal_law` in `TwoGoalAssemble.lean`
+is the earlier assembled form, so the tree carries two declarations of that name in two namespaces).
+
+**The correction does not change the status of the question.** A closed two-goal law is a quadratic
+*lower* bound on one family, and a quadratic lower bound is entirely consistent with `PolyPlans` being
+true. What it does change is that a brief may no longer tell a member the law is open, and that 296(4)'s
+neighbouring text about "calibration, not resolution" is the correct reading while "not yet a Lean
+declaration" was not.
+
+**(2) The same error class, twice, in the tooling's blind spot.** `HamCriterion.exists_minLen_top_iff`
+is `HamCrit.exists_minLen_top_iff`; `RepairGood.polyPlans_of_repairGood` is
+`Witness.polyPlans_of_repairGood`; `Waste`/`Relax`/`ExcDecomp`-qualified names in `RESULTS.md` were
+`M3Waste`/`M4Relax`/`M2Exc`. Modules and namespaces do not coincide in this tree, so a qualifier that
+looks like the file name is the single most common citation defect. `citecheck.py` reports these as
+WEAK, never as MISSING — a distinction worth keeping, because the declaration does exist.
+
+**(3) `citecheck.py` can now check any markdown file**: `--file RESULTS.md` treats the file as one
+block. It found four wrong qualifiers in the older sections of `RESULTS.md`, all now fixed; the file
+cites **26 names, 26 qualified correctly, 0 missing**. Run it after every record edit:
+
+```
+python3 lean/tools/citecheck.py --from 297        # the newest addenda
+python3 lean/tools/citecheck.py --file RESULTS.md
+```
+
+`--from 197` still reports the twelve known historical MISSING names (`FlipTrack.flipT_minLen_exact`
+from 268(1), plus member-only work from addenda 60–90 that was never integrated). Those are expected;
+they are not new.
+
+**(4) `RESULTS.md` refreshed from addendum 281 to 297.** The old status block was replaced, not
+appended to, because three of its headline claims were wrong after 282–295: it stated the two-goal law
+correctly but the ladder `2, 3, 5, 7, 10` (corrected to `2, 3, 5, 9, 12` in 295), it stated the `n = 5`
+class maximum as 24 (it is 29, corrected in 287), and it did not know that `P2n` is false (290/294). The
+new block carries the two remaining questions in their per-variable counting form, the dictionary
+reduction with CORRECTION 289 attached, the list of everything settled, a one-place list of the
+corrections 282–297, and an explicit "what is left" that says the question is open. The header's stale
+gate count (5841) is corrected to 7419 and now carries the instruction to measure it rather than trust
+it.
+
+**Nothing in the tree was altered by this addendum** except `RESULTS.md`, `citecheck.py` and this text.
+The gate was green at 7419 before and after; `RESULTS.md` and `tools/` are not part of the Lean build.
