@@ -1571,6 +1571,27 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M12Flip.wc_chain
 #print axioms Strips11.M12Flip.wc_chain_desc
 
+-- FloorSharp.lean
+#print axioms Strips11.M2Sharp.closedTrack
+#print axioms Strips11.M2Sharp.plan_valid
+#print axioms Strips11.M2Sharp.plan_goal
+#print axioms Strips11.M2Sharp.plan_solves
+#print axioms Strips11.M2Sharp.plan_len
+#print axioms Strips11.M2Sharp.plan_wcnt
+#print axioms Strips11.M2Sharp.plan_displaced
+#print axioms Strips11.M2Sharp.nfB_spec
+#print axioms Strips11.M2Sharp.plan_noopfree
+#print axioms Strips11.M2Sharp.floor_sharp
+#print axioms Strips11.M2Sharp.no_uniform_slack
+#print axioms Strips11.M2Sharp.short_valid
+#print axioms Strips11.M2Sharp.short_goal
+#print axioms Strips11.M2Sharp.short_solves
+#print axioms Strips11.M2Sharp.short_len
+#print axioms Strips11.M2Sharp.minLen_le_three
+#print axioms Strips11.M2Sharp.short_wcnt_zero
+#print axioms Strips11.M2Sharp.plan_wcnt_explicit
+#print axioms Strips11.M2Sharp.sharp_not_shortest
+
 -- FormDict.lean
 #print axioms Strips11.Witness.polyReloc_of_relocGoalBound
 #print axioms Strips11.Witness.holeBound_one_of_relocGoalBound
@@ -6552,6 +6573,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.M12Flip.writer_one
 #check @Strips11.M12Flip.writer_k
 #check @Strips11.M12Flip.wc_chain
+
+-- FloorSharp.lean
+#check @Strips11.M2Sharp.floor_sharp
+#check @Strips11.M2Sharp.no_uniform_slack
 
 -- FormDict.lean
 #check @Strips11.Witness.polyReloc_of_relocGoalBound
