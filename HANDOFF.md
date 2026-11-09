@@ -15112,3 +15112,45 @@ There is a second, smaller collision in the same family: `TwoGoalFinite.N4.tail_
 The record's citation of the law is `Strips11.M2B.two_goal_law` (addendum 217), which I re-verified with `#check`
 above: `∀ {n}, (hn : 2 ≤ n) → 4 ≤ n → minLen (TwoGoalAll.T hn) = n(n+1)/2`. **Zero hypotheses beyond `2 ≤ n` and
 `4 ≤ n`, which are the range conditions of the statement, not assumptions about the mathematics.**
+
+### §48 addendum 224: **the certified ladder is OUTSIDE the frontier class** — a theorem; and a new single-class record, 54 at `n = 9` (gate **5185**)
+
+`Strips11.M3Hunt` + `M3Gate9` + `M3Rec9` (swarm `smw93opsu` m3, accepted and integrated; gate 5038 -> **5185
+theorems**).
+
+**(1) `not_oneClass_of_sink` — the calibration ladder is not a frontier instance.** If `v ∈ effVars T` and no action
+of `T` reads `v` (a written `D`-sink), then `¬ OneClass T`: `OneClass` requires dependency-reach from `v` to every
+other effective variable and nothing departs from a sink. Instantiated: **the engine family's certified ladder
+(65, 80, 96, 113 at `n = 9..12`) is outside `SCCRed.OneClass`**, i.e. outside the class that `PolyPlans` reduces to.
+The record knew the engine "is not single-SCC" (addendum 193) and knew its ladder is the campaign's only certified
+`minLen` sequence at those sizes — it did **not** know, as a theorem, that the ladder therefore cannot serve as a
+frontier witness. m3's further observation is the useful one: the engine's excess over `tri(n)` is bought by its
+track being a **DAG**, so it is not a hard instance for charge-on-traversal either. **The engine is now out of the
+programme as evidence**, for both purposes.
+
+**(2) `minLen (gateT 8) = 53`, re-certified independently** by an exact-distance `rho` table (`rho_init = 53`,
+`decide`-checked step inequality, explicit 53-step plan). The tree proves the same number by `GateExact`
+(`L(L+3)/2 + L + [L even] = 53`). Two certificates, one number — the cross-check standard.
+
+**(3) A NEW CERTIFIED SINGLE-CLASS RECORD: `minLen T = 54` with `OneClass T` at `n = 9`** (`M3Rec9`, exact `rho`
+table plus explicit plan). It beats the two values it must be compared with: **`VCP9`'s 51** (the previous best
+single-class value at `n = 9`) and **`gateT 8`'s 53**. Ratio `54/81 = 0.667`. The record's frontier ladder for
+single-class tasks is therefore
+
+    n :  6   7   8   9   10
+        39  49  59  54*  72        (* new; 62 and 69 also found at n = 11, 12 by annealing, uncertified)
+
+**(4) COMPUTATION (labelled).** Engine eccentricity `(n² + 11n − 50)/2` for `n = 6..15`, `Dep` in exactly `n − 4`
+components, best single-action repair to one class `65 -> 46` at `n = 9` and `150 -> 86` at `n = 14`. Annealing at
+`n = 6..12` finds nothing above `0.8 n²` for `n >= 9` and **no rising ratio**; `minLen <= tri(n) + 6n` holds on
+everything found, with `max ((minLen − tri)/n) = 4.21`. That is support for `minLen <= n²/2 + Cn` at `C` small, and
+it is what a counterexample hunt should report when there is no counterexample.
+
+**CORRECTION to the submission's own wording, which I am not carrying into the record as sent:** §1 says "the class
+has no certified extremal instance above `n = 8`", but the same paragraph lists `72` at `n = 10` and §2 adds `54` at
+`n = 9`. The true statement is narrower — *the class has no certified instance matching the engine's ladder values at
+`n >= 9`* — and the loose quantifier is the same error that has cost this record repeatedly.
+
+**Swarm `smw93opsu` closed solved with 5 accepted.** Its net effect is five exact closures (padding, elimination,
+charge-on-traversal, iterated ranks, and the containment table) plus this: the tent obligation is the unique
+surviving target, and the two counting coordinates the campaign had been using are identities in the frontier case.
