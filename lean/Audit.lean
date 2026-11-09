@@ -4424,6 +4424,47 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7OC.T_certified
 #print axioms Strips11.M7OC.T_certified_11
 
+-- P2nRefute.lean
+#print axioms Strips11.P2nRefute.encv_lt
+#print axioms Strips11.P2nRefute.rho_init
+#print axioms Strips11.P2nRefute.rho_goal
+#print axioms Strips11.P2nRefute.rho_step
+#print axioms Strips11.P2nRefute.length_lower_aux
+#print axioms Strips11.P2nRefute.plan_solves
+#print axioms Strips11.P2nRefute.plan_len
+#print axioms Strips11.P2nRefute.T_solvable
+#print axioms Strips11.P2nRefute.T_minLen_le
+#print axioms Strips11.P2nRefute.T_minLen_ge
+#print axioms Strips11.P2nRefute.T_minLen
+#print axioms Strips11.P2nRefute.T_goal_card
+#print axioms Strips11.P2nRefute.plan_wcnt_hot
+#print axioms Strips11.P2nRefute.plan_wcnt_vector
+#print axioms Strips11.P2nRefute.two_n_lt_wcnt
+#print axioms Strips11.P2nRefute.c_init
+#print axioms Strips11.P2nRefute.c_goal
+#print axioms Strips11.P2nRefute.c_step
+#print axioms Strips11.P2nRefute.wcnt_cons
+#print axioms Strips11.P2nRefute.c_le
+#print axioms Strips11.P2nRefute.every_shortest_plan_gt
+#print axioms Strips11.P2nRefute.not_p2n_here
+#print axioms Strips11.P2nRefute.p2n_false_solvable
+#print axioms Strips11.P2nRefute.p2n_false
+#print axioms Strips11.Rec6.encv_lt
+#print axioms Strips11.Rec6.rho_init
+#print axioms Strips11.Rec6.rho_goal
+#print axioms Strips11.Rec6.rho_step
+#print axioms Strips11.Rec6.length_lower_aux
+#print axioms Strips11.Rec6.plan_solves
+#print axioms Strips11.Rec6.plan_len
+#print axioms Strips11.Rec6.T_solvable
+#print axioms Strips11.Rec6.T_minLen_le
+#print axioms Strips11.Rec6.T_minLen_ge
+#print axioms Strips11.Rec6.T_minLen
+#print axioms Strips11.Rec6.T_goal_card
+#print axioms Strips11.Rec6.plan_wcnt_hot
+#print axioms Strips11.Rec6.plan_wcnt_vector
+#print axioms Strips11.Rec6.ten_lt_wcnt
+
 -- ParityFloor.lean
 #print axioms Strips11.M3Floor.wcnt_eq_wcv
 #print axioms Strips11.M3Floor.displaced_le
@@ -9135,6 +9176,12 @@ import Lean.Util.FoldConsts
 
 -- OneClassTwoGoal.lean
 #check @Strips11.M7OC.T_certified
+
+-- P2nRefute.lean
+#check @Strips11.P2nRefute.T_minLen
+#check @Strips11.P2nRefute.every_shortest_plan_gt
+#check @Strips11.P2nRefute.p2n_false
+#check @Strips11.Rec6.T_minLen
 
 -- ParityFloor.lean
 #check @Strips11.M3Floor.length_ge_four_n_sub

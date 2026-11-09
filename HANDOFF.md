@@ -18239,3 +18239,35 @@ and gives `minLen ≤ n` — the fifth linear-or-better class bound in the tree 
 acyclic/ranked class: the rank charge per variable is per *re-feed of a guard*, i.e. `2^level`, not `2n`
 — so the rank shadow argument of the round's direction 2 does not give a linear charge. And the
 one-cycle extension only cites `RelocCycle`'s `4n² + 2n`.
+### §48 addendum 294: `P4n` is TIGHT — the engine writes one variable exactly `4n − 13` times — and the `n = 6` profile record was 11, not 10 (gate **7368**)
+
+`Strips11.P2nRefute` (round twenty-two m5, accepted; gate 7329 → **7368**). An independent second
+refutation of `P2n` (different module, different `rho`/`c` tables from m3's), plus two results the first
+one did not have.
+
+**(1) The profile law of the farthest-goal engine, exact for `n = 6..22`.**
+
+    profile = (n−4, 2n−7, 2n−7, n−4, 4n−13, n−5, …, 1)     Σ = (n² + 11n − 50)/2
+
+which is exactly the certified ladder `65, 80, 96, 113, 131, …` (at `n = 9`: `(5,11,11,5,23,4,3,2,1)`
+sums to 65 and `(81+99−50)/2 = 65`). **So `max_v wcnt = 4n − 13` on this family, and any `c·n` profile
+bound needs `c ≥ 4`.** `P4n` is therefore **TIGHT**: the constant 4 cannot be improved, and if `P4n` is
+provable it is the best possible linear profile bound. That is the difference between "a conjecture
+consistent with the data" and "the exact constant".
+
+**(2) CORRECTION to addendum 286: the `n = 6` profile maximum is at least 11, not 10.**
+`Rec6.T_minLen = 26` at `n = 6` with `ten_lt_wcnt`: a shortest plan writes a variable 11 times, so
+Path6's 10 was a RECORD, not the maximum. Note `11 ≤ 12 = 2n` — `P2n` survives at `n = 6` by exactly
+one, which is worth knowing given it dies at `n = 7`.
+
+**(3) The `n = 7` refutation, in the strongest form, twice.** `P2nRefute.every_shortest_plan_gt`:
+EVERY shortest plan of the `n = 7` engine writes variable 4 more than 14 times; `p2n_false` refutes the
+conjecture with and without `Solvable`. Together with `M3Eng7` (addendum 290) this is two independent
+machine-checked refutations, which is what a claim that overturns a round-old conjecture needs.
+`P2nRefute8` (`n = 8`: 51, 19 > 16) and `P2nRefute9` (`n = 9`: 65, 23 > 18) are **member-verified, NOT
+integrated** — 11–14 GB each, `EngCert13` territory.
+
+**(4) Verification standard, recorded because it is the right one for overturning a record value.**
+Four independent routes: full enumeration of all 140 800 shortest plans at `n = 7`; two DP
+implementations over the geodesic DAG; the Lean `decide` tables; and reproduction of the tree's
+`N3/N4/N5/Path6/Path7/Path8` profiles and plan counts.
