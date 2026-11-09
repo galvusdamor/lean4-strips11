@@ -17245,3 +17245,39 @@ trichotomy produces (addendum 271(2)'s table), and both attempts to *widen* the 
 past the ring — general `D`-edges (M4Lip) and the general source map (ProfileGen) — are closed with
 machine-checked scope statements rather than with prose. The frontier (an arbitrary single `D`-SCC)
 is untouched by all of it.
+### §48 addendum 273: the all-bijective class maximum is exactly `⌊n²/4⌋ + n` (computation), so 269's `n(n+1)/2` is loose by a factor 2
+
+**This is computation, not a theorem, and it is recorded to set the target — not to be cited as
+proved.** The all-bijective closed tracks ARE the toggle model (gauge-fixed), so the class maximum of
+`minLen` over all inits and all total goals is exactly the **toggle diameter**
+`D(n) = max_{eps,p,P} dist(p, P)`.
+
+**(1) The ladder** (my own BFS, all `eps`, all `p`, exhaustive):
+
+| n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `D(n)` | 3 | 5 | 8 | 11 | 15 | 19 | 24 | 29 | 35 | 41 |
+| `⌊n²/4⌋ + n` | 3 | 5 | 8 | 11 | 15 | 19 | 24 | 29 | 35 | 41 |
+
+`D(n) − D(n−1) = ⌊n/2⌋ + 1`, so **`D(n) = ⌊n²/4⌋ + n`** at every computed `n`. (The recorded ladder
+in earlier addenda, 8, 11, 15, 19, 24, 29 at `n = 4..9`, matches.)
+
+**(2) The structural identity, which is why the formula is not a coincidence.** The chip diameter is
+`⌊n²/4⌋` (`M5Exact.chipLen_half_exact` gives `m²` at `n = 2m`, and my BFS gives `m(m+1)` at
+`n = 2m+1` — together exactly `⌊n²/4⌋`, attained by the half-vs-half pair). And the **sheet cost**
+`max_{eps,p} dist(p, ¬p) = n` exactly, for every `n ≥ 2` (computed above; `n = 2` gives 2). Since the
+chip game sees the toggle state only up to complement, a toggle play is a chip play plus a sheet
+correction, and at the worst pair the correction is exactly one maximal sheet flip:
+
+    toggle diameter  =  chip diameter + sheet cost  =  ⌊n²/4⌋ + n .
+
+**(3) The consequence for the record.** `DelFirst.minLen_le_of_bij` proves `minLen ≤ n(n+1)/2` for
+every solvable all-bijective closed track, unconditionally — **and the truth is `⌊n²/4⌋ + n`**, so the
+proved bound is loose by a factor approaching 2. It is still the best *proved* class constant in the
+tree (the previous best anywhere in the direction was `n(n+3)/2`), but it should not be described as
+sharp. The exact law is a finite formalisation target and the route is now clear: `M5Exact` already
+gives the chip distance as a min over profiles, so what is missing is (a) an explicit profile with
+`pval ≤ ⌊n²/4⌋` for every pair, and (b) `dist(p, ¬p) ≤ n` with the matching witness at the half-vs-half
+pair — both finite, neither requiring a new idea.
+
+**Do not write "the exact toggle diameter is a theorem".** No declaration states it.
