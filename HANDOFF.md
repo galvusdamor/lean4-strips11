@@ -17853,3 +17853,13 @@ have a common proof.
 
 **(4) Computation kept labelled**: `Path6_profile`, `Path7_profile`, `N4_profile`, `N3_profile_not_attains`
 are evaluations (`[propext]`/`[propext, Quot.sound]`), not all-`n` laws.
+
+**Addendum 285, follow-up: `n = 7` is also impossible.** The exhaustive search of addendum 282,
+pushed one size further (background job, 5 min): **193 746 932 nodes, no Hamiltonian geodesic path at
+`n = 7`**. So the trivial bound `2ⁿ − 1` is attained at `n = 2, 3, 4` and **not** at `n = 5, 6, 7` —
+three consecutive sizes, with the node counts growing ×16 per size (703 646 → 11 518 417 → 193 746 932),
+which is what a search over an exponentially growing space looks like when the answer is simply no.
+The `n ≤ 4` exactness is now firmly a small-`n` phenomenon, and the ladder `3, 7, 15, 29, 39, 49` at
+`n = 2..7` flattens. `n = 8` would cost ≈ 3·10⁹ nodes (≈ 80 min) and is not worth running without a
+reason: three consecutive negatives is enough to stop treating the Hamiltonian case as a route to a
+superquadratic maximum.
