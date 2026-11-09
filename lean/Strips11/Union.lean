@@ -202,6 +202,7 @@ import Strips11.TargetForm
 import Strips11.TentProfile
 import Strips11.TotalGoal
 import Strips11.TransportChain
+import Strips11.TwoGate
 import Strips11.TwoGoal10
 import Strips11.TwoGoal8
 import Strips11.TwoGoal8b

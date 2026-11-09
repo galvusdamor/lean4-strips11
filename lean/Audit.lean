@@ -5395,6 +5395,48 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8T.N4_no_guard
 #print axioms Strips11.M8T.rings_guard_everywhere
 
+-- TwoGate.lean
+#print axioms Strips11.M3TG.step_of_ne
+#print axioms Strips11.M3TG.step_of_eq
+#print axioms Strips11.M3TG.wr_pos
+#print axioms Strips11.M3TG.wr_zero
+#print axioms Strips11.M3TG.match_of_step_other
+#print axioms Strips11.M3TG.inv_step
+#print axioms Strips11.M3TG.inv_run
+#print axioms Strips11.M3TG.wcnt_succ_le_wcnt_add_one
+#print axioms Strips11.M3TG.sum_two_mul_le_head
+#print axioms Strips11.M3TG.head_le_of_mem
+#print axioms Strips11.M3TG.sum_le_lip
+#print axioms Strips11.M3TG.two_arc_arith
+#print axioms Strips11.M3TG.minLen_le_two_arcs
+#print axioms Strips11.M3TG.minLen_le_one_arc
+#print axioms Strips11.M3TG.step_of_arc
+#print axioms Strips11.M3TG.minLen_le_two_gate_arcs
+#print axioms Strips11.M3TG.minLen_le_two_runs
+#print axioms Strips11.M3TG.step_back_of_arc
+#print axioms Strips11.M3TG.minLen_le_two_gate_runs
+#print axioms Strips11.M3TG.check_two_gate
+#print axioms Strips11.M3TG.check_one_gate
+#print axioms Strips11.M3TG.check_profile
+#print axioms Strips11.M3TG.check_one_gate_le
+#print axioms Strips11.M3TG.Sharp6.closedTrack_T
+#print axioms Strips11.M3TG.Sharp6.not_functional_zero
+#print axioms Strips11.M3TG.Sharp6.not_functional_one
+#print axioms Strips11.M3TG.Sharp6.encv_lt
+#print axioms Strips11.M3TG.Sharp6.rho_init
+#print axioms Strips11.M3TG.Sharp6.rho_goal
+#print axioms Strips11.M3TG.Sharp6.rho_step
+#print axioms Strips11.M3TG.Sharp6.length_lower_aux
+#print axioms Strips11.M3TG.Sharp6.plan_valid
+#print axioms Strips11.M3TG.Sharp6.plan_goal
+#print axioms Strips11.M3TG.Sharp6.plan_solves
+#print axioms Strips11.M3TG.Sharp6.plan_len
+#print axioms Strips11.M3TG.Sharp6.T_solvable
+#print axioms Strips11.M3TG.Sharp6.T_minLen_le
+#print axioms Strips11.M3TG.Sharp6.T_minLen_ge
+#print axioms Strips11.M3TG.Sharp6.T_minLen
+#print axioms Strips11.M3TG.Sharp6.T_minLen_eq_bound
+
 -- TwoGoal10.lean
 #print axioms Strips11.TwoGoal10.rho_init
 #print axioms Strips11.TwoGoal10.rho_goal
@@ -7761,6 +7803,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8T.flipT_oneClass
 #check @Strips11.M8T.no_transport_chain_sharp_closedTrack8
 #check @Strips11.M8T.N4_no_guard
+
+-- TwoGate.lean
+#check @Strips11.M3TG.wcnt_succ_le_wcnt_add_one
+#check @Strips11.M3TG.sum_two_mul_le_head
+#check @Strips11.M3TG.sum_le_lip
+#check @Strips11.M3TG.minLen_le_two_arcs
+#check @Strips11.M3TG.minLen_le_one_arc
+#check @Strips11.M3TG.step_of_arc
+#check @Strips11.M3TG.minLen_le_two_gate_arcs
+#check @Strips11.M3TG.minLen_le_two_runs
+#check @Strips11.M3TG.minLen_le_two_gate_runs
+#check @Strips11.M3TG.check_profile
+#check @Strips11.M3TG.Sharp6.T_minLen
 
 -- TwoGoal10.lean
 #check @Strips11.TwoGoal10.T_minLen
