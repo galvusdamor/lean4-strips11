@@ -1245,6 +1245,47 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.A3Count.polyPlans_of_polyExc'
 #print axioms Strips11.A3Count.polyPlans_of_poly_moves
 
+-- DelFirst.lean
+#print axioms Strips11.M4Del.kcount_cons
+#print axioms Strips11.M4Del.kcount_nil
+#print axioms Strips11.M4Del.kcount_append
+#print axioms Strips11.M4Del.kcount_eq_zero_iff
+#print axioms Strips11.M4Del.kcount_pos_iff
+#print axioms Strips11.M4Del.chipStep_frame
+#print axioms Strips11.M4Del.chipRun_frame
+#print axioms Strips11.M4Del.chipStep_self
+#print axioms Strips11.M4Del.chipRun_not_mem_of_false
+#print axioms Strips11.M4Del.chip_kcount_le_one
+#print axioms Strips11.M4Del.tog_kcount_le_one
+#print axioms Strips11.M4Del.togValid_get
+#print axioms Strips11.M4Del.exists_split_first
+#print axioms Strips11.M4Del.prv_mem_take
+#print axioms Strips11.M4Del.delAux_nil
+#print axioms Strips11.M4Del.delAux_singleton
+#print axioms Strips11.M4Del.delAux_cons
+#print axioms Strips11.M4Del.delAux_append
+#print axioms Strips11.M4Del.delFirst_append_singleton
+#print axioms Strips11.M4Del.kcount_singleton
+#print axioms Strips11.M4Del.count_arith
+#print axioms Strips11.M4Del.kcount_delFirst
+#print axioms Strips11.M4Del.length_delFirst
+#print axioms Strips11.M4Del.mod_two_add_one_of_odd
+#print axioms Strips11.M4Del.mod_two_add_one_of_even
+#print axioms Strips11.M4Del.mod_two_add_one_of_ne
+#print axioms Strips11.M4Del.mod_two_sub_one_of_odd
+#print axioms Strips11.M4Del.mod_two_sub_one_of_ne
+#print axioms Strips11.M4Del.togRun_count
+#print axioms Strips11.M4Del.togRun_delFirst
+#print axioms Strips11.M4Del.gauge_eq_xor
+#print axioms Strips11.M4Del.defect_gauge
+#print axioms Strips11.M4Del.togRun_delFirst_fun
+#print axioms Strips11.M4Del.togValid_delFirst
+#print axioms Strips11.M4Del.togRun_delFirst_two
+#print axioms Strips11.M4Del.tog_all_two_short
+#print axioms Strips11.M4Del.tog_exists_kcount_le_one
+#print axioms Strips11.M4Del.run_eq_togRun
+#print axioms Strips11.M4Del.minLen_le_of_bij
+
 -- Dense.lean
 #print axioms Strips11.Dense.pi_len
 #print axioms Strips11.Dense.ix_val
@@ -3043,6 +3084,38 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Table.good_stages
 #print axioms Strips11.M4Table.plan_good
 #print axioms Strips11.M4Table.T_unipolar_last
+
+-- M5Exact.lean
+#print axioms Strips11.M5Exact.wt_nonneg
+#print axioms Strips11.M5Exact.wt_le
+#print axioms Strips11.M5Exact.sum_dx
+#print axioms Strips11.M5Exact.sum_x_eq_iff
+#print axioms Strips11.M5Exact.mem_admF
+#print axioms Strips11.M5Exact.admF_nonempty
+#print axioms Strips11.M5Exact.exists_shortest_play
+#print axioms Strips11.M5Exact.chipLen_mem
+#print axioms Strips11.M5Exact.chipLen_min
+#print axioms Strips11.M5Exact.chipLen_eq_min_pval
+#print axioms Strips11.M5Exact.kcount_eq_pot_add
+#print axioms Strips11.M5Exact.exists_unused_site_of_shortest
+#print axioms Strips11.M5Exact.reachable_iff
+#print axioms Strips11.M5Exact.chipCycle_true
+#print axioms Strips11.M5Exact.chipCycle_zero
+#print axioms Strips11.M5Exact.toggle_unused_site_of_goal
+#print axioms Strips11.M5Exact.bitZ_decide
+#print axioms Strips11.M5Exact.wt_halfA
+#print axioms Strips11.M5Exact.wt_halfB
+#print axioms Strips11.M5Exact.sum_range_idZ
+#print axioms Strips11.M5Exact.reachable_half
+#print axioms Strips11.M5Exact.sq_le_chipLen_half
+#print axioms Strips11.M5Exact.zero_dx
+#print axioms Strips11.M5Exact.cval
+#print axioms Strips11.M5Exact.hhalf_step
+#print axioms Strips11.M5Exact.pot_half
+#print axioms Strips11.M5Exact.sum_hhalf
+#print axioms Strips11.M5Exact.minv_hhalf
+#print axioms Strips11.M5Exact.pval_zero_half
+#print axioms Strips11.M5Exact.chipLen_half_exact
 
 -- M5Pad.lean
 #print axioms Strips11.M5Pad.step_eq_self_of_sterile
@@ -6875,6 +6948,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.A3Count.polyPlans_of_polyExc'
 #check @Strips11.A3Count.polyPlans_of_poly_moves
 
+-- DelFirst.lean
+#check @Strips11.M4Del.chipRun_frame
+#check @Strips11.M4Del.chipRun_not_mem_of_false
+#check @Strips11.M4Del.chip_kcount_le_one
+#check @Strips11.M4Del.prv_mem_take
+#check @Strips11.M4Del.togRun_delFirst
+#check @Strips11.M4Del.gauge_eq_xor
+#check @Strips11.M4Del.togValid_delFirst
+#check @Strips11.M4Del.tog_all_two_short
+#check @Strips11.M4Del.tog_exists_kcount_le_one
+#check @Strips11.M4Del.minLen_le_of_bij
+
 -- Dense.lean
 #check @Strips11.Dense.lev_zero
 #check @Strips11.Dense.not_intraClassBound
@@ -7389,6 +7474,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Table.up_eff_true
 #check @Strips11.M4Table.plan_good
 #check @Strips11.M4Table.T_unipolar_last
+
+-- M5Exact.lean
+#check @Strips11.M5Exact.exists_shortest_play
+#check @Strips11.M5Exact.chipLen_eq_min_pval
+#check @Strips11.M5Exact.exists_unused_site_of_shortest
+#check @Strips11.M5Exact.reachable_iff
+#check @Strips11.M5Exact.chipCycle_true
+#check @Strips11.M5Exact.toggle_unused_site_of_goal
+#check @Strips11.M5Exact.sq_le_chipLen_half
+#check @Strips11.M5Exact.chipLen_half_exact
 
 -- M5Pad.lean
 #check @Strips11.M5Pad.padding_survives

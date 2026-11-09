@@ -16975,3 +16975,98 @@ realisability) is **not** done.
 **The lesson, and it is the round's most useful output.** A round can produce five results and zero submissions.
 **`ultramath_status` reporting "no accepted solution" is not a measurement of the work done** — read the records.
 This is now the fourth round in five where abandoned directions carried it, and the first where *all* of them did.
+### §48 addendum 269: **`TOGGLE-1` IS A THEOREM** — `minLen ≤ n(n+1)/2` for EVERY all-bijective closed track; the record repaired; and a CORRECTION to 268(6)
+
+Gate **6054 → 6123** theorems, all files elaborated, axioms exactly `[propext, Classical.choice,
+Quot.sound]`. Three commits: a record repair, `Strips11.DelFirst`, `Strips11.M5Exact`.
+
+**(1) RECORD REPAIR, found before anything else was touched.** `lean/Strips11/OneClassTwoGoal.lean`
+was on disk and imported by `Union.lean` (line 134, added in `c04ff94`) but **never tracked by git** —
+a clean checkout of `strips11-lean-answer` would not build. It is the `M7OC.T_oneClass` proof
+(`SCCRed.OneClass (TwoGoalAll.T n)` for every `n ≥ 3`) that the record already cites as
+machine-checked; nothing about the content changed, only the tracked-file set. Committed as
+`86587b9` with the evidence. **Check `git ls-files` against `Union.lean`'s imports after every
+harvest** — this is the first time the divergence has been in that direction.
+
+**(2) `Strips11.DelFirst` — the last unproved case of the `ClosedTrack` licence trichotomy is closed.**
+
+    kcount_delFirst   : kcount (delFirst L) a = if a ∈ L then kcount L a - 1 else 0
+    length_delFirst   : (delFirst L).length + L.toFinset.card = L.length
+    togRun_delFirst   : togRun p (delFirst L) v = if v ∈ L then !(togRun p L v) else togRun p L v
+    togValid_delFirst : TogValid eps p L → TogValid eps p (delFirst L)
+    tog_all_two_short : TogValid eps p L → (∀ v, 2 ≤ kcount L v) →
+                          ∃ M, TogValid eps p M ∧ togRun p M = togRun p L ∧ M.length < L.length
+    tog_exists_kcount_le_one : (L shortest to its endpoint) → ∃ v, kcount L v ≤ 1
+    minLen_le_of_bij  : ClosedTrack T → BijLicence eps T → T.Solvable → minLen T ≤ n(n+1)/2
+
+`delFirst` deletes the first occurrence of every site. If every site is used at least twice, then
+`delFirst` twice is legal, strictly shorter, and returns to the SAME endpoint — so a shortest play has
+a site used at most once. The three count/length/endpoint laws are `reverseRecOn` inductions from
+`delFirst_append_singleton`; the arithmetic core is isolated as `count_arith` (proved in a clean
+context, because `omega` will not see it inside the induction's clutter — the same trick was needed
+for the parity helpers `mod_two_add_one_of_*`, `mod_two_sub_one_of_*`).
+
+**The combinatorial content is ONE lemma, and it is worth naming.** `prv_mem_take`: *in a legal play,
+a repeated site has its PREDECESSOR earlier in the play.* In the chip picture a chip at `a` can only
+arrive from `prv a`, and a move at `a` leaves `a` empty, so a second move at `a` needs a move at
+`prv a` in between. That is what makes the gauge computation `defect(s ⊕ W) a = defect s a ^^ W a ^^
+W (prv a)` cancel at every KEPT step, i.e. it is exactly the reason `delFirst` preserves legality.
+The rest of the legality proof is a prefix induction using `togValid_get` (legality of `L` at every
+position, stated with `L.take i`).
+
+**And the class bound is unconditional.** `run_eq_togRun` (a no-op-free valid plan IS the toggle run
+of its site list, from `step_eq_togStep` + `bij_plan_chip`) converts a shorter toggle play into a
+shorter *solving plan*, so no minimality assumption on the site list is needed: `minLen_le_of_bij` has
+exactly three hypotheses — `ClosedTrack`, `BijLicence`, `Solvable` — plus `2 ≤ n`. This is the
+`c = 1` instance of `M7Sharp.minLen_le_sharp_of_exists_one`, which was the constant owed by the
+verify-but-unformalised `TOGGLE-1` of addendum 265.
+
+**(3) Where the trichotomy now stands, and what is still open in this direction.** Every edge of a
+closed track is single-effect (`wcnt ≤ 1`), transport (copy/flip), or gate (`wcnt ≤ 2`):
+
+| licence | bound | status |
+|---|---|---|
+| single-effect edge | `minLen ≤ n²` | `SingleEffect`, unconditional |
+| gating edge | `minLen ≤ n(n+1)` | `Gating`, unconditional |
+| all-bijective | **`minLen ≤ n(n+1)/2`** | **this addendum, unconditional** |
+| one gate (with transports) | `minLen ≤ n(n+3)/2` | `KFlip`, all init and goals |
+| two functional runs | `minLen ≤ n(n+1)/2 + 1` | `TwoGate`, **conditional on `c2` per run** |
+
+So the only remaining conditional constant in the direction is the two-gate one, and the only
+still-unrepaired Lean file is the section of `Gating.lean` after line 620 (two unsolved goals).
+**None of this is a `PolyPlans` bound**: `n(n+1)/2 = n²/2 + O(n)`, the same order as every extremal
+family, and `ClosedTrack` is a named subclass.
+
+**(4) CORRECTION to addendum 268(6) — and it is mine to own.** 268(6) says of `Strips11.ChipExact`:
+*"The upper half (flow realisability) is not done."* **False at HEAD.** `ChipExact.lean` contains
+`flow_realisable` (644), `exists_play_of_profile` (768), `chip_exact_distance` (818) and
+`chip_minLen_eq` (841); it is imported by `Union.lean`, so the gate already counted all of it. Both
+halves were integrated in round eighteen and 268(6) misread its own harvest. Found by round nineteen
+`m5`, which rebuilt the file from scratch to check. **The lesson is the one addendum 223 already
+records, in a new form: a harvest summary can understate what it harvested, not only overstate it.**
+
+**(5) `Strips11.M5Exact` — the exact chip distance, packaged, plus four statements** (round nineteen
+`m5`, accepted; my verification: rebuilt at the tree, axioms clean, and I recomputed the calibration
+with my own BFS — 4, 9, 16, 25, 36, 49 at `m = 2..7`, exactly `m²`, matching `chipLen_half_exact`).
+
+    exists_shortest_play : there is a profile MINIMISING pval and a SHORTEST play of exactly its value
+    chipLen_eq_min_pval  : the minimum over profiles IS attained
+    kcount_eq_pot_add    : kcount L v = pot (xcount L) v + c  (the additive constant is -min pot)
+    exists_unused_site_of_shortest : a shortest chip play leaves some site UNUSED   (CHIP-CYCLE = 0)
+    chipCycle_true/zero  : M4Chip.ChipCycle holds outright, with constant 0, hypothesis-free
+    toggle_unused_site_of_goal : the DEFECT-CLASS form of the same at the toggle level
+    reachable_iff        : B reachable from A  ↔  |A| - |B| = 2q    (reachability is counting)
+    chipLen_half_exact   : chipLen (halfA m) (halfB m) = m²
+
+**`CHIP-CYCLE` with constant 0 is now a theorem** — and the reason it does not give `c2` is the one
+already recorded: `defect` is two-to-one (`defect_eq_iff`), so the chip game sees a gauge class, not
+a sheet, and `toggle_unused_site_of_goal` is the goal-*set* form. `exists_unused_site_of_shortest` is
+nevertheless the sharpest statement about the game in the tree and it kills any future hope that the
+chip route reaches a single-state profile bound.
+
+**(6) Round nineteen is open** (`smw9moj3f`, 10 members, 600 min, `deepseek-v4.1-flash`, max effort),
+with the frontier directions stated in the brief: charging the opposite-polarity 2-cycle in
+`CoreRank`; the rank-loss reset budget; the `δ`/levels class bound; a counterexample hunt at
+`n = 8..14`; the per-position profile class bound on the `NoSelf` class; two-sided profile control on
+a general `D`-edge; plus the three finite debts (Gating repair, `c2` per functional run — whose chip
+half is now done — and an adversarial audit). One accepted so far (`m5`), nine members still running.

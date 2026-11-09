@@ -54,6 +54,7 @@ import Strips11.CoreComm
 import Strips11.CoreRank
 import Strips11.Cost
 import Strips11.CountA3
+import Strips11.DelFirst
 import Strips11.Dense
 import Strips11.Descent
 import Strips11.DetEffect
@@ -118,6 +119,7 @@ import Strips11.M3Rank
 import Strips11.M3Rec9
 import Strips11.M3Zero
 import Strips11.M4Table
+import Strips11.M5Exact
 import Strips11.M5Pad
 import Strips11.M6Rig
 import Strips11.M7Order
