@@ -16013,3 +16013,50 @@ that matters cannot be widened this way. So the constructive route's applicabili
 exactly when the licence contains a full set of copies around the cycle**, and the `(0,1)` goal pattern and the
 wrap's monotonicity are the only other conditions. That is a precise characterisation of the one mechanism the
 campaign has, and it is narrower than the round hoped.
+
+### §48 addendum 247: the "repair cascade" is trivial — **twists are bijections, so the seed is always determined**; and the exact class this suggests
+
+Addendum 246 left two items open: a class bound for `ClosedTrack` + full availability, and the "repair cascade"
+(what to do when an edge's actions do not realise the goal pair). Thinking about the second gives the following,
+which is the sharpest formulation the constructive route has had.
+
+**(1) THE OBSERVATION.** In a `ClosedTrack` where each edge's actions are of the form `(u,b) → (u+1, tw u b)` for a
+fixed per-edge `tw u`, every `tw u` is a **bijection** on `Bool` — and the only bijections are `id` and `¬`. So a
+*composition* `tw (p−1) ∘ … ∘ tw 0` is also a bijection, hence **invertible**. Therefore, to make position `p` hold
+a prescribed goal value after propagating from position 0, the seed `s` at position 0 is **uniquely determined**:
+`s = (tw 0 ∘ … ∘ tw (p−1))⁻¹ (G p)`. **There is no cascade to repair** — one gate firing sets the seed, and the
+propagation reaches exactly the wanted value, because every twist is invertible.
+
+**(2) THE PLAN THIS GIVES, which is `PolyClass`'s plan with the twists carried along.** Extend the partial goal to a
+total `G`. For `p = n−2` down to `0`: fire the gate edge to set `x 0 := ` the seed for `p`, then propagate along the
+edges `0, 1, …, p−1`, which sets `x p = G p` and leaves `x (p+1..n−1)` as already fixed by the earlier rounds. Round
+`p` costs `p+1` steps, so the total is `Σ_{p=0}^{n−2} (p+1) = n(n−1)/2`, plus a bounded bootstrap for the gate (as in
+`PolyClass`, `≤ n`).
+
+**(3) THE CLASS THIS SUGGESTS, stated exactly — and it is wider than `PolyClass` in the direction that matters.**
+
+    TwistTrack tw T  :=  ∀ u b, ∃ a ∈ T.acts, a.pre = (u, b) ∧ a.eff = ((u+1) mod n, tw u b)
+
+i.e. **every edge is available in both values, with a per-edge twist**, so every action realises a bijection on the
+value. Plus: one distinguished edge (the wrap) may carry **arbitrary** actions — that is the gate that writes a
+chosen value.
+
+    CONJECTURE (the round's real target):  ClosedTrack + TwistTrack tw + one arbitrary wrap edge + solvable
+      ⟹  minLen T  <=  n(n−1)/2 + O(n)     -- i.e. ≈ n²/2
+
+**This contains `M4Gate.gateT` (all twists are `id`, gate with 3 actions), `M12Flip.flipT` (the `0→1` edge is `¬`,
+everything else `id`, gate with 2), and the copy ring** — three certified cyclic extremal families, including
+`flipT`, which **no class bound in the tree currently covers**. And it is *not* `RingClass`: `RingClass` fixes the
+licence and forbids flips; this allows any twist pattern.
+
+**(4) Why `flipT` matters here, from addendum 246.** `flipT` lacks the copy on edge `0→1` — that is exactly the
+twist being `¬` there — and that is worth exactly `2` in the law. Under `TwistTrack` a `¬` edge is not a defect but
+a parameter, so `flipT` stops being the exception. **This is the first formulation in the campaign under which
+`gateT` and `flipT` are the same theorem at different parameter values.**
+
+**(5) What a member should do.** Formalise `TwistTrack`, prove the propagation lemma ("propagating along a segment
+realises the composition of the edge twists"), prove that the composition is a bijection and compute its inverse
+(a two-case computation: the composition is `id` or `¬`), then run the descending-round plan and bound the
+bootstrap. `PolyClass` already contains the skeleton (held top value, descending rounds, `≤ n−1` bootstrap); the new
+work is only the twist bookkeeping. **Kill condition: if some `TwistTrack` task needs more than `n(n−1)/2 + O(n)`,
+exhibit it — that would refute the conjecture and is equally valuable.**
