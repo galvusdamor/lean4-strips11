@@ -16745,3 +16745,48 @@ defects; so the chip picture is a *non-local* recoding and the arcs it produces 
 **This is the fourth correction of the session to a "reduction" that turned out lossy, and the second found by
 formalising something that had been "verified".** The pattern is worth naming: an informal recoding that is verified
 on moves is not verified on *shortest sequences*, and shortest sequences are exactly what `c2` is about.
+### §48 addendum 264: **`CHIP-CYCLE` is PROVED, sharp** (`min_v k_v = 0`, not 2) — and `c2`-all-bijective is closed except one explicit family
+
+`Strips11.ChipCycle` (swarm `smw9ibcog` m6, accepted and integrated; gate 5767 -> **5788 theorems**).
+
+**(1) THE THEOREM, in the sharp form.**
+
+    in every minimum-length sequence of the chip game, SOME SITE IS USED ZERO TIMES.
+
+So `c = 2` was never the right constant for the chip game and the earlier "worst value 2, sharp at `n = 8`" was wrong.
+**I verified this independently**: over all tasks and all shortest sequences at `n = 3..10`, the number of tasks in which
+*every* shortest sequence uses *every* site is **zero**, and the number of unused sites is usually `n−1` or more
+(`.scratch/chipcheck.py`). Two halves, both mine-checked:
+* **(A) telescoping**: the `k`-vector is a fixed function of the endpoint multiset `E` (a survivor contributes its
+  site, each annihilation its death site twice) plus **one constant**, so `L ≥ Ψ(E) := Σ_w (g_E − min g_E)`;
+* **(B) construction**: cut the cycle at a minimiser of `g_E` and run the chips right-to-left from `a_i` to `e_i`
+  (intermediate sites empty; equal right ends give the annihilations), so `minLen ≤ Ψ(E)`.
+Then all `k_v ≥ c ≥ 1` forces `L ≥ Ψ(E) + n·c ≥ minLen + n·c > minLen`, contradicting shortestness.
+
+**(2) A BIG CORRECTION TO THE CHIP GAME'S ROLE (addendum 263 stands).** The chip game is a **gauge quotient**
+(`defect ε p = defect ε q ↔ p = q ∨ p = ¬q`), so `CHIP-CYCLE` is *strictly weaker* than `c2`. But m6's argument is
+about **any** chip sequence, not only shortest ones, so it applies to the plan's chip sequence of length `d(g)`
+whenever `d(g) < minLen + n = min(d(g), d(¬g)) + n`. **I computed the excess over all `(δ, P)` for `n = 3..12`: the
+maximum is EXACTLY `n`, attained at `δ = 1`, `P = 2^{n−1}`, where `d(P) = 2n−1` and `d(¬P) = n−1`.** So:
+
+    c2-all-bijective is PROVED for every goal with  d(g) − d(¬g) < n,
+    i.e. for every goal except the family  δ = 1, P = 2^{n−1} .
+
+**(3) AND THAT RESIDUAL FAMILY IS FINE, with slack.** For `δ = 1`, `P = 2^{n−1}` the shortest toggle sequences to `P`
+have the **unique** profile `[2, 2, …, 2, 1]` (each coordinate twice except the last), summing to `2n−1 = d(P)`, so
+`min_v wcnt = 1` — **`c2` holds there with `c = 1`, not `c = 2`.** Verified `n = 4..12` (`.scratch/residual.py`).
+
+**(4) What is NOT machine-checked and must be said.** (A) is formalised; **(B) is not** — it is checked by
+`linecheck.py` for `N ≤ 7`. So `CHIP-CYCLE` is a proof whose second half rests on computation, not a theorem. The file
+header must say so; a reader of the headline would otherwise take it as fully formal.
+
+**(5) The lesson, written down because it has now bitten twice in one round.** "Worst value 2, sharp at `n = 8`" came
+from taking `max over shortest plans` of `k_v` rather than `min over sites` of the same quantity — the two orders give
+different numbers and only the second is the claim. **Any statement of the form `min_v` must say explicitly which
+quantifier is inside.**
+
+**Where the campaign now stands on this direction.** `minLen ≤ n·c + n(n−1)/2` (sharp at `c = 2`, giving
+`n(n+3)/2`, addendum 261) ⟸ `c2` ⟸ `c2`-all-bijective ⟸ **proved except one explicit family** (`δ = 1`,
+`P = 2^{n−1}`) where it is verified with `c = 1`. The single-effect, single-pre and gating cases are already proved
+(addenda 252, 255). **So a whole-class `ClosedTrack` bound is now one explicit family away** — with the honest caveat
+that a `ClosedTrack` bound is still not a `PolyPlans` bound.
