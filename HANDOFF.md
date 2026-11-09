@@ -16146,3 +16146,44 @@ The argument therefore needs the case split: if the goal is reachable at all and
 goal is already satisfied (`minLen = 0`) or some flip is available to leave the sink. `all_bad_trivial` in `KFlip`
 is the template for the "already satisfied" branch; the flip branch is where a two-action gate class differs from
 `KFlip` and is the thing to prove.
+
+### §48 addendum 250: **the whole `ClosedTrack` class reduces to ONE number** — and two CORRECTIONS to addendum 249 (gate **5637**)
+
+`Strips11.ChainProfile` (swarm `smw9d1d8e` m7, accepted and integrated; gate 5626 -> **5637 theorems**).
+
+**(1) THE WHOLE-CLASS REDUCTION — the widest scope the campaign has had.** For **every** solvable `M8Ring.ClosedTrack`
+task, `exists_shortest_chain` produces a shortest plan whose write counts satisfy
+`wcnt π u ≤ wcnt π (succ u) + 1` for all `u`, and then
+
+    length_le_of_wcnt_le :  wcnt π u₀ ≤ c  ⟹  π.length ≤ n·(c + n − 1)
+
+so **`minLen T ≤ n(c + n − 1)`**, and at `c = 2`, `minLen ≤ n(n+1)`. This is a bound for the **entire `ClosedTrack`
+class** — not a licence class — and its only unproved input is *"some position is written at most twice in a shortest
+plan"*, which m7's exhaustive scan confirms in every case and which `flipT`'s profile `[n+1, n, …, 3, 2]` satisfies
+at its last entry. **So the whole `ClosedTrack` question is now one `c = 2` statement about one position.** That is a
+much better position than a licence class, and it is the first time the campaign has had a class-level reduction of
+this kind.
+
+**(2) CORRECTION to addendum 249: the `KFlip` bound is ATTAINED, not slack-2.** I compared `n(n+3)/2` against `gateT`
+(`−2 + [n odd]`) and `ringT`'s diameter (`−2`). **Neither is the extremal member of `KFlip`.** `flipT` is, and at
+even `n` its law *equals* the bound:
+
+    n: 6, 8, 10, 14 → flipT 27, 44, 65, 119 = n(n+3)/2 exactly
+
+So `2·minLen (flipT L) = n(n+3)` at even `n`, and **`KFlip` is an exact class maximum at even `n`** — the campaign's
+second exact class maximum after `RingClass`, and the first for a class containing two extremal families.
+
+**(3) CORRECTION: `flipT` is the extremal closed track, NOT `gateT`.** m7's exhaustive scan of **all** closed-track
+licences (`n = 3..7`, orbit-reduced by rotation/reflection/value-gauge, raw unreduced confirmation at `n = 4` over
+6,248,640 pairs and `n = 5` over 342,240,928) gives the class maximum `n(n+3)/2 − [n odd]` — **`flipT`'s law**. Every
+place this record has used `gateT` as *the* cyclic extremal example (addenda 208, 238, 241, 246, 249) should be read
+as using the second-hardest instance: **the hardest closed track is one flip away from `gateT`.**
+
+**(4) The recurring lesson, confirmed again by m7's negative.** The sharper profile
+`wcnt u ≤ 1 + #{v : t_v ≤ t_u}` is **false** for 55 of 6.24M pairs at `n = 4` under lexicographic optima. So the
+sharp profile is a property of a **constructed** plan, not of shortest plans in general — consistent with
+`GateScope` (addendum 244) and with every closure in this campaign.
+
+**State.** Gate **5637**, tree clean, addenda 197–250, round fifteen closed solved (3 accepted). Two results stand out
+from it: `KFlip` (one theorem covering `gateT` and `flipT`, exact at even `n`) and `ChainProfile` (a whole-class
+reduction to one `c = 2` statement).
