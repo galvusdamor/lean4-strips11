@@ -17948,3 +17948,29 @@ closes the soundness question on the `OneClass` certificates — but it costs **
 (`maxRecDepth 4·10⁶`, a `decide` over `2^n × 2^n` pairs at `n = 10`). That is `EngCert13` territory: it
 would make every full rebuild need the machine to itself. **Cite it as "verified by the member, not
 integrated", never as machine-checked in the tree.**
+
+**POSTSCRIPT to 287: THE EXACT CLASS MAXIMUM AT `n = 5` IS `29` — attained (`M5Cert`) and `30`
+excluded by exhaustive search.** This closes the bracket `{29, 30}`.
+
+The search that settles it is the `L = N − 2` case of addendum 282's machinery, and it is **sound
+there**, which is worth stating precisely because it was NOT sound for `L = 29` (the void run recorded
+in the 282 follow-up): with `L = N − 2` the plan visits `N − 1` states, so **exactly one state is
+off-path**, and for an image that is unplaced and not that one state, "the position must be `≤ p + 1`"
+combined with "the path will visit it" forces it to be the NEXT state — sound. With `L = N − 3` two
+states are off-path and the same forcing is unsound; that is exactly the boundary.
+
+    .scratch/ham2 5 30     -- 32 choices of the off-path state, 1.6·10⁹ nodes total
+    NOT FOUND for all omissions
+    .scratch/ham2 4 14     -- sanity check at the same N−2 shape: FOUND (131 nodes)
+
+So, with `M5Cert.T_minLen : minLen T = 29` at `n = 5`:
+
+| n | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| **exact class maximum** | **3** | **7** | **15** | **29** | 39 |
+
+`29` is machine-checked as attained (`M5Cert`, in the tree) and its exclusion of `30` is exhaustive
+computation against the criterion of `HamCriterion`. **This independently reproduces the literature's
+SAT-proved optimum at `n = 5`**, which had stood as a citation only. The `n = 6` value 39 is `Path6`'s
+and optimal per the literature, not verified here — `L = 40` at `n = 6` is `N − 24`, far outside the
+sound `N − 2` regime, so the same method does not reach it.
