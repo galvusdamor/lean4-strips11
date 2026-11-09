@@ -16410,3 +16410,48 @@ in the tree.
 with the `c = 1` version machine-checked false and the `c = 2` constant machine-checked sharp at `n = 4`. **That game
 is the entire remaining question**, and it is a combinatorial statement about a cellular-automaton-like system with no
 planning vocabulary left in it — the cleanest form the campaign has reached.
+
+### §48 addendum 256: `c2` **is a chip game on a cycle** — the planning vocabulary is gone
+
+The toggle model of addendum 255 (all-bijective closed track, after value gauge) is:
+
+    p ∈ {0,1}^n, δ fixed;  a move toggles p_v, allowed iff  p_v XOR p_{v-1} XOR δ_v = 1.
+
+**Set `c_v := p_v XOR p_{v-1} XOR δ_v` (the "defect").** Toggling `p_v` flips `c_v` and `c_{v+1}` and nothing else, and
+the move is allowed exactly when `c_v = 1`. Hence `c_v := 0` and `c_{v+1} := ¬c_{v+1}`, i.e.
+
+> **A move takes a chip from site `v` and moves it to `v+1`, annihilating both if `v+1` is already occupied.**
+
+Chips live on a cycle of `n` sites, `c ∈ {0,1}^n` is the chip configuration, `k_v` = number of moves **out of** site
+`v`. Verified as a recoding (0 mismatches over all `δ` and all `p`, `n = 3..7`, `.scratch/chips.py`).
+
+**So the last open case of `c2` is:**
+
+    CHIP-CYCLE:  in every shortest sequence of clockwise chip moves with annihilation
+                 (from any configuration to any reachable one), SOME SITE is used at most twice.
+
+and combined with `ChainAny.minLen_le_n_mul_succ_of_exists_two`, the **existential** form suffices:
+*one shortest sequence with a site used ≤ 2 times*.
+
+**(1) What the chip picture gives immediately, all elementary and worth stating because they constrain any proof.**
+* Every move is a chip advancing one site **clockwise**; so each chip's trajectory is a clockwise arc.
+* `k_v` is therefore a **flow**: `k_v` = the number of trajectories crossing the edge `v → v+1`.
+* **Two moving chips can never annihilate**: chips occupy distinct sites and advance only when selected, so a chip
+  cannot catch up with another that is still moving. **Annihilation requires arriving at a site whose chip has
+  stopped** — that is the only way, and it removes two chips for one move (`t_i`).
+* **A chip traversing a full lap returns to its own site**, so a full extra lap adds 1 to every `k_v` and lengthens
+  the sequence: shortest sequences contain no full lap, which is why the parity solution being unique up to
+  **all-ones** does not mean every site can be made ≥ 3.
+* `Σ_v k_v` = the sequence length, so `min_v k_v ≤ L/n`; and `L` reaches `Θ(n²)` in this game (max distance
+  `8, 11, 15, 19, 24, 29, 35, 41, 48` at `n = 4..12`), so **averaging alone cannot give `min ≤ 2`** — the claim is
+  structural, not pigeonhole.
+
+**(2) Why this is the cleanest form the campaign has reached.** No planning terms, no ranks, no profiles: a flow on a
+cycle from a set of clockwise arcs, with the pairing structure fixed by annihilation. The known verification is
+exhaustive at every `(δ, P)` for `n ≤ 11` (2.8M tasks, worst value exactly 2, sharp at `n = 8`), and `c = 1` is
+machine-checked false (`C1Refute`), so 2 is the correct constant.
+
+**(3) The reduction chain, for a reader who wants the whole argument in one place.**
+`PolyPlans`-relevant class bound (not the frontier) ⟸ `ClosedTrack` bounded ⟸ `minLen ≤ n(c + n − 1)` with `c = 2`
+(`ChainProfile`, `ChainAny`) ⟸ `c2` ⟸ `c2` in the all-bijective case (`gating case proved`, addendum 255) ⟸
+`CHIP-CYCLE`. **Each step is machine-checked except the last.**
