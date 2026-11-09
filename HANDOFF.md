@@ -14792,3 +14792,58 @@ certifies the values at n = 4, 5), whereas `h3` is the leg-3 statement whose pro
 route. So the remaining obligation for `minLen (T n) = tri n` for all `n` is exactly: two finite base cases and
 the strong induction on the step `minLen (Tail M) + (2M+1) <= minLen (Tail (M+2))`. That is `smw93oh1q` m1's
 direction and nothing else.
+
+### §48 addendum 216: the literature's parameter is **path multiplicity δ**, not "one `D`-SCC" — and `T n` shows exponential δ with only quadratic cost
+
+Read properly this time (JAIR version, `jair.org/index.php/jair/article/download/10327/24675`; my earlier note in
+addendum 214(4) quoted the weaker workshop version): Domshlak & Brafman, *Structure and Complexity in Planning with
+Unary Operators*. Their structural parameter is
+
+    δ(G)  =  max number of directed paths between a pair of nodes of the causal graph
+
+and their results are:
+
+* **Thm 1/2**: causal graph a polytree with bounded node indegree ⟹ plan existence and generation polynomial;
+  **directed-path singly connected (`δ = 1`) ⟹ plan existence is NP-complete** (indegree of their reduction ≤ 6).
+* **Thm 3**: acyclic causal graph ⟹ plan *generation* is provably intractable (via Jonsson–Bäckström's 3S).
+* **Thm 4**: acyclic causal graph with polynomial δ ⟹ **`MinPlanSize ≤ δ n²`**, membership in NP by guessing a
+  minimal plan (topological order + `MaxReq v_i ≤ δ n`).
+* Their §4 note: with `δ` polynomially bounded the problem is NP-complete (hardness from Thm 2).
+
+**(1) THIS TREE IS AHEAD ON THE ACYCLIC CASE, AND IT SHOULD BE SAID SO.** `ACap` gives
+`minLen ≤ tri(|effVars|) ≤ n(n−1)/2` for acyclic `D` with no δ hypothesis at all, which **dominates** Thm 4's
+`δ n²` for every `δ ≥ 1/2`. So the literature's acyclic bound is not an improvement on what is in `lean/`; it is
+strictly weaker. That is worth recording because the record has been quoted as if the acyclic case were a known
+result being reproduced.
+
+**(2) THE LITERATURE HAS NOTHING FOR CYCLIC `D`.** `δ = 1` is exactly the single-cycle situation of `RingT`,
+`M4Gate.gateT`, `FlipTrack.flipT` and `M8Ring.ClosedTrack`, and for that case the literature gives only plan
+**existence** hardness (Thm 2), no length bound. So the tree's exact laws there are genuinely new, and `gateT`'s
+`n(n+3)/2 − 2 + [n odd]` is not in the literature.
+
+**(3) THE MEASUREMENT THAT MATTERS: `δ(T n)` IS EXPONENTIAL AND `minLen(T n)` IS ONLY QUADRATIC.** Simple-path
+counts on `D(T n)` (the family's actual dependency graph, `.scratch/delta.py`):
+
+| n | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|
+| `δ(T n)` | 2 | 3 | 5 | 8 | 14 | 22 | 35 | 57 | 93 |
+| `δ(RingT)` = `δ(gateT)` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+
+The ratios `93/57, 57/35, 35/22 → 1.63 ≈ φ`, so `δ(T n)` grows like `φ^n` — **exponential** — while
+`minLen(T n) = tri(n)` is quadratic. **So high path multiplicity does not force long plans.** That rules out the
+most natural mechanism for a counterexample to `PolyPlans`: a counterexample cannot be built merely by making many
+paths, because the family with Fibonacci-many paths and a two-literal goal is still only `n²/2 + n/2`.
+
+**(4) THE CONJECTURE THIS SUGGESTS, and it is new to the record.** Every extremal family in this tree has *small*
+δ: `RingT`/`gateT`/`flipT` have `δ = 1`, and `T n` has `δ = Θ(φ^n)` but only quadratic cost. A class bound of the
+form
+
+    minLen T  <=  C · (δ(D) + 1) · n²
+
+is consistent with **all** of them (`δ = 1` gives `C n²`, and `gateT`'s `n²/2 + 1.5n` fits at `C = 1`), reduces to
+`ACap`'s regime for acyclic `D` when `δ` is small, and is *not* equivalent to `PolyPlans` (δ can be exponential).
+Proving it for `δ` bounded by a polynomial **would give `PolyPlans` for that class**, which is a strictly wider
+class than anything in `lean/` — and it is the first candidate class hypothesis the campaign has had that is
+(a) stated in a literature-standard parameter, (b) satisfiable by every known extremal family, and (c) not
+violated by any measurement. **Not measured: δ for `P_n` and the engine ladder** — that is the first thing to do
+with it.
