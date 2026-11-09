@@ -16060,3 +16060,48 @@ realises the composition of the edge twists"), prove that the composition is a b
 bootstrap. `PolyClass` already contains the skeleton (held top value, descending rounds, `≤ n−1` bootstrap); the new
 work is only the twist bookkeeping. **Kill condition: if some `TwistTrack` task needs more than `n(n−1)/2 + O(n)`,
 exhibit it — that would refute the conjecture and is equally valuable.**
+
+### §48 addendum 248: **`gateT` and `flipT` are now ONE theorem at different parameter values** — and `flipT` gets its first class bound (gate **5626**)
+
+`Strips11.KFlip` (swarm `smw9d1d8e` m2, accepted and integrated; gate 5535 -> **5626 theorems**).
+
+    two_mul_minLen_le : KFlip f T -> T.Solvable -> 2 * minLen T <= n * (n+3)
+
+**over ALL init and ALL goals, with no goal-pattern exclusion.** The class `KFlip f`, for **any** sign vector
+`f : Fin (n−1) → Bool`:
+
+* each edge `u → u+1` (`u < n−1`) carries, for **both values**, the copy `cpA u b` if `f u = false` and the flip
+  `flA u b` if `f u = true` — so **any number of flips at any positions**;
+* the closing edge `n−1 → 0` carries the three-action monotone gate;
+* nothing else.
+
+**This is the conjecture of addendum 247, solved, and stronger in two ways.**
+
+1. **No goal-pattern hypothesis.** `PolyClass` excluded `x 0 = false ∧ x (n−1) = true`; here the mechanism is a
+   *cyclically descending sweep* in which every edge reads its pre-sweep value except one freely chosen collision
+   edge. When **no** edge is goal-compatible, `all_bad_trivial` proves `solvable ⟹ init already satisfies the goal
+   ⟹ minLen = 0`. That is a real argument (a last-write-order statement) and it is reusable.
+2. **`C` does not depend on the sign vector.** `minLen ≤ n(n+3)/2 = n(n−1)/2 + 2n` for every `f`. So flips cost
+   nothing asymptotically — which sharpens addendum 246: `flipT`'s `+2` over `gateT` is an accident of the *gate*,
+   not of the flips.
+
+**THE HEADLINE.** `gateT` is `f = 0` (`gateT_bound'` re-derives its bound as the `k = 0` instance) and `flipT` is
+`f = flipAt0` (`flipT_mem_KFlip`). **So `gateT` and `flipT` — the two certified cyclic extremal families whose laws
+differ by exactly 2, and the pair that addendum 246 localised to a single missing copy action — are one theorem at
+different parameter values.** That is the first time in this campaign such a unification has held, and `flipT` now
+has a class bound, which nothing in the tree provided before.
+
+**(1) The class can be widened for free.** `KFlip`'s `all_acts` ("every action is one of those") is stronger than
+necessary: `ValueWide.minLen_le_of_ring_subset` + `minLen_le_subTask` (minLen is monotone in the action set) give the
+same bound for any licence **containing** the copies/flips and the gate. Worth stating so the class is quoted at its
+true width.
+
+**(2) The necessary boundary, from m2 and correct.** **Constant edges are excluded necessarily** — an edge carrying
+neither copy nor flip (i.e. both actions map `b ↦ b'` with `b'` fixed) is not a surjective transport, so the
+injection that the sweep's correctness rests on fails. That is the exact edge of the technique and belongs in the
+record as such, not as an unfinished item.
+
+**(3) What is still open, narrowed.** The class fixes the gate on the **closing** edge. Whether the gate may sit on
+any edge, and whether it may be an arbitrary action set rather than the monotone three, is open. `ringT` is *not* in
+`KFlip` (its wrap has only two gate actions, not three) — so `ringT`'s bound still comes from `PolyClass`/`GatePos`,
+and unifying those two classes is the next natural question.
