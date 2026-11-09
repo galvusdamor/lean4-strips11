@@ -17974,3 +17974,17 @@ computation against the criterion of `HamCriterion`. **This independently reprod
 SAT-proved optimum at `n = 5`**, which had stood as a citation only. The `n = 6` value 39 is `Path6`'s
 and optimal per the literature, not verified here — `L = 40` at `n = 6` is `N − 24`, far outside the
 sound `N − 2` regime, so the same method does not reach it.
+
+**POSTSCRIPT to 287: the `2ⁿ − 1` negative now runs to `n = 22`, and the tree dies at depth `6n − 11`.** (Round twenty-one m6, accepted as computation; no Lean module, and none claimed.) Their `ham3.c` is the same question as addendum 282's but with the guard branch eliminated in closed form: for a fixed path the admissible guard literals for `(v,c)` are exactly `{(u,b) : ∀ t ∈ A(v,c), t(u) = ¬b}` where `A(v,c)` is the set of states where the toggle would jump too far, and taking all of them is WLOG (every added action satisfies the geodesy clause). That is sound — I re-derived it against the definition — and it collapses the search:
+
+| n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | … | 22 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| nodes | 4 | 13 | 107 | **385** | **1 143** | 3 018 | 7 441 | 17 543 | 40 150 | … | 393 M |
+| solutions | 1 | 1 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | … | 0 |
+| maxdepth | 3 | 7 | 15 | **20** | **26** | 31 | 37 | 43 | 49 | … | 122 |
+
+Compare addendum 282's 703 646 nodes at `n = 5` with **385** here, and my claim that `n = 8` would cost ≈ 3·10⁹ nodes — superseded, the whole sweep to `n = 22` costs less.
+
+**The finding worth having is `maxdepth`.** The search tree dies at `6n − 10` for `n = 5, 6` and at `6n − 11` for every `7 ≤ n ≤ 22`: **no Hamiltonian path satisfying the geodesy clause is longer than `6n − 10` states**, which is why `2ⁿ − 1` stops being attainable at `n = 5` — `2ⁿ` outgrows `6n − 10` there (`32 > 20`), and not because of anything about `n = 4`. This is the first *reason* the record has for the small-`n` phenomenon. It is **computation, not a theorem**, and it says nothing about `L < 2ⁿ − 1`: `Path6` is 39 at `n = 6`, far above `6n − 10 = 26`, precisely because a non-Hamiltonian plan may send edges to off-path states, where the position clause does not apply.
+
+Validation: an independent post-hoc enumerator over all 5712 Hamiltonian paths of `Q₄` agrees (2 / 6 / 96), and my `ham.c` — a genuinely different algorithm, branching on the guard — agrees at `n = 5, 6, 7`. Sources copied to `.scratch/ham3_m6.c`, `.scratch/ham3_nodes.log`, `.scratch/ham3_RESULTS.md`.
