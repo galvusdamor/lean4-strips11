@@ -15686,3 +15686,41 @@ So **off-cycle gate positions are untouched by this mechanism**, and the charge 
 **(4) An audit of mine that failed:** `M2Delta.lean` cited `ringT_profile` and `ringT_gate_ineq_false`, neither of
 which exists anywhere in the tree. I removed the names from the integrated file. **A docstring naming a nonexistent
 lemma is worse than one with no citation, because it looks verified** — and I wrote that docstring.
+
+### §48 addendum 239: the `GatePos` class contains **`gateT` as well as `ringT`** — the two families every earlier class excluded
+
+Computation on the licence (`.scratch` inline, `n = 4..8`), recorded because it decides what the next instantiation
+should be.
+
+**`gateT` satisfies the hypotheses of `GatePos.minLen_le_sq_add_cycle_writes_of_gateSet`.**
+
+* `SrcMap (gateT L) (predV L)` — **no violations**: every copy `cp u _ v` writes `u+1` reading `u = predV (u+1)`,
+  and all three gate actions read `L = predV 0`.
+* `GatePos (gateT L) 0` — the licence has **exactly one** pre-literal collision, `(L, false)`, and its two actions
+  (`gw false = (L,false) → (0,false)` and `gw true = (L,false) → (0,true)`) both write position **0**.
+  (`gcopy = (L,true) → (0,true)` shares no pre literal with anything.)
+* `0` **is** a `predV`-cycle point (`predV^[n] 0 = 0`), so the charge is **zero** by addendum 238.
+* `NoSelf` holds (no copy or gate writes what it reads); `GateTrack`/`GateExact` supply a solving plan.
+
+**So the `GatePos` class contains `ringT` (proved, `minLen_ringT_le_sq_add`) and `gateT` (the four checks above).**
+Those are the two certified cyclic extremal families with the *largest* quadratic coefficients
+(`n(n−1)/2` and `n²/2 + 3n/2 − 2 + [n odd]`), and between them they are exactly the families that `ACap`,
+`SelfRank`, `CoreRank` and `SelfRank`'s copy-rank class each exclude. **This is the first class hypothesis in the
+campaign for which that is true of more than one family with a cyclic `D`.**
+
+**THE INSTANTIATION THAT FOLLOWS, and it is a concrete piece of work.** To get
+`minLen (gateT L) ≤ n² + n·B` one needs `B` bounding the write count at *every* position — all positions are on
+the `predV` cycle, so `B = max_v wcnt π v` for a witness plan `π`. The record's write-count law for the closed track
+(one injector written `n+1` times, then `n, n−1, …, 2`) suggests **`B = n+1`**, which would give
+
+    minLen (gateT L)  <=  2n² + n,
+
+a **second, class-level route to a `gateT` bound**, independent of `GateExact`'s family-specific argument. `gateT`'s
+true value is `n²/2 + 3n/2 − 2 + [n odd]`, so the constant would be 2 against the truth's 1/2 — loose, but from a
+theorem that applies to a class rather than to one instance.
+
+**What a member should do with this:** write `gateT_in_class` (the four checks are each a short case analysis on the
+licence, exactly as `RingInstance.ringT_in_class` does for `ringT`), then bound the witness plan's per-position write
+counts. **If `B ≤ n+1` is provable, this is the campaign's first `O(n²)` class bound covering the family with the
+largest known coefficient.** If `B` is not `O(n)` for `gateT`, that is equally important: it would say this
+mechanism cannot reach `gateT` and only reaches rings.
