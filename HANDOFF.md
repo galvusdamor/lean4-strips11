@@ -17988,3 +17988,29 @@ Compare addendum 282's 703 646 nodes at `n = 5` with **385** here, and my claim 
 **The finding worth having is `maxdepth`.** The search tree dies at `6n − 10` for `n = 5, 6` and at `6n − 11` for every `7 ≤ n ≤ 22`: **no Hamiltonian path satisfying the geodesy clause is longer than `6n − 10` states**, which is why `2ⁿ − 1` stops being attainable at `n = 5` — `2ⁿ` outgrows `6n − 10` there (`32 > 20`), and not because of anything about `n = 4`. This is the first *reason* the record has for the small-`n` phenomenon. It is **computation, not a theorem**, and it says nothing about `L < 2ⁿ − 1`: `Path6` is 39 at `n = 6`, far above `6n − 10 = 26`, precisely because a non-Hamiltonian plan may send edges to off-path states, where the position clause does not apply.
 
 Validation: an independent post-hoc enumerator over all 5712 Hamiltonian paths of `Q₄` agrees (2 / 6 / 96), and my `ham.c` — a genuinely different algorithm, branching on the guard — agrees at `n = 5, 6, 7`. Sources copied to `.scratch/ham3_m6.c`, `.scratch/ham3_nodes.log`, `.scratch/ham3_RESULTS.md`.
+
+**POSTSCRIPT to 287: `n = 5` confirmed three ways, and a SECOND 29-task.** Round twenty-one m5
+(accepted) reached the same exact value by two methods unrelated to mine:
+
+* **one-hole DFS** on the generalised criterion at `L = N − 2`: five hole weight classes, 87 751 995
+  nodes, no leaves (dies at depth 24 of 30); all 31 non-zero holes, 480 526 581 nodes, equal counts per
+  weight class;
+* **CDCL on a distance-layer encoding** (2212 vars / 49 620 clauses): **UNSAT at `L = 30` and `L = 31`,
+  SAT at `L = 29` in 2.6 s on the SAME clause set**. That last point is the strongest sanity check the
+  question has had — a solver that flips SAT/UNSAT across one unit of `L` on one encoding cannot be
+  systematically wrong in the direction that matters.
+
+My own `ham2` run (32 choices of the off-path state, 1.6·10⁹ nodes) reached the same negative by a third
+route. **Three implementations, two algorithm families, one answer: `classMax(5) = 29`.**
+
+**And the lower bound now has two independent witnesses.** `M5Cert.T_minLen = 29` is machine-checked;
+`witness_n5_L29.json` is a *different* 29-task (26 actions) which I verified with my own BFS from an
+independent re-encoding: all 32 states reachable, `dist(0 → goal) = 29`, eccentricity 29. So the value
+does not depend on one certificate's encoding.
+
+**The `n = 5` row of the ladder is therefore final**: `3, 7, 15, 29` at `n = 2..5`, with 29 attained
+(machine-checked) and 30 excluded three ways. `n = 6` remains per the literature (39); the layer
+encoding's calibration is in m5's NOTES and does not reach it.
+
+**Kept for reuse:** m5's NOTES documents the *two SAT traps that produced wrong SAT answers* on this
+problem — the most useful thing in the submission for anyone who repeats the computation.
