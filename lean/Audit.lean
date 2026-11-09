@@ -407,6 +407,48 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Bip.bipolarSet_chainTask
 #print axioms Strips11.Bip.bound_sharp_at_zero
 
+-- BlockDict.lean
+#print axioms Strips11.BlockDict.mem_preLit
+#print axioms Strips11.BlockDict.preLit_mem_of_mem_acts
+#print axioms Strips11.BlockDict.exists_act_of_mem_preLit
+#print axioms Strips11.BlockDict.mem_acts_iff_preLit
+#print axioms Strips11.BlockDict.mem_acts_ofPre
+#print axioms Strips11.BlockDict.preLit_ofPre
+#print axioms Strips11.BlockDict.task_mk_ext
+#print axioms Strips11.BlockDict.ofPre_preLit
+#print axioms Strips11.BlockDict.ext_preLit
+#print axioms Strips11.BlockDict.enabled_iff_acts
+#print axioms Strips11.BlockDict.not_enabled_iff_blocked
+#print axioms Strips11.BlockDict.mem_blockLits
+#print axioms Strips11.BlockDict.blocked_iff_lits
+#print axioms Strips11.BlockDict.mem_src0
+#print axioms Strips11.BlockDict.mem_src1
+#print axioms Strips11.BlockDict.blocked_iff_vars
+#print axioms Strips11.BlockDict.exists_blocked_iff_disjoint
+#print axioms Strips11.BlockDict.agrees_blockCfg_iff
+#print axioms Strips11.BlockDict.blocked_mem_sub
+#print axioms Strips11.BlockDict.exists_cfg_of_blocked
+#print axioms Strips11.BlockDict.agrees_iff_cfgLits
+#print axioms Strips11.BlockDict.exists_task_blocking
+#print axioms Strips11.BlockDict.exists_task_digraph
+#print axioms Strips11.BlockDict.togStep_def
+#print axioms Strips11.BlockDict.step_eq_togStep
+#print axioms Strips11.BlockDict.togRun_append
+#print axioms Strips11.BlockDict.togValid_append
+#print axioms Strips11.BlockDict.exists_plan_of_tog
+#print axioms Strips11.BlockDict.tog_of_plan
+#print axioms Strips11.BlockDict.solvable_iff_exists_tog
+#print axioms Strips11.BlockDict.minLen_le_of_tog
+#print axioms Strips11.BlockDict.exists_tog_of_minLen
+#print axioms Strips11.BlockDict.minLen_isLeast_tog
+#print axioms Strips11.BlockDict.togValid_prefix
+#print axioms Strips11.BlockDict.exists_tog_le_two_pow_sub_one
+#print axioms Strips11.BlockDict.edge_iff_acts
+#print axioms Strips11.BlockDict.reach_iff_exists_tog
+#print axioms Strips11.BlockDict.togValid_mono
+#print axioms Strips11.BlockDict.preLit_subset_iff_acts_subset
+#print axioms Strips11.BlockDict.minLen_le_of_preLit_subset
+
 -- BlockEven.lean
 #print axioms Strips11.BlockEven.xt_of_lt
 #print axioms Strips11.BlockEven.xt_pre
@@ -7535,6 +7577,23 @@ import Lean.Util.FoldConsts
 #check @Strips11.Bip.minLen_le_of_no_bipolar
 #check @Strips11.Bip.minLen_le_quadratic_of_few_bipolar
 #check @Strips11.Bip.bound_sharp_at_zero
+
+-- BlockDict.lean
+#check @Strips11.BlockDict.mem_acts_iff_preLit
+#check @Strips11.BlockDict.preLit_ofPre
+#check @Strips11.BlockDict.blocked_iff_lits
+#check @Strips11.BlockDict.blocked_iff_vars
+#check @Strips11.BlockDict.exists_cfg_of_blocked
+#check @Strips11.BlockDict.exists_task_blocking
+#check @Strips11.BlockDict.exists_task_digraph
+#check @Strips11.BlockDict.solvable_iff_exists_tog
+#check @Strips11.BlockDict.minLen_le_of_tog
+#check @Strips11.BlockDict.exists_tog_of_minLen
+#check @Strips11.BlockDict.minLen_isLeast_tog
+#check @Strips11.BlockDict.exists_tog_le_two_pow_sub_one
+#check @Strips11.BlockDict.reach_iff_exists_tog
+#check @Strips11.BlockDict.togValid_mono
+#check @Strips11.BlockDict.minLen_le_of_preLit_subset
 
 -- BlockEven.lean
 #check @Strips11.BlockEven.core

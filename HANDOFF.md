@@ -17746,3 +17746,39 @@ iff there is `d : State → ℕ` with
 forces equality). So a SAT/PB encoding needs only the 32 (or 64) values `d s` and, per action and state,
 one difference constraint — no path variables at all. That is the correct shape for deciding the exact
 `n = 5` and `n = 6` maxima, and it is what round twenty-one's direction 1 should use.
+### §48 addendum 283: the subcube-blocking DICTIONARY is machine-checked — `minLen` is a directed distance, and every blocking structure is a task (gate **6968**)
+
+`Strips11.BlockDict` (round twenty-one m2, accepted; gate 6928 → **6968**). This is the vocabulary the
+282 reformulation needs, and the converse is the load-bearing half.
+
+    blocked_iff_vars        : Blocked T e S ↔ (∀ u ∈ src0 T e, S u = true) ∧ (∀ u ∈ src1 T e, S u = false)
+    exists_task_digraph     : ∀ (init goal) (B : Lit → Cfg), ∃ T, T.init = init ∧ T.goal = goal ∧
+                                ∀ e S, Enabled T e S ↔ ¬ (B e).agrees S
+    reach_iff_exists_tog    : ReflTransGen (Edge T) S S' ↔ ∃ L, TogValid T S L ∧ togRun S L = S'
+    minLen_isLeast_tog      : minLen T is the least length of a legal toggle sequence into the goal
+    exists_tog_le_two_pow_sub_one : the 2ⁿ − 1 bound re-proved in the toggle language
+
+**(1) The dictionary.** For an effect literal `e = (v,c)`, the set of states where "set `v := c`" is
+**blocked** is exactly the subcube `{S : ∀ u ∈ src0, S u = true, ∀ u ∈ src1, S u = false}`, with
+`src0 = {u : (u,0)→e ∈ acts}`, `src1 = {u : (u,1)→e ∈ acts}`. `exists_blocked_iff_disjoint`: the
+subcube is empty iff `src0` meets `src1` (a variable whose both values enable the toggle blocks
+nothing). `exists_cfg_of_blocked`: a nonempty blocked set is a partial assignment on `src0 ∪ src1`.
+
+**(2) The converse has NO hypothesis on init or goal** — `exists_task_digraph` realises *any*
+`B : Lit → Cfg` by a task with a prescribed init and goal, matching the transition relation exactly.
+So "task" and "subcube blocking structure" are interchangeable for every question about `minLen`, and
+a search over blocking structures is a search over tasks. That is what makes direction 3 of round
+twenty-one well-posed.
+
+**(3) `minLen` is the directed distance from `init` into the goal set** (`minLen_isLeast_tog`,
+`solvable_iff_exists_tog`, `exists_tog_of_minLen`, `minLen_le_of_tog`). Combined with m8's gauge, this
+is the machine-checked form of
+
+    class maximum of minLen over ALL tasks  =  directed diameter of the blocking digraph ,
+
+i.e. of the statement addendum 282 proposed in prose. **`PolyPlans` is now: the directed diameter of a
+subcube-blocking digraph on `2ⁿ` states is polynomial in `n`.**
+
+**(4) Compliance note.** The module as delivered kept its axiom audit in a separate `Check.log` (37
+prints, all standard); the standing rule since addendum 180 is that the audit lives *in the file*, so
+eleven `#print axioms` lines were appended on integration. Nothing about the statements changed.
