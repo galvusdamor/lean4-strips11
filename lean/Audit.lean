@@ -674,6 +674,72 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Chain.nowaste_at
 #print axioms Strips11.M8Chain.no_later_write_of_unread
 
+-- Charge.lean
+#print axioms Strips11.M8Charge.edge_on_cycle
+#print axioms Strips11.M8Charge.traversal_count_eq_length
+#print axioms Strips11.M8Charge.same_action_needs_effect_write
+#print axioms Strips11.M8Charge.G4.dep_0_1
+#print axioms Strips11.M8Charge.G4.dep_1_2
+#print axioms Strips11.M8Charge.G4.dep_2_3
+#print axioms Strips11.M8Charge.G4.dep_3_4
+#print axioms Strips11.M8Charge.G4.dep_4_0
+#print axioms Strips11.M8Charge.G4.tg_1_0
+#print axioms Strips11.M8Charge.G4.tg_2_1
+#print axioms Strips11.M8Charge.G4.tg_3_2
+#print axioms Strips11.M8Charge.G4.tg_4_3
+#print axioms Strips11.M8Charge.G4.tg_0_4
+#print axioms Strips11.M8Charge.G4.rho_goal
+#print axioms Strips11.M8Charge.G4.gtList_complete
+#print axioms Strips11.M8Charge.G4.gtList_edges
+#print axioms Strips11.M8Charge.G4.strongDep_gateT4
+#print axioms Strips11.M8Charge.G4.rho_step_aux
+#print axioms Strips11.M8Charge.G4.rho_step
+#print axioms Strips11.M8Charge.G4.length_lower_aux
+#print axioms Strips11.M8Charge.G4.planL_solves
+#print axioms Strips11.M8Charge.G4.planL_length
+#print axioms Strips11.M8Charge.G4.rho_init
+#print axioms Strips11.M8Charge.G4.minLen_ge
+#print axioms Strips11.M8Charge.G4.minLen_le
+#print axioms Strips11.M8Charge.G4.minLen_eq
+#print axioms Strips11.M8Charge.G4.gate_positions
+#print axioms Strips11.M8Charge.G4.middle_step_writes_one
+#print axioms Strips11.M8Charge.G4.gate_guard_holds_both
+#print axioms Strips11.M8Charge.G4.gate_traversals_write_both
+#print axioms Strips11.M8Charge.G6.dep_0_1
+#print axioms Strips11.M8Charge.G6.dep_1_2
+#print axioms Strips11.M8Charge.G6.dep_2_3
+#print axioms Strips11.M8Charge.G6.dep_3_4
+#print axioms Strips11.M8Charge.G6.dep_4_5
+#print axioms Strips11.M8Charge.G6.dep_5_6
+#print axioms Strips11.M8Charge.G6.dep_6_0
+#print axioms Strips11.M8Charge.G6.tg_1_0
+#print axioms Strips11.M8Charge.G6.tg_2_1
+#print axioms Strips11.M8Charge.G6.tg_3_2
+#print axioms Strips11.M8Charge.G6.tg_4_3
+#print axioms Strips11.M8Charge.G6.tg_5_4
+#print axioms Strips11.M8Charge.G6.tg_6_5
+#print axioms Strips11.M8Charge.G6.tg_0_6
+#print axioms Strips11.M8Charge.G6.rho_goal
+#print axioms Strips11.M8Charge.G6.gtList_complete
+#print axioms Strips11.M8Charge.G6.gtList_edges
+#print axioms Strips11.M8Charge.G6.strongDep_gateT6
+#print axioms Strips11.M8Charge.G6.rho_step_aux
+#print axioms Strips11.M8Charge.G6.rho_step
+#print axioms Strips11.M8Charge.G6.length_lower_aux
+#print axioms Strips11.M8Charge.G6.planL_solves
+#print axioms Strips11.M8Charge.G6.planL_length
+#print axioms Strips11.M8Charge.G6.rho_init
+#print axioms Strips11.M8Charge.G6.minLen_ge
+#print axioms Strips11.M8Charge.G6.minLen_le
+#print axioms Strips11.M8Charge.G6.minLen_eq
+#print axioms Strips11.M8Charge.G6.gate_positions
+#print axioms Strips11.M8Charge.G6.no_repreparation
+#print axioms Strips11.M8Charge.P6.planL_solves
+#print axioms Strips11.M8Charge.P6.planL_length
+#print axioms Strips11.M8Charge.P6.planL_shortest
+#print axioms Strips11.M8Charge.P6.writes_two_eq_ten
+#print axioms Strips11.M8Charge.P6.mult_four_two
+
 -- ClassWitness.lean
 #print axioms Strips11.Witness.chainTask2_isRank
 #print axioms Strips11.Witness.chainTask2_rank_lt
@@ -3286,6 +3352,41 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M5Quad.Ttot_writes_four_ge
 #print axioms Strips11.M5Quad.totalGoal_refutes_quadWrites_two
 
+-- RankCeiling.lean
+#print axioms Strips11.M7RC.brank_step
+#print axioms Strips11.M7RC.brank_run
+#print axioms Strips11.M7RC.le_off
+#print axioms Strips11.M7RC.off_le
+#print axioms Strips11.M7RC.brank_run_off
+#print axioms Strips11.M7RC.rr_eq
+#print axioms Strips11.M7RC.rr_zero
+#print axioms Strips11.M7RC.rr_up
+#print axioms Strips11.M7RC.rr_jump
+#print axioms Strips11.M7RC.rr_seed
+#print axioms Strips11.M7RC.rr_chain
+#print axioms Strips11.M7RC.rr_le_succ
+#print axioms Strips11.M7RC.stair_true
+#print axioms Strips11.M7RC.stair_false
+#print axioms Strips11.M7RC.stair_eq_St
+#print axioms Strips11.M7RC.rr_le_off_stair
+#print axioms Strips11.M7RC.stair_ceiling
+#print axioms Strips11.M7RC.stair_ceiling_top
+#print axioms Strips11.M7RC.m3_rho_brank
+#print axioms Strips11.M7RC.m3_rho_off_top
+#print axioms Strips11.M7RC.m3_rho_attains
+#print axioms Strips11.M7RC.onesAbove_stair
+#print axioms Strips11.M7RC.onesAbove_mono
+#print axioms Strips11.M7RC.sigma_brank
+#print axioms Strips11.M7RC.rr_dn
+#print axioms Strips11.M7RC.rr_seedDn
+#print axioms Strips11.M7RC.sigma_max
+#print axioms Strips11.M7RC.sigma_off_allones
+#print axioms Strips11.M7RC.passage_time
+#print axioms Strips11.M7RC.passage_stair
+#print axioms Strips11.M7RC.gain_le_target
+#print axioms Strips11.M7RC.technique_max
+#print axioms Strips11.M7RC.stair_gain_mono
+
 -- Record52.lean
 #print axioms Strips11.Record52.encv_lt
 #print axioms Strips11.Record52.rho_init
@@ -5530,6 +5631,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8Chain.nowaste_at
 #check @Strips11.M8Chain.no_later_write_of_unread
 
+-- Charge.lean
+#check @Strips11.M8Charge.G4.strongDep_gateT4
+#check @Strips11.M8Charge.G4.length_lower_aux
+#check @Strips11.M8Charge.G4.minLen_ge
+#check @Strips11.M8Charge.G4.minLen_le
+#check @Strips11.M8Charge.G4.minLen_eq
+#check @Strips11.M8Charge.G6.strongDep_gateT6
+#check @Strips11.M8Charge.G6.length_lower_aux
+#check @Strips11.M8Charge.G6.minLen_ge
+#check @Strips11.M8Charge.G6.minLen_le
+#check @Strips11.M8Charge.G6.minLen_eq
+#check @Strips11.M8Charge.G6.no_repreparation
+
 -- ClassWitness.lean
 #check @Strips11.Witness.chainTask2_isRank
 #check @Strips11.Witness.chainTask2_effectsDetermined
@@ -6265,6 +6379,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.M5Quad.T_minmax_writes
 #check @Strips11.M5Quad.quadWrites_const_ge_three
 #check @Strips11.M5Quad.totalGoal_refutes_quadWrites_two
+
+-- RankCeiling.lean
+#check @Strips11.M7RC.brank_run_off
+#check @Strips11.M7RC.stair_ceiling
+#check @Strips11.M7RC.stair_ceiling_top
+#check @Strips11.M7RC.m3_rho_attains
+#check @Strips11.M7RC.sigma_max
+#check @Strips11.M7RC.passage_time
+#check @Strips11.M7RC.gain_le_target
+#check @Strips11.M7RC.technique_max
 
 -- Record52.lean
 #check @Strips11.Record52.T_minLen
