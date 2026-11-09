@@ -15475,3 +15475,34 @@ applies directly. Two small traps: `cp_mem_f` needs its implicit `u : Fin L` sup
 (every node reaches `0` by `1->0` or `2->3->4->5->0`; `0` reaches everything by `0->1` or `0->2->...`). That is the
 last certification needed for the `delta = 1` containment claim to be entirely certified, and it is a 30-line proof
 by the pattern above.
+
+### §48 addendum 234: `Copy6` certified — the `δ = 1` class is now **entirely certified** (gate **5282**)
+
+`Strips11.Copy6OC` (written by me; gate 5271 -> **5282 theorems**).
+
+    oneClass_copy6 : SCCRed.OneClass M4Copy6.T
+
+`Copy6`'s dependency graph is `0 -> 1`, `0 -> 2 -> 3 -> 4 -> 5 -> 0`, `1 -> 0` — **not** a chain, so
+`ChainClass.oneClass_of_chain` does not apply. The argument is a two-climb one: `reach_zero` (every variable
+reaches `0`: `1 -> 0` directly, `2..5` down the cycle) and `reach_of_zero` (`0` reaches everything), then
+transitivity (`fin_cases` on `Fin 6`, seven explicit `Dep` edges).
+
+**Certified `OneClass` families — SIX, each for every `n`:**
+
+    gateT (all L>=1), TwoGoalAll.T n (n>=3), PnAll.P n (n>=3), M7Ring.ringT (L>=1),
+    M12Flip.flipT (L>=1), Copy6 (n = 6)
+
+**The `δ = 1` target of addendum 229 now has its containment ENTIRELY certified**: all four `δ = 1` families
+(`RingT`, `gateT`, `flipT`, `Copy6`) are theorem-level frontier instances, none by computation. That matters
+because the round's kill condition demands exactly this — a class bound is only as good as the certification that
+its witness family is in the class, and the engine was silently removed from the programme precisely because its
+containment turned out to be computational (`M3Hunt.not_oneClass_of_sink`).
+
+**Still computation only:** `VCP78`/`VCP9`, `M11Ring.ringT`, `M8Ring.ClosedTrack` — none of them is needed for the
+`δ = 1` claim.
+
+**Two Lean traps worth recording** (each cost a build): a `Dep` witness needs the **whole `Action`**
+(`⟨pre, eff⟩`, two `Lit`s), not just its `pre` — `⟨⟨⟨0,_⟩,false⟩, proof, rfl, rfl⟩` is one level short and the
+error message points at `Bool` where a `Lit` is expected; and when patching seven similar lemmas, two of them can
+have *identical* source text (`0 -> 1` and `0 -> 2` both start at `0`), so a textual replace hits the first twice
+and the second never — patch by line range, not by string.
