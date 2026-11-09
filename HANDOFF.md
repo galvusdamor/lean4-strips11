@@ -18135,3 +18135,36 @@ long-path values beside upper bounds `15, 31` — the corrected ladder is `2, 3,
 distinguishes it from the own-goal values explicitly: "the engine's own goal gives only 70" at
 `n = 10`). The two ladders must never be quoted interchangeably; both are in the record and both are
 right.
+### §48 addendum 291: the two-goal constant is halved to 2 — because a configuration is a PARTIAL ASSIGNMENT, not a tuple (gate **7236**)
+
+`Strips11.M2TwoGoal` (round twenty-two m2, accepted; gate 7221 → **7236**).
+
+    minLen_le_two_goal    : T.Solvable → T.goal.card ≤ 2 → minLen T ≤ 2n² + 2n + 1   -- was 4n² + 4n + 1
+    minLen_le_goal_card   : minLen T ≤ Σ_{k ≤ |G|+1} C(2n, k)                        -- beats (2n+1)^|G| everywhere
+    minLen_le_card_cfg    : minLen T ≤ #{P : Cfg (Fin n) // tcount P ≤ |G|}
+    two_goal_beats_top    : 8 ≤ n → 2n² + 2n + 1 < 2ⁿ − 1
+
+**(1) The mechanism, and it corrects an over-count that has stood since addendum 49.** `Bounds` counts
+configurations through `enc : Fin c → Option (Fin n × Bool)`, giving `(2n+1)^c` — **c-tuples with
+repetition allowed**. But a token-game configuration is a `Cfg = Fin n → Option Bool`, a **partial
+assignment**, so "at most `c` tokens" is a `≤ c`-SUBSET of the `2n` literals and the count is
+`Σ_{k≤c} C(2n,k)`. That is strictly smaller at every `c`, which is why the improvement is not
+two-goal-specific: `minLen_le_goal_card` beats `(2n+1)^|G|` for every goal size. For `|G| = 2` it gives
+`2n² + O(n)`.
+
+**(2) The two-goal bracket is now `[1/2, 2]`**: `T n` attains `tri(n) = n²/2 + O(n)` (`TwoGoalLaw`,
+hypothesis-free), and the upper end is `2n²`. From `n = 8` the upper bound even beats the trivial
+`2ⁿ − 1` (`two_goal_beats_top`).
+
+**(3) The route to `1/2`, named and labelled NOT proved — the BLOCK DECOMPOSITION.** On the certified
+triangular two-goal instances (`n = 6, 8, 9, 10`, and the same on every shortest plan at `n = 6, 8, 9`),
+with `t₁ = m` and `t_{j+1}` the largest index below `t_j` writing the other goal variable, the intervals
+`B_j = (t_{j+1}, t_j]` satisfy
+
+    (A) k ≤ n + 1  blocks,      (B) |B_j| ≤ 2·ceil(j/2) − 1,      Σ_j |B_j| = tri(n) ,
+
+both **tight** at `n = 6, 8, 9, 10`. So `minLen ≤ tri(n) + O(n)` for two-goal tasks follows from (A) and
+(B), which would pin the constant at exactly `1/2`. Put (A) and (B) on the board under that name — they
+are two concrete combinatorial statements about the write sequence, not a research programme.
+
+**(4)** Recorded as a `|G| ≤ 2` class bound, not a `PolyPlans` result.

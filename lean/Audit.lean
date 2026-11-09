@@ -3331,6 +3331,23 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Half.minLen_ge_three_halves
 #print axioms Strips11.M2Half.minLen_two
 
+-- M2TwoGoal.lean
+#print axioms Strips11.M2TwoGoal.mem_trueLits
+#print axioms Strips11.M2TwoGoal.trueLits_card
+#print axioms Strips11.M2TwoGoal.trueLits_injective
+#print axioms Strips11.M2TwoGoal.card_cfg_le_finset
+#print axioms Strips11.M2TwoGoal.card_finset_le_two
+#print axioms Strips11.M2TwoGoal.card_lit
+#print axioms Strips11.M2TwoGoal.card_cfg_le_two
+#print axioms Strips11.M2TwoGoal.card_filter_univ_le
+#print axioms Strips11.M2TwoGoal.minLen_le_card_cfg
+#print axioms Strips11.M2TwoGoal.minLen_le_two_goal
+#print axioms Strips11.M2TwoGoal.two_goal_beats_record
+#print axioms Strips11.M2TwoGoal.two_goal_beats_top
+#print axioms Strips11.M2TwoGoal.card_finset_le_card
+#print axioms Strips11.M2TwoGoal.card_cfg_le_choose
+#print axioms Strips11.M2TwoGoal.minLen_le_goal_card
+
 -- M3Eng7.lean
 #print axioms Strips11.M3Eng7.plan_solves
 #print axioms Strips11.M3Eng7.plan_len
@@ -8735,6 +8752,16 @@ import Lean.Util.FoldConsts
 -- M2Half.lean
 #check @Strips11.M2Half.inv_aux
 #check @Strips11.M2Half.minLen_ge_double
+
+-- M2TwoGoal.lean
+#check @Strips11.M2TwoGoal.trueLits_injective
+#check @Strips11.M2TwoGoal.card_cfg_le_finset
+#check @Strips11.M2TwoGoal.card_cfg_le_two
+#check @Strips11.M2TwoGoal.minLen_le_card_cfg
+#check @Strips11.M2TwoGoal.minLen_le_two_goal
+#check @Strips11.M2TwoGoal.card_finset_le_card
+#check @Strips11.M2TwoGoal.card_cfg_le_choose
+#check @Strips11.M2TwoGoal.minLen_le_goal_card
 
 -- M3Eng7.lean
 #check @Strips11.M3Eng7.length_lower_aux
