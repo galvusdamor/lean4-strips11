@@ -15414,3 +15414,35 @@ actions, a direct case check).
 
 **Both are generic to any "climb the chain" argument in this tree**, and the next such proof (`ringT`) should start
 from this file rather than from scratch.
+
+### §48 addendum 232: a **reusable `OneClass` criterion** — and the copy ring certified with it (gate **5270**)
+
+`Strips11.ChainClass` + `Strips11.RingOC` (written by me; gate 5263 -> **5270 theorems**).
+
+**(1) The criterion, which replaces three hand proofs.** If the action set contains every chain edge `j → j+1`
+(`j.val + 1 < n`) and one **back** edge `n−1 → 0`, then every pair of variables is dependency-connected:
+
+    ChainClass.reach_all_of_chain : (∀ j h, ∃ a ∈ T.acts, a.pre.var = j ∧ a.eff.var = ⟨j.val+1, h⟩)
+      → (∃ a ∈ T.acts, a.pre.var = ⟨n−1,_⟩ ∧ a.eff.var = ⟨0,_⟩)
+      → DepReach T u v
+    ChainClass.oneClass_of_chain  : ... → SCCRed.OneClass T
+
+`M4Gate.gateT_oneClass`, `M7OC.T_oneClass` and `PnOneClass.oneClass_P` were three separate hand proofs of
+essentially this; any future family is now a one-liner if it has a chain and a back edge.
+
+**(2) `RoundOC.oneClass_ringT : 1 ≤ L → SCCRed.OneClass (M7Ring.ringT L)`** — the demonstration. The copy ring's
+dependency graph is the single cycle `0 → 1 → … → L → 0`, obtained from `writeFrom` (`M7Ring.writeFrom_mem` gives the
+membership, `gateOne` the back edge). Two wrinkles cost iterations and are worth recording: `writeFrom_mem` takes
+`L` **explicitly** (`M7Ring.writeFrom_mem L true _`), and the `if i.val = 0` in `writeFrom` needs full `simp`, not
+`simp only [if_pos rfl]`, to reduce.
+
+**(3) Certified `OneClass` list is now four:** `M4Gate.gateT` (all `L ≥ 1`), `TwoGoalAll.T n` (all `n ≥ 3`),
+`PnAll.P n` (all `n ≥ 3`), `M7Ring.ringT` (all `L ≥ 1`). **Still computation only:** `FlipTrack.flipT`, `Copy6`,
+`VCP78`/`VCP9`, `M11Ring.ringT`, `M8Ring.ClosedTrack`. For the `δ = 1` target of addendum 229 that leaves `gateT`
+and `ringT` certified, `flipT` and `Copy6` not — `flipT` should follow from `ChainClass` (two flips instead of one
+copy, same cycle) and `Copy6` is a 7-edge case check.
+
+**(4) A note on the Lean that generalises.** The whole `climb` argument rests on two facts: `Nat.add` recursing on
+its second argument makes `u.val + (d+1)` definitionally `(u.val + d) + 1`, so no rewrite is needed in the induction
+step; and truncated subtraction must be handled by `Nat.add_sub_of_le`, never by `omega`. Both are in the file's
+header because they cost three build cycles in `PnOneClass` before being understood.
