@@ -14932,3 +14932,41 @@ cover a family the existing technology excludes. It would **not** settle `PolyPl
 general (`T n` is exponential in `δ`). But note: `T n` shows exponential `δ` with only quadratic cost, so a
 counterexample would need *both* large `δ` and a mechanism that `T n` lacks — the search space is now much
 narrower than "any single `D`-SCC".
+
+### §48 addendum 219: **CORRECTION to addendum 208** — `T n` *is* unipolar at `x(n−1)`, and `CoreRank` is vacuous exactly when nothing is unipolar (gate **4887**)
+
+`Strips11.M4Table` (swarm `smw93opsu` m4, accepted and integrated; gate 4842 -> **4887 theorems**).
+
+**(1) THE CORRECTION.** Addendum 208 wrote "every variable of the engine, `gateT`, `P_n` and the value-conserving
+records is bipolar, so `U = ∅`". **That is false for `T n`**, and m4 machine-checked the counterexample:
+`T_unipolar_last : Unipolar (T n) ⟨n−1⟩`. I re-derived it from the family's definitions to be sure: the only
+action of `T n` with effect variable `n−1` is `up (n−2)`, and it writes `1` — `dn (n−1)` writes `x(n−2)`, not
+`x(n−1)`. So `T n` is the one extremal family with a unipolar variable, and `U = {n−1}` is admissible.
+
+**The conclusion of 208 survives, the stated reason does not.** `CoreRank` still excludes `T n`, because the core
+on `0..n−2` contains both `up 0` (`0→1`) and `dn 1` (`1→0`) — I checked both — so the residual core has an
+"opposite-polarity 2-cycle" and `AcyclicD (coreTask T U)` fails. m4's `RESULT.md` names exactly that cycle, which
+is a better diagnosis than mine: the obstruction is a single 2-cycle of opposite polarity, not a global lack of
+unipolarity.
+
+**(2) THE THEOREM WORTH HAVING: `class_collapses_of_all_bipolar`.** If no variable of `T` is unipolar, then
+
+    (∃ U, (∀ v ∈ U, Unipolar T v) ∧ AcyclicD (coreTask T U))  ↔  AcyclicD T
+
+so with a cyclic `D`, `CoreRank`'s hypothesis is **unsatisfiable** — not merely unhelpful. Together with the
+family-wise exclusions this makes `CoreRank`'s status exact: a genuine widening precisely on tasks with unipolar
+variables, vacuous otherwise.
+
+**(3) THE CONTAINMENT TABLE, and it agrees with addendum 218 from an independent direction.** Every structural
+polynomial class in the tree — `ACap`, `SelfRank`'s `Dep'`, `CoreRank`, copy-rank, `LastOrder`'s schedule rank —
+**excludes all six extremal families**; `Bip` is the only class containing them, and it is exponential. Addendum
+218 measured the same thing from the other side: every extremal family has bounded path multiplicity `δ ≤ 6`, and
+the two with the largest quadratic coefficients (`P_n`, `δ = 2`; engine, `δ = 6`) are excluded by every class here.
+**So the two statements together are the frontier: the classes are all vacuous on the hard families, and the hard
+families are all low-`δ`.**
+
+**(4) THE SHARPEST DIAGNOSIS IN THE SUBMISSION.** `jumpUp`/`jumpDn` close the literal digraph in **both** lanes,
+and their side conditions (`2j ≤ n−1`, `2j ≤ n−2`) are exactly what makes `M3Rank`'s rank an *equality* — so they
+simultaneously give the best all-`n` lower bound and block every polynomial class. The difficulty is concentrated
+in two licences, not spread over the family. Any `δ`-based bound must therefore handle exactly these two actions,
+which is a much smaller obligation than "one strongly connected class".
