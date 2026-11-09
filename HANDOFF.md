@@ -18537,3 +18537,88 @@ generalises and would make `4n−13` a theorem about all shortest plans rather t
 `max_v wcnt = 4n−13`" does not by itself give `W = 4n−13`; the record's product BFS over all solving
 plans closes that and is independent of this script. (ii) Everything in (2)-(3) is computation at
 `n = 6..20`, not a theorem for all `n`. (iii) Nothing here bears on `PolyPlans` itself.
+
+### §48 addendum 300: round twenty-three's two integrations (`M5Refeed`, `TwoGoalBlocks`, gate **7490**), and the LITERATURE ANCHOR verified against the primary source — which corrects the `n = 7` ladder to **50**
+
+Two member files integrated (both accepted on content, rebuilt by me before integration), then the
+literature checked against the paper itself rather than against the record's memory of it.
+
+**(1) `Strips11.M5Refeed` (m5, direction 6) — the rank route to a per-variable flip bound is closed.**
+38 theorems. The negative is machine-checked and I re-derived it independently:
+`T4` = init `(x0,x1,x2,x3) = (1,1,0,0)`, goal `{x2=0, x3=1}`, actions `(x0=1)→x2:=1`,
+`(x1=1)→x2:=0`, `(x2=1)→x3:=1`. My own BFS: **4 reachable states, one goal state, `minLen = 3`**, and
+over all shortest plans `x2` is written exactly **2** times while `x0` and `x1` are written exactly
+**0**. The sources of `x2` are `{0,1}`, so the source-paid law
+`wcnt v ≤ 1 + Σ_{u ∈ srcSet v} wcnt u` fails `2 > 1 + 0` under `NoSelf` **and** `NoGate`.
+`rankStep_not_a_theorem` is the faithful negation.
+The repair is the part to keep: **`wcnt_le_one_add_sum_dep : wcnt π v ≤ 1 + Σ_{w ∈ depSet v} wcnt π w`**
+(`NoSelf` + `Solves` + `length = minLen`) — **flips are paid by READS of `v`, hence by writes of its
+DEPENDENTS, never its sources**. And it is **tight on both extremal families**: engine `n = 7` has
+`deps(4) = {1,2}` with `wcnt = 7,7`, giving `15 = 1 + 7 + 7`; `Rec6` gives `11 = 1 + 5 + 5`. A law
+saturated by exactly the two extremal instances is structure, not a rewording.
+Labelled honestly: `M2Delta.wcnt_le_source` already carried a single-source hypothesis, so this refutes
+a *conjecture about `NoSelf`*, not a wrong theorem; and it does **not** bound `max_v wcnt` — on the
+engine `deps(1)` contains `4`, so the law is circular and constrains the profile without bounding it.
+
+**(2) `Strips11.TwoGoalBlocks` (m4, direction 5) — the block route dies, and a clean exact class
+maximum survives.** 33 theorems. `block_B1_bound_false` negates 291(3)(B) at `j = 1` in the exact form
+291 put on the board; the witness is `init 000`, goal `{x0=1, x1=0}`, `a1 = (x0=0)→x2:=1`,
+`a2 = (x2=1)→x0:=1`: `a2` needs `x2 = 1`, initially false, so `minLen = 2`, `k = 1` (nothing writes
+`x1`), `B₁` is the whole plan and `|B₁| = 2 > 2·⌈1/2⌉ − 1 = 1`, while (A) holds at `k = 1`. So (A) and
+(B) are separated, and (B) is dead as a route to `tri(n) + O(n)`.
+Note the witness is maximally non-extremal (`minLen = 2`): it kills (B) as a universal law, which is
+what the route needed, but it does not show (B) degrades on long instances; m4's "non-last slack +14 at
+`n ≤ 12`" is their C program and stays labelled computation.
+The positive half is worth more than the negative:
+**`two_goal_classMax_three : (∀ T : Task (Fin 3), T.Solvable → T.goal.card ≤ 2 → minLen T ≤ 6) ∧
+(∃ T, T.goal.card ≤ 2 ∧ minLen T = 6)`** — no `NoSelf`, no gauge, no normal form. I checked its
+counting premise exhaustively: **all 22 satisfiable goals of ≤ 2 literals on 3 variables have ≥ 2
+satisfying states**, so a 7-step shortest plan (which visits all 8 states) cannot have both goal states
+be the last one. The unrestricted class maximum at `n = 3` is 7 (`ClassMax.classMax_three`), so the
+two-goal restriction is **strict** at `n = 3`.
+Replacement conjecture (evidence, not result): the two-goal class maximum is **exactly `tri(n)`**.
+`TwoGoalAll.minLen_le_tri` gives `≤` for all `n`, `n = 3` is now machine-checked, and `n = 4, 5` rest on
+annealing plus the tree's 61 action sets. This is a better-shaped target than (A)+(B) was, because it
+is not refuted, and it would improve `minLen_le_two_goal` from `2n² + 2n + 1` to `n²/2 + n/2` for
+`|G| ≤ 2`.
+
+**(3) THE LITERATURE ANCHOR, quoted from the paper.** Edelkamp, Fink, Gregor, Jonsson, Nebel,
+*Intermediate Results on the Complexity of STRIPS¹₁*, arXiv:2602.08708v1 (9 Feb 2026). I fetched the
+full text and quote it directly:
+* **The question is open, in their words**: "the exact complexity of STRIPS¹₁ remains unknown, i.e.
+  there is no proof of containment in NP nor for PSPACE-hardness." So the record's standing status is
+  correct against the primary source, not just against itself.
+* "For 5 variables, we obtained a computer-assisted proof that **30 states (29 actions) are optimal**."
+  → the record's 29 is confirmed **exactly**, upgrading 287's "29 or 30".
+* "For 6 variables, we found a solution plan with **40 states (39 actions)** ... We verified that there
+  is **no longer shortest plan** for `n = 6`. The computation took about 2 weeks on one core."
+  → `Path6`'s 39 is the class maximum at `n = 6`, with a SAT proof (no DRAT check reported — the record
+  should say "literature, SAT-certified, not independently checked here").
+* "For 7 variables, we found a plan with **51 states (50 actions)** but could not prove a matching upper
+  bound."
+
+> **LADDER CORRECTION.** The published `n = 7` lower bound is **50**, above the tree's record of **49**
+> (`Path7`/`M7Cert`). The class-maximum ladder must read `3, 7, 15, 29, 39, ≥50` at `n = 2..7`, and
+> `n = 7` is the live gap in the record: the tree does not contain the 50-action instance. Note this is
+> a *length* record, not a profile one — nothing here bears on `max_v wcnt ≤ 4n`, and 50 < 4·7².
+* The paper contains an "LLM generated proof attempt" of a polynomial bound, and **the authors disown
+  it**: "we are, however, not convinced that its proof is complete ... it uses incorrect statements
+  about the tree height in the overlap tree." It is **not** citable as a proof.
+* **Their framing of the question is the record's target (I).** They ask whether one can build an
+  instance with shortest plans of exponential size, and their appendix attempt runs through "each
+  variable flips `O(n)` times" — the same statement as `max_v wcnt ≤ 4n`. Two independent lines of
+  attack converged on it, which is a good sign for the formulation and a warning that it is the hard
+  step, not a formality.
+* m7 reports the paper's **Theorem 1** (a *good* instance — every variable has writers of both polarities
+  with non-complementary preconditions — has `minLen ≤ 3·2^{n−2}` for `n ≥ 16`) is **not proved**. I
+  checked the arithmetic of their Lemma 2 step myself: from "total incidence `n·2^{n−2}`" and a maximum
+  degree of `n` one gets, for `x` = number of vertices of degree `≥ n/4`,
+  `x·n + (2ⁿ − x)·n/4 ≥ n·2^{n−2}`, and the right side equals `2^n·n/4`, so the inequality reduces to
+  `x ≥ 0` — **no lower bound on `x` follows**. So the step is indeed vacuous as written. m7 is repairing
+  it; until then this is a labelled critique, not a refutation of the theorem's statement.
+
+**(4) State.** Gate `7419 → 7490` (38 + 33 theorems), all files elaborated, every axiom
+`propext`/`Classical.choice`/`Quot.sound`, no `sorry`. `PolyPlans` remains **open**: no polynomial plan
+bound, no counterexample. The round's two per-variable questions are unchanged in status —
+`max_v wcnt ≤ 4n` unproved (with its constant now pinned by addendum 299 and its mirror route dead by
+addendum 297), and the `K ≤ 18` flip bound unproved with guard counting proved vacuous (296).

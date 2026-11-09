@@ -90,8 +90,17 @@ inventory (every theorem, statement, axioms, corollary graph). Gate at the curre
 >   because a token-game configuration is a **partial assignment**, so the count is `Σ_{k≤c} C(2n,k)`;
 >   this also improves the general goal-card bound `minLen_le_goal_card` at every size.
 > * Class maxima at small `n`: `3, 7, 15, 29` at `n = 2,3,4,5`, all four machine-checked (`29` needs
->   `M5Cert.T_minLen` plus three independent exclusions of 30). `n = 6` is **39 in the literature, not
->   verified here**. `OneClass` ladder `29, 39, 49, 59, 62, 77` at `n = 5..10`.
+>   `M5Cert.T_minLen` plus three independent exclusions of 30). `OneClass` ladder `29, 39, 49, 59, 62, 77`
+>   at `n = 5..10`.
+> * **The literature ladder, checked against arXiv:2602.08708v1 itself**: `n = 5` — 29 is optimal
+>   (computer-assisted); `n = 6` — 39, with a SAT proof that no longer shortest plan exists (≈2 weeks on
+>   one core, no DRAT check reported here); **`n = 7` — 50 actions found, no matching upper bound**, which
+>   is **above the tree's record of 49**. So the class-maximum ladder is `3, 7, 15, 29, 39, ≥50` at
+>   `n = 2..7`, and **`n = 7` is the live gap: the tree does not contain the 50-action instance.** The
+>   `OneClass` ladder's 59 at `n = 8` is a different quantity (one `D`-class), not a class maximum.
+>   The paper's own "LLM generated proof attempt" of a polynomial bound is **disowned by its authors**
+>   ("not convinced that its proof is complete") and is not citable; the record's target (I) is the same
+>   statement their appendix attempt runs through.
 > * **A real restriction, not a normalisation** (addendum 288): one action per effect literal gives class
 >   maxima `3, 6, 14, 24` at `n = 2..5` against the general `3, 7, 15, 29`. Every brief must say which
 >   convention it is in.

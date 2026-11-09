@@ -3868,6 +3868,46 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M5Pad.pumpIter_ones
 #print axioms Strips11.M5Pad.padding_survives
 
+-- M5Refeed.lean
+#print axioms Strips11.M5Refeed.mem_srcSet
+#print axioms Strips11.M5Refeed.mem_depSet
+#print axioms Strips11.M5Refeed.eff_mem_depSet
+#print axioms Strips11.M5Refeed.not_mem_srcSet_self
+#print axioms Strips11.M5Refeed.rcnt_le_sum_wcnt_dep
+#print axioms Strips11.M5Refeed.wcnt_le_one_add_sum_dep
+#print axioms Strips11.M5Refeed.wcnt_le_one_of_no_dep
+#print axioms Strips11.M5Refeed.rcnt_le_sum_srcSet_add_other
+#print axioms Strips11.M5Refeed.wcnt_le_srcSet_add_other
+#print axioms Strips11.M5Refeed.wcnt_le_one_of_source_cold
+#print axioms Strips11.M5Refeed.binary_charge
+#print axioms Strips11.M5Refeed.plan4_length
+#print axioms Strips11.M5Refeed.plan4_valid
+#print axioms Strips11.M5Refeed.plan4_goal
+#print axioms Strips11.M5Refeed.plan4_solves
+#print axioms Strips11.M5Refeed.psi4_init
+#print axioms Strips11.M5Refeed.psi4_goal
+#print axioms Strips11.M5Refeed.psi4_step
+#print axioms Strips11.M5Refeed.T4_solvable
+#print axioms Strips11.M5Refeed.T4_minLen_ge
+#print axioms Strips11.M5Refeed.T4_minLen_le
+#print axioms Strips11.M5Refeed.T4_minLen
+#print axioms Strips11.M5Refeed.T4_noSelf
+#print axioms Strips11.M5Refeed.T4_noGate
+#print axioms Strips11.M5Refeed.T4_wcnt
+#print axioms Strips11.M5Refeed.T4_src
+#print axioms Strips11.M5Refeed.T4_src_cold
+#print axioms Strips11.M5Refeed.rankStep_false
+#print axioms Strips11.M5Refeed.rankStep_not_a_theorem
+#print axioms Strips11.M5Refeed.T4_slack_tight
+#print axioms Strips11.M5Refeed.T4_dep_tight
+#print axioms Strips11.M5Refeed.wcnt_ge_of_weighted_potential
+#print axioms Strips11.M5Refeed.phiW4_init
+#print axioms Strips11.M5Refeed.phiW4_goal
+#print axioms Strips11.M5Refeed.phiW4_step
+#print axioms Strips11.M5Refeed.T4_every_plan_two
+#print axioms Strips11.M5Refeed.T4_cold_all
+#print axioms Strips11.M5Refeed.rankStep_false_every
+
 -- M6Rig.lean
 #print axioms Strips11.M6Rig.cshaped_up
 #print axioms Strips11.M6Rig.cshaped_dn
@@ -7240,6 +7280,41 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4A.minLen_Tail_eq
 #print axioms Strips11.M4A.minLen_Tail_eq_of_legs12
 
+-- TwoGoalBlocks.lean
+#print axioms Strips11.TwoGoalBlocks.exT_goal_card
+#print axioms Strips11.TwoGoalBlocks.encv_lt
+#print axioms Strips11.TwoGoalBlocks.rho_init
+#print axioms Strips11.TwoGoalBlocks.rho_goal
+#print axioms Strips11.TwoGoalBlocks.rho_step
+#print axioms Strips11.TwoGoalBlocks.length_lower_aux
+#print axioms Strips11.TwoGoalBlocks.exT_plan_valid
+#print axioms Strips11.TwoGoalBlocks.exT_plan_goal
+#print axioms Strips11.TwoGoalBlocks.exT_plan_solves
+#print axioms Strips11.TwoGoalBlocks.exT_solvable
+#print axioms Strips11.TwoGoalBlocks.exT_minLen_le
+#print axioms Strips11.TwoGoalBlocks.exT_minLen_ge
+#print axioms Strips11.TwoGoalBlocks.exT_minLen
+#print axioms Strips11.TwoGoalBlocks.exT_no_write_other
+#print axioms Strips11.TwoGoalBlocks.exT_lastBlock
+#print axioms Strips11.TwoGoalBlocks.block_B1_bound_false
+#print axioms Strips11.TwoGoalBlocks.block_B1_bound_false'
+#print axioms Strips11.TwoGoalBlocks.exT_k_is_one
+#print axioms Strips11.TwoGoalBlocks.exists_free_var
+#print axioms Strips11.TwoGoalBlocks.minLen_le_six_of_two_goal_states
+#print axioms Strips11.TwoGoalBlocks.two_goal_three_le_six
+#print axioms Strips11.TwoGoalBlocks.tri_goal_card
+#print axioms Strips11.TwoGoalBlocks.tri_plan_valid
+#print axioms Strips11.TwoGoalBlocks.tri_plan_goal
+#print axioms Strips11.TwoGoalBlocks.tri_plan_solves
+#print axioms Strips11.TwoGoalBlocks.triRho_init
+#print axioms Strips11.TwoGoalBlocks.triRho_goal
+#print axioms Strips11.TwoGoalBlocks.triRho_step
+#print axioms Strips11.TwoGoalBlocks.tri_length_lower
+#print axioms Strips11.TwoGoalBlocks.triT_minLen_le
+#print axioms Strips11.TwoGoalBlocks.triT_minLen_ge
+#print axioms Strips11.TwoGoalBlocks.triT_minLen
+#print axioms Strips11.TwoGoalBlocks.two_goal_classMax_three
+
 -- TwoGoalCap.lean
 #print axioms Strips11.M6Cap.chainFrom_append
 #print axioms Strips11.M6Cap.litPotential_le_chain
@@ -9112,6 +9187,21 @@ import Lean.Util.FoldConsts
 -- M5Pad.lean
 #check @Strips11.M5Pad.padding_survives
 
+-- M5Refeed.lean
+#check @Strips11.M5Refeed.rcnt_le_sum_wcnt_dep
+#check @Strips11.M5Refeed.wcnt_le_one_add_sum_dep
+#check @Strips11.M5Refeed.wcnt_le_one_of_no_dep
+#check @Strips11.M5Refeed.rcnt_le_sum_srcSet_add_other
+#check @Strips11.M5Refeed.wcnt_le_srcSet_add_other
+#check @Strips11.M5Refeed.wcnt_le_one_of_source_cold
+#check @Strips11.M5Refeed.T4_minLen
+#check @Strips11.M5Refeed.rankStep_false
+#check @Strips11.M5Refeed.T4_slack_tight
+#check @Strips11.M5Refeed.T4_dep_tight
+#check @Strips11.M5Refeed.wcnt_ge_of_weighted_potential
+#check @Strips11.M5Refeed.T4_every_plan_two
+#check @Strips11.M5Refeed.rankStep_false_every
+
 -- M6Rig.lean
 #check @Strips11.M6Rig.pref_step
 #check @Strips11.M6Rig.validP_of_valid
@@ -10031,6 +10121,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4A.tail_ge_of_legs12
 #check @Strips11.M4A.two_goal_law_of_legs12
 #check @Strips11.M4A.minLen_Tail_eq
+
+-- TwoGoalBlocks.lean
+#check @Strips11.TwoGoalBlocks.exT_minLen
+#check @Strips11.TwoGoalBlocks.block_B1_bound_false
+#check @Strips11.TwoGoalBlocks.minLen_le_six_of_two_goal_states
+#check @Strips11.TwoGoalBlocks.two_goal_three_le_six
+#check @Strips11.TwoGoalBlocks.triT_minLen
+#check @Strips11.TwoGoalBlocks.two_goal_classMax_three
 
 -- TwoGoalCap.lean
 #check @Strips11.M6Cap.litPotential_le_chain

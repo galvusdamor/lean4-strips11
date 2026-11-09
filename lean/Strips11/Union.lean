@@ -140,6 +140,7 @@ import Strips11.M4Table
 import Strips11.M5Cert
 import Strips11.M5Exact
 import Strips11.M5Pad
+import Strips11.M5Refeed
 import Strips11.M6Rig
 import Strips11.M6SelfFree
 import Strips11.M7Cert
@@ -250,6 +251,7 @@ import Strips11.TwoGoal8b
 import Strips11.TwoGoal9
 import Strips11.TwoGoalAll
 import Strips11.TwoGoalAssemble
+import Strips11.TwoGoalBlocks
 import Strips11.TwoGoalCap
 import Strips11.TwoGoalCount
 import Strips11.TwoGoalFinite
