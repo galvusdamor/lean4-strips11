@@ -15192,3 +15192,43 @@ produced `CoreRank`, `SelfRank`, `LastOrder.minLen_le_of_schedule` and a dozen c
 *satisfied by certified extremal families*, which none of the earlier rounds required. If this round also produces
 only closures, the conclusion to draw is that the campaign needs a different *kind* of argument (not a rank, not a
 count), and that should be stated rather than attempted again.
+
+### §48 addendum 226: **TWO CORRECTIONS** — my "nothing certified above `n = 10`" was false, and the `gateT` formula in this record has been wrong since addendum 193
+
+`Strips11.OneClassTwoGoal` (swarm `smw96ztbe` m7, accepted and integrated; gate 5185 -> **5199 theorems**).
+
+**(1) NEW AND GENUINELY CLOSING A GAP: `T_oneClass`.** `SCCRed.OneClass (TwoGoalAll.T n)` for all `n >= 3`, and
+`T_certified : OneClass (T n) ∧ minLen (T n) = tri n` for all `n >= 4`. So the family carrying the **surviving
+obligation** (`M10Tent.tail_ge_of_tent`) is in the frontier class at every `n`, and `minLen (T n) = tri n` is a
+certified frontier optimum at every `n >= 4`. Previously `OneClass` was known only pointwise (`Cert6Two`,
+`TwoGoal8b/9/10`) and `TwoGoalAll`'s own docstring called the all-`n` statement "computation". The load-bearing
+step: `dn (n−1)` is never in `plan`, so `jumpUp 1` is the unique out-edge of position `n−1`.
+
+**(2) CORRECTION to addenda 224 and 225.** I wrote "the record has nothing certified above `n = 10` for the
+frontier class". **False.** `M4Gate.gateT_oneClass (1 <= L)` and `GateExact.gateT_minLen_exact (4 <= L)` are both
+all-`L`, so the certified single-class ladder is
+
+    gateT L, n = L+1:  19, 25, 34, 42, 53, 63, 76, 88, 103, 117, 134, 150, 169   at n = 5..17
+
+at **every** `n >= 5`, plus `T n = tri n` at every `n >= 4`, plus the outlier `54` at `n = 9` (`M3Rec9`, which
+beats `gateT 8 = 53`). So the only thing open at `n >= 11` is **beating** `gateT`'s value with a non-`gateT` task —
+a much sharper statement than mine, and direction 4 of `smw96ztbe` was partly redundant because of it.
+
+**(3) CORRECTION: the `gateT` formula carried in this record is WRONG.** Since addendum 193 the record has said
+`2·minLen (gateT L) = L² + 5L + [L even]`. The theorem is
+
+    GateExact.gateT_minLen_exact :  2 * minLen (gateT L) = L² + 5L + 2·[L even]
+
+**the `2` is required.** My version gives `18.5` at `L = 4`, a non-integer, which should have been caught
+immediately; the equivalent form printed beside it (`minLen = L(L+3)/2 + L + [L even]`) is correct, which is
+presumably why it survived thirty addenda. Corrected here and in `RESULTS.md`.
+
+**(4) NEW PROHIBITION: never write bare `tri`.** `Strips11.M4Gate.tri 4 = 6` but `Strips11.Quad.tri 4 = 10` — two
+different functions under one bare name, `n(n−1)/2` and `n(n+1)/2`. Unlike the `two_goal_law` collision of addendum
+223 this one silently changes a **value**, so a sentence using bare `tri` is ambiguous by a whole diagonal. Write
+`n(n−1)/2` or `n(n+1)/2` explicitly, or qualify the namespace.
+
+**Pattern worth noting for future sessions:** three of the last four corrections in this record were found by
+members auditing *my* claims rather than by new mathematics (addendum 195's `2n`, 219's unipolarity, and now 226's
+certified range and formula). The audit directions are paying better than the attack directions, and every round
+should carry one.

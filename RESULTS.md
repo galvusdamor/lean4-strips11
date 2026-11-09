@@ -43,7 +43,9 @@ inventory (every theorem, statement, axioms, corollary graph).  Gate at the last
 >   quadratic cost is consistent with `PolyPlans` being true.
 > * `minLen (T n) = tri n` is **not** the class maximum: over all goals of the same action set the maximum is
 >   `tri(n) + n − 3` at `F_n = 1^(n/2−1) 0 1 0^(n/2−2) 1` (`M5Pad` + independent BFS).
-> * Exact all-`n` laws: `RingT` `n(n−1)/2`; `gateT` `n(n+3)/2 − 2 + [n odd]`; `quadT` `tri(n−1)`/`tri(n−2)`;
+> * Exact all-`n` laws: `RingT` `n(n−1)/2`; `gateT` — in `L = n−1`, `minLen = L(L+3)/2 + L + [L even]`, i.e.
+>   `2·minLen = L² + 5L + 2[L even]` (**the 2 is required**; the record carried `+[L even]` for many addenda, which
+>   gives a non-integer at even `L` — see addendum 226); `quadT` `tri(n−1)`/`tri(n−2)`;
 >   `T n` `tri n`; `P_n` `≤ n(n+5)/2` with the exact `−3/−7` form corroborated by the literature at `n = 13..16`.
 > * **Padding control is impossible** (`M5Pad`): no plan-class condition forbids useless steps, because a
 >   sterile-free 2-cycle exists at the all-ones state. Per-position, min-based counting is the only surviving shape.

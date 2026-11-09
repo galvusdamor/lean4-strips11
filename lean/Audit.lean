@@ -2907,6 +2907,22 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.stepwise_of_minLen
 #print axioms Strips11.Witness.occ_le_one_add_litCount_of_minLen
 
+-- OneClassTwoGoal.lean
+#print axioms Strips11.M7OC.up_mem_upChain
+#print axioms Strips11.M7OC.dn_mem_dnChain
+#print axioms Strips11.M7OC.up_mem_plan
+#print axioms Strips11.M7OC.dn_mem_plan
+#print axioms Strips11.M7OC.roundAj_one_sub_stages
+#print axioms Strips11.M7OC.jumpUp_one_mem_plan
+#print axioms Strips11.M7OC.dep_up
+#print axioms Strips11.M7OC.dep_dn
+#print axioms Strips11.M7OC.dep_jump
+#print axioms Strips11.M7OC.depReach_up
+#print axioms Strips11.M7OC.depReach_down
+#print axioms Strips11.M7OC.T_oneClass
+#print axioms Strips11.M7OC.T_certified
+#print axioms Strips11.M7OC.T_certified_11
+
 -- ParityWaste.lean
 #print axioms Strips11.ParityWaste.wcv_nil
 #print axioms Strips11.ParityWaste.wcv_cons
@@ -6411,6 +6427,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.valid_get
 #check @Strips11.Witness.stepwise_of_minLen
 #check @Strips11.Witness.occ_le_one_add_litCount_of_minLen
+
+-- OneClassTwoGoal.lean
+#check @Strips11.M7OC.T_certified
 
 -- ParityWaste.lean
 #check @Strips11.ParityWaste.run_parity
