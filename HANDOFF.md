@@ -15379,3 +15379,38 @@ false" is the first mechanism in this campaign that is neither a rank nor a coun
 **(4) Tightness is COMPUTATION** (`6, 14, 19, 27, 34, 44, 53, 65, 76, 90, 103` at `n = 3..13`, equal to
 `n(n+3)/2` at even `n`). Note the bound is exactly `gateT`'s value at odd `n` and one above it at even `n`, so it is
 essentially `GateExact` read backwards — which is fine for a licence law but means it gives no slack to exploit.
+
+### §48 addendum 231: `OneClass (P n)` PROVED for all `n` — `P_n` is now a certified frontier instance (gate **5263**)
+
+`Strips11.PnOneClass` (written by me to close the gap found in addendum 227; gate 5256 -> **5263 theorems**).
+
+    oneClass_P (hn : 3 ≤ n) : SCCRed.OneClass (PnAll.P hn)
+    reach_all  (hn : 3 ≤ n) (u v : Fin n) : DepReach (PnAll.P hn) u v
+
+with the three edge forms as actions of `P n` (`aOP_true_mem`, `dep_succ`, `dep_twist`) and the chain climb
+(`reach_d`, `reach_up`). Route: from `u` climb the chain to `n−1` (`reach_d` on the distance `u.val + d`), take the
+twist `n−1 → 0`, climb again to `v`. Axioms standard, no `sorry`.
+
+**(1) Why it matters.** `P_n` is the family with the sharpest certified quadratic coefficient
+(`minLen = n²/2 + 5n/2 − 3 / − 7`, tight at every `n <= 20` by exact BFS and matching the literature's table at
+`n = 13..16`). Until now it was single-class by **computation only** — the same status the engine had before
+`M3Hunt.not_oneClass_of_sink` removed the engine from the programme. It is now certified, so `P_n` can serve as a
+**frontier witness**: the `δ = 2` and "cyclic number ≤ 2" hypotheses (addenda 229, 230) can now claim containment of
+a certified extremal family rather than a computed one.
+
+**(2) The certified `OneClass` list is now three:** `M4Gate.gateT` (`gateT_oneClass`, all `L ≥ 1`),
+`TwoGoalAll.T n` (`M7OC.T_oneClass`, all `n ≥ 3`), and `PnAll.P n` (this file, all `n ≥ 3`). **Still uncertified:**
+`ringT`/`M7Ring`, `flipT`, `Copy6`, `VCP78`/`VCP9`, `M11Ring.ringT`, `M8Ring.ClosedTrack`. For the `δ = 1` target of
+addendum 229 that leaves `gateT` certified and `ringT`, `flipT`, `Copy6` still computation — the same proof shape
+should settle `ringT` (`{i → i+1 mod n}` is a single cycle: `reach_d` on the cyclic distance) and `Copy6` (7 named
+actions, a direct case check).
+
+**(3) A Lean wrinkle worth recording**, because it cost three build cycles:
+* `Nat.add` recurses on its **second** argument, so `u.val + (d + 1)` is **definitionally** `(u.val + d) + 1`. That
+  makes the `d+1` step of a chain induction go through with the proof term `hd` unchanged — no `rw` is needed, and
+  a `rw` would fail because the motive `fun a => ⟨a + 0, hd⟩` is not type correct.
+* Truncated subtraction is opaque to `omega`: `u.val + (v.val − u.val) < n` must be fed
+  `Nat.add_sub_of_le h`, not derived by `omega` from `u.val ≤ v.val`.
+
+**Both are generic to any "climb the chain" argument in this tree**, and the next such proof (`ringT`) should start
+from this file rather than from scratch.
