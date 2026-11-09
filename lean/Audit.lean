@@ -842,6 +842,29 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Gauge2.chip_empty
 #print axioms Strips11.Gauge2.gauge_obstruction
 
+-- ChipCycle.lean
+#print axioms Strips11.ChipCycle.nxt_val
+#print axioms Strips11.ChipCycle.nxt_ne
+#print axioms Strips11.ChipCycle.nxt_val_of_lt
+#print axioms Strips11.ChipCycle.nxt_val_of_last
+#print axioms Strips11.ChipCycle.Phi_erase
+#print axioms Strips11.ChipCycle.Phi_step
+#print axioms Strips11.ChipCycle.map_sum_add
+#print axioms Strips11.ChipCycle.Phi_telescope
+#print axioms Strips11.ChipCycle.st_nil
+#print axioms Strips11.ChipCycle.map_congr_pt
+#print axioms Strips11.ChipCycle.map_sum_mul_left
+#print axioms Strips11.ChipCycle.sum_map_ite_mul
+#print axioms Strips11.ChipCycle.st_snd_sub
+#print axioms Strips11.ChipCycle.dPhi_Ind
+#print axioms Strips11.ChipCycle.Ind_diff
+#print axioms Strips11.ChipCycle.ind_last
+#print axioms Strips11.ChipCycle.annT_step
+#print axioms Strips11.ChipCycle.annT_last
+#print axioms Strips11.ChipCycle.card_step
+#print axioms Strips11.ChipCycle.card_ann
+#print axioms Strips11.ChipCycle.key_identity
+
 -- ClassWitness.lean
 #print axioms Strips11.Witness.chainTask2_isRank
 #print axioms Strips11.Witness.chainTask2_rank_lt
