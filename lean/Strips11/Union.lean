@@ -183,6 +183,7 @@ import Strips11.SelfRank
 import Strips11.SelfReturn
 import Strips11.Sens
 import Strips11.SignedDep
+import Strips11.SingleEffect
 import Strips11.SingleGoal
 import Strips11.SingleSCC6
 import Strips11.Spread6

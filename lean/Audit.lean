@@ -4960,6 +4960,13 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4.Tmix_run
 #print axioms Strips11.M4.Tmix_solvable
 
+-- SingleEffect.lean
+#print axioms Strips11.M1C2.append_cons_append
+#print axioms Strips11.M1C2.wcnt_le_one_of_noOpFree
+#print axioms Strips11.M1C2.exists_shortest_chain_noop
+#print axioms Strips11.M1C2.minLen_le_sq_of_constEffect
+#print axioms Strips11.M1C2.exists_plan_le_sq_of_constEffect
+
 -- SingleGoal.lean
 #print axioms Strips11.Witness.reachSet_zero_eq_image
 #print axioms Strips11.Witness.reachSet_zero_card
@@ -7434,6 +7441,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4.T2_unsolvable
 #check @Strips11.M4.posAcyclic_not_sufficient
 #check @Strips11.M4.T2p_unsolvable
+
+-- SingleEffect.lean
+#check @Strips11.M1C2.wcnt_le_one_of_noOpFree
+#check @Strips11.M1C2.exists_shortest_chain_noop
+#check @Strips11.M1C2.minLen_le_sq_of_constEffect
+#check @Strips11.M1C2.exists_plan_le_sq_of_constEffect
 
 -- SingleGoal.lean
 #check @Strips11.Witness.reachSet_zero_card
