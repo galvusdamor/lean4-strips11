@@ -14,11 +14,11 @@ explicitly.
 inventory (every theorem, statement, axioms, corollary graph).  Gate at the last commit:
 **5841 theorems, 0 non-standard axioms.**
 
-> ## STATUS AS OF ADDENDUM 276 — **read this block first; every block below it is superseded**
+> ## STATUS AS OF ADDENDUM 278 — **read this block first; every block below it is superseded**
 >
-> Gate at the last commit: **6433 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
-> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–276** are the
-> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–276 carry
+> Gate at the last commit: **6534 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
+> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–278** are the
+> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–278 carry
 > corrections to 266's own text (see "Corrections since 266" below).
 >
 > ### The question
@@ -101,6 +101,16 @@ inventory (every theorem, statement, axioms, corollary graph).  Gate at the last
 > * **`hjust` is free on shortest plans** (`M4Audit.hjust_of_shortest`), hence `Path6`: EVERY shortest
 >   plan has `depth ≥ 7` (`path6_every_shortest_ge_seven`), and `DelFirst`'s bound holds for every `n`
 >   (`M4Audit.Boundary.minLen_le_of_bij_all`).
+> * **The chip diameter is exactly `⌊n²/4⌋` for EVERY `n`** (`Quarter`: `chipLen_le_quarter` for every
+>   pair, `m²` at `n = 2m`, `m(m+1)` at `n = 2m+1`) — the first exact all-`n` law for the chip game, and
+>   it is proved, not computed. It does NOT transfer to the toggle game: `not_every_sheet_flip` (from
+>   all-false/all-false no move is legal), so the sheet correction is only available where the flip
+>   exists.
+> * **NO constant write-profile bound on the general single-`D`-SCC class** (`ProfBound`):
+>   `no_uniform_profile_constant` for `C ≤ 4` at `n = 6`, witnessed by `Path6`, where EVERY solving plan
+>   writes EVERY variable ≥ 5 times (`wcnt_ge_five`). The technique is new and dual to everything else
+>   in the tree: `wcnt_ge_of_pot`, a LOWER-bound potential (rises by ≤ 1 per write of `v`, 0 at the
+>   goal). So a profile theorem for the frontier must be a growing bound.
 > * **The all-bijective class maximum is `⌊n²/4⌋ + n`** — *computation only* (addendum 273): toggle diameter
 >   `= chip diameter + sheet cost`, both computed exactly. So `DelFirst`'s proved `n(n+1)/2` is the best proved
 >   constant but is loose by a factor approaching 2.
