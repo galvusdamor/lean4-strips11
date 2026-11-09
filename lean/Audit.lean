@@ -678,6 +678,19 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Chain.nowaste_at
 #print axioms Strips11.M8Chain.no_later_write_of_unread
 
+-- ChainProfile.lean
+#print axioms Strips11.M7Profile.succ_ne
+#print axioms Strips11.M7Profile.succ_pre
+#print axioms Strips11.M7Profile.succ_inj
+#print axioms Strips11.M7Profile.pre_eq_iff_eff_eq_succ
+#print axioms Strips11.M7Profile.exists_shortest_chain
+#print axioms Strips11.M7Profile.mod_add_dist
+#print axioms Strips11.M7Profile.succ_iterate_val
+#print axioms Strips11.M7Profile.exists_iterate_eq
+#print axioms Strips11.M7Profile.wcnt_iterate
+#print axioms Strips11.M7Profile.length_le_of_wcnt_le
+#print axioms Strips11.M7Profile.exists_plan_le_sq_add_of_wcnt_two
+
 -- Charge.lean
 #print axioms Strips11.M8Charge.edge_on_cycle
 #print axioms Strips11.M8Charge.traversal_count_eq_length
@@ -6260,6 +6273,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8Chain.nowaste
 #check @Strips11.M8Chain.nowaste_at
 #check @Strips11.M8Chain.no_later_write_of_unread
+
+-- ChainProfile.lean
+#check @Strips11.M7Profile.exists_shortest_chain
+#check @Strips11.M7Profile.exists_iterate_eq
+#check @Strips11.M7Profile.length_le_of_wcnt_le
+#check @Strips11.M7Profile.exists_plan_le_sq_add_of_wcnt_two
 
 -- Charge.lean
 #check @Strips11.M8Charge.G4.strongDep_gateT4
