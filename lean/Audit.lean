@@ -5916,6 +5916,40 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Audit.p_four_ge_four'
 #print axioms Strips11.M3Audit.p_five_ge_five
 
+-- Round22Audit.lean
+#print axioms Strips11.AuditM7.mem_preLit_Tbad
+#print axioms Strips11.AuditM7.Tbad_enabled
+#print axioms Strips11.AuditM7.exists_no_cfg_dictionary
+#print axioms Strips11.AuditM7.noShortcut_all_actions
+#print axioms Strips11.AuditM7.noShortcutDatum_iff
+#print axioms Strips11.AuditM7.T2_solves
+#print axioms Strips11.AuditM7.T2'_init_not_goal
+#print axioms Strips11.AuditM7.T2'_not_solvable
+#print axioms Strips11.AuditM7.T2_minLen
+#print axioms Strips11.AuditM7.T2'_minLen
+#print axioms Strips11.AuditM7.T2'_guards_subcube
+#print axioms Strips11.AuditM7.cfgify_is_not_monotone
+#print axioms Strips11.AuditM7.two_mul_wcnt_le_of_shortest
+#print axioms Strips11.AuditM7.hamiltonian_does_not_force_full_profile
+#print axioms Strips11.AuditM7.N2_subcube
+#print axioms Strips11.AuditM7.N3_subcube
+#print axioms Strips11.AuditM7.N4_subcube
+#print axioms Strips11.AuditM7.N5_subcube
+#print axioms Strips11.AuditM7.M5_subcube
+#print axioms Strips11.AuditM7.Path6_subcube
+#print axioms Strips11.AuditM7.Path7_subcube
+#print axioms Strips11.AuditM7.M7_subcube
+#print axioms Strips11.AuditM7.M8_subcube
+#print axioms Strips11.AuditM7.Cert8b_subcube
+#print axioms Strips11.AuditM7.exists_blocking_cfg_iff_disjoint
+#print axioms Strips11.AuditM7.M9_subcube
+#print axioms Strips11.AuditM7.M10_subcube
+#print axioms Strips11.AuditM7.acyclicD_of_causalOrder
+#print axioms Strips11.AuditM7.subcube_classMax_two
+#print axioms Strips11.AuditM7.subcube_classMax_three
+#print axioms Strips11.AuditM7.subcube_classMax_four
+#print axioms Strips11.AuditM7.subcube_attains_twentyNine
+
 -- Rounds.lean
 #print axioms Strips11.Rounds.writesOf_le_length
 #print axioms Strips11.Rounds.length_eq_sum_writesOf
@@ -9299,6 +9333,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Audit.N5_OneClass_exact
 #check @Strips11.M3Audit.n5_record_24_is_not_the_record
 #check @Strips11.M3Audit.n5_bracket
+
+-- Round22Audit.lean
+#check @Strips11.AuditM7.exists_no_cfg_dictionary
+#check @Strips11.AuditM7.noShortcut_all_actions
+#check @Strips11.AuditM7.noShortcutDatum_iff
+#check @Strips11.AuditM7.cfgify_is_not_monotone
+#check @Strips11.AuditM7.two_mul_wcnt_le_of_shortest
+#check @Strips11.AuditM7.hamiltonian_does_not_force_full_profile
+#check @Strips11.AuditM7.N2_subcube
+#check @Strips11.AuditM7.exists_blocking_cfg_iff_disjoint
+#check @Strips11.AuditM7.acyclicD_of_causalOrder
+#check @Strips11.AuditM7.subcube_classMax_two
 
 -- Rounds.lean
 #check @Strips11.Rounds.length_le_mul

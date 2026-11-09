@@ -17766,9 +17766,12 @@ nothing). `exists_cfg_of_blocked`: a nonempty blocked set is a partial assignmen
 
 **(2) The converse has NO hypothesis on init or goal** — `exists_task_digraph` realises *any*
 `B : Lit → Cfg` by a task with a prescribed init and goal, matching the transition relation exactly.
-So "task" and "subcube blocking structure" are interchangeable for every question about `minLen`, and
-a search over blocking structures is a search over tasks. That is what makes direction 3 of round
-twenty-one well-posed.
+**CORRECTED in addendum 289: this is an INCLUSION, not an interchange.** A task's blocked set can be
+the EMPTY set (when `src0 ∩ src1 ≠ ∅`, i.e. some variable's both polarities guard the same effect
+literal), and an empty blocked set is not the agreement set of any `Cfg`, since a `Cfg` is a consistent
+partial assignment. The exact criterion is `exists_blocking_cfg_iff_disjoint`: the blocked set of `e`
+is a `Cfg`'s agreement set iff `Disjoint (src0 T e) (src1 T e)`. So a search over `Cfg` dictionaries is
+sound for WITNESSES and not for NEGATIVES of the unrestricted task class.
 
 **(3) `minLen` is the directed distance from `init` into the goal set** (`minLen_isLeast_tog`,
 `solvable_iff_exists_tog`, `exists_tog_of_minLen`, `minLen_le_of_tog`). Combined with m8's gauge, this
@@ -17943,8 +17946,10 @@ reproduced the `n = 7` negative at 14 051 822 nodes (mine: 193 746 932; differen
 answer) and reports `n = 8` out of reach.
 
 **(5) `EncInj.lean` is member-verified, NOT integrated.** It proves `Function.Injective` for the five
-certificates' encodings — which is exactly what their `T_minLen_ge` `decide` proofs rest on, so this
-closes the soundness question on the `OneClass` certificates — but it costs **130 s and 14.2 GB peak**
+certificates' encodings — **CORRECTED in addendum 289: the certificates do NOT need it.** `EncInj`
+imports them, not the reverse, and their `T_minLen_ge` is a potential argument
+(`length_lower_aux`), not a `decide` over the encoding; injectivity is a consistency check, not a
+load-bearing part. It costs **130 s and 14.2 GB peak**
 (`maxRecDepth 4·10⁶`, a `decide` over `2^n × 2^n` pairs at `n = 10`). That is `EngCert13` territory: it
 would make every full rebuild need the machine to itself. **Cite it as "verified by the member, not
 integrated", never as machine-checked in the tree.**
@@ -18050,3 +18055,46 @@ same symmetry.**
 **(4) Labelling, as m1 gave it**: class maxima at `n ≤ 5` are exhaustive computation; `n = 6, 7`
 (`≥ 31, ≥ 41`) are search plus the machine-checked family above; `K₁ = 2n − 1` is a conjecture; and
 there is **no `PolyPlans` claim anywhere** — class A is a restricted blocker shape, not the frontier.
+
+### §48 addendum 289: **TWO CORRECTIONS to the record's own dictionary claims**, from the round-twenty-two audit (gate **7187**)
+
+`Strips11.Round22Audit` (round twenty-two m7, accepted; gate 7155 → **7187**). Its `AuditM7.lean` builds
+clean with 31 in-file `#print axioms`, all standard. Two of its findings correct claims I made in
+addenda 283 and 287, and both are now fixed in place in those addenda as well.
+
+**(1) CORRECTION: the task ↔ subcube-dictionary correspondence is an INCLUSION, not an interchange.**
+`BlockDict.exists_task_digraph` runs `Cfg dictionary → task`, with no hypothesis on init or goal. The
+other direction **fails**:
+
+    exists_no_cfg_dictionary : ∃ T : Task (Fin 1), ∃ e, (∀ S, Enabled T e S) ∧
+                                 ¬ ∃ B : Lit → Cfg, ∀ S, Enabled T e S ↔ ¬ (B e).agrees S
+
+because a task's blocked set for `e` is `{∀u∈src0: S u, ∀u∈src1: ¬S u}`, which is **empty** when
+`src0 ∩ src1 ≠ ∅` (some variable guards the same effect literal on both polarities — the toggle is then
+always available), and a `Cfg` is a *consistent* partial assignment, so its agreement set is a nonempty
+subcube. The exact criterion is
+
+    exists_blocking_cfg_iff_disjoint : (∃ B : Cfg, ∀ S, Blocked T e S ↔ B.agrees S)
+                                          ↔ Disjoint (src0 T e) (src1 T e)
+
+**Addendum 283(2)'s "searching over tasks and searching over blocking structures are the same search" is
+false.** A `Cfg` search is sound for **witnesses** (every `Cfg` datum is a task) and **not for
+negatives** (it misses tasks with an always-enabled toggle).
+
+**(2) The obvious repair is FALSE, and this is why it matters.**
+`cfgify_is_not_monotone`: dropping the duplicated polarity can make a task **unsolvable**, and `minLen`
+(which is `0` when unsolvable) **drops** from 1 to 0. So you cannot argue "an always-enabled toggle is
+harmless, delete a redundant guard" — deleting it can destroy the task. `minLen` is not monotone under
+that edit.
+
+**(3) The damage is nil for everything this record has measured.** Every extremal task in the tree has
+all blocks subcubes (`N2/N3/N4/N5/M5/Path6/Path7_subcube`, machine-checked), so no ladder value is lost:
+the subcube class maximum is still `2ⁿ − 1` at `n ≤ 4` and still attains 29 at `n = 5`. Addenda 282 and
+287's searches are unaffected, because they enumerate literal sets directly, not `Cfg` dictionaries —
+`noShortcutDatum_iff` proves the datum is exactly `NoShortcut` on the path's actions, so both searches
+are sound and complete for the reason claimed.
+
+**(4) CORRECTION to 287(5): the `OneClass` certificates do NOT need encoding injectivity.** `EncInj`
+imports the five `M*Cert` modules, not the reverse, and their `T_minLen_ge` is a potential argument
+(`length_lower_aux`), not a `decide` over the encoding. Injectivity is a *consistency check*, not a
+load-bearing part of those certificates. 287(5) said the opposite and is now corrected in place.
