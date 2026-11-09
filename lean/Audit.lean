@@ -4069,6 +4069,18 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Cert.T_oneClass
 #print axioms Strips11.M8Cert.runBound_at
 
+-- M8Concentration.lean
+#print axioms Strips11.M8Conc.jump_blocked
+#print axioms Strips11.M8Conc.jump_falsifies
+#print axioms Strips11.M8Conc.departure_enabled
+#print axioms Strips11.M8Conc.jump_not_sat
+#print axioms Strips11.M8Conc.departure_jump_foreign
+#print axioms Strips11.M8Conc.exists_foreign_preLit
+#print axioms Strips11.M8Conc.departure_jump_differ
+#print axioms Strips11.M8Conc.jumps_agree_on_guard
+#print axioms Strips11.M8Conc.no_jump_of_self_guard
+#print axioms Strips11.M8Conc.single_crossing_impossible
+
 -- M8RelocRefute.lean
 #print axioms Strips11.M8.path6_datum
 #print axioms Strips11.M8.not_relocConj
@@ -9096,6 +9108,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8Cert.edge_0_4
 #check @Strips11.M8Cert.T_oneClass
 #check @Strips11.M8Cert.runBound_at
+
+-- M8Concentration.lean
+#check @Strips11.M8Conc.jump_blocked
+#check @Strips11.M8Conc.departure_enabled
+#check @Strips11.M8Conc.departure_jump_foreign
+#check @Strips11.M8Conc.jumps_agree_on_guard
+#check @Strips11.M8Conc.no_jump_of_self_guard
+#check @Strips11.M8Conc.single_crossing_impossible
 
 -- M8RelocRefute.lean
 #check @Strips11.M8.not_relocConj

@@ -18303,3 +18303,36 @@ member-verified.
 a conjecture with worst observed ratio 3.0. The search that produced the ladder (annealing over the full
 task space, ~5·10⁸ tasks, candidates scored exactly by BFS+DP on the shortest-path DAG) is computation
 and its result is a LOWER bound on the class maximum at each `n`.
+### §48 addendum 296: round twenty-two closes with 8 accepted — the `6n − 10` bound is NOT proved, but guard-counting is PROVED vacuous and the target reduces to a flip count (gate **7393**)
+
+`Strips11.M8Concentration` (round twenty-two m8, accepted; gate 7383 → **7393**). Round twenty-two is
+closed **solved with 8 accepted**.
+
+**(1) The machine-checked structural mechanism** (10 theorems, axioms standard). In a geodesic Hamiltonian
+enumeration: a *jump state* falsifies every precondition literal (`jump_falsifies`); all jumps agree on
+every guard variable (`jumps_agree_on_guard`); a departure and a jump of one toggle differ outside the
+toggle variable (`departure_jump_differ`), so **a toggle is never self-guarded** (`no_jump_of_self_guard`);
+and **a dimension is never crossed once for `n ≥ 3`** (`single_crossing_impossible`), so all `2n`
+directions occur. That is a real description of the shape such a path must have, reusable whatever the
+final argument is.
+
+**(2) THE PROVED DEAD END, and it is the most useful line in the submission.** With
+`|NJ(v,0)| + |NJ(v,1)| = 2ⁿ⁻¹ + u_v` and `Σ_v u_v = L`, the concentration lemma gives only
+`|Jmp(v,c)| ≤ 2^{n−1−|W|}`, which at `|W| = 1` (the large-`n` regime) reads `u_v ≥ 0`. So
+**guard-counting cannot bound the flips, and the run recursion bounds them from BELOW.** The counting
+route to `6n − 10` is closed explicitly rather than left for someone to re-try.
+
+**(3) Computation, independently implemented**, reaching `n ≤ 22` (`n = 22`: 392 967 007 nodes):
+no geodesic Hamiltonian path for `5 ≤ n ≤ 22`; `depth = 6n − 11` for `7 ≤ n ≤ 22`; and the new datum
+that **no variable flips more than 7 times** anywhere in that tree. Pruning-free validation: 2 / 6 / 96
+geodesic paths among the 2 / 18 / 5712 Hamiltonian paths of `Q₂`, `Q₃`, `Q₄`.
+
+**(4) The reduction, and it is a better-shaped question than `6n − 10`.** Since `K·n ≥ 2ⁿ − 1` fails for
+`n ≥ 7` once `K ≤ 18` (at `n = 7`: `127 > 126`),
+
+> **prove that in a geodesic Hamiltonian enumeration each variable flips at most 18 times**, together
+> with the direct computations at `n = 5, 6`, and `minLen = 2ⁿ − 1` is unattainable for EVERY `n ≥ 5`
+> — no search, no `6n` bound, no exhaustive enumeration.
+
+That is a per-variable counting statement, the same shape as the round's main target — which is the
+right sign: both remaining questions are now about how often a single variable can move.
