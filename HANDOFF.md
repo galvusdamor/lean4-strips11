@@ -15232,3 +15232,39 @@ different functions under one bare name, `n(n−1)/2` and `n(n+1)/2`. Unlike the
 members auditing *my* claims rather than by new mathematics (addendum 195's `2n`, 219's unipolarity, and now 226's
 certified range and formula). The audit directions are paying better than the attack directions, and every round
 should carry one.
+
+### §48 addendum 227: AUDIT — only **two** families are certified `OneClass`; `P_n`, `ringT`, `flipT` are single-class by *computation* only
+
+Following the audit pattern that has produced three of the last four corrections, I checked the `OneClass` status of
+every extremal family against the tree rather than against the record.
+
+    definition  OneClass T  :=  ∀ u ∈ effVars T, ∀ v ∈ effVars T, DepReach T u v
+
+    certified theorems in lean/Strips11/:
+      Strips11.M4Gate.gateT_oneClass  (1 ≤ L)     gateT
+      Strips11.M7OC.T_oneClass        (3 ≤ n)     TwoGoalAll.T n
+    NOT certified anywhere:
+      PnAll.P n,  M7Ring/ringT,  FlipTrack.flipT,  M7Ring.ClosedTrack,
+      VCP78/VCP9,  Copy6,  M11Ring.ringT
+
+So the record's "`P_n` is a single SCC", "the ring is one `D`-class", "`flipT` is a single `D`-class" are all
+**computation**, not theorems — exactly the status the engine had before `M3Hunt.not_oneClass_of_sink` removed it
+from the programme. This is the same class of gap that addendum 180 caught (eight results recorded as
+machine-checked while existing only in member directories), one level down: the *families* rather than the theorems.
+
+**The fact itself is true for `P_n` and provable.** Its dependency graph is the chain `i → i+1`, the twist
+`n−1 → 0` and the chord `2 → 0`; every variable is reachable from every other (chain up to `n−1`, then the twist),
+every variable is read (`aOP i` for `i ≤ n−2`, `wAct` for `n−1`) and every variable is written (`aOP (i−1)`, plus
+`wAct`/`kAct` for `0`). Verified computationally at `n = 6, 8, 10`. So `OneClass (PnAll.P n)` is a **provable
+theorem that is not in the tree**, and the proof should be as short as `T_oneClass`'s (which used only the action
+list of `plan`).
+
+**Why it matters for the live round.** `smw96ztbe`'s direction 1 proposes `cyclic number <= 2 ⟹ minLen <= C n²`,
+justified by "this class contains `gateT` (c=1), `RingT` (c=1) and `P_n` (c=2)". For that to be a *certified* claim
+about frontier instances, `OneClass (P n)` and `OneClass (ringG L g s)` must be theorems, not computation. Until
+then the direction's containment condition is met only in the weaker computational sense — which the round's own
+kill condition explicitly disallows ("a class bound must either contain a certified extremal family, or come with
+a machine-checked proof that it cannot").
+
+**Action.** `OneClass (P n)` is added to the round's obligations as a finishable, low-risk target; it unblocks
+direction 1 and it fixes a record claim that has been quoted as established for many addenda.
