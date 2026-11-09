@@ -17675,3 +17675,51 @@ exponential geodesic" is finite and local. Exhaustive over ALL tasks at `n = 3` 
 7, and the one-precondition-literal class stops at 14 at `n = 4` — so multi-action effect literals are
 essential to the extremum. That is the correct shape for any future exact sweep, together with m8's
 `init = 0ⁿ` normalisation (addendum 280(5)).
+### §48 addendum 282: `2ⁿ − 1` is attained ONLY at `n ≤ 4` — exhaustive, `n = 5` and `n = 6` both impossible (computation)
+
+The question `ClassMax` raised (281) was whether the trivial bound's attainment `minLen = 2ⁿ − 1` at
+`n = 2, 3, 4` continues. **It does not, and this is now settled by exhaustive search, not by a family.**
+
+**(1) The exact criterion, and it is local.** If `minLen T = 2ⁿ − 1` then a shortest plan visits all
+`2ⁿ` states, so list them as `s₀, …, s_{N−1}` (`N = 2ⁿ`). Minimality forces: **every edge out of `sᵢ`
+lands at a position `≤ i + 1`** — an edge `sᵢ → s_j` with `j > i + 1` would give a path of length
+`i + 1 + (N − 1 − j) < N − 1`. Conversely that condition makes the plan geodesic. With m8's gauge
+(`init = 0ⁿ` is WLOG, addendum 280(5)) the criterion becomes purely combinatorial:
+
+    ∃ a Hamiltonian path 0ⁿ = s₀, …, s_{N−1} of the n-cube and, for each step, an action
+    (u, sᵢ(u)) → (v, c)  — v the flipped bit, c its new value — such that EVERY used action
+    satisfies  pos(t[v:=c]) ≤ pos(t) + 1  for all states t with t(u) = b.
+
+**(2) Exhaustive search with the induced propagation** (`.scratch/ham.c`: placing `t` at `p` forces
+`t[v:=c]` to be the NEXT state for every used action applicable at `t`, since it must land at
+`≤ p+1`; two different forces are a conflict):
+
+| n | states | nodes | result |
+|---|---|---|---|
+| 2 | 4 | 4 | FOUND (plan 0 1 3 2) |
+| 3 | 8 | 19 | FOUND (0 1 3 7 5 4 6 2) |
+| 4 | 16 | 132 | FOUND (0 1 3 7 15 11 9 8 10 14 12 13 5 4 6 2) |
+| **5** | **32** | **703 646** | **IMPOSSIBLE** |
+| **6** | **64** | **11 518 417** | **IMPOSSIBLE** |
+
+The search is **exhaustive** (all Hamiltonian paths, all action choices) and the propagation is
+sound, so these are proofs-by-exhaustion of the negatives. End-to-end validation: the `n = 4` output
+reconstructed as a task has `dist(0ⁿ → goal) = 15` by an independent BFS, all 16 states reachable,
+eccentricity 15 — so the criterion and the search agree with `ClassMax`'s machine-checked value.
+
+**(3) What this settles and what it does not.** The trivial counting bound is attained at `n ≤ 4` and
+**not** at `n = 5` or `n = 6`, so the `n ≤ 4` exactness is a small-`n` phenomenon and **not** the start
+of an exponential class maximum. It is therefore *not* evidence against `PolyPlans`; if anything the
+ladder `3, 7, 15, ≤ 30, 39` at `n = 2..6` (the `n = 5` upper end is m6's 24 certified, the literature's
+29 unverified; the `n = 6` value 39 is `Path6`'s, optimal per the literature) flattens, consistent with
+the standing observation that `minLen/n²` falls with `n`. It does **not** bound the class maximum: the
+`2ⁿ − 1` question is only the extreme case, and the exact maximum at `n = 5` is still open between 24
+and 30.
+
+**(4) The clean reformulation this leaves, and it should be the next brief.**
+`PolyPlans` is *exactly* the statement that **the directed diameter of a STRIPS-1-1 transition digraph
+on `2ⁿ` states is polynomial in `n`** (the class maximum over inits and goals is the diameter, by the
+gauge). The known values are `3, 7, 15, ≤30, 39`; the trivial bound `2ⁿ − 1` is attained only at
+`n ≤ 4`; and every family in the tree sits at `~n²/2` to `~n²`. So the question is a diameter question
+about a specific class of digraphs — actions are "set coordinate `v` to `c`, guarded by one literal" —
+and that is the form any proof must attack.
