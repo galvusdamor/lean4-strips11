@@ -12,72 +12,68 @@ explicitly.
 `Union.lean` (all in one file) and `Audit.lean`. Every theorem depends only on
 `propext`, `Classical.choice`, `Quot.sound`; no `sorry`. `lean/STATUS.md` is the generated
 inventory (every theorem, statement, axioms, corollary graph).  Gate at the last commit:
-**4941 theorems, 0 non-standard axioms.**
+**5841 theorems, 0 non-standard axioms.**
 
-> ## STATUS AS OF ADDENDUM 221 — **read this block first; every block below it is superseded**
+> ## STATUS AS OF ADDENDUM 266 — **read this block first; every block below it is superseded**
 >
-> Gate at the last commit: **4941 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
-> `Quot.sound`); 182 modules; `cd lean && ./check.sh` builds and audits all of them. `HANDOFF.md` §48 addenda
-> **197–221** are the authoritative narrative; **addendum 178** lists which earlier addenda are FALSE.
+> Gate at the last commit: **5841 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
+> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–266** are the
+> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE.
 >
 > ### The question
 > `PolyPlans` — does every solvable `n`-variable STRIPS-1-1 task have a polynomial-length plan? —
-> **is still open. Not proved, not refuted.** Independently confirmed against the literature
-> (arXiv:2602.08708, Feb 2026): "there is no proof of containment in NP nor for PSPACE-hardness".
-> Bylander's NP-hardness is for the positive-effect special case; `STRIPS 1 2` is PSPACE-complete.
+> **is still open. Not proved, not refuted.** Confirmed against the literature (arXiv:2602.08708, Feb 2026): "no
+> proof of containment in NP nor for PSPACE-hardness". `PolyPlans` is equivalent to `∃ p, IsPoly p ∧ ShortRunBound p`
+> (`SCCReduction`), i.e. to bounding one intra-`D`-SCC run of a justification chain, and the case reduces to a single
+> strongly connected `D`.
 >
-> ### What is settled (all machine-checked)
-> * **The reduction**: `PolyPlans ⟺ ∃ p, IsPoly p ∧ ShortRunBound p` (`SCCReduction`, both directions), and the
->   run parameter satisfies `n−1 ≤ p n` for all `n` (`RunParamGround`). One intra-`D`-SCC run is the whole problem.
-> * **The acyclic case is closed and sharp**: `minLen ≤ tri(|effVars|) ≤ n(n−1)/2` (`ACap`), widened to
->   `Dep'`-acyclicity, i.e. self-reads allowed (`SelfRank`). This *dominates* the literature's acyclic bound
->   `δ n²` for every `δ ≥ 1/2`.
-> * **`CoreRank`: the first polynomial bound with a cyclic `D`** — `minLen ≤ (|U|+1)·Σ_{v∉U} ρ v + |U|` when every
->   `v ∈ U` is unipolar and the core is acyclic. **Vacuous without unipolar variables**
->   (`M4Table.class_collapses_of_all_bipolar`), which is every extremal family but `T n`.
-> * **THE TWO-GOAL LAW IS PROVED FOR ALL `n`**: `Strips11.M2B.two_goal_law` — `minLen (T n) = n(n+1)/2`,
->   **zero hypotheses** beyond `2 ≤ n` and `4 ≤ n` — and `M2B.tail_law` for the all-ones start, cross-checked
->   against kernel-evaluated exact distances at `n = 4..9` (`TwoGoalFinite`). **Cite the fully-qualified name:
->   `Strips11.M4A.two_goal_law` is the CONDITIONAL version (two hypotheses) and `#print axioms` cannot tell them
->   apart** — see addendum 223. This refutes every **linear** run parameter `p`; it is calibration, not resolution —
->   quadratic cost is consistent with `PolyPlans` being true.
-> * `minLen (T n) = tri n` is **not** the class maximum: over all goals of the same action set the maximum is
->   `tri(n) + n − 3` at `F_n = 1^(n/2−1) 0 1 0^(n/2−2) 1` (`M5Pad` + independent BFS).
-> * Exact all-`n` laws: `RingT` `n(n−1)/2`; `gateT` — in `L = n−1`, `minLen = L(L+3)/2 + L + [L even]`, i.e.
->   `2·minLen = L² + 5L + 2[L even]` (**the 2 is required**; the record carried `+[L even]` for many addenda, which
->   gives a non-integer at even `L` — see addendum 226); `quadT` `tri(n−1)`/`tri(n−2)`;
->   `T n` `tri n`; `P_n` `≤ n(n+5)/2` with the exact `−3/−7` form corroborated by the literature at `n = 13..16`.
-> * **Padding control is impossible** (`M5Pad`): no plan-class condition forbids useless steps, because a
->   sterile-free 2-cycle exists at the all-ones state. Per-position, min-based counting is the only surviving shape.
-> * **The law is ONE per-position bound** (`M10Tent`): `Σ_q tent n q = tri(n−1)` and `tent n q ≤` (writes of both
->   values at `q`) implies the two-goal law with no slack; tight by exact BFS. The zero-side multiplicity
->   programme gives only half the law minus `(n−1)/2`.
+> ### What is settled (machine-checked)
+> * Acyclic `D`: `minLen ≤ tri(|effVars|) ≤ n(n−1)/2` (`ACap`), widened to `Dep'`-acyclicity (`SelfRank`); this
+>   dominates the literature's acyclic `δ n²` for every `δ ≥ 1/2`. `CoreRank` adds a polynomial class with cyclic
+>   `D`, **vacuous without unipolar variables** (`M4Table`).
+> * **The two-goal law: `minLen (T n) = n(n+1)/2` for all `n ≥ 4`, hypothesis-free** (`TwoGoalLaw`), with
+>   `T n` certified `OneClass` (`M7OC`) and cross-checked against kernel-evaluated distances at `n = 4..9`
+>   (`TwoGoalFinite`). It refutes every *linear* run parameter; it is calibration, not resolution.
+> * `T n` is **not** the class maximum: over goals of the same action set it is `tri(n) + n − 3` (`M5Far`).
+> * Exact laws: `RingT` `n(n−1)/2`; `gateT` `L(L+3)/2 + L + [L even]`; `quadT`; `T n`; `P_n ≤ n(n+5)/2` with the
+>   `−3/−7` form corroborated to `n = 20`.
+> * **`KFlip`: `minLen ≤ n(n+3)/2` for a closed track with ANY sign vector and one gate, all init and goals — one
+>   theorem containing `gateT` (`k = 0`) and `flipT` (`k = 1`), ATTAINED at even `n`** (`KFlip`). `flipT`, not
+>   `gateT`, is the extremal closed track.
+> * **`TwoGate`: `minLen ≤ n(n+1)/2 + 1` for two runs of *functional* edges, SHARP** — `Sharp6` attains
+>   `22 = 6·7/2+1` (`TwoGate`). Plus the **two-sided Lipschitz law** `|wcnt(u+1) − wcnt u| ≤ 1` on functional edges,
+>   the first two-sided profile control in the project.
+> * **The licence trichotomy** (`SingleEffect`): every closed-track edge is single-effect, transport (copy/flip) or
+>   gate; every extremal family is transports + exactly one gate.
+> * **`c2` machinery**: the chain reduction `minLen ≤ n·c + n(n−1)/2` (sharp at `c = 2`, giving `n(n+3)/2`);
+>   `c2` proved for single-effect / single-pre / gating edges, and for the **all-bijective** case with **`c = 1`**
+>   (`minLen ≤ n(n+1)/2`) verified to `n = 10` and proved except one explicit family (`δ = 1`, `P = 2^{n−1}`).
+>   `c = 1` for the whole class is **machine-checked FALSE** (`C1Refute`).
+> * `CHIP-CYCLE` proved in the sharp form (some site used **zero** times), and its failure to imply `c2` is
+>   **machine-checked**: the defect map is 2-to-1, so the chip game is a gauge quotient of the toggle game.
 >
-> ### Three independent arguments now agree where the difficulty is NOT
-> 1. **Containment** (`M4Table`): every structural polynomial class in the tree — `ACap`, `SelfRank`, `CoreRank`,
->    copy-rank, the schedule rank — excludes **all six** extremal families; `Bip` alone contains them, exponentially.
-> 2. **Path multiplicity** (addendum 218): `δ(D) =` max directed paths between a pair is **1** for `RingT`,
->    `gateT`, `flipT`, **2** for `P_n`, **6** for the engine — bounded on every extremal family, and *exponential*
->    (`Θ(φⁿ)`) for `T n`, which has the *smallest* leading coefficient. So high `δ` does not force long plans.
-> 3. **Elimination** (`Elim`): backward elimination yields **lower** bounds only — erasing a goal makes the task
->    easier — and goal costs do not add up (`wTask`: 0 and 2 separately, 3 together). Vacuous on the
->    single-class case, where every variable is read and written.
+> ### Where the difficulty is NOT — four independent arguments
+> 1. **Containment** (`M4Table`): every structural polynomial class excludes every extremal family.
+> 2. **Path multiplicity** (addendum 218): `δ ≤ 6` on every extremal family, exponential on the cheapest.
+> 3. **Elimination** (`Elim`): backward elimination gives lower bounds only; goal costs do not add up.
+> 4. **Counting** (`FloorSharp`): the parity floor has zero slack — no count-based threshold can widen it; only
+>    shortest-ness can.
 >
 > ### Retracted — do not reinstate
-> `p n ≥ (n−1)/2` → correct is **`n−1`**. "`minLen ≤ C n²` ⟺ `p` bounded" → **false**; constant `p` forces
-> *linear* plans. "The best all-`n` two-goal bound is `2n−1`" → `2n`, then `3n−3`, then the exact law. Engine law
-> `L(L+1)/2 + 10⌈L/2⌉ + 5` → `L(L+1)/2 + 15 + 20⌊L/2⌋`. "Every extremal family has `|G| = n`" → false. "Every
-> extremal family is bipolar" → **false for `T n`**, unipolar at `x(n−1)` (addendum 219). "`M1Ring.ring_class_law`
-> is FALSE" → it is true; it carries a gate hypothesis. Half of the last-write order is false
-> (`LastOrder.positive_does_not_point_backward`). "`Provenance.Shaped`" is defective — use `Barrier.Shaped2`.
+> `p n ≥ (n−1)/2` → **`n−1`**. "`minLen ≤ C n²` ⟺ `p` bounded" → **false**; constant `p` forces linear plans. Engine
+> law `L(L+1)/2 + 10⌈L/2⌉ + 5` → `L(L+1)/2 + 15 + 20⌊L/2⌋`. "Every extremal family has `|G| = n`" → false. "Every
+> extremal family is bipolar" → false for `T n`. "`ring_class_law` is FALSE" → true, with a gate hypothesis. Half the
+> last-write order is false (`LastOrder`). `2·minLen (gateT L) = L²+5L+[L even]` → **`+2[L even]`**. The chip game's
+> constant is **0, not 2**. `Provenance.Shaped` is defective — use `Barrier.Shaped2`.
 >
 > ### Standing rules
-> "Machine-checked" means a declaration in `lean/Strips11/` whose `#print axioms` the gate has seen — not a result
-> in a member's directory. Check every range and count against the **file**, not a report. Label computation as
-> computation and every window fit as a fit. A bound claim must be checked against *every* report in its round.
-> Do not add another equivalent form of `PolyPlans` — seventeen exist and re-coordinatising has produced five
-> rounds of closures and no bound. A class bound must either contain a known extremal family or come with a
-> machine-checked proof that it cannot.
+> "Machine-checked" means a declaration in `lean/Strips11/` whose `#print axioms` the gate has seen. **Cite by
+> qualified name and hypothesis count** — `#print axioms` cannot distinguish conditional from unconditional, and bare
+> `tri` is ambiguous (`M4Gate.tri` vs `Quad.tri`). Check every range, count and closed form against the **file** and
+> against all its values by substitution. Label computation as computation. **A file whose `namespace` is not inside
+> `Strips11` breaks the audit gate silently** — check after every integration. **Read the findings of abandoned
+> directions before closing a round**: they have carried three of the last four rounds. **A `ClosedTrack` bound is not
+> a `PolyPlans` bound**, and every brief must say so first.
 
 
 ## What is proved
