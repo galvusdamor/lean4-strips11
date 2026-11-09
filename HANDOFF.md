@@ -17782,3 +17782,41 @@ subcube-blocking digraph on `2ⁿ` states is polynomial in `n`.**
 **(4) Compliance note.** The module as delivered kept its axiom audit in a separate `Check.log` (37
 prints, all standard); the standing rule since addendum 180 is that the audit lives *in the file*, so
 eleven `#print axioms` lines were appended on integration. Nothing about the statements changed.
+### §48 addendum 284: the `2ⁿ − 1` criterion is machine-checked BOTH ways, so 282's exhaustion is citable (gate **7007**)
+
+`Strips11.HamCriterion` (round twenty-one m4, accepted; gate 6968 → **7007**). Addendum 282's
+exhaustive searches at `n = 5, 6` were "a computation with a criterion I derived in prose". The
+criterion is now a theorem in both directions, with a finite search datum, and the searches are
+"exhaustive against a proved criterion".
+
+    NoShortcut A s        := every edge of the task with acts A out of s k lands at s j with j ≤ k+1
+    exists_minLen_top_iff : (∃ A s, Bijective s ∧ Steps A s ∧ NoShortcut A s)
+                              ↔ ∃ T, T.Solvable ∧ minLen T = 2ⁿ − 1
+    minLen_fullTaskOf_eq  : Bijective s → Steps A s → NoShortcut A s → minLen (fullTaskOf A s) = 2ⁿ − 1
+    exists_geodesicEnum_of_minLen_top : minLen T = 2ⁿ − 1 → such an enumeration from T.init exists
+    minLen_taskOf_eq      : the same with a PARTIAL goal true only at the last state
+    minLen_ne_top_of_no_geodesicEnum : (no datum) → ∀ T, minLen T ≠ 2ⁿ − 1
+    minLen_ge_of_potential : the d-certificate of the 282 follow-up: d goal = 0, d s ≤ d t + 1 on
+                              every edge, d init = L ⟹ L ≤ minLen
+    dist_ge_of_shortest    : the sound general-L half (`dist(t,goal) ≥ L−i−1` for every edge from s i)
+
+**(1) Why this matters for the record.** `minLen_ne_top_of_no_geodesicEnum` quantifies over all action
+sets, which no search can enumerate; the file's §12 datum (`HamPath`, `NoShortcutDatum`) replaces `A` by
+**the actions actually used on the path**, so the search space is exactly "a Hamiltonian path of the
+`2ⁿ` states plus one action per step" — literally what `.scratch/ham.c` enumerates. So **the `n = 5`
+and `n = 6` negatives of addendum 282 rest on a machine-checked criterion**, with the residual gap
+stated exactly: the search itself is not Lean-verified (`native_decide` would add an axiom), and the
+file says so.
+
+**(2) Non-vacuity is machine-checked** — `exists_geodesicEnum_two/three/four` derive the datum from
+`ClassMax`'s `3, 7, 15`, so the criterion is not empty at the sizes where the answer is known.
+
+**(3) The general-`L` half is correctly split.** `dist_ge_of_shortest` is sound and incomplete for
+`L < 2ⁿ − 1` (the 282 follow-up's warning, now in Lean); the complete form is the potential bound
+`minLen_ge_of_potential`. That is the `d`-certificate, and it is the right shape for the SAT attack on
+the exact `n = 5` and `n = 6` maxima that round twenty-one's direction 1 is making.
+
+**(4) Compliance.** The module as delivered kept its axiom audit outside the file; the seven main
+theorems were checked here (`#print axioms`, all exactly `[propext, Classical.choice, Quot.sound]`) and
+the prints appended on integration. Second time this round — the standing rule since addendum 180 is
+that the audit lives in the file.

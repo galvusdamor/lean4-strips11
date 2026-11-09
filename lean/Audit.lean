@@ -2332,6 +2332,47 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4H.two_goal_law_of_leg3
 #print axioms Strips11.M4H.tail_law_of_leg3
 
+-- HamCriterion.lean
+#print axioms Strips11.HamCrit.zeroIdx_val
+#print axioms Strips11.HamCrit.topIdx_val
+#print axioms Strips11.HamCrit.enum_congr
+#print axioms Strips11.HamCrit.posn_spec
+#print axioms Strips11.HamCrit.posn_s
+#print axioms Strips11.HamCrit.rank_s
+#print axioms Strips11.HamCrit.rank_init
+#print axioms Strips11.HamCrit.rank_top
+#print axioms Strips11.HamCrit.rank_step_le
+#print axioms Strips11.HamCrit.rank_run_le
+#print axioms Strips11.HamCrit.minLen_le_of_step_plan
+#print axioms Strips11.HamCrit.valid_congr_acts
+#print axioms Strips11.HamCrit.dist_ge_of_shortest
+#print axioms Strips11.HamCrit.st_of_lt
+#print axioms Strips11.HamCrit.st_zero
+#print axioms Strips11.HamCrit.st_top
+#print axioms Strips11.HamCrit.solvable_fullTaskOf
+#print axioms Strips11.HamCrit.minLen_fullTaskOf_le
+#print axioms Strips11.HamCrit.minLen_fullTaskOf_ge
+#print axioms Strips11.HamCrit.minLen_fullTaskOf_eq
+#print axioms Strips11.HamCrit.exists_geodesicEnum_of_minLen_top
+#print axioms Strips11.HamCrit.exists_minLen_top_iff
+#print axioms Strips11.HamCrit.solvable_of_minLen_top
+#print axioms Strips11.HamCrit.exists_geodesicEnum_of_minLen_top'
+#print axioms Strips11.HamCrit.exists_geodesicEnum_four
+#print axioms Strips11.HamCrit.exists_geodesicEnum_three
+#print axioms Strips11.HamCrit.exists_geodesicEnum_two
+#print axioms Strips11.HamCrit.minLen_ge_of_potential
+#print axioms Strips11.HamCrit.rank_lt
+#print axioms Strips11.HamCrit.rank_potential
+#print axioms Strips11.HamCrit.minLen_fullTaskOf_ge_via_potential
+#print axioms Strips11.HamCrit.minLen_taskOf_eq
+#print axioms Strips11.HamCrit.minLen_ne_top_of_no_geodesicEnum
+#print axioms Strips11.HamCrit.steps_of_hamPath
+#print axioms Strips11.HamCrit.noShortcut_of_datum
+#print axioms Strips11.HamCrit.minLen_fullTaskOf_image_eq
+#print axioms Strips11.HamCrit.exists_geodesicDatum_of_minLen_top
+#print axioms Strips11.HamCrit.minLen_ne_top_of_no_geodesicDatum
+#print axioms Strips11.HamCrit.minLen_ne_top_of_no_geodesicDatum_zero
+
 -- Hamming.lean
 #print axioms Strips11.Increment.not_GR
 #print axioms Strips11.Increment.minLen_le_of_GRne
@@ -8138,6 +8179,26 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4H.tail_bound_step12
 #check @Strips11.M4H.two_goal_law_of_leg3
 #check @Strips11.M4H.tail_law_of_leg3
+
+-- HamCriterion.lean
+#check @Strips11.HamCrit.rank_step_le
+#check @Strips11.HamCrit.rank_run_le
+#check @Strips11.HamCrit.minLen_le_of_step_plan
+#check @Strips11.HamCrit.dist_ge_of_shortest
+#check @Strips11.HamCrit.minLen_fullTaskOf_le
+#check @Strips11.HamCrit.minLen_fullTaskOf_ge
+#check @Strips11.HamCrit.minLen_fullTaskOf_eq
+#check @Strips11.HamCrit.exists_geodesicEnum_of_minLen_top
+#check @Strips11.HamCrit.exists_minLen_top_iff
+#check @Strips11.HamCrit.exists_geodesicEnum_four
+#check @Strips11.HamCrit.minLen_ge_of_potential
+#check @Strips11.HamCrit.minLen_fullTaskOf_ge_via_potential
+#check @Strips11.HamCrit.minLen_taskOf_eq
+#check @Strips11.HamCrit.minLen_ne_top_of_no_geodesicEnum
+#check @Strips11.HamCrit.minLen_fullTaskOf_image_eq
+#check @Strips11.HamCrit.exists_geodesicDatum_of_minLen_top
+#check @Strips11.HamCrit.minLen_ne_top_of_no_geodesicDatum
+#check @Strips11.HamCrit.minLen_ne_top_of_no_geodesicDatum_zero
 
 -- Hamming.lean
 #check @Strips11.Increment.not_GR

@@ -93,6 +93,7 @@ import Strips11.Gauge
 import Strips11.Grne2
 import Strips11.GuardDet
 import Strips11.HLegs
+import Strips11.HamCriterion
 import Strips11.Hamming
 import Strips11.Hole6
 import Strips11.Hole8
