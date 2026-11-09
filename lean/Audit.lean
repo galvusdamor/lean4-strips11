@@ -4709,6 +4709,31 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.totalGoalBound_sq_succ_of_holeBound_one
 #print axioms Strips11.Witness.constant_sandwich
 
+-- TentProfile.lean
+#print axioms Strips11.TentProfile.bw_nil
+#print axioms Strips11.TentProfile.bw_cons
+#print axioms Strips11.TentProfile.bw_single
+#print axioms Strips11.TentProfile.bw_append
+#print axioms Strips11.TentProfile.fin_eq_iff
+#print axioms Strips11.TentProfile.ite_fin_eq
+#print axioms Strips11.TentProfile.upChain_succ
+#print axioms Strips11.TentProfile.upChain_effect
+#print axioms Strips11.TentProfile.bw_upChain
+#print axioms Strips11.TentProfile.dnChain_succ
+#print axioms Strips11.TentProfile.dnChain_effect
+#print axioms Strips11.TentProfile.bw_dnChain
+#print axioms Strips11.TentProfile.bw_roundAj
+#print axioms Strips11.TentProfile.bw_roundBj
+#print axioms Strips11.TentProfile.bw_roundBj'
+#print axioms Strips11.TentProfile.bw_roundB0
+#print axioms Strips11.TentProfile.min_succ_add
+#print axioms Strips11.TentProfile.tent_arith_aux
+#print axioms Strips11.TentProfile.tent_arith
+#print axioms Strips11.TentProfile.bw_stages
+#print axioms Strips11.TentProfile.bw_tailPlan
+#print axioms Strips11.TentProfile.tent_attained
+#print axioms Strips11.TentProfile.tent_sharp
+
 -- TotalGoal.lean
 #print axioms Strips11.Witness.padTask_goal
 #print axioms Strips11.Witness.card_padTask
@@ -6906,6 +6931,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.holeBound_one_of_totalGoalBound_sq
 #check @Strips11.Witness.totalGoalBound_sq_succ_of_holeBound_one
 #check @Strips11.Witness.constant_sandwich
+
+-- TentProfile.lean
+#check @Strips11.TentProfile.tent_attained
+#check @Strips11.TentProfile.tent_sharp
 
 -- TotalGoal.lean
 #check @Strips11.Witness.exists_totalGoal_minLen_eq

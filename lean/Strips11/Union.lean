@@ -176,6 +176,7 @@ import Strips11.SufCross
 import Strips11.Sum2
 import Strips11.TG
 import Strips11.TargetForm
+import Strips11.TentProfile
 import Strips11.TotalGoal
 import Strips11.TransportChain
 import Strips11.TwoGoal10
