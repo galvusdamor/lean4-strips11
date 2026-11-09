@@ -16836,3 +16836,50 @@ m4's formalised reduction + gauge gap, m6's sharp CHIP-CYCLE, m5's `c=1` + cover
 stands:** `minLen ≤ n·c + n(n−1)/2` ⟸ `c2` ⟸ `c2`-all-bijective, which holds with `c = 1` and is **proved except for
 the one family `δ = 1`, `P = 2^{n−1}`** (where the profile is `[2,…,2,1]`, so `c = 1` too). A whole-class
 `ClosedTrack` bound is one family away — and a `ClosedTrack` bound is still not a `PolyPlans` bound.
+### §48 addendum 266: the **two-sided Lipschitz law** on run profiles, and a **sharp** two-gate class constant
+
+`Strips11.TwoGate` (swarm `smw9ibcog` m3, accepted and integrated; gate 5801 -> **5841 theorems**).
+
+**(1) THE NEW TOOL — a two-sided control on write-count profiles.** Call an edge `u` **functional** when two
+actions reading `u` on the same value write the same value (`Functional T u`). Then for a valid no-op-free plan
+
+    wcnt_succ_le_wcnt_add_one :  wcnt π (succ u)  ≤  wcnt π u + 1 .
+
+Combined with `ChainProfile.exists_shortest_chain`'s one-sided inequality this makes the write counts
+**1-Lipschitz along every run of functional edges** — `|wcnt (u+1) − wcnt u| ≤ 1`. **This is the first two-sided
+control on a profile in this campaign**; every previous bound was one-sided (`wcnt u ≤ wcnt (u+1) + 1`) or global. It is
+worth quoting independently of the two-gate result.
+
+**(2) The run-level bound, which supersedes my addendum 261 correction for runs.**
+`sum_le_lip : 2·Σl + |l| ≤ 2| l|·m + |l|²` where `m` is the **minimum anywhere on the run** — i.e.
+
+    Σ_{v ∈ run} wcnt v  ≤  m·len + len(len−1)/2 .
+
+Two improvements in one statement: the constant is the run's own minimum rather than a global `c`, and the quadratic
+term is `len²/2` rather than `len²`.
+
+**(3) THE TWO-GATE LAW, with a SHARP constant.** `minLen_le_two_gate_runs : ClosedTrack, shortest no-op-free plan,
+ring covered by TWO runs of functional edges, each run's minimum write count ≤ 2 ⟹ minLen ≤ n(n+1)/2 + 1`; one run
+gives `n(n+3)/2`. The structural hypotheses are honest — the runs must cover the ring and be arcs of functional edges
+(`harc1`/`harc2` demand `succ x = y ∧ Functional T x`) — and **the only non-structural input is `min ≤ 2` per run**,
+i.e. `c2` restricted to a run, which m3 states.
+
+**(4) AND THE CONSTANT IS SHARP, MACHINE-CHECKED.** `Sharp6.T` is a certified two-gate closed track at `n = 6` with
+`T_minLen : minLen T = 22` and `T_minLen_eq_bound : minLen T = 6·7/2 + 1`. Its extremal profile `(2, 2, n, n−1, …,
+3)` sums to exactly `n(n+1)/2 + 1`, so the extremal instance **attains** the bound with equality — the constant is
+structurally right, not merely numerically sharp, and any proof that loses one unit is wrong. This is the first sharp
+class constant in the campaign for anything with more than one gate.
+
+**(5) A caution recorded because the numbers are close.** `n(n+1)/2 + 1` at `n = 6` is **22**, while the one-gate class
+maximum at `n = 6` is **27**. Two gates are a genuinely different regime, not a weakening of `KFlip` — do not confuse
+the two rows of the table.
+
+**Round seventeen (`smw9ibcog`) closed solved with 5 accepted:** m2 (parity floor has zero slack), m4 (reduction
+formalised + the gauge gap), m6 (`CHIP-CYCLE` sharp, `k = 0`), m5 (`c = 1` for the toggle claim + machine-checked
+cover witness + the exact-distance Theorem A), m3 (the Lipschitz law + the sharp two-gate constant).
+
+**Where the `ClosedTrack` direction now stands.** Three of the four licence kinds are proved
+(single-effect `wcnt ≤ 1`, single-pre `wcnt ≤ 2`, gating `wcnt ≤ 2` — addenda 252, 255), the all-bijective case holds
+with `c = 1` (addendum 265) except one explicit family, and the two-gate class is `n(n+1)/2 + 1` **sharp** modulo `c2`
+on each run. The class bound `minLen ≤ n(n+3)/2` (or better) is close — and, as every brief now says first, **a
+`ClosedTrack` bound is not a `PolyPlans` bound.**
