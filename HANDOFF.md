@@ -16567,3 +16567,40 @@ bound: `PolyPlans` reduces to an arbitrary single strongly-connected `D`, and th
 Members are told to say so themselves. This round is the best *positive* progress available — a whole-class polynomial
 bound covering `ringT`, `gateT` and `flipT` — not a step toward the open question, and the record has been made to say
 that in the brief rather than in a footnote afterwards.
+### §48 addendum 260: the parity floor has **ZERO slack** — counting cannot enlarge `c2`'s region, only shortest-ness can
+
+`Strips11.FloorSharp` (swarm `smw9ibcog` m2, accepted and integrated; gate 5694 -> **5713 theorems**). Standard axioms,
+no `sorry`.
+
+    floor_sharp : ∃ T π, ClosedTrack T ∧ T.Solves π ∧ NoOpFree T.init π
+                    ∧ (∀ v, 3 ≤ wcnt π v) ∧ π.length = 4·4 − displaced T.init π        -- n = 4
+    no_uniform_slack (c) : (∀ T π, ClosedTrack T → Solves π → NoOpFree → (∀ v, 3 ≤ wcnt π v)
+                             → 4n − displaced + c ≤ π.length)  →  c = 0
+    plan_wcnt_explicit   : the witness plan's counts are 4, 3, 3, 3 (length 13)
+    sharp_not_shortest   : minLen T < π.length            -- the task's shortest plan has length **3**
+
+**(1) THE ROUTE IS CLOSED.** The region of `c2` that `ParityFloor` machine-checks (`minLen < 4n − |δ|`) **cannot be
+enlarged by any counting argument of that shape**: the floor is attained with **equality** by a legal, no-op-free,
+solving plan of a closed track, so no threshold `4n − |δ| + c` with `c ≥ 1` is valid. Verified independently by me from
+the statements and the counts.
+
+**(2) AND THE NUMBER THAT MAKES THE POINT IS `3` versus `13`.** The sharp plan has length 13; the same task's
+**shortest** plan has length **3**. So the floor is tight **only off the shortest plans** — `c2` is untouched by the
+witness, and the only remaining lever is the structure of minimum-length sequences (deletion, adjacency, cyclic order),
+never a count in `n` and `|δ|`. **That is now the precise statement of what a proof of `c2` must use**, and it should
+be the first thing a future member reads.
+
+**(3) The chip-side form is the same fact where a proof would live.** With `k = K + c` the condition
+`min_v k_v ≥ 3` is equivalent to `L ≥ ΣK + n(3 − min K)`, so the floor *is* `CHIP-CYCLE` in the chip coordinates;
+m2's computation at `n = 4..7` over all parity-compatible `(A, B)` gives `F > minLen` always with `min F = 3n`. **No
+count-only floor beats `3n` on the chip side either.**
+
+**(4) Scope, stated by the member and correct: a negative about one route.** No `ClosedTrack` bound, nothing about
+`PolyPlans`, nothing about the frontier, `CHIP-CYCLE` untouched. **Also noted in the file: the witness is a
+non-shortest plan, so it does not contradict `c2`** — without that sentence the result invites exactly the misreading
+that `c2` is refuted.
+
+**Where this leaves the round.** Five of six directions are still running, including the proof attempts on
+order-preserving matchings and the gap system, the weak-form construction, the Lean formalisation of the reduction,
+and the two-gate law. The chip game remains the entire open question, and it is now known that any proof must use
+minimum-length structure rather than counting.
