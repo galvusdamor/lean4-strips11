@@ -17328,3 +17328,14 @@ opposite-polarity 2-cycle and cyclic `D` on which `CoreRank` has **no** admissib
 (`Ex.exT_no_admissible_U`) but `minLen ≤ 3` — the smallest witness that the class boundary is not the
 solvability boundary; and `minLen_le_of_ignorable_goal`, a 2-cycle that nothing outside reads is
 charged at its own price (`Σρ + length σ`).
+
+**Confirmation from an independent computation (round nineteen m5, `bfsdiam.py`, added after the
+fact).** A BFS over *all pairs* gives the chip diameter `1, 2, 4, 6, 9, 12, 16, 20, 25, 30, 36` at
+`n = 2..12`, i.e. exactly `⌊n²/4⌋` at every computed `n` — which is the second half of the identity
+above, computed independently of my sheet-cost run and of `chipLen_half_exact`. With the sheet cost
+`= n` (my run, `n = 2..11`, always at `eps = 0`, `p = e₀`), the identity
+`toggle diameter = chip diameter + sheet cost` now has both terms computed twice. Two corrections to
+carry: the record's chip ladder stopped at `n = 9`, so there is no earlier `n = 10` chip value to
+disagree with — m5's "the record's 24 at `n = 10` is wrong" refers to the *toggle* value at `n = 8`,
+which is 24 and is right; and the sheet-cost extremum is at `eps = 0` with a single 1 at position 0,
+not at `eps ≠ 0`.
