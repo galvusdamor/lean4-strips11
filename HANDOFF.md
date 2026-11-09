@@ -15610,3 +15610,35 @@ that), so the charge cannot come from the source. Candidates worth trying: (a) e
 `ParityWaste.run_parity` is in the tree and is the natural tool; (b) a shortest plan is state-simple, so
 alternations must interleave with genuine progress elsewhere, and each interleaving costs a step that is already
 counted — say precisely which. **`ParityWaste` is the obvious first thing to try and nobody has tried it on this.**
+
+### §48 addendum 237: round thirteen closed; round fourteen goes at the one hypothesis alone
+
+**Round thirteen (`smw96ztbe`, 8 members) closed solved with 3 accepted** — `m7`'s audit (which corrected my
+certified range and my `gateT` formula, addendum 226), `m3`'s `TentProfile` (addendum 228), and `m1`'s `PolyClass`
+(addendum 230). Four directions were abandoned, and **their findings contained the round's best result**:
+`M2Delta`'s `minLen <= n² + n·B`, the cyclic-number exclusion (`Gap`), the `n = 9` record correction (56, not 54),
+and the observation that the tent profile is not extremal on its own action set. Recorded in addendum 235.
+
+**State.** Gate **5421** theorems, 0 non-standard axioms, tree clean, addenda 197–236. The question is open.
+
+**Round fourteen (`smw9a82wy`, 7 members, 480 min) has ONE target**: `HANDOFF` addendum 236's statement —
+`M2Delta`'s bound with `NoGate` dropped and a linear charge per gate pair, `minLen <= n² + n·B + 2n·k`. Seven
+attacks, deliberately narrow:
+
+1. **parity of gate alternations** via `ParityWaste.run_parity` — the untried tool, since each gate firing flips
+   `x v` and the goal fixes it;
+2. repair `between_writes_pre_eq` directly (an unfed write is either a gate write or idle, and a shortest plan has
+   no idle step);
+3. a **global** double count rather than per-position, using `Elim.sum_writes_eq_length`;
+4. the **`k = 1`** case alone, which contains `ringT` — the first `O(n²)` bound of the campaign for a class
+   containing a certified cyclic extremal family, if it goes;
+5. **is `2n − 2` tight?** construct the worst gate task and compute exact `minLen` at `n = 5..9`; a super-linear
+   excess refutes the target and is itself the deliverable;
+6. bound `B` itself for a named class, so the theorem ends with both `B` and the gate charge explicit — this
+   direction can succeed even if the others fail;
+7. an audit of `M2Delta`'s hypothesis ledger and of the claim that `ringT`'s action-set diameter is `tri(n)+n−2`,
+   plus a sweep for any existing tree theorem that already gives the target under a hypothesis `ringT` satisfies.
+
+**Why this shape.** After thirteen rounds the campaign's whole remaining content is one hypothesis that fails at
+one position of one certified family by a measured amount. A round that diffuse would lose that; a round that
+narrow can at least settle whether the target is true, which is worth knowing either way.
