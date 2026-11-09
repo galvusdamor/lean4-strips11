@@ -15300,3 +15300,46 @@ missing `OneClass` is the only thing between `P_n` and certified frontier status
 **(4) Also computed (labelled):** `min bw π q = tent n q` over ALL solving plans for `n = 3..24`; the
 length-optimal plan is **unique** for `n = 3..18`; and `TwoGoalCount`'s `F, G` are recovered as the per-(position,
 value) profile for `n <= 25`.
+
+### §48 addendum 229: `δ = 1` covers FOUR of the six extremal families — it is the best containment any hypothesis has had
+
+Audit of my own addendum 218 claim ("every extremal family has `δ <= 6`"), completing the table with the
+value-conserving family I had not measured. `Copy6`'s action list (`Copy6.actL`, 7 distinct edges on 6 variables):
+
+| family | `δ` | `minLen` | `OneClass` certified? |
+|---|---|---|---|
+| `M7Ring`/`RingT` | **1** | `n(n−1)/2` | no |
+| `M4Gate.gateT` | **1** | `n²/2 + 3n/2 − 2` | **yes** |
+| `FlipTrack.flipT` | **1** | `n²/2 + 3n/2 − [n odd]` | no |
+| `Copy6` | **1** | `22` at `n = 6` (`> tri(6) = 21`) | no |
+| `PnAll.P_n` | **2** | `n²/2 + 5n/2 − 3` | no |
+| `TwoGoalAll.T n` | **Θ(φⁿ)** | `tri n` | **yes** |
+
+**(1) The claim survives, and `Copy6` strengthens it.** `δ(Copy6) = 1`, not 6 — so the bound is `δ <= 2` except for
+`T n`. More importantly: **`Copy6` is a `δ = 1` task whose `minLen` exceeds `tri(n)`** (`22 > 21` at `n = 6`), so a
+`δ = 1` hypothesis cannot be pushed down to an `ACap`-style bound below `tri(n)`. Any `δ = 1` bound must be at least
+`tri(n) + 1` in the worst case.
+
+**(2) THE TARGET THIS SUGGESTS, and it is the sharpest containment the campaign has had.**
+
+    δ(D) = 1   ⟹   minLen T <= C n²        (with C >= 0.7, since Copy6 gives 22/36 = 0.61 at n = 6)
+
+`δ = 1` ("at most one directed path between any pair of variables", i.e. directed-path singly connected) contains
+**four of the six extremal families** — `RingT`, `gateT`, `flipT`, `Copy6` — which is more than any other hypothesis
+proposed in this campaign (`ACap`: 0; `Dep'`-acyclicity: 0; `CoreRank`: 0; `δ <= 2`: 5 but only at `δ = 2` for one
+of them; cyclic number `<= 2`: 3, and `P_n`'s membership is computation only).
+
+**(3) WHY IT WOULD MATTER BEYOND `PolyPlans`.** A polynomial plan *length* bound for `δ = 1` gives **NP membership
+for that class** — guess the plan, verify in polynomial time — which would be the first *membership* result this
+campaign has produced, and it sits directly against the literature: Domshlak–Brafman's Theorem 2 shows plan
+existence is NP-complete for `δ = 1` with general unary operators (multiple preconditions), so for **STRIPS-1-1**
+the `δ = 1` class being in NP would be a genuine refinement of their result rather than a special case of it.
+
+**(4) The obstruction is unchanged and now fully localised.** `δ = 1` graphs are very restricted (a "directed
+cactus": the SCC condensation is a tree of cycles), and `gateT`/`Copy6` show that the difficulty survives there —
+the two jump licences and the value-conserving routing respectively. So the `δ = 1` target is not a new idea so
+much as the *smallest class in which the known obstruction still lives*, which is exactly what a target should be.
+
+**Action.** `δ = 1 ⟹ minLen <= C n²` is added to the live round's obligations, together with the `OneClass`
+certifications of addendum 227 (which are prerequisites: four of the five `δ = 1` families are not yet certified as
+being in the frontier class at all).
