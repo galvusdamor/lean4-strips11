@@ -16266,3 +16266,43 @@ of a last-write-order attack; do not try it a fourth time.
 computationally over all licences at `n ≤ 7` and all ≤1-gate licences at `n = 5,6`. **Open exactly where every
 extremal family lives: no single-effect position, with a gate.** That is the whole remaining question, and it is now
 the only one.
+
+### §48 addendum 253: `c2` verified EXHAUSTIVELY at `n = 5` for **every gate count** — the exact case m1 left open
+
+Round sixteen's m1 proved `c2` only for the single-effect case (vacuous on extremals) and scanned "all ≤1-gate licences
+at `n = 5, 6`". **The ≥2-gate case is where every extremal family lives and it was unscanned.** I checked it.
+
+**Method.** By addendum 252's trichotomy, a `ClosedTrack` with **no single-effect edge** has every edge either a
+**transport** (`{copy, flip}` = masks `9, 6`) or a **gate** (the seven surjective-not-injective masks
+`3, 7, 11, 12, 13, 14, 15`). Enumerated all such licences at `n = 5` with **every** number of gates `G = 2..5`, every
+init, and every **total** goal; for each task, computed `minLen` and then, by a DP over the shortest-plan DAG, the
+minimum number of writes of each position over all shortest plans, and took `min_v` of that
+(`min_π min_v = min_v min_π`, so this is exact). Program `.scratch/c2.c`.
+
+| `G` | licences | tasks | worst `min_v wcnt` |
+|---|---|---|---|
+| 2 | 3,920 | 3,809,920 | **2** |
+| 3 | 13,720 | 13,452,320 | **2** |
+| 4 | 24,010 | 23,659,520 | **2** |
+| 5 | 16,807 | 16,609,056 | **1** |
+
+**`c2` holds in every case, with worst value exactly 2 — attained, so the constant is right and not slack.**
+
+**(1) The partial-goal objection is covered, and the reason is worth recording.** A shortest plan for a **partial**
+goal `G` ends at some state `s ⊨ G` with `dist s = minLen G`, so it **is** a shortest plan for the **total** goal
+`{s}`. Hence `∪_G {shortest plans for G} ⊆ ∪_s {shortest plans for s}`, and checking all total goals covers all
+partial ones. Any future scan may restrict to total goals for this reason — state it, because assuming it silently
+without the argument is how a scan ends up not covering what it claims.
+
+**(2) What this does and does not settle.** It is exhaustive at `n = 5` over the whole no-single-effect licence space
+(all 4 gate counts, all inits, all goals) — 57.5M tasks, zero violations. It does **not** prove `c2`; it removes the
+"maybe a two-gate licence breaks it at small `n`" doubt, which was the most likely way `c2` could have been false.
+
+**(3) `G = 5` gives worst = 1**, consistent with the trichotomy picture: with every edge a gate the plan has maximal
+freedom, so some position can be written once. The worst case is `G = 2..4`, i.e. a *few* gates — matching the
+observation that the class maximum sits at exactly one gate (addendum 252(2)).
+
+**(4) A note on the enumeration's completeness.** A licence's per-edge mask *is* the set of available
+`(pre.val, eff.val)` pairs (a second action with the same pair would be redundant), so enumerating the 15 masks per
+edge is complete. The only structural restriction here is *no single-effect edge*, which is exactly the case left
+open.
