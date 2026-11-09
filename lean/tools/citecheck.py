@@ -85,11 +85,14 @@ ADDENDUM_RE = re.compile(r'^### §48 addendum (\d+)', re.M)
 CITE_RE = re.compile(r'`?([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+)`?')
 SKIP_SUFFIX = ('.lean', '.py', '.md', '.tsv', '.c', '.txt')
 SKIP_TOKENS = {'e.g', 'i.e', 'cf', 'resp', 'etc', 'vs'}
+# fields of `Task`/`Action`/`Lit`: `Path6.T.Solves` is a projection, not a declaration
+TASK_FIELDS = {'Solves', 'Solvable', 'Valid', 'init', 'goal', 'acts', 'var', 'val', 'pre', 'eff'}
 # library prefixes: they match Foo.bar but are not the project's declarations
 NON_PROJECT = {
     'Classical', 'Nat', 'List', 'Finset', 'Bool', 'Fin', 'Int', 'Set', 'Function',
     'Fintype', 'Decidable', 'Prop', 'Type', 'Option', 'Prod', 'Sum', 'Strips11',
     'Quot', 'Set', 'Filter', 'Order', 'Cardinal', 'Equiv', 'Sigma', 'ULift',
+    'Iff', 'Eq', 'And', 'Or', 'Not', 'Exists', 'Subtype', 'PLift', 'HAdd', 'HSub',
 }
 
 
@@ -116,6 +119,12 @@ def cited_names(body):
         # `T.Valid`, `L.length`, `G.Nonempty`, `eff.var`: a variable and a projection.
         # Project namespaces all start with an upper-case letter.
         if len(parts) < 2 or len(parts[0]) == 1 or not parts[0][0].isupper():
+            continue
+        # placeholders used as examples (`DelFirst.x`, `Foo.bar`) and Task projections
+        # (`Path6.T.Solves`) are not citations of declarations
+        if len(parts[-1]) == 1 or parts[-1].lower() in {'foo', 'bar', 'baz', 'qux'}:
+            continue
+        if len(parts) >= 3 and parts[-1] in TASK_FIELDS:
             continue
         names.add('.'.join(parts))
     return sorted(names)

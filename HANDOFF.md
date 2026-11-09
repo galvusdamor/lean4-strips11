@@ -17501,7 +17501,7 @@ theorems for every `n`:
 **So the chip diameter is exactly `⌊n²/4⌋` for all `n ≥ 2`, and it is proved, not computed.** The
 upper half is the route 273 said was missing: an explicit profile (flip any `q` sites with `A = 1`,
 `B = 0`, so `dx ∈ {−1,0,1}` and `pot` becomes a cyclic unit-step walk whose area above its minimum is
-`≤ n²/4`), fed through `M5Exact.exists_play_of_profile` and `chipLen_min`. The two lower halves come
+`≤ n²/4`), fed through `M6Exact.exists_play_of_profile` and `chipLen_min`. The two lower halves come
 from `chipLen_eq_min_pval` (the min-over-profiles is attained) at the half/odd pairs.
 
 **(1) This REPLACES the calibration status of 273.** The chip side of
