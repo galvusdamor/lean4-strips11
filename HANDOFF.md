@@ -16223,3 +16223,46 @@ is, and the record's habit of treating `gateT` as the extremal example is correc
 **Honest expectation.** Six previous attempts at "one class" produced widenings and closures; this one is different
 only in that the class is the widest the campaign has reached and the missing input is a single number about a single
 position. If it fails, the conclusion is that `c2` is false somewhere above `n = 7`, which direction 4 should find.
+
+### §48 addendum 252: the **licence trichotomy** — the right coordinate system for `ClosedTrack`; and a bound whose class contains no extremal family
+
+`Strips11.SingleEffect` (swarm `smw9eov01` m1, accepted and integrated; gate 5637 -> **5642 theorems**).
+
+**(1) THE TRICHOTOMY, which is the durable result.** Each edge of a `ClosedTrack` carries a nonempty subset of the four
+value pairs `(pre.val, eff.val)` — 15 masks — and the masks partition into exactly three kinds:
+
+| kind | masks | meaning |
+|---|---|---|
+| **single-effect** | `{1,2,4,8,5,10}` | both pre-values map to one effect value (the position can only ever hold one value) |
+| **transport** | `{6,9}` | bijective: the **copy** and the **flip** |
+| **gate** | the other seven | surjective but not injective — writes a chosen value from a given pre value |
+
+**This explains the campaign's history in one line: every extremal family is built from transports plus exactly one
+gate, and no extremal family uses a single-effect edge.** It is also the coordinate system in which `KFlip` is "all
+transports, one gate" and `PolyClass` is "all copies, one monotone gate".
+
+**(2) Why the class maximum sits at EXACTLY one gate** (m1's computation over all `15^4`, `15^5` licences × all
+inits × goals, and all ≤1-gate licences at `n = 5,6`). This is a consequence of monotonicity in the action set:
+**more gate actions can only shorten a plan**, so a class maximum must be attained by a licence *minimal* in gate
+actions. State it with that reason, not as a measured curiosity.
+
+**(3) The theorem: `minLen_le_sq_of_constEffect : minLen ≤ n²` for a solvable `ClosedTrack` with a single-effect
+position** — from `wcnt_le_one_of_noOpFree` (single-effect position + no-op-free ⟹ written **at most once**) and
+`exists_shortest_chain_noop`. **BUT ITS CLASS CONTAINS NO CERTIFIED EXTREMAL FAMILY, and that is all three, not the
+two m1 reported:** `ringT_not_class`, `flipT_not_class`, and `gateT` (checked independently — every `gateT` position
+is written with both values, position 0 by `gw false`/`gw true` and `u ≥ 1` by the two copies), and likewise `P_n`
+and `Copy6`. By the campaign's own kill condition a class bound that excludes every hard instance is worth nothing
+**as a class bound**; its value is the two reusable lemmas. This is now stated in the theorem's docstring.
+
+**(4) `exists_shortest_chain_noop` STRENGTHENS the integrated `ChainProfile.exists_shortest_chain`**, which does not
+assert no-op-freeness. Nothing in `ChainProfile` is wrong, but the stronger form is what `c2`-style arguments need —
+**future members should use `SingleEffect`'s version.**
+
+**(5) The last-write order cannot close `c2`, and m1 says why**: the wasted-write injection reaches only `2n²`, its
+chains are `2n` long at `flipT` and tight there, and the spans are non-laminar. That is the third independent closure
+of a last-write-order attack; do not try it a fourth time.
+
+**Where `c2` stands after this round.** Proved for the single-effect case (vacuous on extremals), verified
+computationally over all licences at `n ≤ 7` and all ≤1-gate licences at `n = 5,6`. **Open exactly where every
+extremal family lives: no single-effect position, with a gate.** That is the whole remaining question, and it is now
+the only one.
