@@ -182,6 +182,7 @@ import Strips11.RingClass
 import Strips11.RingMax
 import Strips11.RingOC
 import Strips11.RingT
+import Strips11.Round19Audit
 import Strips11.Rounds
 import Strips11.Rules
 import Strips11.RunBound4

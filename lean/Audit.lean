@@ -4879,6 +4879,35 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7Ring.ringT_upper
 #print axioms Strips11.M7Ring.ringT_minLen
 
+-- Round19Audit.lean
+#print axioms Strips11.M7Audit.no_idle_droppable
+#print axioms Strips11.M7Audit.pair_of_append
+#print axioms Strips11.M7Audit.functional_actL
+#print axioms Strips11.M7Audit.sharp6_arc_gate
+#print axioms Strips11.M7Audit.sharp6_arc_run
+#print axioms Strips11.M7Audit.sharp6_two_gate_runs_apply
+#print axioms Strips11.M7Audit.sharp6_attained
+#print axioms Strips11.M7Audit.sharp6_profile
+#print axioms Strips11.M7Audit.chap_eq_of_between
+#print axioms Strips11.M7Audit.stepsTo_two
+#print axioms Strips11.M7Audit.stepsTo_three
+#print axioms Strips11.M7Audit.stepsTo_four
+#print axioms Strips11.M7Audit.stepsTo_five
+#print axioms Strips11.M7Audit.closed14_profile_run
+#print axioms Strips11.M7Audit.closed14_profile_run_other
+#print axioms Strips11.M7Audit.closed14_head_gt_two
+#print axioms Strips11.M7Audit.closed14_step_fails
+#print axioms Strips11.M7Audit.closed14_via_sharp
+#print axioms Strips11.M7Audit.gateT_six
+#print axioms Strips11.M7Audit.gateT_six_ne_ceiling
+#print axioms Strips11.M7Audit.no_chain_two_V8
+#print axioms Strips11.M7Audit.chain_le_one_V8
+#print axioms Strips11.M7Audit.CP_value_conserving
+#print axioms Strips11.M7Audit.CP_solvable
+#print axioms Strips11.M7Audit.CP_copyPair_01
+#print axioms Strips11.M7Audit.CP_copyPair_12
+#print axioms Strips11.M7Audit.class_chain_claim_false
+
 -- Rounds.lean
 #print axioms Strips11.Rounds.writesOf_le_length
 #print axioms Strips11.Rounds.length_eq_sum_writesOf
@@ -7945,6 +7974,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M7Ring.ringT_lower
 #check @Strips11.M7Ring.ringT_upper
 #check @Strips11.M7Ring.ringT_minLen
+
+-- Round19Audit.lean
+#check @Strips11.M7Audit.no_idle_droppable
+#check @Strips11.M7Audit.sharp6_two_gate_runs_apply
+#check @Strips11.M7Audit.chap_eq_of_between
+#check @Strips11.M7Audit.chain_le_one_V8
+#check @Strips11.M7Audit.class_chain_claim_false
 
 -- Rounds.lean
 #check @Strips11.Rounds.length_le_mul
