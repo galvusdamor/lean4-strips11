@@ -1484,6 +1484,9 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M13.split_only_no_excess
 #print axioms Strips11.M13.polyExc_iff_repeat
 
+-- FlipOC.lean
+#print axioms Strips11.FlipOC.oneClass_flipT
+
 -- FlipRank.lean
 #print axioms Strips11.Witness.isFlipB_eq
 #print axioms Strips11.Witness.flip_reloc_compl

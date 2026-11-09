@@ -62,6 +62,7 @@ import Strips11.ExcDecomp
 import Strips11.ExcLower
 import Strips11.Excess8
 import Strips11.ExcessLocal
+import Strips11.FlipOC
 import Strips11.FlipRank
 import Strips11.FlipTrack
 import Strips11.FormDict
