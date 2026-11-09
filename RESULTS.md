@@ -35,9 +35,11 @@ inventory (every theorem, statement, axioms, corollary graph).  Gate at the last
 > * **`CoreRank`: the first polynomial bound with a cyclic `D`** — `minLen ≤ (|U|+1)·Σ_{v∉U} ρ v + |U|` when every
 >   `v ∈ U` is unipolar and the core is acyclic. **Vacuous without unipolar variables**
 >   (`M4Table.class_collapses_of_all_bipolar`), which is every extremal family but `T n`.
-> * **THE TWO-GOAL LAW IS PROVED FOR ALL `n`**: `minLen (T n) = n(n+1)/2` and `minLen (Tail n) = n(n−1)/2`,
->   hypothesis-free, cross-checked against kernel-evaluated exact distances at `n = 4..9` (`TwoGoalLaw`,
->   `TwoGoalFinite`). This refutes every **linear** run parameter `p`; it is calibration, not resolution —
+> * **THE TWO-GOAL LAW IS PROVED FOR ALL `n`**: `Strips11.M2B.two_goal_law` — `minLen (T n) = n(n+1)/2`,
+>   **zero hypotheses** beyond `2 ≤ n` and `4 ≤ n` — and `M2B.tail_law` for the all-ones start, cross-checked
+>   against kernel-evaluated exact distances at `n = 4..9` (`TwoGoalFinite`). **Cite the fully-qualified name:
+>   `Strips11.M4A.two_goal_law` is the CONDITIONAL version (two hypotheses) and `#print axioms` cannot tell them
+>   apart** — see addendum 223. This refutes every **linear** run parameter `p`; it is calibration, not resolution —
 >   quadratic cost is consistent with `PolyPlans` being true.
 > * `minLen (T n) = tri n` is **not** the class maximum: over all goals of the same action set the maximum is
 >   `tri(n) + n − 3` at `F_n = 1^(n/2−1) 0 1 0^(n/2−2) 1` (`M5Pad` + independent BFS).
