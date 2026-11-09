@@ -3221,6 +3221,16 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7OC.T_certified
 #print axioms Strips11.M7OC.T_certified_11
 
+-- ParityFloor.lean
+#print axioms Strips11.M3Floor.wcnt_eq_wcv
+#print axioms Strips11.M3Floor.displaced_le
+#print axioms Strips11.M3Floor.returned_add
+#print axioms Strips11.M3Floor.displaced_eq_card
+#print axioms Strips11.M3Floor.length_ge_four_n_sub
+#print axioms Strips11.M3Floor.wcnt_two_of_shortest
+#print axioms Strips11.M3Floor.minLen_le_sq_add_of_parity_gap
+#print axioms Strips11.M3Floor.minLen_le_sq_add_of_short
+
 -- ParityWaste.lean
 #print axioms Strips11.ParityWaste.wcv_nil
 #print axioms Strips11.ParityWaste.wcv_cons
@@ -7060,6 +7070,12 @@ import Lean.Util.FoldConsts
 
 -- OneClassTwoGoal.lean
 #check @Strips11.M7OC.T_certified
+
+-- ParityFloor.lean
+#check @Strips11.M3Floor.length_ge_four_n_sub
+#check @Strips11.M3Floor.wcnt_two_of_shortest
+#check @Strips11.M3Floor.minLen_le_sq_add_of_parity_gap
+#check @Strips11.M3Floor.minLen_le_sq_add_of_short
 
 -- ParityWaste.lean
 #check @Strips11.ParityWaste.run_parity

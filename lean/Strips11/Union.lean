@@ -126,6 +126,7 @@ import Strips11.NoFreeLap
 import Strips11.Normalize
 import Strips11.Occ
 import Strips11.OneClassTwoGoal
+import Strips11.ParityFloor
 import Strips11.ParityWaste
 import Strips11.Path6
 import Strips11.Path6Classes
