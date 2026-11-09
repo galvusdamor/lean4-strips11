@@ -17372,3 +17372,9 @@ alone.
    claiming a name is missing.
 2. A name resolving is **not** a statement being true, and the tool says nothing about hypotheses. Cite by
    qualified name AND hypothesis count (`#check @name`), as the standing rule already says.
+
+**Companion check, run once and clean.** `Union.lean` imports **230** modules; every one of them is
+tracked by `git ls-files lean/Strips11/`, and the only tracked module not imported by `Union` is
+`Union` itself. That is the invariant the untracked-`OneClassTwoGoal` bug violated (269(1)); it holds
+at `2521cbe`. Re-run both checks after any harvest: `git ls-files` against `Union`'s imports, and
+`python3 lean/tools/citecheck.py --all` against the record.
