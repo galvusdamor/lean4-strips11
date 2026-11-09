@@ -15642,3 +15642,47 @@ attacks, deliberately narrow:
 **Why this shape.** After thirteen rounds the campaign's whole remaining content is one hypothesis that fails at
 one position of one certified family by a measured amount. A round that diffuse would lose that; a round that
 narrow can at least settle whether the target is true, which is worth knowing either way.
+
+### §48 addendum 238: **`NoGate` is dropped — the criterion is positional and the charge is ZERO**; `ringT` gets the campaign's first polynomial class bound (gate **5459**)
+
+`Strips11.GatePos` (swarm `smw9a82wy` m2, accepted and integrated; gate 5421 -> **5459 theorems**).
+
+    minLen_le_sq_add_cycle_writes_of_gateSet :
+      SrcMap T g -> GateSet T S -> (∀ u ∈ S, IsCyclePoint g u) -> NoSelf T
+        -> shortest no-idle plan -> B bound at cycle points
+        ⟹  minLen T <= n² + n·B
+
+**`NoGate` is gone and there is no per-pair charge at all.** The improvement over addendum 236's proposal is that
+the criterion is **positional**: the re-feed law `wcnt v <= wcnt (g v) + 1` is needed only at positions **off the
+cycle**, and a gate pair whose writes land **on** a `g`-cycle point never breaks it there. So the parameter is
+*where the gate writes*, not *how many gate pairs there are*.
+
+    RingInstance.ringT_in_class : SrcMap (ringT L) (predV L) ∧ GatePos (ringT L) 0
+                                  ∧ IsCyclePoint (predV L) 0 ∧ NoSelf (ringT L)
+                                  ∧ (ringT L).Solves (fullPlan L L) ∧ NoIdle ...
+    minLen_ringT_le_sq_add     : minLen (ringT L) <= (L+1)² + (L+1)·L        -- i.e. 2n² − n
+
+**This is the first polynomial bound in this campaign for a class containing a certified cyclic extremal family.**
+`ringT` is `OneClass`-certified (addendum 232) and its exact law `n(n−1)/2` sits inside `2n² − n`; the constant is
+`2` where the truth is `1/2`, so the bound is correct but loose. The order was what was missing.
+
+**(1) CORRECTION to addendum 236, which was wrong in its numbers.** I wrote "at `n = 6` it is 19 against `ringT`'s
+law 15, excess 10 = 2n−2", which is **internally inconsistent** (19 − 15 = 4). Cause: I evaluated
+`tri(n) + n − 2` with `tri` as `n(n−1)/2` instead of `n(n+1)/2`. Correctly `ringT`'s action-set diameter is
+`n(n+1)/2 + n − 2 = 25, 42, 63` at `n = 6, 8, 10` — the `12, 18, 25, 33, …` of `f11` — so the excess over `ringT`'s
+law is `2n − 2 = 10, 14, 18`. The charge *conclusion* survived; the printed intermediates did not. **Third bare-`tri`
+error of the campaign (see addendum 226); the ban is now absolute — no unqualified triangular number in prose.**
+
+**(2) Two different "excesses", keep them apart.** `GatePos.excess_gate_ringT = L − 1` is how much the re-feed law
+fails by *at `ringT`'s gate inside the certified shortest plan*; my `2n − 2` was the *action-set diameter's* excess
+over `ringT`'s law. Both are real, neither implies the other, and conflating them is exactly how a false
+"`2n − 2` per pair" charge would have been believed.
+
+**(3) The remaining gap, correctly stated and not closed.** `…_add_excess`:
+`minLen ≤ n² + nB + Σ_v Σ_{j < cycleDepth g v} excess (g^[j] v)`, with `excess_eq_zero` killing every term off `S`.
+So **off-cycle gate positions are untouched by this mechanism**, and the charge is `excess × funnel width`, not
+`≤ 2n`. That is the obligation a future round inherits.
+
+**(4) An audit of mine that failed:** `M2Delta.lean` cited `ringT_profile` and `ringT_gate_ineq_false`, neither of
+which exists anywhere in the tree. I removed the names from the integrated file. **A docstring naming a nonexistent
+lemma is worse than one with no citation, because it looks verified** — and I wrote that docstring.
