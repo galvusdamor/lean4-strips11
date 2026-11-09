@@ -159,6 +159,7 @@ import Strips11.PnAll
 import Strips11.PnCert10
 import Strips11.PnOneClass
 import Strips11.PolyClass
+import Strips11.ProfBound
 import Strips11.ProfileGen
 import Strips11.Provenance
 import Strips11.Pump

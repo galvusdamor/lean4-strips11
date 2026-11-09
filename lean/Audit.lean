@@ -4216,6 +4216,72 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Ring.gateT_goal_ok
 #print axioms Strips11.M1Ring.gateT_bound
 
+-- ProfBound.lean
+#print axioms Strips11.ProfBound.wcnt_nil
+#print axioms Strips11.ProfBound.wcnt_cons
+#print axioms Strips11.ProfBound.wcnt_ge_of_pot
+#print axioms Strips11.ProfBound.mw_goal
+#print axioms Strips11.ProfBound.mw_step
+#print axioms Strips11.ProfBound.mw_init
+#print axioms Strips11.ProfBound.mw_init_eq
+#print axioms Strips11.ProfBound.wcnt_ge_five
+#print axioms Strips11.ProfBound.profile_lower_bound
+#print axioms Strips11.ProfBound.no_constant_profile
+#print axioms Strips11.ProfBound.no_shortest_plan_cheap
+#print axioms Strips11.ProfBound.dreach_iff_depReach
+#print axioms Strips11.ProfBound.singleDSCC_iff
+#print axioms Strips11.ProfBound.dedge_intro
+#print axioms Strips11.ProfBound.edge_1_0
+#print axioms Strips11.ProfBound.edge_2_0
+#print axioms Strips11.ProfBound.edge_3_0
+#print axioms Strips11.ProfBound.edge_4_2
+#print axioms Strips11.ProfBound.edge_5_0
+#print axioms Strips11.ProfBound.edge_0_3
+#print axioms Strips11.ProfBound.edge_3_1
+#print axioms Strips11.ProfBound.edge_0_4
+#print axioms Strips11.ProfBound.edge_3_5
+#print axioms Strips11.ProfBound.dreach_of_edge
+#print axioms Strips11.ProfBound.dreach_trans
+#print axioms Strips11.ProfBound.reach_to_zero
+#print axioms Strips11.ProfBound.reach_from_zero
+#print axioms Strips11.ProfBound.singleDSCC_Path6
+#print axioms Strips11.ProfBound.no_uniform_profile_constant
+#print axioms Strips11.ProfBound.sum_wcnt
+#print axioms Strips11.ProfBound.Path6_witness
+#print axioms Strips11.ProfBound.noSelf_Path7
+#print axioms Strips11.ProfBound.totalGoal_Path7
+#print axioms Strips11.ProfBound.init_Path7
+#print axioms Strips11.ProfBound.mw7_goal
+#print axioms Strips11.ProfBound.mw7_step0
+#print axioms Strips11.ProfBound.mw7_step1
+#print axioms Strips11.ProfBound.mw7_step2
+#print axioms Strips11.ProfBound.mw7_step3
+#print axioms Strips11.ProfBound.mw7_step4
+#print axioms Strips11.ProfBound.mw7_step5
+#print axioms Strips11.ProfBound.mw7_step6
+#print axioms Strips11.ProfBound.mw7_step
+#print axioms Strips11.ProfBound.mw7_init
+#print axioms Strips11.ProfBound.wcnt_ge_three_Path7
+#print axioms Strips11.ProfBound.no_constant_two_canonical
+#print axioms Strips11.ProfBound.no_uniform_profile_two_canonical
+#print axioms Strips11.ProfBound.p7edge_intro
+#print axioms Strips11.ProfBound.p7edge_0_1
+#print axioms Strips11.ProfBound.p7edge_0_2
+#print axioms Strips11.ProfBound.p7edge_1_3
+#print axioms Strips11.ProfBound.p7edge_0_4
+#print axioms Strips11.ProfBound.p7edge_0_5
+#print axioms Strips11.ProfBound.p7edge_1_6
+#print axioms Strips11.ProfBound.p7edge_1_5
+#print axioms Strips11.ProfBound.p7edge_5_0
+#print axioms Strips11.ProfBound.p7edge_2_4
+#print axioms Strips11.ProfBound.p7edge_4_0
+#print axioms Strips11.ProfBound.p7edge_3_4
+#print axioms Strips11.ProfBound.p7edge_6_5
+#print axioms Strips11.ProfBound.p7_to_zero
+#print axioms Strips11.ProfBound.p7_from_zero
+#print axioms Strips11.ProfBound.singleDSCC_Path7
+#print axioms Strips11.ProfBound.no_uniform_profile_two_canonical_class
+
 -- ProfileGen.lean
 #print axioms Strips11.M9Gen.readsB_eq
 #print axioms Strips11.M9Gen.rcnt_eq_countP
@@ -8120,6 +8186,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M1Ring.minLen_le_ringClass
 #check @Strips11.M1Ring.gateT_mem_ringClass
 #check @Strips11.M1Ring.gateT_bound
+
+-- ProfBound.lean
+#check @Strips11.ProfBound.wcnt_ge_of_pot
+#check @Strips11.ProfBound.wcnt_ge_five
+#check @Strips11.ProfBound.no_constant_profile
+#check @Strips11.ProfBound.singleDSCC_Path6
+#check @Strips11.ProfBound.no_uniform_profile_constant
+#check @Strips11.ProfBound.sum_wcnt
+#check @Strips11.ProfBound.noSelf_Path7
+#check @Strips11.ProfBound.wcnt_ge_three_Path7
+#check @Strips11.ProfBound.no_constant_two_canonical
+#check @Strips11.ProfBound.singleDSCC_Path7
+#check @Strips11.ProfBound.no_uniform_profile_two_canonical_class
 
 -- ProfileGen.lean
 #check @Strips11.M9Gen.wcnt_le_rcnt_add_one

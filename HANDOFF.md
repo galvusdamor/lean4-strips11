@@ -17453,3 +17453,38 @@ two of them are mine.**
   contradict the toggle class's computed maximum `⌊n²/4⌋ + n`. A tension I had waved away in prose is
   now a theorem.
 * My 271 signature line for `minLen_le_of_gates` omitted `2 ≤ n`; the theorem has five hypotheses.
+### §48 addendum 277: there is no constant write-profile bound on the general single-`D`-SCC class — `Path6` writes EVERY variable ≥ 5 times in EVERY solving plan (gate **6497**)
+
+`Strips11.ProfBound` (round nineteen m1, accepted; gate 6433 → **6497**). This is the negative the
+`SharpChain` route needed and did not have.
+
+    no_uniform_profile_constant (C) (hC : C ≤ 4) :
+      ¬ ∀ T : Task (Fin 6), SingleDSCC T → T.Solvable →
+          ∃ π, T.Solves π ∧ π.length = minLen T ∧ ∃ v, wcnt π v ≤ C
+    wcnt_ge_five : Path6.T.Solves π → ∀ v : Fin 6, 5 ≤ wcnt π v
+
+**Every plan that solves `Path6` writes every one of its six variables at least five times.** So there
+is no cheap position anywhere — not merely in a shortest plan — and `no_shortest_plan_cheap`,
+`no_constant_profile`, `Path6_witness` package that. `SingleDSCC` is the record's own class and not a
+lookalike: `dreach_iff_depReach : DReach T u w ↔ ACap.DepReach T u w` is `Iff.rfl`.
+
+**The technique is the interesting half.** `wcnt_ge_of_pot` is a **lower-bound potential**, the dual of
+every potential the record has closed:
+
+    f s ≤ f (step s a) + (if a.eff.var = v then 1 else 0)  →  f s ≤ f (run s π) + wcnt π v
+
+i.e. a quantity that rises by at most one per write of `v` and is `0` at the goal forces `wcnt π v` up.
+Every earlier potential in the tree was a *decreasing* rank used for an upper bound; this one is
+monotone-increasing and gives lower bounds. It also reproduces `wcnt_ge_three_Path7`.
+
+**Scope, so it cannot be overstated.** The statement is at `n = 6` with `C ≤ 4`: the correct reading is
+"the profile constant is not bounded by 4 on six variables", **not** "the profile must grow like
+`f(n)`". What it kills is the hope that the `SharpChain`-with-small-`c` route could work on the general
+class the way it does on closed tracks (`c = 1` for all-bijective, `c = 2` in general); together with
+`C1Refute` (`c = 1` false on a `ClosedTrack`) the constant `c` is now known not to be small, and a
+profile theorem for the frontier must be a growing bound.
+
+**Cost, recorded because it is real.** The module is 1791 lines and takes ~140 s to elaborate (heavy
+`decide` blocks), so a full rebuild now pays that. It is integrated rather than left in a member
+directory because the statement is load-bearing for the direction; if the tree's build time becomes a
+problem, this is the first file to un-integrate (as `EngCert13` was).
