@@ -120,6 +120,7 @@ import Strips11.M3Hunt
 import Strips11.M3Rank
 import Strips11.M3Rec9
 import Strips11.M3Zero
+import Strips11.M4Lip
 import Strips11.M4Table
 import Strips11.M5Exact
 import Strips11.M5Pad
@@ -155,6 +156,7 @@ import Strips11.PnAll
 import Strips11.PnCert10
 import Strips11.PnOneClass
 import Strips11.PolyClass
+import Strips11.ProfileGen
 import Strips11.Provenance
 import Strips11.Pump
 import Strips11.QuadAll

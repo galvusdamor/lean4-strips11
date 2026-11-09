@@ -14,11 +14,12 @@ explicitly.
 inventory (every theorem, statement, axioms, corollary graph).  Gate at the last commit:
 **5841 theorems, 0 non-standard axioms.**
 
-> ## STATUS AS OF ADDENDUM 266 — **read this block first; every block below it is superseded**
+> ## STATUS AS OF ADDENDUM 271 — **read this block first; every block below it is superseded**
 >
-> Gate at the last commit: **5841 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
-> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–266** are the
-> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE.
+> Gate at the last commit: **6209 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
+> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–271** are the
+> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–271 carry
+> corrections to 266's own text (see "Corrections since 266" below).
 >
 > ### The question
 > `PolyPlans` — does every solvable `n`-variable STRIPS-1-1 task have a polynomial-length plan? —
@@ -40,17 +41,51 @@ inventory (every theorem, statement, axioms, corollary graph).  Gate at the last
 > * **`KFlip`: `minLen ≤ n(n+3)/2` for a closed track with ANY sign vector and one gate, all init and goals — one
 >   theorem containing `gateT` (`k = 0`) and `flipT` (`k = 1`), ATTAINED at even `n`** (`KFlip`). `flipT`, not
 >   `gateT`, is the extremal closed track.
-> * **`TwoGate`: `minLen ≤ n(n+1)/2 + 1` for two runs of *functional* edges, SHARP** — `Sharp6` attains
->   `22 = 6·7/2+1` (`TwoGate`). Plus the **two-sided Lipschitz law** `|wcnt(u+1) − wcnt u| ≤ 1` on functional edges,
->   the first two-sided profile control in the project.
+> * **THE `G`-GATE LAW, UNCONDITIONAL FOR EVERY GATE SET** (`GatingG`): a closed track with a nonempty set `G` of
+>   gating positions has `minLen ≤ 2n + (n−|G|)(n−|G|+1)/2`. `G = 1` gives `n(n+3)/2` (so `KFlip`'s constant is an
+>   instance), `G = 2` gives `n(n+1)/2 + 1` (so `Sharp6`'s `22` is an instance). **No `c2` hypothesis**, and the
+>   formula is attained at all four machine-checked extremal points (`Closed14` 14, `N6` 27, `N8` 44, `Sharp6` 22).
+>   Reusable core: `sum_wcnt_le_of_cheap` — a per-position write bound `≤ c` on `k` positions gives
+>   `Σ wcnt ≤ c·n + (n−k)(n−k+1)/2` with **no hypothesis on the other `n−k`**. This supersedes the `c2`-per-run
+>   conditional `TwoGate.minLen_le_two_gate_runs`; the **two-sided Lipschitz law** on functional edges
+>   (`TwoGate.wcnt_succ_le_wcnt_add_one`) remains as a technique.
+> * **`TOGGLE-1` IS A THEOREM** (`DelFirst`): in every shortest toggle play some site is used **at most once**, hence
+>   **`minLen ≤ n(n+1)/2` for EVERY solvable all-bijective closed track, unconditionally** (`minLen_le_of_bij`,
+>   three hypotheses). No `c2` route was needed: `delFirst` (delete the first occurrence of every site) twice is
+>   legal, strictly shorter and returns to the same endpoint. Combinatorial core `prv_mem_take`: a repeated site has
+>   its predecessor earlier in a legal play.
 > * **The licence trichotomy** (`SingleEffect`): every closed-track edge is single-effect, transport (copy/flip) or
 >   gate; every extremal family is transports + exactly one gate.
 > * **`c2` machinery**: the chain reduction `minLen ≤ n·c + n(n−1)/2` (sharp at `c = 2`, giving `n(n+3)/2`);
->   `c2` proved for single-effect / single-pre / gating edges, and for the **all-bijective** case with **`c = 1`**
->   (`minLen ≤ n(n+1)/2`) verified to `n = 10` and proved except one explicit family (`δ = 1`, `P = 2^{n−1}`).
->   `c = 1` for the whole class is **machine-checked FALSE** (`C1Refute`).
-> * `CHIP-CYCLE` proved in the sharp form (some site used **zero** times), and its failure to imply `c2` is
->   **machine-checked**: the defect map is 2-to-1, so the chip game is a gauge quotient of the toggle game.
+>   `c2` proved for single-effect / single-pre / gating edges, and **`c = 1` now PROVED for the all-bijective case**
+>   (`DelFirst`, above) — it had been verified to `n = 10` with one family open. `c = 1` for the whole class is
+>   **machine-checked FALSE** (`C1Refute`).
+> * **`CHIP-CYCLE` is TRUE with constant 0** (`M5Exact`, `exists_unused_site_of_shortest`, `chipCycle_true`): every
+>   shortest chip play leaves a site **unused**, hypothesis-free, for every instance. And its failure to imply `c2`
+>   is **machine-checked**: the defect map is 2-to-1, so the chip game is a gauge quotient of the toggle game, and
+>   the toggle statement is only available in the *goal-set* form (`toggle_unused_site_of_goal`).
+> * **The exact chip distance, packaged** (`M5Exact`): the minimum over profiles is attained
+>   (`exists_shortest_play`, `chipLen_eq_min_pval`); reachability is exactly counting (`reachable_iff`:
+>   `B` reachable from `A` iff `|A| − |B| = 2q`); and the `2m`-cycle halves are at distance exactly `m²`
+>   (`chipLen_half_exact`). Calibration: the chip diameter is `Θ(n²)`, so this route cannot decide `PolyPlans`.
+> * **The `δ`/levels route is REFUTED at constant 1** (`LevMech`, a machine-checked negative): `Path6` has
+>   `n = 6`, `minLen = 39 > 36`, so **no shortest plan has at most `n` levels** (`not_levelBound_one`,
+>   `path6_levels_ge_seven`). The mechanism itself is `π.length ≤ depth π · (n · levMult π)` with the **plan's**
+>   multiplicity, not a function `δ(D)` of the action graph; and `polyPlans_of_levelBound` shows a level bound is
+>   an intermediate form of the frontier, not a way around it.
+>
+> ### Corrections since 266 (each costs a stale sentence somewhere below)
+> * **268(6)**: `ChipExact` already had the flow-realisability upper half at HEAD; the packaging, not the half, was
+>   missing (now in `M5Exact`).
+> * **270 (C10)**: `chain_L_le_one` is **not a declaration** at HEAD — addendum 178 cited it; the instance is now
+>   machine-checked for `M4VCP.V8` (`chain_le_one_V8`) and the class-level reading is **FALSE**
+>   (`class_chain_claim_false`: a solvable value-conserving 3-variable task with copy pairs `0→1` and `1→2`).
+> * **270 (C1)**: `GateFree`'s `NoIdle` hypothesis is unused (`no_idle_droppable`).
+> * **270 (C3, C4, C5)**: `minLen_le_one_arc` is dominated by `SharpChain` and inapplicable at `Closed14`; the
+>   "`G` gate edges" formula was docstring-only (now a theorem, `GatingG`); `check_one_gate` prints the ceiling, not
+>   `gateT`'s values (25 vs 27 at `n = 6`), and `SharpChain`'s header overstates the `flipT` match at odd `n`.
+> * **271(2)**: 269(3)'s "the only remaining conditional constant is the two-gate one" was false —
+>   `M3Arc.minLen_le_two_gate` (two distinct gating positions) was already unconditional in the tree.
 >
 > ### Where the difficulty is NOT — four independent arguments
 > 1. **Containment** (`M4Table`): every structural polynomial class excludes every extremal family.

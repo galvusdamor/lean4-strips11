@@ -3101,6 +3101,39 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Z.valid_append_right
 #print axioms Strips11.M3Z.minLen_ge_three_halves
 
+-- M4Lip.lean
+#print axioms Strips11.M4Lip.step_other
+#print axioms Strips11.M4Lip.step_own
+#print axioms Strips11.M4Lip.inv2_step
+#print axioms Strips11.M4Lip.inv2_run
+#print axioms Strips11.M4Lip.wcnt_le_of_srcAt_funSrc
+#print axioms Strips11.M4Lip.filter_length_mono
+#print axioms Strips11.M4Lip.wcnt_le_of_tgtAt
+#print axioms Strips11.M4Lip.lip_at_edge
+#print axioms Strips11.M4Lip.srcAt_of_srcMap
+#print axioms Strips11.M4Lip.wcnt_le_source_of_fun
+#print axioms Strips11.M4Lip.srcAt_closedTrack
+#print axioms Strips11.M4Lip.tgtAt_closedTrack
+#print axioms Strips11.M4Lip.functional_iff_funSrc
+#print axioms Strips11.M4Lip.two_gate_recovered
+#print axioms Strips11.M4Lip.wcnt_le_iterate
+#print axioms Strips11.M4Lip.step_of_arc_lip
+#print axioms Strips11.M4Lip.sum_map_wcnt_of_nodup
+#print axioms Strips11.M4Lip.minLen_le_of_srcMap_arc
+#print axioms Strips11.M4Lip.length_le_of_cheap_arc
+#print axioms Strips11.M4Lip.length_le_of_srcMap_arc
+#print axioms Strips11.M4Lip.sharp6_counts
+#print axioms Strips11.M4Lip.sharp6_funSrc_needed
+#print axioms Strips11.M4Lip.P5_len
+#print axioms Strips11.M4Lip.T5_minLen
+#print axioms Strips11.M4Lip.P5_solves
+#print axioms Strips11.M4Lip.P5_shortest
+#print axioms Strips11.M4Lip.T5_counts
+#print axioms Strips11.M4Lip.tn5_srcAt_needed
+#print axioms Strips11.M4Lip.tn5_srcAt_census
+#print axioms Strips11.M4Lip.tn5_last_edge_ok
+#print axioms Strips11.M4Lip.tn_family_gap
+
 -- M4Table.lean
 #print axioms Strips11.M4Table.coreTask_empty
 #print axioms Strips11.M4Table.eq_empty_of_all_not_unipolar
@@ -4119,6 +4152,29 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Ring.gateT_mem_ringClass
 #print axioms Strips11.M1Ring.gateT_goal_ok
 #print axioms Strips11.M1Ring.gateT_bound
+
+-- ProfileGen.lean
+#print axioms Strips11.M9Gen.readsB_eq
+#print axioms Strips11.M9Gen.rcnt_eq_countP
+#print axioms Strips11.M9Gen.wcnt_le_rcnt_add_one
+#print axioms Strips11.M9Gen.chain_of_single_eff
+#print axioms Strips11.M9Gen.wcnt_iterate_fun
+#print axioms Strips11.M9Gen.length_le_of_chain_fun
+#print axioms Strips11.M9Gen.length_le_of_chain_fun_sharp
+#print axioms Strips11.M9Gen.chain_of_effMap
+#print axioms Strips11.M9Gen.minLen_le_of_effMap
+#print axioms Strips11.M9Gen.closedTrack_effMap
+#print axioms Strips11.M9Gen.chain_of_shortest_closedTrack
+#print axioms Strips11.M9Gen.minLen_le_closedTrack
+#print axioms Strips11.M9Gen.length_le_sharp_via_general
+#print axioms Strips11.M9Gen.Strict.effMap
+#print axioms Strips11.M9Gen.Strict.not_closedTrack
+#print axioms Strips11.M9Gen.depReach_iterate
+#print axioms Strips11.M9Gen.effMap_singleSCC_orbit
+#print axioms Strips11.M9Gen.exists_wcnt_mul_le_length
+#print axioms Strips11.M9Gen.length_ge_of_profile_floor
+#print axioms Strips11.M9Gen.wcnt_le_one_add_sum
+#print axioms Strips11.M9Gen.no_length_bound_from_balance
 
 -- Provenance.lean
 #print axioms Strips11.M3P.shaped_up
@@ -7596,6 +7652,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Z.valid_append_right
 #check @Strips11.M3Z.minLen_ge_three_halves
 
+-- M4Lip.lean
+#check @Strips11.M4Lip.wcnt_le_of_srcAt_funSrc
+#check @Strips11.M4Lip.wcnt_le_of_tgtAt
+#check @Strips11.M4Lip.lip_at_edge
+#check @Strips11.M4Lip.srcAt_of_srcMap
+#check @Strips11.M4Lip.wcnt_le_source_of_fun
+#check @Strips11.M4Lip.srcAt_closedTrack
+#check @Strips11.M4Lip.wcnt_le_iterate
+#check @Strips11.M4Lip.minLen_le_of_srcMap_arc
+#check @Strips11.M4Lip.length_le_of_srcMap_arc
+#check @Strips11.M4Lip.sharp6_funSrc_needed
+#check @Strips11.M4Lip.tn5_srcAt_needed
+
 -- M4Table.lean
 #check @Strips11.M4Table.class_collapses_of_all_bipolar
 #check @Strips11.M4Table.not_class_of_all_bipolar
@@ -7836,6 +7905,20 @@ import Lean.Util.FoldConsts
 #check @Strips11.M1Ring.minLen_le_ringClass
 #check @Strips11.M1Ring.gateT_mem_ringClass
 #check @Strips11.M1Ring.gateT_bound
+
+-- ProfileGen.lean
+#check @Strips11.M9Gen.wcnt_le_rcnt_add_one
+#check @Strips11.M9Gen.chain_of_single_eff
+#check @Strips11.M9Gen.length_le_of_chain_fun
+#check @Strips11.M9Gen.length_le_of_chain_fun_sharp
+#check @Strips11.M9Gen.minLen_le_of_effMap
+#check @Strips11.M9Gen.chain_of_shortest_closedTrack
+#check @Strips11.M9Gen.minLen_le_closedTrack
+#check @Strips11.M9Gen.length_le_sharp_via_general
+#check @Strips11.M9Gen.depReach_iterate
+#check @Strips11.M9Gen.effMap_singleSCC_orbit
+#check @Strips11.M9Gen.exists_wcnt_mul_le_length
+#check @Strips11.M9Gen.no_length_bound_from_balance
 
 -- Pump.lean
 #check @Strips11.M11Pump.repCount_add_card

@@ -17184,3 +17184,64 @@ is a profile quantity — so the route lands on the same object as everything el
 `two_gate_sum` and `minLen_le_two_gate` — two of its own theorems, including the headline. Both are
 clean, but by the project's submission rule the file should print them. `sharp6_bound` IS printed
 (line 633); m10's complaint listed three, the correct count is two.
+### §48 addendum 272: two-sided profile control on ANY `D`-edge, and why it stops; the `EffMap` class collapses to a closed track (gate **6261**)
+
+Two more accepted from round nineteen; `RESULTS.md`'s status block is brought from 266 to **271**.
+Gate 6209 → **6261**.
+
+**(1) `Strips11.M4Lip` — THE LIPSCHITZ LAW IS EDGE-LOCAL, and its hypotheses are exactly three.**
+
+    wcnt_le_of_srcAt_funSrc : SrcAt T u v → FunSrc T u v → u ≠ v → T.Valid s π → NoOpFree s π →
+                                 wcnt π v ≤ wcnt π u + 1
+    wcnt_le_of_tgtAt       : TgtAt T u v → u ≠ v → NoSelf T → shortest → wcnt π u ≤ wcnt π v + 1
+    wcnt_le_iterate        : … → wcnt π v ≤ wcnt π ((g^[k]) v) + k        -- the D-path form
+    minLen_le_of_srcMap_arc: 9 hyps → minLen T ≤ n(n+3)/2
+
+**No `ClosedTrack`, no `NoGate`, no `NoSelf`, no `NoIdle`** in the first. `SrcAt T u v` = every writer
+of `v` reads `u`; `FunSrc T u v` = the value written to `v` is a function of the value read from `u`.
+`functional_iff_funSrc` recovers `TwoGate.wcnt_succ_le_wcnt_add_one` from it, so the generalisation is
+not vacuous on the old class. Against `M2Delta.wcnt_le_source` the improvement is that **`NoGate` is
+dropped** — and `NoGate` is refuted by every non-trivial closed track (`ringT_not_noGate`), which is
+why that theorem could not be applied to `gateT`, `flipT` or `ringT`.
+
+**(2) All three structural hypotheses are necessary, on certified shortest plans — and the
+diagnosis is sharper than "the techniques are weak".**
+
+* `FunSrc` cannot be dropped: `Sharp6` (the sharp two-gate instance, `minLen = 22`) has profile
+  `(2,2,6,5,4,3)`, failing the reverse half by 3 at edge 1 — so **no one-sided profile control at
+  gates can be sharp there**.
+* `SrcAt` cannot be dropped: `TwoGoalAll.T 5` (`minLen = 15` by the hypothesis-free two-goal law) has
+  `wcnt · 0 = 2`, `wcnt · 1 = 4` in a certified shortest plan, while `FunSrc T5 0 1` HOLDS. So
+  **functionality is not the content of the law — the second source is.**
+* `tn5_srcAt_census`: in `T 5`, `SrcAt` holds at **exactly one** of the ten `D`-edges, the one into
+  the family's unipolar variable. That is a better diagnosis than "`CoreRank` is vacuous", and it is
+  the same conclusion addendum 219 reached from the other side.
+
+**Why this stops, in one sentence, and it should be quoted rather than paraphrased:** a two-sided
+control of this shape lives in the `SrcMap`/`SrcUniq` class, whose path multiplicity is `Δ ≤ 1`
+(`M2Delta`); with two sources of `v`, two consecutive writes of `v` may differ because *the source
+changed*, and the number of source changes is bounded by no write count. `T n`, `P n`, the engine and
+every gate track are therefore out of reach, and the arc bound's `n(n+3)/2` is a `c2`-shaped
+hypothesis on a `Δ ≤ 1` class.
+
+**(3) `Strips11.ProfileGen` — the forward chain is not closed-track-specific either, and its
+generalisation COLLAPSES in the single-SCC case.** That second half is the result.
+
+    chain_of_single_eff      : (readers of v all write w) → shortest → wcnt π v ≤ wcnt π w + 1
+    length_le_sharp_via_general : … → π.length ≤ n·c + n(n−1)/2      -- the sharp chain, re-derived
+    effMap_singleSCC_orbit   : EffMap T f → one D-SCC → ∀ u₀ v, ∃ k, (f^[k]) u₀ = v
+    no_length_bound_from_balance : (L derivable from the balance system) → L ≤ n
+
+`EffMap` is the functional read→write map; `effMap_singleSCC_orbit` says that under it a single
+`D`-SCC makes the whole variable set ONE `f`-orbit — i.e. the task is a closed track up to
+relabelling. **So the `EffMap` generalisation does not widen the frontier class**, and that is now
+machine-checked rather than argued. `no_length_bound_from_balance` is the companion negative: nothing
+derivable from the balance system alone can give a length bound above `n`, so no counting-only
+argument can prove a superlinear lower bound. And `exists_wcnt_mul_le_length` (`min_v wcnt ≤ average`)
+shows the profile bound is a *consequence* of the length bound, not an independent route to it.
+
+**(4) Net effect on the record.** The `ClosedTrack` direction is now closed at every constant the
+trichotomy produces (addendum 271(2)'s table), and both attempts to *widen* the profile technology
+past the ring — general `D`-edges (M4Lip) and the general source map (ProfileGen) — are closed with
+machine-checked scope statements rather than with prose. The frontier (an arbitrary single `D`-SCC)
+is untouched by all of it.
