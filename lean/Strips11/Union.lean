@@ -139,6 +139,7 @@ import Strips11.M5Cert
 import Strips11.M5Exact
 import Strips11.M5Pad
 import Strips11.M6Rig
+import Strips11.M6SelfFree
 import Strips11.M7Cert
 import Strips11.M7Order
 import Strips11.M8Cert

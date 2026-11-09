@@ -3824,6 +3824,55 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Rig.prefix_len_ge
 #print axioms Strips11.M6Rig.minLen_ge_n
 
+-- M6SelfFree.lean
+#print axioms Strips11.M6SelfFree.realTog_iff
+#print axioms Strips11.M6SelfFree.sat_twin_of_not_sat
+#print axioms Strips11.M6SelfFree.val_eq_not_of_not_sat
+#print axioms Strips11.M6SelfFree.enabled_ofPre_iff
+#print axioms Strips11.M6SelfFree.exists_sat_pair
+#print axioms Strips11.M6SelfFree.alt_ne
+#print axioms Strips11.M6SelfFree.sfTask_init
+#print axioms Strips11.M6SelfFree.sfTask_goal
+#print axioms Strips11.M6SelfFree.preLit_sfTask
+#print axioms Strips11.M6SelfFree.noSelf_sfTask
+#print axioms Strips11.M6SelfFree.enabled_sfTask_iff
+#print axioms Strips11.M6SelfFree.realTog_sfTask_iff
+#print axioms Strips11.M6SelfFree.run_cons
+#print axioms Strips11.M6SelfFree.transfer
+#print axioms Strips11.M6SelfFree.solvable_of_transfer
+#print axioms Strips11.M6SelfFree.minLen_le_of_transfer
+#print axioms Strips11.M6SelfFree.minLen_eq_of_realTog
+#print axioms Strips11.M6SelfFree.solvable_sfTask
+#print axioms Strips11.M6SelfFree.solvable_sfTask_iff
+#print axioms Strips11.M6SelfFree.minLen_sfTask
+#print axioms Strips11.M6SelfFree.exists_noSelf_minLen_eq
+#print axioms Strips11.M6SelfFree.classMax_selfFree
+#print axioms Strips11.M6SelfFree.exists_noSelf_wcnt
+#print axioms Strips11.M6SelfFree.noSelf_src_vars
+#print axioms Strips11.M6SelfFree.wcnt_congr
+#print axioms Strips11.M6SelfFree.exists_noSelf_wcnt_eq
+#print axioms Strips11.M6SelfFree.exists_noSelf_task_blocking
+#print axioms Strips11.M6SelfFree.exists_noSelf_task_src
+#print axioms Strips11.M6SelfFree.profile_selfFree
+#print axioms Strips11.M6SelfFree.valid_iff_of_acts
+#print axioms Strips11.M6SelfFree.minLen_le_of_goal_superset
+#print axioms Strips11.M6SelfFree.exists_totalGoal_minLen_ge
+#print axioms Strips11.M6SelfFree.cx_zero
+#print axioms Strips11.M6SelfFree.cx_cx
+#print axioms Strips11.M6SelfFree.cxLit_cxLit
+#print axioms Strips11.M6SelfFree.cxAct_cxAct
+#print axioms Strips11.M6SelfFree.sat_cxLit
+#print axioms Strips11.M6SelfFree.cx_set
+#print axioms Strips11.M6SelfFree.cx_run
+#print axioms Strips11.M6SelfFree.mem_acts_cxTask
+#print axioms Strips11.M6SelfFree.valid_cxTask
+#print axioms Strips11.M6SelfFree.solves_cxTask
+#print axioms Strips11.M6SelfFree.cxTask_cxTask
+#print axioms Strips11.M6SelfFree.solvable_cxTask_iff
+#print axioms Strips11.M6SelfFree.minLen_cxTask
+#print axioms Strips11.M6SelfFree.classMax_at_zero
+#print axioms Strips11.M6SelfFree.noSelf_one_acts_eq_empty
+
 -- M7Cert.lean
 #print axioms Strips11.M7Cert.encv_lt
 #print axioms Strips11.M7Cert.rho_init
@@ -8875,6 +8924,31 @@ import Lean.Util.FoldConsts
 #check @Strips11.M6Rig.top_write_forced
 #check @Strips11.M6Rig.ones_last_ge_one
 #check @Strips11.M6Rig.minLen_ge_n
+
+-- M6SelfFree.lean
+#check @Strips11.M6SelfFree.noSelf_sfTask
+#check @Strips11.M6SelfFree.enabled_sfTask_iff
+#check @Strips11.M6SelfFree.realTog_sfTask_iff
+#check @Strips11.M6SelfFree.run_cons
+#check @Strips11.M6SelfFree.transfer
+#check @Strips11.M6SelfFree.solvable_of_transfer
+#check @Strips11.M6SelfFree.minLen_le_of_transfer
+#check @Strips11.M6SelfFree.minLen_eq_of_realTog
+#check @Strips11.M6SelfFree.minLen_sfTask
+#check @Strips11.M6SelfFree.exists_noSelf_minLen_eq
+#check @Strips11.M6SelfFree.classMax_selfFree
+#check @Strips11.M6SelfFree.exists_noSelf_wcnt
+#check @Strips11.M6SelfFree.noSelf_src_vars
+#check @Strips11.M6SelfFree.wcnt_congr
+#check @Strips11.M6SelfFree.exists_noSelf_wcnt_eq
+#check @Strips11.M6SelfFree.exists_noSelf_task_blocking
+#check @Strips11.M6SelfFree.exists_noSelf_task_src
+#check @Strips11.M6SelfFree.profile_selfFree
+#check @Strips11.M6SelfFree.minLen_le_of_goal_superset
+#check @Strips11.M6SelfFree.exists_totalGoal_minLen_ge
+#check @Strips11.M6SelfFree.minLen_cxTask
+#check @Strips11.M6SelfFree.classMax_at_zero
+#check @Strips11.M6SelfFree.noSelf_one_acts_eq_empty
 
 -- M7Cert.lean
 #check @Strips11.M7Cert.T_minLen

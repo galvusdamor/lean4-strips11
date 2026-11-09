@@ -18168,3 +18168,39 @@ both **tight** at `n = 6, 8, 9, 10`. So `minLen ≤ tri(n) + O(n)` for two-goal 
 are two concrete combinatorial statements about the write sequence, not a research programme.
 
 **(4)** Recorded as a `|G| ≤ 2` class bound, not a `PolyPlans` result.
+### §48 addendum 292: the normal forms are machine-checked — the search space is `A` alone, and `P4n` only needs `NoSelf` tasks (gate **7283**)
+
+`Strips11.M6SelfFree` (round twenty-two m6, accepted; gate 7236 → **7283**). Three WLOGs the round has
+been assuming, plus the one that changes what the target has to prove.
+
+    classMax_at_zero       : (∀ T, T.Solvable → minLen T ≤ c) ↔
+                               (∀ A g, (0ⁿ, total goal g, A).Solvable → minLen (0ⁿ, total goal g, A) ≤ c)
+    exists_noSelf_minLen_eq: 2 ≤ n → ∃ T', NoSelf T' ∧ T'.init = T.init ∧ T'.goal = T.goal ∧
+                               minLen T' = minLen T
+    profile_selfFree       : a flip-profile bound proved for NoSelf tasks holds for ALL tasks
+    exists_totalGoal_minLen_ge : the goal may be taken total (with minLen non-decreasing)
+    minLen_cxTask          : variable complementation is an isometry
+    exists_noSelf_task_src : up to real moves a task IS a family of 2n pairs (src0 e, src1 e)
+                             of OTHER variables
+
+**(1) THE SEARCH SPACE THEOREM IS NOW PROVED.** `classMax_at_zero` is exactly what addendum 280(5)
+recorded as a proof sketch and never formalised. Every search in this project — addendum 282's, m6's
+`ham3` at 287, m5's CDCL, m1's class sweeps — rests on it, and now it rests on a theorem rather than on
+my argument.
+
+**(2) THE TARGET SHRINKS TO A CLASS THE TREE ALREADY HAS MACHINERY FOR.** `exists_noSelf_minLen_eq`
+proves the "self-flips are eliminable" remark that `M2Delta`, `GateFree`, `GatePos`, `SrcChain`,
+`CoreRank` and `Kernel` all ASSUME: every task has a self-free replacement preserving init, goal and
+`minLen`, and `profile_selfFree` upgrades that to "a profile bound proved for `NoSelf` tasks holds for
+all tasks". **So `P4n` only has to be proved for `NoSelf` tasks** — which is exactly the class where
+`SrcMap`/`GateFree`/`GatePos` live. That is the first genuine reduction of the target the round has
+produced, as opposed to a restatement of it.
+
+**(3) The caveat, and it is the important half.** `SrcMap T g`, `NoGate` and `Unipolar` do **not**
+transfer through the self-free replacement — the action set changes, so the hypotheses change with it.
+Only `minLen` and the effect-list/`wcnt` data survive. Any future argument of the form "WLOG `NoSelf`,
+then apply `GateFree`" must re-derive `SrcMap` for the replaced task; it does not come for free.
+
+**(4) `exists_noSelf_task_src` is the right normal form for direction 2's class proof**: up to real
+moves, a task is a family of `2n` pairs `(src0 e, src1 e)` of *other* variables — the `BlockDict`
+dictionary plus `NoSelf` in one statement.
