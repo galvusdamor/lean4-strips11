@@ -15812,3 +15812,42 @@ decisive.
 **Status of the live round.** `smw9a82wy` has 4 members running (parity of alternations, the direct repair, a global
 double count, tightness of the charge, bounding `B` for a named class — direction 6 is exactly this item — and the
 audit). Direction 6 subsumes the `gateT` question, so it should be judged against addendum 241's precise form.
+
+### §48 addendum 242: the target's theorem is now proved **twice, independently** — and still has only one instance
+
+`smw9a82wy` m6 (`GateDrop.lean`, namespace `Strips11.M6Gate`) independently derived the same theorem as m5
+(`GateFree.lean`, addendum 240). Both compile, both standard axioms. **I did not integrate m6's module**: a
+duplicate theorem in a second namespace is exactly how this project once ended up with two copies of
+`EngCert10`/`EngCert11`, and `Union.lean` imports everything. m6's file remains at
+`.ultramath/smw9a82wy/m6/GateDrop.lean`, verified by me and by its author.
+
+**(1) The two proofs use genuinely different surgeries, and the second is cleaner.**
+
+* m5: delete the **earlier** of two consecutive writes of `v` with no **read** of `v` between.
+* m6: delete **both**, using that by `SrcMap` a *reader* of `v` writes a **child** of `v` (`g w = v`), so nothing
+  between the two writes reads `v`; no-idle then forces the writes to alternate, so the final state is unchanged and
+  the plan is shorter.
+
+m6's names the child relation instead of relying on the pair's own values, which is the better statement of *why* the
+pair cannot occur in a shortest plan.
+
+**(2) The row law is one law, twice proved.** m6: `wcnt π v <= 1 + #{a ∈ π : g a.eff.var = v}`; m5:
+`wcnt π v <= 1 + Σ_{w : g w = v} wcnt π w`. The cardinality counts exactly the writes into preimages of `v`, so the
+two are the same statement.
+
+**(3) BOTH members independently found the same gap in my addendum 236** — that `Solves` is required and `Valid`
+alone does not imply it. Two members discovering the same missing hypothesis is the strongest signal available that
+my published target was wrong; corrected in addendum 240, and it is the sixth correction to this record from an
+audit.
+
+**(4) The residual item is unchanged (addendum 241) and m6's "TARGET SETTLED: TRUE" overstates it.** The
+*conditional theorem* and the zero gate charge are settled. The **class bound** is not: `GateFree` has no instance
+except `ringT` (through `GatePos`), because instantiating needs `B = O(n)` for the per-position write counts of a
+**shortest** plan, and for `gateT` every position is on the `predV` cycle so `B` is the maximum write count of a
+shortest `gateT` plan. The tree has only *lower* bounds on those counts (`GateExact.wc_chain`, `wc_chain_desc`,
+`wc_f1_ge`, `wc_f0_ge`). `ringT_hypotheses` checks the hypotheses, not `B`.
+
+**So the campaign's position is: one theorem, proved twice, needing one number.** `B` for `gateT`. Everything else
+is done, and the number is either `n+1` (giving `minLen (gateT L) <= 2n² + n`, the first `O(n²)` class bound
+covering the largest-coefficient family) or not `O(n)` (which settles that this mechanism reaches rings but not
+gates).
