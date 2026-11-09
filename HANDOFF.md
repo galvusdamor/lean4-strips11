@@ -16306,3 +16306,40 @@ observation that the class maximum sits at exactly one gate (addendum 252(2)).
 `(pre.val, eff.val)` pairs (a second action with the same pair would be redundant), so enumerating the 15 masks per
 edge is complete. The only structural restriction here is *no single-effect edge*, which is exactly the case left
 open.
+
+### §48 addendum 254: `c2` now verified over **324 million** tasks in the open case — zero violations, worst exactly 2
+
+Completion of addendum 253's search (`.scratch/c2.c`, one BFS for distances plus a DP over the shortest-plan DAG per
+position, `min_π min_v = min_v min_π`):
+
+| `n` | gates `G` | licences | tasks | worst `min_v wcnt` |
+|---|---|---|---|---|
+| 5 | 2 | 3,920 | 3,809,920 | 2 |
+| 5 | 3 | 13,720 | 13,452,320 | 2 |
+| 5 | 4 | 24,010 | 23,659,520 | 2 |
+| 5 | 5 | 16,807 | 16,609,056 | 1 |
+| 6 | 2 | 11,760 | 46,934,592 | 2 |
+| 6 | 3 | 54,880 | 219,989,248 | 2 |
+| | | **125,097** | **324,454,656** | **2** |
+
+**Zero violations of `c2`; the worst value is exactly 2 and it is attained**, so `2` is neither slack nor refutable
+at this scale. `G = 5` at `n = 5` gives 1, and the worst cases are `G = 2..4` — few gates, matching the class maximum
+sitting at exactly one gate.
+
+**What this establishes, stated without inflation.** `c2` — *in every shortest plan of every solvable closed track
+some position is written at most twice* — holds for **every** licence with no single-effect edge at `n = 5` (all gate
+counts) and at `n = 6` for 2 and 3 gates, over all initial states and all goals. That is the case the round left open
+and the case in which every extremal family lives. It is **not** a proof: the mechanism is unproved, and the
+progression `n = 5, 6` cannot distinguish "true" from "false above `n = 7`" without an argument.
+
+**Where the campaign now stands, precisely.** `c2` is the last input for a whole-class polynomial bound
+`minLen ≤ n(n+1)` on `ClosedTrack` (addendum 250), which would cover `ringT`, `gateT` and `flipT` at once. Its
+status:
+* **proved** for the single-effect case (`SingleEffect.minLen_le_sq_of_constEffect`), which excludes every extremal
+  family;
+* **verified** over 324M tasks in the complementary case, `n = 5` exhaustively, `n = 6` for `G = 2,3`;
+* **open** as a theorem.
+
+Nothing else in this direction is open. Either `c2` is proved and `ClosedTrack` is polynomially bounded as a class, or
+a counterexample exists above the range searched and `c2` dies — and a counterexample would itself be the most
+interesting object the campaign has produced, since it would be a closed track with no linearly-writable position.
