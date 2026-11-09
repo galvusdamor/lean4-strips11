@@ -16911,3 +16911,67 @@ first", which has now carried three of the last four rounds.
 the accumulated small debts of sixteen rounds. If they all land, the `ClosedTrack` direction will have a whole-class
 polynomial bound with every hypothesis either proved or replaced by one explicit family, and the record will have no
 unformalised theorem left in that direction.
+### §48 addendum 268: **CORRECTION — `flipT_minLen_exact` DOES NOT EXIST**; plus four harvests from a round that "failed"
+
+Round eighteen produced **no accepted submission** and is the most productive round in twenty: five of six members
+reached real results and none submitted. Harvested (gate 5841 -> **6054 theorems**): `Strips11.SharpChain`,
+`Strips11.ResidFamily`, `Strips11.ChipExact`, `Strips11.Gating` (truncated — see (5)).
+
+**(1) CORRECTION, AND IT IS MINE TO OWN. `FlipTrack.flipT_minLen_exact` appears ONLY in the file's docstring — it is
+not a declaration.** `grep -rn "^theorem flipT_minLen_exact\|^lemma" lean/Strips11/` finds nothing; the only
+occurrence in the whole tree is `FlipTrack.lean:16`, a header comment. **Addenda 245 and 261 cite it as
+machine-checked**, and addenda 250, 264 and 265 rely on `flipT` being the attained extremal closed track. So:
+* `flipT`'s exact law is **computation only**, as the memory index said all along ("unproved") — I upgraded it to
+  "proved for odd `L ≥ 5`" without checking, which is precisely the trap addendum 223 recorded: **a name in a
+  docstring is not a declaration.**
+* **But the sharpness claim survives with a correct citation.** Attainment of `n(n+3)/2` at even `n` is
+  machine-checked by *other* tasks: `Closed14.T` (`n = 4`, `minLen = 14`), `M8Ring.N6.T` (`n = 6`, `27`),
+  `M8Ring.N8.T` (`n = 8`, `44`), each with the staircase profile — verified `decide` in `M7Sharp.profile_four/six/eight`.
+  **Cite those, never `flipT_minLen_exact`.**
+* Consequence for the record: "`flipT` is the extremal closed track" should read "the **extremal profile** `[n+1, …,
+  2]` is attained at even `n` by `Closed14`/`N6`/`N8`". The computation still says the class maximum is
+  `n(n+3)/2 − [n odd]`, attained by `flipT` (addendum 250) — that is unaffected.
+
+**(2) `Strips11.SharpChain` — the sharp chain bound, owed since addendum 261, is DONE.**
+
+    length_le_sharp :  (∀ u, wcnt π u ≤ wcnt π (succ u) + 1) → wcnt π u₀ ≤ c → π.length ≤ n·c + n(n−1)/2
+    length_le_sharp_at :  π.length ≤ n·(wcnt π u₀) + n(n−1)/2        -- for ANY u₀, no cheapness hypothesis
+    sharp_implies_old :  the old n(c + n − 1) follows
+    minLen_le_sharp_of_exists_one : ClosedTrack + (∃ shortest π with a position written ≤ 1) ⟹ minLen ≤ n(n+1)/2
+    minLen_le_sharp_of_all_two    : ClosedTrack + c2 ⟹ minLen ≤ n(n+3)/2
+
+**Same three hypotheses as `M7Profile.length_le_of_wcnt_le`, conclusion improved**, and `stepsTo u₀ u := (u₀.val + n −
+u.val) % n` is injective so `{k_u} = {0,…,n−1}`. **`length_le_sharp_at` is the strongest form: no hypothesis at all
+beyond the chain and the plan's length.** Instances: `c = 0` → `n(n−1)/2`, `c = 1` → `n(n+1)/2`, `c = 2` → `n(n+3)/2`.
+
+**(3) THE EXISTENTIAL `c = 1` FORM IS FALSE ON THE GENERAL CLASS** (`M7Sharp.exists_one_false`): `C1Refute.T` has
+`minLen = 14 > 4·5/2 = 10`, so **no** shortest plan of that task writes any position ≤ 1 time. This is stronger than
+`C1Refute.c1_false` (which refuted only the universal form via one exhibited plan) and it means the `c = 1` route is
+available **only** in the all-bijective case, not generally. It does not touch `TOGGLE-1`, whose instances are
+all-bijective (no gate, no copy).
+
+**(4) `Strips11.ResidFamily` — THE RESIDUAL FAMILY IS CLOSED FOR ALL `n`.** With `δ_v = [v = 0]`, `P` the single 1 at
+`v = n−1` (the reading that reproduces `d(P) = 2n−1`, `d(¬P) = n−1`): `togValid_iff_sweep` (from `0^n` the legal
+toggle sequences are EXACTLY the sweep prefixes, so the game is **deterministic from `0`**), `d(P) = 2n−1`,
+**shortest sequence unique** (`resid_unique`), profile exactly `[2,…,2,1]` (`resid_profile`), and at task level
+`resTask` is a genuine `ClosedTrack` + `BijLicence` with total goal, `minLen = 2n−1`, `resTask_c2`. **Key trick,
+reusable: in chip coordinates `0^n` is a SINGLE chip, and one chip stays single and walks** — so chip sequences from
+`0^n` are orbits. **The chip quotient obstructs the *distance*, not the *statement*** (this corrects round seventeen's
+reading of addendum 263).
+
+**(5) `Strips11.Gating` — the gating lemma, and an unconditional `n(n+1)` for one class.** `wcnt_le_two_of_gating` and
+`minLen_le_mul_of_gating : minLen T ≤ n(n+1)` for **any solvable closed track with a gating edge** — `c2` at a gate
+with no toggle hypothesis — plus `sharp6_gate0/1` and `sharp6_bound`. **The file as delivered does NOT compile** (two
+unsolved goals at lines 655/669, inside a section after the main results); I integrated a truncation at line 620, so
+the lemmas above are in the tree and the failing material is not. **m3's claim that `c2`-per-run is "FREE" in
+`TwoGate` is therefore NOT machine-checked** — it rests on the part that does not compile. `TwoGate`'s sharp
+two-gate constant `n(n+1)/2 + 1` remains conditional on `c2` per run until that is repaired.
+
+**(6) `Strips11.ChipExact` — the lower half of the exact chip distance, for all `n ≥ 2`.** The balance law
+`kcount L v − kcount L (prv v) = 1_A(v) − 1_B(v) − 2·xcount A L v`, the potential's existence, and
+`length_ge_pot : Σ_v pot v − n·min_v pot v ≤ L.length`, i.e. `minLen(A,B) ≥ min_x A(x)`. The upper half (flow
+realisability) is **not** done.
+
+**The lesson, and it is the round's most useful output.** A round can produce five results and zero submissions.
+**`ultramath_status` reporting "no accepted solution" is not a measurement of the work done** — read the records.
+This is now the fourth round in five where abandoned directions carried it, and the first where *all* of them did.
