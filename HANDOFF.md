@@ -16187,3 +16187,39 @@ sharp profile is a property of a **constructed** plan, not of shortest plans in 
 **State.** Gate **5637**, tree clean, addenda 197–250, round fifteen closed solved (3 accepted). Two results stand out
 from it: `KFlip` (one theorem covering `gateT` and `flipT`, exact at even `n`) and `ChainProfile` (a whole-class
 reduction to one `c = 2` statement).
+
+### §48 addendum 251: round sixteen goes at **one inequality** — `min_v wcnt π v ≤ 2` — because it is now the only thing between the project and a whole-class bound
+
+Round fifteen closed solved (3 accepted). Its two results: `KFlip` (addendum 248) — `minLen ≤ n(n+3)/2` for any sign
+vector on a closed track with one gate, **exact at even `n`**, one theorem covering `gateT` and `flipT` — and
+`ChainProfile` (addendum 250) — the reduction
+
+    min_v wcnt π v ≤ c   ⟹   minLen T ≤ n(c + n − 1)      for EVERY solvable ClosedTrack
+
+with the chain hypothesis supplied unconditionally by `exists_shortest_chain`.
+
+**So a whole-class polynomial bound for `ClosedTrack` — covering `ringT`, `gateT` and `flipT` at once — is exactly
+one inequality away:**
+
+    c2 :  in every shortest plan of every solvable ClosedTrack, some position is written at most twice.
+
+`c = 1` is false (`flipT`'s profile ends at 2), so 2 is the right constant. `c2` is verified by exhaustive
+computation at `n ≤ 7` over all licences and holds for the extremal families to `n = 14`.
+
+**Round `smw9eov01` (6 members, 480 min) attacks `c2` alone, six ways:** through the **last-write order**
+(`LastOrder.exists_nonneg_last_write` gives a starter with no self-writes in a closed track, so `v−1` is already
+final at `v`'s last write); through **parity** (`ParityWaste` — three writes per position means destructive-then-
+restorative twice); by **strengthening `ChainProfile`** so the constant is local rather than global (a sum form
+`Σ min(wcnt, c) ≤ f(n)`); by **refuting it** — exhaustive search at `n = 8, 9` for a task all of whose shortest plans
+have `min ≥ 3`; by transferring to the **wider `SrcMap` class with single-cycle `g`** (where `GateFree` is useless by
+`GateScope`, but the `ChainProfile` argument should generalise with `succ ↦ g`); and by audit.
+
+**What is deliberately NOT in the brief.** Anything about the frontier (`PolyPlans` reduces to an arbitrary single
+strongly connected `D`, not to a closed track); anything requiring a *strong* per-position profile for an arbitrary
+shortest plan — that is false (`addendum 250(4)`: 55 of 6.24M pairs at `n = 4`), and `c2` is precisely the weak
+statement that survived that refutation. Anything about `gateT` being the hardest closed track — it is not; `flipT`
+is, and the record's habit of treating `gateT` as the extremal example is corrected in addendum 250(3).
+
+**Honest expectation.** Six previous attempts at "one class" produced widenings and closures; this one is different
+only in that the class is the widest the campaign has reached and the missing input is a single number about a single
+position. If it fails, the conclusion is that `c2` is false somewhere above `n = 7`, which direction 4 should find.
