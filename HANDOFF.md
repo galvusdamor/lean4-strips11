@@ -15939,3 +15939,37 @@ converge on the same object: the per-position write profile of a shortest plan, 
 shortest plan's per-position write profile be bounded, and by what?* The known answers are all family-specific
 (`ringT`'s `L−j`, `gateT`'s `n+1, …, 2`, `T n`'s `tent`). A class-level answer would be the theorem the campaign
 has been looking for, and after fourteen rounds it is the only formulation that has survived every closure.
+
+### §48 addendum 245: round fourteen closed; round fifteen takes the **constructive** route, widened to arbitrary signs
+
+Round fourteen (`smw9a82wy`, 7 members) closed solved with **5 accepted**; its theorem was proved four times
+independently (addendum 243), and the mechanism was then shown to carry no information at a single-cycle source map
+(addendum 244). Gate **5509**, tree clean, addenda 197–244.
+
+**Where that leaves the campaign.** Every route that goes through a rank, a potential, a charge, a count relation or
+a currency has been closed by an exact theorem. The *only* mechanism in this tree that has produced an `O(n²)` bound
+on a **licence class** is an explicit plan: `PolyClass.minLen_le_ringClass`, which holds `x(n−1)` fixed, fires the
+wrap to write the shifted goal at position 0, copies up, runs one descending pass and one final wrap — for the
+monotone copy ring, over all init and all goals but the `(0,1)` pattern.
+
+**Its exact gap, which is what round fifteen attacks.** `M8Ring.ClosedTrack T` is
+
+    (∀ a ∈ T.acts, a.eff.var.val = (a.pre.var.val + 1) % n)  ∧  (∀ u, ∃ a ∈ T.acts, a.pre.var = u)
+
+— `D` is the single `n`-cycle with **arbitrary values on every edge**, including `(u,b) → (u+1,¬b)`. `RingClass`
+forbids exactly that. So the question is whether the construction survives sign changes.
+
+**Round `smw9d1d8e` (7 members, 480 min), seven directions:** generalise the schedule to arbitrary signs; the
+**full-availability** class (`∀ u b, ∃ a, pre = (u,b), eff.var = u+1`) — which is *not* `PosRanked`, since full
+availability puts both `(u,b)→(u+1,b)` and `(u,b)→(u+1,¬b)` in the literal graph, so no literal rank exists;
+`flipT` explicitly (its exact law is proved only for **odd** `L ≥ 5`, so the even case or a `C n²` bound is open);
+the per-position profile made a class theorem; a search for a `ClosedTrack` licence exceeding `n²`; `k` distinguished
+edges; and an audit.
+
+**Two things pre-loaded from the record, because they will otherwise be got wrong.** `flipT`'s law
+`n(n+3)/2 − [n odd]` is **not** fully proved — only odd `L ≥ 5` (`FlipTrack.flipT_minLen_exact`), and the record
+elsewhere calls the whole thing computation. And `GateScope`'s triviality result must not be read as covering
+`ClosedTrack`: it applies when every position is a `g`-cycle point for the *`SrcMap`* function `g`, and a
+`ClosedTrack` licence with arbitrary values need not have a `SrcMap` at all (different actions on the same edge may
+read different values but the same variable — that part is fine — so `SrcMap` holds with `g = predV`; the mechanism's
+triviality then applies and gives only `n·B`, which is why the *construction* is the only route left).
