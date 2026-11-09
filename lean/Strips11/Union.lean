@@ -23,12 +23,14 @@ import Strips11.BeyondRing
 import Strips11.Bipolar
 import Strips11.BlockEven
 import Strips11.Bounds
+import Strips11.C1Refute
 import Strips11.Canonical
 import Strips11.Cert
 import Strips11.Cert6Two
 import Strips11.Cert8Two
 import Strips11.Cert8b
 import Strips11.CertChain
+import Strips11.ChainAny
 import Strips11.ChainClass
 import Strips11.ChainCount
 import Strips11.ChainFamily
@@ -187,6 +189,7 @@ import Strips11.SingleEffect
 import Strips11.SingleGoal
 import Strips11.SingleSCC6
 import Strips11.Spread6
+import Strips11.SrcChain
 import Strips11.SufCross
 import Strips11.Sum2
 import Strips11.TG

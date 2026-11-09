@@ -487,6 +487,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Bounds.polyPlans_of_GRrep
 #print axioms Strips11.Bounds.inNP_of_GRrep
 
+-- C1Refute.lean
+#print axioms Strips11.C1Refute.encv_lt
+#print axioms Strips11.C1Refute.rho_init
+#print axioms Strips11.C1Refute.rho_goal
+#print axioms Strips11.C1Refute.rho_step
+#print axioms Strips11.C1Refute.length_lower_aux
+#print axioms Strips11.C1Refute.plan_valid
+#print axioms Strips11.C1Refute.plan_goal
+#print axioms Strips11.C1Refute.plan_solves
+#print axioms Strips11.C1Refute.plan_len
+#print axioms Strips11.C1Refute.T_solvable
+#print axioms Strips11.C1Refute.T_minLen_le
+#print axioms Strips11.C1Refute.T_minLen_ge
+#print axioms Strips11.C1Refute.T_minLen
+#print axioms Strips11.C1Refute.plan_shortest
+#print axioms Strips11.C1Refute.closedTrack_edges
+#print axioms Strips11.C1Refute.closedTrack_reads
+#print axioms Strips11.C1Refute.closedTrack_T
+#print axioms Strips11.C1Refute.plan_wcnt
+#print axioms Strips11.C1Refute.plan_wcnt_two
+#print axioms Strips11.C1Refute.c1_false
+
 -- Canonical.lean
 #print axioms Strips11.Witness.extState_allFalse
 #print axioms Strips11.Witness.isPoly_shift
@@ -598,6 +620,13 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Cert.certMinLen_le_minLen
 #print axioms Strips11.M1Cert.minLen_eq_certMinLen
 #print axioms Strips11.M1Cert.polyCert_iff_polyPlans
+
+-- ChainAny.lean
+#print axioms Strips11.M6Any.chain_of_shortest
+#print axioms Strips11.M6Any.length_le_of_shortest_cheap
+#print axioms Strips11.M6Any.minLen_le_of_exists_cheap
+#print axioms Strips11.M6Any.minLen_le_n_mul_succ_of_exists_two
+#print axioms Strips11.M6Any.minLen_le_n_mul_succ_of_all_two
 
 -- ChainClass.lean
 #print axioms Strips11.ChainClass.reach_all_of_chain
@@ -5008,6 +5037,27 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Spread6.licence_spread
 #print axioms Strips11.Spread6.minLen_not_function_of_D
 
+-- SrcChain.lean
+#print axioms Strips11.SrcChain.wcnt_eq_countP
+#print axioms Strips11.SrcChain.length_eq_sum_wcnt
+#print axioms Strips11.SrcChain.pred_succ
+#print axioms Strips11.SrcChain.succ_pred
+#print axioms Strips11.SrcChain.pred_injective
+#print axioms Strips11.SrcChain.pred_cycle
+#print axioms Strips11.SrcChain.chain_le
+#print axioms Strips11.SrcChain.wcnt_iterate_g
+#print axioms Strips11.SrcChain.length_le_of_chain_g
+#print axioms Strips11.SrcChain.exists_shortest_chain_srcMap
+#print axioms Strips11.SrcChain.minLen_le_srcMap_of_chain
+#print axioms Strips11.SrcChain.exists_shortest_le_srcMap
+#print axioms Strips11.SrcChain.closedTrack_srcMap
+#print axioms Strips11.SrcChain.closedTrack_noSelf
+#print axioms Strips11.SrcChain.closedTrack_srcCycle
+#print axioms Strips11.SrcChain.closedTrack_minLen_le_of_chain
+#print axioms Strips11.SrcChain.exists_wcnt_le_two_of_length_lt
+#print axioms Strips11.SrcChain.c2_of_c2_big
+#print axioms Strips11.SrcChain.gateT_mem_srcChain
+
 -- SufCross.lean
 #print axioms Strips11.M10S.suf_false_of
 #print axioms Strips11.M10S.suf_true_of_not
@@ -6214,6 +6264,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.Bounds.polyPlans_of_GRrep
 #check @Strips11.Bounds.inNP_of_GRrep
 
+-- C1Refute.lean
+#check @Strips11.C1Refute.T_minLen
+#check @Strips11.C1Refute.closedTrack_T
+#check @Strips11.C1Refute.c1_false
+
 -- Canonical.lean
 #check @Strips11.Witness.polyPlans_of_noFlipZeroTotalBound
 #check @Strips11.Witness.polyPlans_iff_noFlipZeroTotalBound
@@ -6249,6 +6304,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M1Cert.minLen_le_certMinLen
 #check @Strips11.M1Cert.minLen_eq_certMinLen
 #check @Strips11.M1Cert.polyCert_iff_polyPlans
+
+-- ChainAny.lean
+#check @Strips11.M6Any.chain_of_shortest
+#check @Strips11.M6Any.length_le_of_shortest_cheap
+#check @Strips11.M6Any.minLen_le_of_exists_cheap
+#check @Strips11.M6Any.minLen_le_n_mul_succ_of_exists_two
+#check @Strips11.M6Any.minLen_le_n_mul_succ_of_all_two
 
 -- ChainClass.lean
 #check @Strips11.ChainClass.reach_all_of_chain
@@ -7465,6 +7527,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.Spread6.satT_minLen_le
 #check @Strips11.Spread6.licence_spread
 #check @Strips11.Spread6.minLen_not_function_of_D
+
+-- SrcChain.lean
+#check @Strips11.SrcChain.chain_le
+#check @Strips11.SrcChain.length_le_of_chain_g
+#check @Strips11.SrcChain.exists_shortest_chain_srcMap
+#check @Strips11.SrcChain.minLen_le_srcMap_of_chain
+#check @Strips11.SrcChain.closedTrack_srcCycle
+#check @Strips11.SrcChain.closedTrack_minLen_le_of_chain
+#check @Strips11.SrcChain.exists_wcnt_le_two_of_length_lt
+#check @Strips11.SrcChain.c2_of_c2_big
 
 -- SufCross.lean
 #check @Strips11.M10S.suf_step
