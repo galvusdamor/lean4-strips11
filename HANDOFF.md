@@ -14847,3 +14847,41 @@ class than anything in `lean/` — and it is the first candidate class hypothesi
 (a) stated in a literature-standard parameter, (b) satisfiable by every known extremal family, and (c) not
 violated by any measurement. **Not measured: δ for `P_n` and the engine ladder** — that is the first thing to do
 with it.
+
+### §48 addendum 217: **THE TWO-GOAL LAW IS PROVED** — `minLen (T n) = n(n+1)/2` for all `n >= 4`, no hypotheses (gate **4842**)
+
+`Strips11.TwoGoalLaw` (swarm `smw93oh1q` m1, accepted and integrated; gate 4805 -> **4842 theorems**,
+0 non-standard axioms).
+
+    M2B.two_goal_law :  4 <= n -> minLen (TwoGoalAll.T hn) = n * (n+1) / 2
+    M2B.tail_law     :  4 <= n -> minLen (TwoGoalTail.Tail hn) = n * (n-1) / 2
+    M2B.tail_bound   :  4 <= n -> n(n-1)/2 <= minLen (Tail hn)
+
+**Hypothesis-free.** `two_goal_law` is `two_goal_law_of_h12 hn h4 M4H.hlegs` — it *instantiates* `h12` from the
+integrated `HLegs`, and that module's `h12` is unconditional. The dependency chain is acyclic and every link was
+verified independently as it landed: `M4H.hlegs` (legs 1+2: `SufCross.suf_chain` + `IvCross.leg2_length`),
+`Shift.tail_self_similarity` (leg 3's projection), `TwoGoalAssemble` (the assembly), `TwoGoalFinite` (kernel
+evaluation at `n = 4..9`, independent of all of the above).
+
+**INDEPENDENT CROSS-CHECK, built into the file.** It contains `example`s proving `minLen (T 9) = 45` both from
+`two_goal_law` and from `TwoGoalFinite.N9.minLen_T` (and the same at `n = 4`, and for `Tail`). Both are the same
+`Prop`, so a one-off error in the all-`n` argument would fail to unify. **This is the first composite theorem in
+this project that carries a check against an independently computed value**, and the rule should now be standard.
+
+**The load-bearing subtlety, recorded because it is easy to lose:** `minLen` is `0` on an unsolvable task, so any
+bound on `Dist (zState n)` presupposes solvability — `solvable_zState` supplies it because `seedUp`
+(`x0 = false` → `x0 := 1`) applies at `z = 0 1^(n−1)` and reaches all-ones. Without that the `shift_self` step is
+vacuous and the law would be proved about nothing.
+
+**What this is and is not.** It is the exact value of the campaign's calibration family: `minLen (T n) = tri n`,
+i.e. `n²/2 + n/2`, quadratic with constant `1/2`, `|G| = 2`, single `D`-class. It is **not** a bound for any
+class — `T n` is extremal only inside `|G| = 2` (addendum 200) — and it is consistent with `PolyPlans` being true.
+It does refute every *linear* run parameter `p` and gives `p n >= (tri n + n − 3)/n` on the harder `F_n` witness.
+For the open question, the live lines are addendum 216's `δ` (path multiplicity) conjecture and the charging
+swarm `smw93opsu`.
+
+**OPERATIONAL TRAP, new.** `.ultramath/<swarm>/<member>/` contains **symlinks**, so a member's `cp` into
+`lean/Strips11/` can write *through* a link and corrupt a real module — one member did exactly that to `HLegs.lean`
+and reported it; the file was restored byte-identically (md5 match) and the tree is clean. Members must not write
+into `lean/Strips11/` under any circumstances, and the integrator must `cp` **from** the member's directory, never
+into it.
