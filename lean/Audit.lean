@@ -1628,6 +1628,46 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4GateLow.gateT_minLen_bracket
 #print axioms Strips11.M4GateLow.gateT_minLen_ge_tri
 
+-- GatePos.lean
+#print axioms Strips11.M2Gate.gatePos_iff
+#print axioms Strips11.M2Gate.gateSet_of_noGate
+#print axioms Strips11.M2Gate.gatePos_of_noGate
+#print axioms Strips11.M2Gate.idle_of_eq
+#print axioms Strips11.M2Gate.wcnt_le_source_of_notMem
+#print axioms Strips11.M2Gate.wcnt_le_iterate_of_notMem
+#print axioms Strips11.M2Gate.cycleDepth_le
+#print axioms Strips11.M2Gate.isCyclePoint_cycleDepth
+#print axioms Strips11.M2Gate.not_isCyclePoint_of_lt_cycleDepth
+#print axioms Strips11.M2Gate.wcnt_le_source_add_excess
+#print axioms Strips11.M2Gate.excess_eq_zero
+#print axioms Strips11.M2Gate.wcnt_le_iterate_add_excess
+#print axioms Strips11.M2Gate.minLen_le_sq_add_cycle_writes_add_excess
+#print axioms Strips11.M2Gate.minLen_le_sq_add_cycle_writes_of_gateSet
+#print axioms Strips11.M2Gate.minLen_le_sq_add_cycle_writes_of_gatePos
+#print axioms Strips11.M2Gate.RingInstance.exists_writeFrom
+#print axioms Strips11.M2Gate.RingInstance.writeFrom_pre_val_pos
+#print axioms Strips11.M2Gate.RingInstance.writeFrom_gate
+#print axioms Strips11.M2Gate.RingInstance.gate_pair_both
+#print axioms Strips11.M2Gate.RingInstance.gatePos_ringT
+#print axioms Strips11.M2Gate.RingInstance.srcMap_ringT
+#print axioms Strips11.M2Gate.RingInstance.predV_iterate_zero
+#print axioms Strips11.M2Gate.RingInstance.isCyclePoint_predV_zero
+#print axioms Strips11.M2Gate.RingInstance.wcnt_append
+#print axioms Strips11.M2Gate.RingInstance.wcnt_append_singleton
+#print axioms Strips11.M2Gate.RingInstance.wcnt_wave
+#print axioms Strips11.M2Gate.RingInstance.wcnt_fullPlan
+#print axioms Strips11.M2Gate.RingInstance.noIdle_of_forall_eff
+#print axioms Strips11.M2Gate.RingInstance.noIdle_of_shortest
+#print axioms Strips11.M2Gate.RingInstance.wcnt_fullPlan_le
+#print axioms Strips11.M2Gate.RingInstance.fullPlan_len_eq_minLen
+#print axioms Strips11.M2Gate.RingInstance.ringT_in_class
+#print axioms Strips11.M2Gate.RingInstance.minLen_ringT_le_sq_add
+#print axioms Strips11.M2Gate.RingInstance.wcnt_fullPlan_zero
+#print axioms Strips11.M2Gate.RingInstance.wcnt_fullPlan_last
+#print axioms Strips11.M2Gate.RingInstance.predV_zero
+#print axioms Strips11.M2Gate.RingInstance.excess_gate_ringT
+#print axioms Strips11.M2Gate.RingInstance.ringT_reFeed_fails_shortest
+
 -- GateTrack.lean
 #print axioms Strips11.M4Gate.alt_zero
 #print axioms Strips11.M4Gate.alt_succ
@@ -6281,6 +6321,25 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4GateLow.two_mul_sum_range_pred
 #check @Strips11.M4GateLow.gateT_minLen_ge
 #check @Strips11.M4GateLow.gateT_minLen_bracket
+
+-- GatePos.lean
+#check @Strips11.M2Gate.wcnt_le_source_of_notMem
+#check @Strips11.M2Gate.wcnt_le_iterate_of_notMem
+#check @Strips11.M2Gate.excess_eq_zero
+#check @Strips11.M2Gate.wcnt_le_iterate_add_excess
+#check @Strips11.M2Gate.minLen_le_sq_add_cycle_writes_add_excess
+#check @Strips11.M2Gate.minLen_le_sq_add_cycle_writes_of_gateSet
+#check @Strips11.M2Gate.minLen_le_sq_add_cycle_writes_of_gatePos
+#check @Strips11.M2Gate.RingInstance.writeFrom_gate
+#check @Strips11.M2Gate.RingInstance.gatePos_ringT
+#check @Strips11.M2Gate.RingInstance.srcMap_ringT
+#check @Strips11.M2Gate.RingInstance.wcnt_wave
+#check @Strips11.M2Gate.RingInstance.wcnt_fullPlan
+#check @Strips11.M2Gate.RingInstance.noIdle_of_shortest
+#check @Strips11.M2Gate.RingInstance.ringT_in_class
+#check @Strips11.M2Gate.RingInstance.minLen_ringT_le_sq_add
+#check @Strips11.M2Gate.RingInstance.excess_gate_ringT
+#check @Strips11.M2Gate.RingInstance.ringT_reFeed_fails_shortest
 
 -- GateTrack.lean
 #check @Strips11.M4Gate.sweep_run

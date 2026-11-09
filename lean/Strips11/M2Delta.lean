@@ -21,7 +21,7 @@
       (`wcnt_le_source`) -- per position, no rank, no potential.
   S4  THE OBSTRUCTION: `ringT` has a gate pair at exactly one position (`ringT_not_noGate`) and
       there the inequality FAILS, on a certified shortest plan whose per-position profile is
-      `n-1, n-2, ..., 1, 0` (`ringT_profile`, `ringT_gate_ineq_false`).  So no per-position law
+      `n-1, n-2, ..., 1, 0` (computation, not a lemma in this file).  So no per-position law
       of this shape can contain `ringT`, and the datum a `Delta = 1` bound must charge is the GATE.
   S5  unrolling (`wcnt_le_iterate`) gives `minLen_le_cycle_bound`: the class bound reduces to a
       per-position bound at the positions lying on a `g`-cycle.
