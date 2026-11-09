@@ -17151,7 +17151,7 @@ Round nineteen, two more accepted. Gate 6123 → **6209**.
 cannot be improved at `G = 1, 2` — and it reproduces **all four machine-checked attainments exactly**:
 `G = 1` at `n = 4, 6, 8` gives `14 = Closed14.T_minLen`, `27 = N6.T_minLen`, `44 = N8.T_minLen`, and
 `G = 2` at `n = 6` gives `22 = Sharp6.T_minLen` (`sharp6_attains_G_bound`). **This closes the
-`c2`-per-run gap of `TwoGate` completely**: `TwoGate.minLen_le_two_gate_runs` is now superseded, and
+`c2`-per-run gap of `TwoGate` completely**: `M3TG.minLen_le_two_gate_runs` is now superseded, and
 the docstring-only `G`-form that audit C4 flagged as unproved is a theorem.
 
 **(2) CORRECTION to addendum 269(3), and it is mine.** 269 said "the only remaining conditional
@@ -17199,7 +17199,7 @@ Gate 6209 → **6261**.
 
 **No `ClosedTrack`, no `NoGate`, no `NoSelf`, no `NoIdle`** in the first. `SrcAt T u v` = every writer
 of `v` reads `u`; `FunSrc T u v` = the value written to `v` is a function of the value read from `u`.
-`functional_iff_funSrc` recovers `TwoGate.wcnt_succ_le_wcnt_add_one` from it, so the generalisation is
+`functional_iff_funSrc` recovers `M3TG.wcnt_succ_le_wcnt_add_one` from it, so the generalisation is
 not vacuous on the old class. Against `M2Delta.wcnt_le_source` the improvement is that **`NoGate` is
 dropped** — and `NoGate` is refuted by every non-trivial closed track (`ringT_not_noGate`), which is
 why that theorem could not be applied to `gateT`, `flipT` or `ringT`.
@@ -17271,7 +17271,7 @@ correction, and at the worst pair the correction is exactly one maximal sheet fl
 
     toggle diameter  =  chip diameter + sheet cost  =  ⌊n²/4⌋ + n .
 
-**(3) The consequence for the record.** `DelFirst.minLen_le_of_bij` proves `minLen ≤ n(n+1)/2` for
+**(3) The consequence for the record.** `M4Del.minLen_le_of_bij` proves `minLen ≤ n(n+1)/2` for
 every solvable all-bijective closed track, unconditionally — **and the truth is `⌊n²/4⌋ + n`**, so the
 proved bound is loose by a factor approaching 2. It is still the best *proved* class constant in the
 tree (the previous best anywhere in the direction was `n(n+3)/2`), but it should not be described as
@@ -17339,3 +17339,36 @@ carry: the record's chip ladder stopped at `n = 9`, so there is no earlier `n = 
 disagree with — m5's "the record's 24 at `n = 10` is wrong" refers to the *toggle* value at `n = 8`,
 which is 24 and is right; and the sheet-cost extremum is at `eps = 0` with a single 1 at position 0,
 not at `eps ≠ 0`.
+### §48 addendum 275: a citation checker for the record — **one** bad citation in 78 addenda, and it is the one 268 already caught
+
+`lean/tools/citecheck.py` (new). The record's most repeated failure mode is a **cited but not
+integrated** name — a theorem quoted in an addendum that exists only in a member directory
+(`FlipTrack.flipT_minLen_exact`, 268(1)) or never outside a docstring. `#print axioms` cannot catch it,
+because the name is never mentioned to Lean. The tool builds the inventory of declared names from the
+sources (`tools/theorems.py` for `theorem`/`lemma`, plus a `def`/`abbrev`/`structure`/`class`/
+`namespace` scan, since tasks like `Path6.T` and `M4VCP.V8` are cited just as often as theorems) and
+matches every `Foo.bar` token in the chosen addenda against it.
+
+    python3 lean/tools/citecheck.py                 # addenda from 200 on
+    python3 lean/tools/citecheck.py --from 269      # the recent ones
+    python3 lean/tools/citecheck.py --all
+
+**Result over addenda 197–274** (78 addenda, 23–60 distinct cited names each run): **exactly one MISSING
+name, `FlipTrack.flipT_minLen_exact`** — i.e. the tool independently rediscovers the one error the record
+already found and corrected in 268(1). No other cited theorem name is absent from the tree. That is the
+strongest statement about record integrity this project has: **the citations are real, the errors have
+been about what the citations MEAN** (conditional vs unconditional, computed vs proved, one instance vs
+a class), not about whether the declarations exist.
+
+It also reports **WEAK** matches — the declaration exists but the qualifier in the record is a module
+name rather than the namespace (`DelFirst.x` for `M4Del.x`, `TwoGate.x` for `M3TG.x`, `GateExact.x` for
+`M5Gate.x`). 22 of 23 are now qualified correctly in 269–274; the historical ones are cosmetic and left
+alone.
+
+**Two cautions, both learned here.**
+1. *A `grep … | head` is not a census.* I first read `grep -rn wcnt_le_source lean/Strips11/*.lean | head
+   -6` as showing that `M2Delta.wcnt_le_source` was docstring-only; the inventory shows it **is** declared
+   (`M2Delta.lean:323`). The `head` had truncated it. Use the inventory, not a truncated grep, before
+   claiming a name is missing.
+2. A name resolving is **not** a statement being true, and the tool says nothing about hypotheses. Cite by
+   qualified name AND hypothesis count (`#check @name`), as the standing rule already says.
