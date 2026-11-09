@@ -16539,3 +16539,31 @@ m6/m4's scans to `n = 11, 12`, the evidence is now very broad; what is missing r
 **Round `smw9eov01` closed solved (1 accepted, 5 abandoned).** As with round thirteen, **the abandoned directions
 carried the round**: `C1Refute`, `ChainAny`, `SrcChain`, `ParityFloor` all came from members whose direction "failed",
 and together they reduce `c2` to the chip game and machine-check a whole region of it.
+### §48 addendum 259: round seventeen goes at the **chip game** — a combinatorial problem with no planning vocabulary left
+
+Round sixteen closed solved (1 accepted, 5 abandoned; the abandoned five carried it — addendum 258). Gate **5694**,
+tree clean, addenda 197–258.
+
+**Where the reduction stands.** For `ClosedTrack`, the chain is
+
+    minLen ≤ n(c + n − 1) with c = 2   (ChainProfile, ChainAny)
+      ⟸  c2  ⟸  c2 in the all-bijective case  (gating case PROVED, addendum 255)
+      ⟸  CHIP-CYCLE.
+
+Every link is a theorem except the last, and the last is a statement about chips on a cycle: a move takes a chip from
+`v` to `v+1`, annihilating if `v+1` is occupied; `k_v` = moves out of `v`; the claim is `min_v k_v ≤ 2` for a
+minimum-length sequence. **No rank, no profile, no planning term survives.**
+
+**Round `smw9ibcog` (6 members, 480 min), six directions:** prove it from **order-preserving matchings** (with the two
+gaps named — interference between a moving train and annihilation choice); attack the **gap system** (`m` cyclic gaps
+summing to `n`, a move transfers 1 between neighbours, a gap hitting 0 annihilates and merges); **refute** it under the
+known constraints (`m ≥ 4`, length `≥ 3n` by the parity floor, every edge missed by at most `m−3` arcs) at
+`n = 12..16`; prove the **weak form** (some minimum-length sequence — choice free, so construct one); **formalise the
+reduction in Lean** so that the chain has no non-machine-checked link; and the independent **two-gate law**
+`n(n+1)/2 + 1`, measured at five values.
+
+**What is deliberately stated in the brief to prevent overclaiming.** A `ClosedTrack` bound is **not** a `PolyPlans`
+bound: `PolyPlans` reduces to an arbitrary single strongly-connected `D`, and the frontier is untouched by this round.
+Members are told to say so themselves. This round is the best *positive* progress available — a whole-class polynomial
+bound covering `ringT`, `gateT` and `flipT` — not a step toward the open question, and the record has been made to say
+that in the brief rather than in a footnote afterwards.
