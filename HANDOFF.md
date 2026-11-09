@@ -17863,3 +17863,49 @@ The `n ≤ 4` exactness is now firmly a small-`n` phenomenon, and the ladder `3,
 `n = 2..7` flattens. `n = 8` would cost ≈ 3·10⁹ nodes (≈ 80 min) and is not worth running without a
 reason: three consecutive negatives is enough to stop treating the Hamiltonian case as a route to a
 superquadratic maximum.
+### §48 addendum 286: the MAX profile is the object — ladder `2, 3, 5, 7, 10` at `n = 2..6`; and `polyPlans_iff_profile` is a RESCALING, not the eighteenth form (gate **7033**)
+
+Completion of addendum 285 from the same submission (`Strips11.FlipProfile`, already integrated).
+
+**(1) The rest of the file, and it is the useful part.**
+
+    wcnt_eq_imp_hamiltonian        : wcnt π v = 2ⁿ⁻¹ → π.length + 1 = 2ⁿ      -- equality IS Hamiltonian
+    wcnt_le_two_pow_sub_one_sub_one: non-Hamiltonian → wcnt π v ≤ 2ⁿ⁻¹ − 1
+    profile_imp_length             : (∀ v, wcnt π v ≤ p) → minLen ≤ n · p
+    minLen_le_sq_of_profile        : (∀ v, wcnt π v ≤ n) → minLen ≤ n²
+    polyPlans_iff_profile          : PolyPlans ↔ ∃ p, IsPoly p ∧ every solvable T has a shortest
+                                       π with ∀ v, wcnt π v ≤ p n
+
+**`wcnt_eq_imp_hamiltonian` closes the loop with 282/285**: the profile ceiling `2ⁿ⁻¹` is reached
+ONLY by a Hamiltonian plan, and the exhaustive search rules that out at `n = 5, 6, 7`. So the ceiling
+is attained only at `n = 2` — machine-checked at `n = 2` (`N2_attains`), computed impossible at
+`n = 3, 4` (all 18 / 5712 Hamiltonian orderings of `Q₃` / `Q₄` enumerated: 6 / 96 realisable, all with
+profile max exactly 3 / 5).
+
+**(2) THE LADDER THAT MATTERS.** With `Σ_v wcnt π v = π.length`, a bound on `max_v wcnt` IS a length
+bound rescaled by `n` (`profile_imp_length`). So the frontier object is the **maximum over all tasks of
+`max_v wcnt` in a shortest plan**, and its known values are
+
+| n | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| max profile | **2** | **3** | **5** | ≥ 7 (`N5`), ≤ 15 | **10** (`Path6`), ≤ 31 |
+
+(2 and 3 and 5 machine-checked/computed at `n = 2, 3, 4`; 7 from `N5`'s profile `(7,6,5,4,2)`; 10 from
+`Path6`'s `(10,7,6,6,5,5)`, machine-checked.) The ladder `2, 3, 5, 7, 10` is **far below** the ceiling
+`2ⁿ⁻¹` and looks polynomial — and unlike every earlier "currency", a bound here is a bound on ONE
+VARIABLE, not on the plan. **This is now the sharpest single target in the project**: prove
+`max_v wcnt π v ≤ n·polylog n` (or any polynomial) for a shortest plan of every solvable task and
+`PolyPlans` follows with `p n = n·(that)`.
+
+**(3) CORRECTION OF LABEL, and it matters for the record's own rule.** `polyPlans_iff_profile` is in the
+tree and is true, but it is **not a new equivalent form**: with `Σ_v wcnt = π.length` one direction is
+`n`-rescaling and the other is `wcnt ≤ π.length`. It belongs to the same family as `SharpChain`'s chain
+identity, not to the list of seventeen. **The seventeen-form list is unchanged; do not count it as the
+eighteenth.** m8 labelled it "a REFORMULATION, not a route" in its own report, which is the right
+reading and the one to keep.
+
+**(4) Computation kept labelled**: the `Q₃`/`Q₄` ordering enumerations, the per-task profiles
+(`N3 (3,2,2)`, `N4 (5,4,4,2)`, `N5 (7,6,5,4,2)`, `Path6 (10,7,6,6,5,5)`, `Path7 (10,9,8,7,6,6,3)`),
+the plan counts (1, 1, 2, 486, 29760 — reproducing addendum 178's counts) and the rigidity observation
+(all shortest plans of each of those tasks agree on the profile) are computation. `Path6_profile` is
+machine-checked; no `n`-law is claimed from five values.
