@@ -17723,3 +17723,26 @@ gauge). The known values are `3, 7, 15, ≤30, 39`; the trivial bound `2ⁿ − 
 `n ≤ 4`; and every family in the tree sits at `~n²/2` to `~n²`. So the question is a diameter question
 about a specific class of digraphs — actions are "set coordinate `v` to `c`, guarded by one literal" —
 and that is the form any proof must attack.
+
+**Addendum 282, follow-up: the `L < 2ⁿ − 1` search is NOT yet sound, and the right certificate for it.**
+Extending the exhaustive search from `L = 2ⁿ − 1` to a general `L` needs care, and my first attempt
+over-pruned:
+
+* for `L = 2ⁿ − 1` **every** state is on the path, so "every edge out of `sᵢ` lands at position
+  `≤ i + 1`" is the full condition and the forced-next propagation is sound — the `n = 5, 6` negatives
+  of addendum 282 STAND;
+* for `L < 2ⁿ − 1` some states are off the path, and an edge into one of them is governed by a
+  **distance** condition (`dist(t, goal) ≥ L − i − 1`), not by a position. Forcing such an image to be
+  the next path state is unsound: it prunes valid tasks. A run that did so reported "no task with
+  `minLen = 29` at `n = 5`" over all 32 omissions and 1.6 billion nodes — **that result is void and
+  must not be cited**; it does not contradict the literature's 29.
+
+**The certificate to use instead, and it is SAT-friendly.** `minLen T = L` from `init` to the goal `g`
+iff there is `d : State → ℕ` with
+
+    d g = 0 ,    d s ≤ d t + 1  for every edge s → t ,    d init = L
+
+(the inequality gives `d s ≤ dist(s, g)` along any path, the shortest path gives `≤ L`, and `d init = L`
+forces equality). So a SAT/PB encoding needs only the 32 (or 64) values `d s` and, per action and state,
+one difference constraint — no path variables at all. That is the correct shape for deciding the exact
+`n = 5` and `n = 6` maxima, and it is what round twenty-one's direction 1 should use.
