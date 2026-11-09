@@ -16105,3 +16105,44 @@ record as such, not as an unfinished item.
 any edge, and whether it may be an arbitrary action set rather than the monotone three, is open. `ringT` is *not* in
 `KFlip` (its wrap has only two gate actions, not three) — so `ringT`'s bound still comes from `PolyClass`/`GatePos`,
 and unifying those two classes is the next natural question.
+
+### §48 addendum 249: the `KFlip` bound is **sharp to within 2** — and that arithmetic says the class should extend to a two-action gate, i.e. to `ringT`
+
+Arithmetic on the integrated theorem (all values below are exact, not fitted).
+
+| `n` | `KFlip` bound `n(n+3)/2` | `gateT` exact | slack | `ringT` action-set diameter `tri(n)+n−2` | slack |
+|---|---|---|---|---|---|
+| 6 | 27 | 25 | 2 | 25 | 2 |
+| 7 | 35 | 34 | 1 | 33 | 2 |
+| 8 | 44 | 42 | 2 | 42 | 2 |
+| 10 | 65 | 63 | 2 | 63 | 2 |
+| 12 | 90 | 88 | 2 | 88 | 2 |
+| 15 | 135 | 134 | 1 | 133 | 2 |
+
+**(1) The bound `2·minLen ≤ n(n+3)` has slack at most 2 on every extremal case known**, and the two columns agree:
+`gateT` attains `n(n+3)/2 − 2 + [n odd]` and `ringT`'s action-set diameter is `n(n+3)/2 − 2` exactly. So `KFlip`'s
+constant is not loose by a factor — it is loose by **two steps**, and `n(n+3)/2` is the right closed form. That is
+the first class bound in this campaign that is sharp to within a constant *summand* rather than sharp to within a
+factor.
+
+**(2) WHY THAT MAKES THE TWO-ACTION GATE THE NEXT TARGET.** `ringT`'s wrap carries only **two** gate actions
+(`gateZero = (L,false) → (0,false)` and `gateOne = (L,false) → (0,true)`), both reading the *same* pre **value**, so
+it fails `KFlip`'s `gback_mem` (`gBd = (L,true) → (0,true)`, the third monotone action). Its action-set diameter is
+`n(n+3)/2 − 2` — **exactly 2 below the bound `KFlip` proves**. So the bound already accommodates `ringT` with room to
+spare, which is strong evidence that the same conclusion holds for the class
+
+    KGate2 : closed track, any sign vector on the non-closing edges (as in KFlip),
+             and on the closing edge ANY set of gate actions sharing a single pre VALUE (i.e. arbitrary
+             eff values from one pre value, not necessarily all three monotone ones).
+
+A proof of `2·minLen ≤ n(n+3)` for `KGate2` would be **one theorem covering `ringT`, `gateT` and `flipT`** — all
+three certified cyclic extremal families — and it would subsume `PolyClass`'s `RingClass` instance, `GatePos`'s
+`ringT` instance, and `KFlip`. That is the natural closure of the constructive route.
+
+**(3) The obstruction to watch, stated so it is not discovered late.** With two gate actions reading one pre value,
+the gate is **not applicable** when `x(n−1)` holds the other value — so the bootstrap must first drive `x(n−1)` to
+the gate's pre value, and for a **copy-only** licence (`f = 0`) the all-true state is a *sink* (`PolyClass`'s note).
+The argument therefore needs the case split: if the goal is reachable at all and the state is all-true, either the
+goal is already satisfied (`minLen = 0`) or some flip is available to leave the sink. `all_bad_trivial` in `KFlip`
+is the template for the "already satisfied" branch; the flip branch is where a two-action gate class differs from
+`KFlip` and is the thing to prove.
