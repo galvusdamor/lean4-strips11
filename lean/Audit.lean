@@ -2314,6 +2314,42 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Half.minLen_ge_three_halves
 #print axioms Strips11.M2Half.minLen_two
 
+-- M3Gate9.lean
+#print axioms Strips11.M3Gate9.encv_lt
+#print axioms Strips11.M3Gate9.rho_init
+#print axioms Strips11.M3Gate9.rho_goal
+#print axioms Strips11.M3Gate9.rho_step
+#print axioms Strips11.M3Gate9.length_lower_aux
+#print axioms Strips11.M3Gate9.plan_solves
+#print axioms Strips11.M3Gate9.plan_len
+#print axioms Strips11.M3Gate9.TK_solvable
+#print axioms Strips11.M3Gate9.TK_minLen_le
+#print axioms Strips11.M3Gate9.TK_minLen_ge
+#print axioms Strips11.M3Gate9.TK_minLen
+
+-- M3Hunt.lean
+#print axioms Strips11.M3Hunt.not_dep_of_sink
+#print axioms Strips11.M3Hunt.depReach_of_sink
+#print axioms Strips11.M3Hunt.not_oneClass_of_sink
+#print axioms Strips11.M3Hunt.eng9_sink
+#print axioms Strips11.M3Hunt.eng9_mem_eight
+#print axioms Strips11.M3Hunt.eng9_mem_zero
+#print axioms Strips11.M3Hunt.eng9_not_oneClass
+#print axioms Strips11.M3Hunt.eng9_not_oneClass_minLen
+#print axioms Strips11.M3Hunt.eng10_sink
+#print axioms Strips11.M3Hunt.eng10_mem
+#print axioms Strips11.M3Hunt.eng10_mem_zero
+#print axioms Strips11.M3Hunt.eng10_not_oneClass
+#print axioms Strips11.M3Hunt.eng11_sink
+#print axioms Strips11.M3Hunt.eng11_mem
+#print axioms Strips11.M3Hunt.eng11_mem_zero
+#print axioms Strips11.M3Hunt.eng11_not_oneClass
+#print axioms Strips11.M3Hunt.eng12_sink
+#print axioms Strips11.M3Hunt.eng12_mem
+#print axioms Strips11.M3Hunt.eng12_mem_zero
+#print axioms Strips11.M3Hunt.eng12_not_oneClass
+#print axioms Strips11.M3Hunt.ladder_outside_class
+
 -- M3Rank.lean
 #print axioms Strips11.M3T.step_apply
 #print axioms Strips11.M3T.InF_reuse_true
@@ -2329,6 +2365,123 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3T.InF_run
 #print axioms Strips11.M3T.minLen_Tail_ge
 #print axioms Strips11.M3T.minLen_T_ge_three
+
+-- M3Rec9.lean
+#print axioms Strips11.M3Rec9.encv_lt
+#print axioms Strips11.M3Rec9.rho_init
+#print axioms Strips11.M3Rec9.rho_goal
+#print axioms Strips11.M3Rec9.rho_step
+#print axioms Strips11.M3Rec9.length_lower_aux
+#print axioms Strips11.M3Rec9.plan_solves
+#print axioms Strips11.M3Rec9.plan_len
+#print axioms Strips11.M3Rec9.T_solvable
+#print axioms Strips11.M3Rec9.T_minLen_le
+#print axioms Strips11.M3Rec9.T_minLen_ge
+#print axioms Strips11.M3Rec9.T_minLen
+#print axioms Strips11.M3Rec9.T_goal_card
+#print axioms Strips11.M3Rec9.T_acts_card
+#print axioms Strips11.M3Rec9.hdep_0_7
+#print axioms Strips11.M3Rec9.hdep_1_8
+#print axioms Strips11.M3Rec9.hdep_2_0
+#print axioms Strips11.M3Rec9.hdep_2_1
+#print axioms Strips11.M3Rec9.hdep_2_7
+#print axioms Strips11.M3Rec9.hdep_3_5
+#print axioms Strips11.M3Rec9.hdep_3_6
+#print axioms Strips11.M3Rec9.hdep_4_0
+#print axioms Strips11.M3Rec9.hdep_4_2
+#print axioms Strips11.M3Rec9.hdep_4_6
+#print axioms Strips11.M3Rec9.hdep_4_7
+#print axioms Strips11.M3Rec9.hdep_5_3
+#print axioms Strips11.M3Rec9.hdep_5_6
+#print axioms Strips11.M3Rec9.hdep_6_4
+#print axioms Strips11.M3Rec9.hdep_7_1
+#print axioms Strips11.M3Rec9.hdep_7_2
+#print axioms Strips11.M3Rec9.hdep_8_1
+#print axioms Strips11.M3Rec9.hdep_8_3
+#print axioms Strips11.M3Rec9.hdep_8_5
+#print axioms Strips11.M3Rec9.chain_0_0
+#print axioms Strips11.M3Rec9.chain_0_1
+#print axioms Strips11.M3Rec9.chain_0_2
+#print axioms Strips11.M3Rec9.chain_0_3
+#print axioms Strips11.M3Rec9.chain_0_4
+#print axioms Strips11.M3Rec9.chain_0_5
+#print axioms Strips11.M3Rec9.chain_0_6
+#print axioms Strips11.M3Rec9.chain_0_7
+#print axioms Strips11.M3Rec9.chain_0_8
+#print axioms Strips11.M3Rec9.chain_1_0
+#print axioms Strips11.M3Rec9.chain_1_1
+#print axioms Strips11.M3Rec9.chain_1_2
+#print axioms Strips11.M3Rec9.chain_1_3
+#print axioms Strips11.M3Rec9.chain_1_4
+#print axioms Strips11.M3Rec9.chain_1_5
+#print axioms Strips11.M3Rec9.chain_1_6
+#print axioms Strips11.M3Rec9.chain_1_7
+#print axioms Strips11.M3Rec9.chain_1_8
+#print axioms Strips11.M3Rec9.chain_2_0
+#print axioms Strips11.M3Rec9.chain_2_1
+#print axioms Strips11.M3Rec9.chain_2_2
+#print axioms Strips11.M3Rec9.chain_2_3
+#print axioms Strips11.M3Rec9.chain_2_4
+#print axioms Strips11.M3Rec9.chain_2_5
+#print axioms Strips11.M3Rec9.chain_2_6
+#print axioms Strips11.M3Rec9.chain_2_7
+#print axioms Strips11.M3Rec9.chain_2_8
+#print axioms Strips11.M3Rec9.chain_3_0
+#print axioms Strips11.M3Rec9.chain_3_1
+#print axioms Strips11.M3Rec9.chain_3_2
+#print axioms Strips11.M3Rec9.chain_3_3
+#print axioms Strips11.M3Rec9.chain_3_4
+#print axioms Strips11.M3Rec9.chain_3_5
+#print axioms Strips11.M3Rec9.chain_3_6
+#print axioms Strips11.M3Rec9.chain_3_7
+#print axioms Strips11.M3Rec9.chain_3_8
+#print axioms Strips11.M3Rec9.chain_4_0
+#print axioms Strips11.M3Rec9.chain_4_1
+#print axioms Strips11.M3Rec9.chain_4_2
+#print axioms Strips11.M3Rec9.chain_4_3
+#print axioms Strips11.M3Rec9.chain_4_4
+#print axioms Strips11.M3Rec9.chain_4_5
+#print axioms Strips11.M3Rec9.chain_4_6
+#print axioms Strips11.M3Rec9.chain_4_7
+#print axioms Strips11.M3Rec9.chain_4_8
+#print axioms Strips11.M3Rec9.chain_5_0
+#print axioms Strips11.M3Rec9.chain_5_1
+#print axioms Strips11.M3Rec9.chain_5_2
+#print axioms Strips11.M3Rec9.chain_5_3
+#print axioms Strips11.M3Rec9.chain_5_4
+#print axioms Strips11.M3Rec9.chain_5_5
+#print axioms Strips11.M3Rec9.chain_5_6
+#print axioms Strips11.M3Rec9.chain_5_7
+#print axioms Strips11.M3Rec9.chain_5_8
+#print axioms Strips11.M3Rec9.chain_6_0
+#print axioms Strips11.M3Rec9.chain_6_1
+#print axioms Strips11.M3Rec9.chain_6_2
+#print axioms Strips11.M3Rec9.chain_6_3
+#print axioms Strips11.M3Rec9.chain_6_4
+#print axioms Strips11.M3Rec9.chain_6_5
+#print axioms Strips11.M3Rec9.chain_6_6
+#print axioms Strips11.M3Rec9.chain_6_7
+#print axioms Strips11.M3Rec9.chain_6_8
+#print axioms Strips11.M3Rec9.chain_7_0
+#print axioms Strips11.M3Rec9.chain_7_1
+#print axioms Strips11.M3Rec9.chain_7_2
+#print axioms Strips11.M3Rec9.chain_7_3
+#print axioms Strips11.M3Rec9.chain_7_4
+#print axioms Strips11.M3Rec9.chain_7_5
+#print axioms Strips11.M3Rec9.chain_7_6
+#print axioms Strips11.M3Rec9.chain_7_7
+#print axioms Strips11.M3Rec9.chain_7_8
+#print axioms Strips11.M3Rec9.chain_8_0
+#print axioms Strips11.M3Rec9.chain_8_1
+#print axioms Strips11.M3Rec9.chain_8_2
+#print axioms Strips11.M3Rec9.chain_8_3
+#print axioms Strips11.M3Rec9.chain_8_4
+#print axioms Strips11.M3Rec9.chain_8_5
+#print axioms Strips11.M3Rec9.chain_8_6
+#print axioms Strips11.M3Rec9.chain_8_7
+#print axioms Strips11.M3Rec9.chain_8_8
+#print axioms Strips11.M3Rec9.reach_all
+#print axioms Strips11.M3Rec9.T_oneClass
 
 -- M3Zero.lean
 #print axioms Strips11.M3Z.jump_key
@@ -6110,12 +6263,23 @@ import Lean.Util.FoldConsts
 #check @Strips11.M2Half.inv_aux
 #check @Strips11.M2Half.minLen_ge_double
 
+-- M3Gate9.lean
+#check @Strips11.M3Gate9.TK_minLen
+
+-- M3Hunt.lean
+#check @Strips11.M3Hunt.not_oneClass_of_sink
+#check @Strips11.M3Hunt.eng9_not_oneClass
+#check @Strips11.M3Hunt.ladder_outside_class
+
 -- M3Rank.lean
 #check @Strips11.M3T.InF_step
 #check @Strips11.M3T.rho_run
 #check @Strips11.M3T.first_one_ge
 #check @Strips11.M3T.minLen_Tail_ge
 #check @Strips11.M3T.minLen_T_ge_three
+
+-- M3Rec9.lean
+#check @Strips11.M3Rec9.T_minLen
 
 -- M3Zero.lean
 #check @Strips11.M3Z.zero_parent
