@@ -15039,3 +15039,43 @@ counting coordinates equal the plan length — a tautology, useful only to rule 
 **Live lines after this.** `smw93opsu` still has 5 members running, on: iterating `M3Rank`'s time-indexed rank;
 charge-on-traversal with a re-preparation gap; the tent obligation for an arbitrary single SCC; `δ`-widening of
 `CoreRank`; and the counterexample hunt at `n = 12..20`.
+
+### §48 addendum 222: the **time-indexed rank** and **charge-on-traversal** routes are both closed, exactly (gate **5038**)
+
+Two integrations from swarm `smw93opsu`; both close techniques *I* proposed in addenda 203 and 218.
+
+**(1) `Strips11.RankCeiling` — the rank technique's exact ceiling is `2n−3` on `T n`.** For **every** 1-rank `r`,
+**every** level `t` and **every** position `x`:
+
+    technique_max :  (n−1) + (rr r x − off (stair t) true r)  <=  2n−3
+
+so passage plus rank gain is capped at `2n−3` while `minLen (T n) = tri n`. **And the ceiling is attained**:
+`m3_rho_attains` shows `M3Rank`'s `rho` achieves the `n−2` gain, so the technique is *saturated by its best
+instance*, not merely unoptimised. `gain_le_target` gives `rr r x − off <= x` at every level, and with
+`stair_nesting` plus monotonicity the iteration over levels **degenerates to its deepest member** — which refutes
+the iterate-the-rank hope of addendum 218(3) precisely. `sigma_max`: every 0-rank is pointwise `<= n−1−v`, so
+**both** lanes of `M10Tent`'s tent bound are out of reach for a single rank per lane.
+
+Worth keeping independently of the ceiling: the generic `BRank T b r` framework with
+`brank_run_off : Valid s π -> (run s π) v = b -> r v <= off s b r + |π|`, of which `M3Rank.rho`, the 0-side
+`sigma v = n−1−v`, and `TwoGoalTail`'s zero-chain are three instances. That is the canonical statement of the
+technique.
+
+**(2) `Strips11.Charge` — re-preparation is FREE, with a witness on an extremal shortest plan.** In `gateT 6`'s
+34-step shortest plan the gate edge `6 → 0` is traversed seven times (positions 1, 8, 11, 15, 24, 26, 33), and
+`no_repreparation` certifies that the traversals at 24 and 26 are two apart with the intervening step writing `x1`
+— neither endpoint — so `x6 = false` holds at both and **nothing is re-established**. Hence no `k >= 2`
+step-charge holds, and `k = 1` is the identity. Also `edge_on_cycle` + `traversal_count_eq_length`: when `D` is
+one SCC on its edges with no self-read action, **every** step traverses an edge on a `D`-cycle, so #traversals is
+exactly the plan length — edge-multiplicity accounting is vacuous *by definition* in the frontier case.
+
+**(3) THE SURVIVING TARGET, now unique.** Per-edge multiplicity and per-variable write counts grow **linearly** in
+all extremal families, so any constant-multiplicity class excludes them; and `minLen = Σ_v writes_v` is an
+identity. The only live obligation is therefore **`M10Tent`'s per-position write counts** (`tent n q <= bw π q`),
+which is exactly what addenda 218/220 arrived at from the `δ` direction. Four independent lines — `δ`, containment,
+elimination, and now the two counting coordinates — converge on it.
+
+**Route-closure tally this session:** state potentials, literal potentials, separable/lexicographic potentials,
+cascade/copy-chains, pair invariants, padding control, zero-side multiplicity, backward elimination,
+charge-on-traversal, iterated time-indexed ranks. Ten technique families, each closed by an exact statement rather
+than by exhaustion.
