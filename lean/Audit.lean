@@ -4665,6 +4665,82 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.minLen_le_n_mul_of_repairBoundGood
 #print axioms Strips11.Witness.minLen_le_of_polyRepairGood
 
+-- ResetRank.lean
+#print axioms Strips11.ResetRank.step_other'
+#print axioms Strips11.ResetRank.step_same'
+#print axioms Strips11.ResetRank.run_congr_one
+#print axioms Strips11.ResetRank.run_filter_off
+#print axioms Strips11.ResetRank.run_erase_mid
+#print axioms Strips11.ResetRank.valid_erase_mid
+#print axioms Strips11.ResetRank.run_ne_of_shortest
+#print axioms Strips11.ResetRank.minLen_le_sum_rank_acts
+#print axioms Strips11.ResetRank.prefix_le
+#print axioms Strips11.ResetRank.main_aux
+#print axioms Strips11.ResetRank.length_le_of_shortest_rank_off
+#print axioms Strips11.ResetRank.minLen_le_of_rank_off
+#print axioms Strips11.ResetRank.minLen_le_of_unipolar_core'
+#print axioms Strips11.ResetRank.minLen_le_of_unipolar_core''
+#print axioms Strips11.ResetRank.valid_congr_off
+#print axioms Strips11.ResetRank.valid_filter_off
+#print axioms Strips11.ResetRank.solvable_shift_brTask
+#print axioms Strips11.ResetRank.minLen_le_of_ignorable
+#print axioms Strips11.ResetRank.minLen_le_of_rank_off_empty
+#print axioms Strips11.ResetRank.Ex.aA_eff
+#print axioms Strips11.ResetRank.Ex.aB_eff
+#print axioms Strips11.ResetRank.Ex.aA_reads_0
+#print axioms Strips11.ResetRank.Ex.aA_writes_1
+#print axioms Strips11.ResetRank.Ex.aB_reads_1
+#print axioms Strips11.ResetRank.Ex.aB_writes_0
+#print axioms Strips11.ResetRank.Ex.exT_mem_aA
+#print axioms Strips11.ResetRank.Ex.exT_mem_aB
+#print axioms Strips11.ResetRank.Ex.exT_mem_aC
+#print axioms Strips11.ResetRank.Ex.exT_mem_aE
+#print axioms Strips11.ResetRank.Ex.exT_mem_aF
+#print axioms Strips11.ResetRank.Ex.exT_dep_0_1
+#print axioms Strips11.ResetRank.Ex.exT_dep_1_0
+#print axioms Strips11.ResetRank.Ex.exT_cyclic
+#print axioms Strips11.ResetRank.Ex.exT_not_unipolar_0
+#print axioms Strips11.ResetRank.Ex.exT_not_unipolar_1
+#print axioms Strips11.ResetRank.Ex.exT_no_admissible_U
+#print axioms Strips11.ResetRank.Ex.exT_solvable
+#print axioms Strips11.ResetRank.Ex.exT_plan_one
+#print axioms Strips11.ResetRank.Ex.exT_goal_off
+#print axioms Strips11.ResetRank.Ex.exT_read_off
+#print axioms Strips11.ResetRank.Ex.exT_ranked
+#print axioms Strips11.ResetRank.Ex.exT_effVars
+#print axioms Strips11.ResetRank.Ex.exT_minLen_le
+#print axioms Strips11.ResetRank.resT_valid
+#print axioms Strips11.ResetRank.resT_mem_goal
+#print axioms Strips11.ResetRank.minLen_le_of_ignorable_goal
+#print axioms Strips11.ResetRank.up_mem_upChain
+#print axioms Strips11.ResetRank.dn_mem_dnChain
+#print axioms Strips11.ResetRank.up_eff_true'
+#print axioms Strips11.ResetRank.up_eff_var
+#print axioms Strips11.ResetRank.up_pre_var
+#print axioms Strips11.ResetRank.dn_eff_var'
+#print axioms Strips11.ResetRank.dn_pre_var
+#print axioms Strips11.ResetRank.mem_acts_of_roundA0
+#print axioms Strips11.ResetRank.mem_acts_of_roundB0
+#print axioms Strips11.ResetRank.seedUp_mem_acts
+#print axioms Strips11.ResetRank.up_mem_acts
+#print axioms Strips11.ResetRank.seedDn_mem_acts
+#print axioms Strips11.ResetRank.dn_mem_acts
+#print axioms Strips11.ResetRank.T_not_unipolar_of_ne
+#print axioms Strips11.ResetRank.T_coreRank_excluded
+#print axioms Strips11.ResetRank.take_take_drop
+#print axioms Strips11.ResetRank.run_ne_of_shortest_mid
+#print axioms Strips11.ResetRank.block_le_two_pow
+#print axioms Strips11.ResetRank.two_cycle_block
+#print axioms Strips11.ResetRank.exists_ranked_brTask_of_ranked_core
+#print axioms Strips11.ResetRank.acyclicD_brTask_iff
+#print axioms Strips11.ResetRank.ranked_brTask_iff
+#print axioms Strips11.ResetRank.ExGoal.T2_solvable
+#print axioms Strips11.ResetRank.ExGoal.T2_read_off
+#print axioms Strips11.ResetRank.ExGoal.T2_ranked
+#print axioms Strips11.ResetRank.ExGoal.T2_effVars
+#print axioms Strips11.ResetRank.ExGoal.T2_plan_two
+#print axioms Strips11.ResetRank.ExGoal.T2_minLen_le
+
 -- ResidFamily.lean
 #print axioms Strips11.M5Resid.v0_val
 #print axioms Strips11.M5Resid.vLast_val
@@ -8079,6 +8155,27 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.coReachBound_of_planBound
 #check @Strips11.Witness.polyCoReachGood_iff_polyPlans
 #check @Strips11.Witness.minLen_le_n_mul_of_repairBoundGood
+
+-- ResetRank.lean
+#check @Strips11.ResetRank.run_congr_one
+#check @Strips11.ResetRank.run_ne_of_shortest
+#check @Strips11.ResetRank.main_aux
+#check @Strips11.ResetRank.length_le_of_shortest_rank_off
+#check @Strips11.ResetRank.minLen_le_of_rank_off
+#check @Strips11.ResetRank.minLen_le_of_unipolar_core'
+#check @Strips11.ResetRank.minLen_le_of_ignorable
+#check @Strips11.ResetRank.minLen_le_of_rank_off_empty
+#check @Strips11.ResetRank.Ex.exT_dep_0_1
+#check @Strips11.ResetRank.Ex.exT_no_admissible_U
+#check @Strips11.ResetRank.Ex.exT_minLen_le
+#check @Strips11.ResetRank.minLen_le_of_ignorable_goal
+#check @Strips11.ResetRank.T_not_unipolar_of_ne
+#check @Strips11.ResetRank.T_coreRank_excluded
+#check @Strips11.ResetRank.take_take_drop
+#check @Strips11.ResetRank.block_le_two_pow
+#check @Strips11.ResetRank.two_cycle_block
+#check @Strips11.ResetRank.acyclicD_brTask_iff
+#check @Strips11.ResetRank.ExGoal.T2_minLen_le
 
 -- ResidFamily.lean
 #check @Strips11.M5Resid.eq_orbit_of_chipValid

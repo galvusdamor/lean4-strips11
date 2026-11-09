@@ -179,6 +179,7 @@ import Strips11.RelocPot
 import Strips11.RelocSum
 import Strips11.RepairGood
 import Strips11.RepairIff
+import Strips11.ResetRank
 import Strips11.ResidFamily
 import Strips11.Residual
 import Strips11.RingAllInit

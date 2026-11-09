@@ -17281,3 +17281,50 @@ gives the chip distance as a min over profiles, so what is missing is (a) an exp
 pair — both finite, neither requiring a new idea.
 
 **Do not write "the exact toggle diameter is a theorem".** No declaration states it.
+### §48 addendum 274: `CoreRank`'s containment table is COMPLETE (T n excluded for every U), and CoreRank's framework generalised — harvested from an ABANDONED direction (gate **6335**)
+
+`Strips11.ResetRank` (round nineteen m3, direction 1 **abandoned**, findings harvested; gate 6261 →
+**6335**). Fifth round in six in which an abandoned direction carried real content — the rule "read the
+findings of abandoned directions before closing a round" keeps earning its place.
+
+**(1) THE NEGATIVE, and it closes a gap m7's audit explicitly left open.**
+
+    T_coreRank_excluded : 4 ≤ n →
+      ¬ ∃ U : Finset (Fin n), (∀ v ∈ U, Unipolar (T n) v) ∧ AcyclicD (coreTask (T n) U)
+
+**No choice of `U` puts `T n` into `CoreRank`'s class.** `M4Table` had the other five families
+(`gateT`, `ringT`, `flipT`, `Pn`) and `class_collapses_of_all_bipolar`; `T n` was the gap precisely
+because it HAS a unipolar variable (`T_unipolar_last`), so the collapse lemma does not apply. The
+proof: every `v ≠ n−1` is bipolar (`T_not_unipolar_of_ne`: written true by `seedUp`/`up (v−1)`, false
+by `dn (v+1)`/`seedDn`), so `0, 1 ∉ U`, and `0 ↔ 1` remains an opposite-polarity 2-cycle in the core.
+**Audit C-item closed**: addendum 271's audit listed "no machine-checked proof that no `U` works for
+`T n`" as unverified; it is now verified, in the negative direction.
+
+**(2) CoreRank's framework, generalised, with the old theorem recovered exactly.**
+
+    length_le_of_shortest_rank_off : Solves π → π.length = minLen T →
+        π.length ≤ (q+1)·Σ_{v ∈ effVars (brTask T S)} ρ v + q ,   q := #(π.filter · eff V ∈ S)
+    minLen_le_of_rank_off  : the same with any Q ≥ q
+    minLen_le_of_unipolar_core' / ''  : CoreRank's theorem and its exact statement are the S = U,
+        ρ = rho T U, Q = |U| instance — nothing is lost
+    minLen_le_of_ignorable : S cyclic is fine if nothing outside S reads S and the goal avoids S
+
+`S` is an ARBITRARY variable set and `ρ` an ARBITRARY rank of the blocked task — **no acyclicity, no
+unipolarity, no `rhoStar`**. So the framework separates cleanly into "rank off `S`" and "`#S`-writes",
+which is the right decomposition for any future charging theorem.
+
+**(3) The structural negative, which is the most useful sentence in the file for the frontier.**
+
+> An acyclic rank on `V∖S` **cannot** bound `S`-writes: the `S`-part of a state repeats only when the
+> **whole** state repeats (`run_ne_of_shortest`), so the only handle is `2^|S|` per **maximal run** of
+> `S`-writes, and the number of runs is invisible to the rank (between runs the rank restarts).
+
+That is a precise statement of why the charging programme cannot be pushed by improving the rank, and
+it agrees with m4's independent finding (`SrcAt` fails at 9 of 10 edges of `T 5`) and with m9's
+(`EffMap` collapses to a cycle). Three members, three different routes, one wall.
+
+**(4) Also in the file, and reusable.** A certified 5-variable task `Ex.T` with a genuine
+opposite-polarity 2-cycle and cyclic `D` on which `CoreRank` has **no** admissible `U`
+(`Ex.exT_no_admissible_U`) but `minLen ≤ 3` — the smallest witness that the class boundary is not the
+solvability boundary; and `minLen_le_of_ignorable_goal`, a 2-cycle that nothing outside reads is
+charged at its own price (`Σρ + length σ`).
