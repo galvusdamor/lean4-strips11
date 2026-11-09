@@ -16455,3 +16455,43 @@ machine-checked false (`C1Refute`), so 2 is the correct constant.
 `PolyPlans`-relevant class bound (not the frontier) ⟸ `ClosedTrack` bounded ⟸ `minLen ≤ n(c + n − 1)` with `c = 2`
 (`ChainProfile`, `ChainAny`) ⟸ `c2` ⟸ `c2` in the all-bijective case (`gating case proved`, addendum 255) ⟸
 `CHIP-CYCLE`. **Each step is machine-checked except the last.**
+
+### §48 addendum 257: the chip game's structure — **chips cannot pass each other**, and that is why `min ≤ 2` survives
+
+Working the chip form of addendum 256 by hand produced the structural facts that any proof of `CHIP-CYCLE` needs, plus
+one explicit failed attempt at a counterexample which is instructive enough to record.
+
+**(1) CYCLIC ORDER IS PRESERVED.** A chip either steps to an empty site (no passing) or annihilates into an occupied
+one (both vanish). Nothing overtakes anything, so on a cycle the chips keep their cyclic order, annihilations pair
+**cyclically adjacent** chips, and the surviving matching `A → B` is **order-preserving**.
+
+**(2) EACH ARC MISSES AT LEAST ONE EDGE.** A trajectory is a clockwise arc of length `d ≤ n−1`, so it crosses exactly
+`d` edges and misses `n − d ≥ 1`. With `m` chips, `k_v = m − #{arcs missing v}`, so
+
+    m ≤ 3   ⟹   some edge is missed by an arc   ⟹   min_v k_v ≤ m − 1 ≤ 2.
+
+**So a violation of `c2` in the chip game needs `m ≥ 4` chips *and* every edge missed by at most `m − 3` arcs.** That
+is the exact shape a counterexample must have, and it is much narrower than "any configuration".
+
+**(3) THE COUNTEREXAMPLE I TRIED FAILS, AND THE REASON IS THE WHOLE POINT.** At `n = 12` take
+`A = {0,3,6,9}`, `B = {2,5,8,11}`. The **anti-order** pairing `0→11, 3→2, 6→5, 9→8` makes every arc of length 11,
+costs `4·11 = 44`, and has `min_v k_v = 3` — a violation. But it is **not order-preserving**, so it is not realisable,
+and the order-preserving pairing `0→2, 3→5, 6→8, 9→11` costs only `8` with `min_v k_v = 0`. **The cheap solution is
+the ordered one, and the ordered one has a slack edge.** So the claim is true here for a structural reason, not by
+accident: forcing order forces short arcs, and short arcs leave edges uncovered.
+
+**(4) WHAT A PROOF MUST NOW DO.** Show that for **every** order-preserving matching with annihilation (and `m ≥ 4`)
+of minimum total clockwise cost, some edge is crossed at most twice. Equivalently: an order-preserving minimum-cost arc
+family on a cycle cannot have its "misses" spread thinly enough to leave every edge covered ≥ 3 times. That is a
+statement about **circular-arc coverings with order-preserving endpoints**, a standard object, and it is the last
+piece of `c2`.
+
+**(5) Caveat on the relaxation.** The matching cost is a *lower bound* on the game length (interference can only
+lengthen a sequence), so an argument about minimum-cost order-preserving matchings gives the claim for the *cheapest*
+matching, not automatically for the game's shortest sequences. Two gaps remain: interference (a train of chips must
+move leading-first, which costs nothing extra in moves but does force an order), and annihilation choice. Both should
+be disposed of before claiming a proof.
+
+**State.** Gate **5686**, tree clean, addenda 197–257. `CHIP-CYCLE` is the entire remaining question for a
+whole-class `ClosedTrack` bound, and the reduction chain to it (addendum 256(3)) is machine-checked at every step
+except the last.
