@@ -1054,6 +1054,62 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Witness.dp_le_succ_of_legal
 #print axioms Strips11.Witness.exists_legal_of_dp_pos
 
+-- Elim.lean
+#print axioms Strips11.Elim.valid_of_acts_subset
+#print axioms Strips11.Elim.mem_acts_of_valid
+#print axioms Strips11.Elim.eraseLit_acts
+#print axioms Strips11.Elim.eraseLit_init
+#print axioms Strips11.Elim.eraseLit_goal_subset
+#print axioms Strips11.Elim.valid_eraseLit_iff
+#print axioms Strips11.Elim.solves_eraseLit
+#print axioms Strips11.Elim.minLen_eraseLit_le
+#print axioms Strips11.Elim.step_ne
+#print axioms Strips11.Elim.run_no_write
+#print axioms Strips11.Elim.solves_of_solves_eraseLit_of_frozen
+#print axioms Strips11.Elim.minLen_eraseLit_of_frozen
+#print axioms Strips11.Elim.dropWriters_acts
+#print axioms Strips11.Elim.dropWriters_subset
+#print axioms Strips11.Elim.dropWriters_init
+#print axioms Strips11.Elim.dropWriters_goal
+#print axioms Strips11.Elim.step_agree
+#print axioms Strips11.Elim.run_agree
+#print axioms Strips11.Elim.valid_congr
+#print axioms Strips11.Elim.filter_valid_run
+#print axioms Strips11.Elim.solves_of_solves_dropWriters
+#print axioms Strips11.Elim.minLen_dropWriters_of_unread
+#print axioms Strips11.Elim.run_append_singleton
+#print axioms Strips11.Elim.eraseGoalsVar_acts
+#print axioms Strips11.Elim.eraseGoalsVar_subset
+#print axioms Strips11.Elim.valid_eraseGoalsVar_iff
+#print axioms Strips11.Elim.solves_eraseGoalsVar_of_last
+#print axioms Strips11.Elim.minLen_eraseGoalsVar_add_one_le
+#print axioms Strips11.Elim.last_step_var_has_goal
+#print axioms Strips11.Elim.wTask_solves
+#print axioms Strips11.Elim.minLen_wTask
+#print axioms Strips11.Elim.minLen_wTask_erase
+#print axioms Strips11.Elim.hfreeze_indispensable
+#print axioms Strips11.Elim.twoGoal_marginal_ge
+#print axioms Strips11.Elim.dropVar_acts
+#print axioms Strips11.Elim.dropVar_init
+#print axioms Strips11.Elim.dropVar_goal
+#print axioms Strips11.Elim.dropVar_wTask_acts
+#print axioms Strips11.Elim.dropVar_wTask_not_solvable
+#print axioms Strips11.Elim.no_variable_elimination
+#print axioms Strips11.Elim.twoGoal6_all_read_written
+#print axioms Strips11.Elim.elim_none_twoGoal6
+#print axioms Strips11.Elim.sum_writes_eq_length
+#print axioms Strips11.Elim.sum_reads_eq_length
+#print axioms Strips11.Elim.no_bounded_deletion_increment
+#print axioms Strips11.Elim.elim_class_excludes_all_read_written
+#print axioms Strips11.Elim.backchain_acts
+#print axioms Strips11.Elim.backchain_init
+#print axioms Strips11.Elim.mem_backchain_goal
+#print axioms Strips11.Elim.valid_backchain_iff
+#print axioms Strips11.Elim.minLen_le_succ_of_backchain
+#print axioms Strips11.Elim.minLen_wTask_keep0
+#print axioms Strips11.Elim.minLen_wTask_keep1
+#print axioms Strips11.Elim.goals_do_not_add_up
+
 -- EngCert10.lean
 #print axioms Strips11.EngCert10.encv_lt
 #print axioms Strips11.EngCert10.rho_init
@@ -5578,6 +5634,26 @@ import Lean.Util.FoldConsts
 #check @Strips11.Witness.legal_step
 #check @Strips11.Witness.dp_le_succ_of_legal
 #check @Strips11.Witness.exists_legal_of_dp_pos
+
+-- Elim.lean
+#check @Strips11.Elim.solves_of_solves_eraseLit_of_frozen
+#check @Strips11.Elim.minLen_eraseLit_of_frozen
+#check @Strips11.Elim.filter_valid_run
+#check @Strips11.Elim.minLen_dropWriters_of_unread
+#check @Strips11.Elim.run_append_singleton
+#check @Strips11.Elim.solves_eraseGoalsVar_of_last
+#check @Strips11.Elim.minLen_eraseGoalsVar_add_one_le
+#check @Strips11.Elim.last_step_var_has_goal
+#check @Strips11.Elim.hfreeze_indispensable
+#check @Strips11.Elim.twoGoal_marginal_ge
+#check @Strips11.Elim.no_variable_elimination
+#check @Strips11.Elim.twoGoal6_all_read_written
+#check @Strips11.Elim.sum_writes_eq_length
+#check @Strips11.Elim.sum_reads_eq_length
+#check @Strips11.Elim.no_bounded_deletion_increment
+#check @Strips11.Elim.elim_class_excludes_all_read_written
+#check @Strips11.Elim.minLen_le_succ_of_backchain
+#check @Strips11.Elim.goals_do_not_add_up
 
 -- EngCert11.lean
 #check @Strips11.EngCert11.not_bound_half_sq_add_three

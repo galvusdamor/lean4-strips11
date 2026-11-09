@@ -49,6 +49,7 @@ import Strips11.Descent
 import Strips11.DetEffect
 import Strips11.Dichotomy
 import Strips11.Distance
+import Strips11.Elim
 import Strips11.EngCert10
 import Strips11.EngCert11
 import Strips11.EngCert12
