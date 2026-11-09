@@ -16692,3 +16692,56 @@ member file, check that every `namespace` it opens is inside `Strips11`, and tre
 **Where the chain now stands.** `minLen ≤ n·c + n(n−1)/2` (addendum 261, sharp at `c = 2` giving `n(n+3)/2`) ⟸ `c2` ⟸
 `c2`-all-bijective (gating case proved) ⟸ **CHIP-CYCLE for a gauge-closed target set**, with the single-state form
 requiring a gauge-closure hypothesis that has not been verified. **That is the new, and only, gap.**
+### §48 addendum 263: **`CHIP-CYCLE` does NOT imply `c2`** — the chip game is a quotient, and the gauge hypothesis fails for ~47% of goals
+
+Follow-up to addendum 262, which recorded that the chip link needs the hypothesis `minLen(goal) = minLen(gauge closure)`.
+**The hypothesis is not free, so the link is broken.**
+
+**(1) The hypothesis, translated.** In the planning setting the chip target is `C = defect ε P` where `P` is the goal's
+difference from `init`; the gauge partner is `¬P`, which corresponds to the planning state **`¬g`** — a *different*
+state. So the required hypothesis is
+
+    d(g)  ≤  d(¬g)
+
+and the chip distance is `min(d(g), d(¬g))`. Computation over the toggle model (all `δ`, all reachable `P`):
+
+| `n` | reachable `(δ, P)` pairs | with `d(P) > d(¬P)` |
+|---|---|---|
+| 4 | 196 | 88 (**44.9 %**) |
+| 6 | 2,970 | 1,384 (**46.6 %**) |
+| 8 | 45,636 | 21,592 (**47.3 %**) |
+
+with the smallest witness at `n = 3`: `δ = 1`, `P = 4`, `d(P) = 5` against `d(¬P) = 2`. **So for nearly half of all
+goals the chip-shortest sequence corresponds to a plan to `¬g`, not to `g`**, and `CHIP-CYCLE` — a statement about
+chip-shortest sequences — says **nothing** about the shortest plan to `g`.
+
+**(2) THE CORRECTION, and it is the third on this chain.** `CHIP-CYCLE` is a statement about a **quotient**: the chip
+game cannot see the gauge, so it cannot establish a claim that distinguishes `g` from `¬g`. **`c2`-all-bijective is
+strictly stronger than `CHIP-CYCLE`**, and addenda 256(3), 257, 259 and 262 all presented the chip game as the
+remaining question. **It is not.** What the round's direction 1–3 were attacking is a weaker statement than the one
+the campaign needs.
+
+**(3) The correct remaining target: the TOGGLE model with a single-state target.**
+
+    TOGGLE-2 :  for every n, every δ, every P with dist(0, P) finite: in EVERY minimum-length toggle sequence
+                from 0 to P, some coordinate is toggled at most twice.
+
+This is exactly `c2`-all-bijective (addendum 255) via the machine-checked `chip_valid_iff_toggle` /
+`bij_shortest_plan_chip` correspondence, and it is *not* the chip game. It is what m4 verified at every `(δ, P)` for
+`n ≤ 11` (2.8M tasks, worst value exactly 2, sharp at `n = 8`) — so the evidence was always about the cover, and the
+chip reformulation was a convenience that silently weakened the claim.
+
+**(4) What survives from the chip picture.** The structural facts of addendum 257 are still true *of the chip
+quotient* — chips cannot pass each other, order is preserved, each arc misses an edge, `m ≤ 3` is trivial — and they
+are therefore facts about the *gauge-blind shadow* of the problem. **They do not transfer: the `k_v` of a
+chip-shortest sequence is not the `wcnt` of the shortest plan to `g` when `d(¬g) < d(g)`.** The order-preservation
+analysis should be re-run in the toggle coordinates before it is used again.
+
+**(5) What a next round should be told.** Not "prove CHIP-CYCLE". **`TOGGLE-2` on the cover**, or `c2`-all-bijective
+directly. And the first thing to check is whether the order-preservation picture has any toggle-side analogue at all —
+in the toggle model the "chips" are the defects `p_v ⊕ p_{v−1} ⊕ δ_v`, and a move toggles `p_v`, which flips **two**
+defects; so the chip picture is a *non-local* recoding and the arcs it produces are gauge-dependent.
+
+**This is the fourth correction of the session to a "reduction" that turned out lossy, and the second found by
+formalising something that had been "verified".** The pattern is worth naming: an informal recoding that is verified
+on moves is not verified on *shortest sequences*, and shortest sequences are exactly what `c2` is about.
