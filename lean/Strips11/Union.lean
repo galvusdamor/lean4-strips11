@@ -41,6 +41,7 @@ import Strips11.ClosedChain
 import Strips11.Condensation
 import Strips11.Consume
 import Strips11.Copy6
+import Strips11.Copy6OC
 import Strips11.CopyCore
 import Strips11.CoreComm
 import Strips11.CoreRank

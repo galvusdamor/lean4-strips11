@@ -926,6 +926,19 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Copy6.not_ranked
 #print axioms Strips11.M4Copy6.main
 
+-- Copy6OC.lean
+#print axioms Strips11.Copy6OC.mem_of_mem_actL
+#print axioms Strips11.Copy6OC.dep_01
+#print axioms Strips11.Copy6OC.dep_02
+#print axioms Strips11.Copy6OC.dep_10
+#print axioms Strips11.Copy6OC.dep_23
+#print axioms Strips11.Copy6OC.dep_34
+#print axioms Strips11.Copy6OC.dep_45
+#print axioms Strips11.Copy6OC.dep_50
+#print axioms Strips11.Copy6OC.reach_zero
+#print axioms Strips11.Copy6OC.reach_of_zero
+#print axioms Strips11.Copy6OC.oneClass_copy6
+
 -- CopyCore.lean
 #print axioms Strips11.CopyCore.crk_le
 #print axioms Strips11.CopyCore.crk_core
@@ -5949,6 +5962,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Copy6.T_minLen
 #check @Strips11.M4Copy6.no_negation
 #check @Strips11.M4Copy6.not_ranked
+
+-- Copy6OC.lean
+#check @Strips11.Copy6OC.reach_zero
+#check @Strips11.Copy6OC.reach_of_zero
+#check @Strips11.Copy6OC.oneClass_copy6
 
 -- CopyCore.lean
 #check @Strips11.CopyCore.pot_step
