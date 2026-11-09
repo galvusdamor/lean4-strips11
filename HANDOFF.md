@@ -16883,3 +16883,31 @@ cover witness + the exact-distance Theorem A), m3 (the Lipschitz law + the sharp
 with `c = 1` (addendum 265) except one explicit family, and the two-gate class is `n(n+1)/2 + 1` **sharp** modulo `c2`
 on each run. The class bound `minLen ≤ n(n+3)/2` (or better) is close — and, as every brief now says first, **a
 `ClosedTrack` bound is not a `PolyPlans` bound.**
+### §48 addendum 267: `RESULTS.md` current to 266; round eighteen closes the last `c2` cases and pays two debts
+
+**State.** Gate **5841**, tree clean, addenda 197–266. `RESULTS.md`'s status block has been rewritten against addendum
+266 (it was 45 addenda stale) and now carries: the question and its reduction; the settled block (`ACap`/`SelfRank`/
+`CoreRank`, the two-goal law, `KFlip`, `TwoGate`, the trichotomy, the `c2` machinery, `CHIP-CYCLE` and its failure to
+imply `c2`); **the four independent "where the difficulty is not" arguments**; the retraction list; and the standing
+rules — including "a `ClosedTrack` bound is not a `PolyPlans` bound" and "read the findings of abandoned directions
+first", which has now carried three of the last four rounds.
+
+**Round `smw9lmsa8` (6 members, 480 min)** — six independently finishable directions:
+
+1. **Formalise the sharp chain bound** `π.length ≤ n·c + n(n−1)/2` — my own debt from addendum 261, where I verified
+   the arithmetic, recorded the proof plan and the four Lean gotchas, and ran out of turns. At `c = 2` it is
+   `flipT`'s law exactly, hence attained, and it doubles the payoff of every `c2` result.
+2. **`TOGGLE-1`**: `c = 1` for the all-bijective case, verified at `n ≤ 10`; existential form, so a construction
+   suffices.
+3. **The residual family** `δ = 1`, `P = 2^{n−1}` with profile `[2, …, 2, 1]` — the last case of `TOGGLE-1`.
+4. **Formalise m5's exact chip distance** (`minLen(A,B) = min_x Σ_v Φ_x(v) − n·min_v Φ_x(v)`) — Theorem A of round
+   seventeen, the only result there that would be a *theorem about the game* rather than a bound.
+5. **`c2` per functional run**, which is the only non-structural hypothesis of `TwoGate`'s sharp two-gate constant;
+   the two-sided Lipschitz law is available and was not before.
+6. **Assemble and audit**: exactly what the tree proves about `ClosedTrack` today, its strongest unconditional bound,
+   and the exact hypothesis left for the best conditional one.
+
+**Why this shape.** Every one of these is finishable on its own and none depends on a research breakthrough — they are
+the accumulated small debts of sixteen rounds. If they all land, the `ClosedTrack` direction will have a whole-class
+polynomial bound with every hypothesis either proved or replaced by one explicit family, and the record will have no
+unformalised theorem left in that direction.
