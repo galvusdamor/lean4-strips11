@@ -212,5 +212,6 @@ import Strips11.VCP9
 import Strips11.VCPLine
 import Strips11.VCPMonoNeg
 import Strips11.VCRed
+import Strips11.ValueWide
 import Strips11.Waste
 import Strips11.WindowBound

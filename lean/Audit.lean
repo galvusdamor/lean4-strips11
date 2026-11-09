@@ -5903,6 +5903,34 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.VCRed.cover3_two
 #print axioms Strips11.VCRed.minLen_three
 
+-- ValueWide.lean
+#print axioms Strips11.M6Wide.pos_ext
+#print axioms Strips11.M6Wide.valid_mono
+#print axioms Strips11.M6Wide.solves_mono
+#print axioms Strips11.M6Wide.solvable_mono
+#print axioms Strips11.M6Wide.solvable_sub
+#print axioms Strips11.M6Wide.minLen_le_subTask
+#print axioms Strips11.M6Wide.cpA_mem_ringActs
+#print axioms Strips11.M6Wide.gAd_mem_ringActs
+#print axioms Strips11.M6Wide.gBd_mem_ringActs
+#print axioms Strips11.M6Wide.ringClass_ringActs
+#print axioms Strips11.M6Wide.minLen_le_of_ring_subset
+#print axioms Strips11.M6Wide.gateActs_subset_ringActs
+#print axioms Strips11.M6Wide.cpA_eff_var
+#print axioms Strips11.M6Wide.gAd_eff_var
+#print axioms Strips11.M6Wide.gBd_eff_var
+#print axioms Strips11.M6Wide.fl_eff_var
+#print axioms Strips11.M6Wide.gateFlip_eff_var
+#print axioms Strips11.M6Wide.gateFlip_reads
+#print axioms Strips11.M6Wide.gateFlip_not_ringClass
+#print axioms Strips11.M6Wide.gateFlip_bound
+#print axioms Strips11.M6Wide.length_arcList
+#print axioms Strips11.M6Wide.arcList_spec
+#print axioms Strips11.M6Wide.wrap_pass
+#print axioms Strips11.M6Wide.minLen_le_of_wrap_pass
+#print axioms Strips11.M6Wide.flipT_acts_shape
+#print axioms Strips11.M6Wide.flipT_no_zero_copy
+
 -- Waste.lean
 #print axioms Strips11.M3Waste.valsOf_length
 #print axioms Strips11.M3Waste.cnt_cons
@@ -7517,6 +7545,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.VCRed.cover_of_solves
 #check @Strips11.VCRed.lower
 #check @Strips11.VCRed.minLen_three
+
+-- ValueWide.lean
+#check @Strips11.M6Wide.minLen_le_subTask
+#check @Strips11.M6Wide.minLen_le_of_ring_subset
+#check @Strips11.M6Wide.gateFlip_bound
+#check @Strips11.M6Wide.wrap_pass
+#check @Strips11.M6Wide.minLen_le_of_wrap_pass
+#check @Strips11.M6Wide.flipT_no_zero_copy
 
 -- Waste.lean
 #check @Strips11.M3Waste.cnt_fix_le
