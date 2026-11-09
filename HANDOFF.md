@@ -16343,3 +16343,70 @@ status:
 Nothing else in this direction is open. Either `c2` is proved and `ClosedTrack` is polynomially bounded as a class, or
 a counterexample exists above the range searched and `c2` dies — and a counterexample would itself be the most
 interesting object the campaign has produced, since it would be a closed track with no linearly-writable position.
+### §48 addendum 255: **`c2` reduces to ONE toggle game** — the round's abandoned directions did most of the work
+
+Round sixteen (`smw9eov01`) had one accepted submission (m1, addendum 252) and **five abandoned directions whose
+findings contain the round's best content**. Harvested and integrated (gate 5642 -> **5686 theorems**):
+`Strips11.C1Refute`, `Strips11.ChainAny`, `Strips11.SrcChain`.
+
+**(1) `c = 1` IS MACHINE-CHECKED FALSE — so `c2`'s constant 2 is exactly right** (`C1Refute`). Witness: the flip ring
+at `n = 4` (init `0,1,1,1`, total goal `1,1,0,1`), `T_minLen : minLen T = 14` via a 16-state backward-distance
+`rho`, and `c1_false : ¬ C1` where `C1` is the `c = 1` statement for the whole class. Its shortest plan has write
+counts `[5,4,3,2]` — **every position at least 2 and one exactly 2**, so it sits on the `c2` boundary. No dependency
+on the unproved `wc L ≥ 2` for `flipT`.
+
+**(2) THE SUFFICIENT HYPOTHESIS IS EXISTENTIAL, NOT UNIVERSAL** (`ChainAny`). `chain_of_shortest : T.Solves π →
+π.length = minLen T → ∀ u, wcnt π u ≤ wcnt π (succ u) + 1` — for an **arbitrary** shortest plan, not a specially
+chosen one. Hence
+
+    minLen_le_n_mul_succ_of_exists_two :  (∃ a shortest π and a position written ≤ 2 times in it)
+                                            ⟹  minLen T ≤ n(n+1)
+
+**A proof of `c2` need only exhibit ONE conveniently chosen shortest plan with a cheap position** — strictly weaker
+than the statement I put in the round's brief. The integrated `ChainProfile.exists_shortest_chain` is weaker than the
+truth; `ChainAny` supersedes it.
+
+**(3) THE REDUCTION: `c2` ⟺ the all-bijective case, which is a specific toggle game** (m4's f15/f16, and the same
+model independently by m6). The licence trichotomy gives a four-way case split on `ClosedTrack`:
+* **single-effect edge** ⟹ `wcnt v ≤ 1` (`DetEffect`);
+* **single-pre edge** ⟹ `wcnt v ≤ 2` (`GuardDet.no_block_of_guard`);
+* **gating edge** (`(u,b) → (v,0)` and `(u,b) → (v,1)` both present) ⟹ `wcnt u ≤ 2` by **deletion-with-replacement**:
+  a non-last write of `u` to `¬b` is deleted, and every step in its gap that read `u` is re-served at `pre = (u,b)`,
+  which gating makes available for both effects; nothing else reads `u` on a closed track
+  (`ChainProfile.pre_eq_iff_eff_eq_succ`);
+* **all edges bijective** — the only surviving case, and **gating/bijective is the exact boundary**: bijective edges
+  have no `(¬pre, same effect)` partner, so nothing is deletable.
+
+The bijective case reduces exactly (value gauge, folds the flips) to
+
+    p ∈ {0,1}^n, fixed delta, a move toggles p_v iff  p_v XOR p_{v-1} ≠ delta_v,
+    start p = 0, target P;   k_v = toggles of v;   need: every shortest plan toggles some v at most twice.
+
+**Verified at every `(delta, P)` for `n ≤ 11`** (2,802,582 reachable tasks at `n = 11`, worst value 2, and sharp at
+`n = 8` where a shortest plan needs a 2). Max distance in the game is `~n²/3` (8, 11, 15, 19, 24, 29, 35, 41, 48 at
+`n = 4..12`), so "shortest plans are short" cannot replace the claim.
+
+**(4) Search evidence, all computation.** `c2` in its **literal** form (every shortest plan has a position ≤ 2)
+verified with zero violations at: `n ≤ 7` over all licences × all goals (5.3 × 10¹⁰ tasks at `n = 7`, `f13`); the
+whole **one-gate class with an arbitrary gate shape** at `n = 6, 8, 10, 11, 12` (85M tasks at `n = 12`, `f7`),
+worst 2; 3–6 gate licences sampled to `n = 15` (`f9`); and my own `n = 5` all-gate-counts / `n = 6` two- and
+three-gate scan (addenda 253–254, 324M tasks). **The class maximum stays `flipT`'s `n(n+3)/2 − [n odd]` in every
+family scanned**, including arbitrary gate shapes: extra gates only make instances easier.
+
+**(5) Two structural facts worth carrying.** *Parity normal form* (m6's f3): in a shortest plan every write is
+effective, so `x_v` flips at each write and `wcnt v =` #flips; **initial values drop out** (they conjugate the goal
+only), so licences are `15^n` and a `2^n` factor leaves every search. And a **necessary condition for a refutation**
+(m3's f2): a shortest plan writing everything ≥ 3 times needs `wcnt v ≥ 4` where `delta_v = 0` and `≥ 3` where
+`delta_v = 1`, so `minLen ≥ 4n − |delta|`, hence only tasks with `minLen ≥ 3n` can refute — 22,992 of 5.3 × 10¹⁰ at
+`n = 7`. **99.9% of any enumeration is wasted on tasks where `c2` is pigeonhole.**
+
+**(6) Dead ends, recorded so they are not retried.** The wasted-write injection reaches only `2n²` (chains are `2n`
+long at `flipT` and *tight* there), and write spans are non-laminar (78 of 3000 random instances at `n = 4..8`); the
+"earliest last write" position is **not** the small-count one (`n = 7` counterexample in `f11`); and no
+value-trajectory/parity/alternation fact can bound `min_v k_v`, since the profile `(3,…,3)` satisfies every such fact
+in the tree.
+
+**Where `c2` stands.** Equivalent to a toggle game on `n` bits, verified at `n ≤ 11` exhaustively over `(delta, P)`,
+with the `c = 1` version machine-checked false and the `c = 2` constant machine-checked sharp at `n = 4`. **That game
+is the entire remaining question**, and it is a combinatorial statement about a cellular-automaton-like system with no
+planning vocabulary left in it — the cleanest form the campaign has reached.
