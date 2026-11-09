@@ -16604,3 +16604,47 @@ that `c2` is refuted.
 order-preserving matchings and the gap system, the weak-form construction, the Lean formalisation of the reduction,
 and the two-gate law. The chip game remains the entire open question, and it is now known that any proof must use
 minimum-length structure rather than counting.
+### §48 addendum 261: the chain bound is **losing a factor of 2** — the sharp form is `n·c + n(n−1)/2`, which at `c = 2` is `flipT`'s law exactly
+
+**Observation (mine, arithmetic verified, NOT yet formalised).** `ChainProfile.length_le_of_wcnt_le` bounds every
+`wcnt u` **uniformly** by `c + (n−1)` and then sums, giving `π.length ≤ n(c + n − 1)`. But the chain inequality gives
+the **individual** bound
+
+    wcnt π u  ≤  wcnt π u₀ + k_u ,      k_u := the number of `succ`-steps from `u` to `u₀`
+
+and on a cycle `{k_u : u} = {0, 1, …, n−1}` exactly, so `Σ_u k_u = n(n−1)/2`. Summing the individual bounds:
+
+    **π.length  ≤  n·c + n(n−1)/2**
+
+and at `c = 2`, `2n + n(n−1)/2 = n(n+3)/2` — **exactly `flipT`'s law**, which `FlipTrack.flipT_minLen_exact` shows is
+attained at even `n`. So the sharp form is **attained and cannot be improved**, while the integrated form loses
+`n(n+1) − n(n+3)/2 = n(n−1)/2`.
+
+| `n` | integrated `n(n+1)` | sharp `n(n+3)/2` | `flipT` (attained) |
+|---|---|---|---|
+| 6 | 42 | **27** | 27 |
+| 8 | 72 | **44** | 44 |
+| 10 | 110 | **65** | 65 |
+| 12 | 156 | **90** | 90 |
+
+**Proof plan, enough to formalise.** `stepsTo u u₀` := a choice of `k ≤ n−1` with `succ^[k] u = u₀`
+(`ChainProfile.exists_iterate_eq`); `wcnt_iterate` gives `wcnt u ≤ wcnt u₀ + stepsTo u u₀`; the map
+`u ↦ stepsTo u u₀` is **injective** because `succ^[k]` is injective (`ChainProfile.succ_inj` +
+`Function.Injective.iterate`) — equal step counts force equal endpoints — and it lands in `Fin n`, so it is a
+bijection and `Σ_u stepsTo u u₀ = Σ_{i<n} i = n(n−1)/2` (`Fin.sum_univ_eq_sum_range`, `Finset.sum_range_id`).
+Then `π.length = Σ_v wcnt π v` (`M2Delta.sum_wcnt`) and add.
+*Formalisation gotchas I hit, recorded so the next attempt is short:* `stepsTo` must take `u₀` **explicitly**
+(`stepsTo u` is a function, not a number); `stepsTo_iterate`'s implicit binder is named `hn`, not `HN`;
+`M2Delta.sum_wcnt` is the sum identity to use (`Strips11.sum_countP_writesB` is in `Strips11`, but `sum_wcnt` is
+stated for `wcnt` directly); and the `∑` notation needs `open scoped BigOperators` or explicit `Finset.sum`.
+
+**What this changes.** The payoff of proving `c2` becomes **`minLen ≤ n(n+3)/2` for the whole `ClosedTrack` class,
+sharp** — rather than the `n(n+1)` currently quoted in addenda 250/258/260. Every one of those addenda should be read
+with the sharp constant. **The improvement is free**: no new hypothesis, only the sharper per-position accounting that
+`wcnt_iterate` already provides. I could not finish the Lean in the turns available (fighting `Finset` API details),
+so this is recorded as an observation with a complete proof plan; **it should be the first thing formalised, because it
+costs nothing and doubles the strength of the campaign's best surviving target.**
+
+**Also worth noting:** at `c = 2` the sharp bound `n(n+3)/2` equals the exhaustive class maximum
+`n(n+3)/2 − [n odd]` up to the parity correction, so `c2` would give the class maximum **exactly** at even `n` —
+another reason to prefer it to the `n(n+1)` form.
