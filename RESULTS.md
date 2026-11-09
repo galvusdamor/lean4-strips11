@@ -14,11 +14,11 @@ explicitly.
 inventory (every theorem, statement, axioms, corollary graph).  Gate at the last commit:
 **5841 theorems, 0 non-standard axioms.**
 
-> ## STATUS AS OF ADDENDUM 274 — **read this block first; every block below it is superseded**
+> ## STATUS AS OF ADDENDUM 276 — **read this block first; every block below it is superseded**
 >
-> Gate at the last commit: **6335 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
-> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–274** are the
-> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–274 carry
+> Gate at the last commit: **6433 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
+> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–276** are the
+> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–276 carry
 > corrections to 266's own text (see "Corrections since 266" below).
 >
 > ### The question
@@ -88,6 +88,19 @@ inventory (every theorem, statement, axioms, corollary graph).  Gate at the last
 >   a single `D`-SCC makes the variable set ONE orbit (`effMap_singleSCC_orbit`), i.e. a closed track up to
 >   relabelling; and `no_length_bound_from_balance` says nothing derivable from the balance system alone bounds a
 >   plan length above `n`.
+> * **The deletion chain is FALSE for every constant** (`KShape`): `¬ GRne C` for every `C`, so
+>   `polyPlans_of_GRne` / `inNP_of_GRne` are vacuous and `Grne2.lean`'s "needs `C ≥ 3`" is superseded.
+>   At `T n` every goal deletion costs exactly `n(n−1)/2` (`deletion_increment`) and deleting `x(n/2)=1`
+>   is FREE (`exists_free_deletion`) — one literal carries the whole quadratic cost. Every sub-quadratic
+>   `GRpoly f` is false; any polynomial price proves `PolyPlans` (`polyPlans_of_GRpoly`).
+> * **The runs problem IS the write-profile problem** (`Runs`): `#S-writes ≤ #runs·2^|S|`
+>   (`card_filter_le_runs`), and at a FEEDBACK VERTEX "polynomially many runs" and `wcnt π v ≤ poly(n)`
+>   are the same inequality (`runs_length_eq_wcnt` + `length_le_of_feedback_vertex`). All three candidate
+>   run-classes fail, machine-checked (`Ex4.class_A_fails`: a 4-variable task where every shortest plan
+>   has 2 runs; an unread `S` is just `ACap`; re-preparation is a tally).
+> * **`hjust` is free on shortest plans** (`M4Audit.hjust_of_shortest`), hence `Path6`: EVERY shortest
+>   plan has `depth ≥ 7` (`path6_every_shortest_ge_seven`), and `DelFirst`'s bound holds for every `n`
+>   (`M4Audit.Boundary.minLen_le_of_bij_all`).
 > * **The all-bijective class maximum is `⌊n²/4⌋ + n`** — *computation only* (addendum 273): toggle diameter
 >   `= chip diameter + sheet cost`, both computed exactly. So `DelFirst`'s proved `n(n+1)/2` is the best proved
 >   constant but is loose by a factor approaching 2.

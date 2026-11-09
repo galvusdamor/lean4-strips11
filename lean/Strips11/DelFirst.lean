@@ -16,8 +16,10 @@
     strictly shorter, and returns to the SAME endpoint.  Hence `tog_exists_kcount_le_one`.
 
   The class bound is `minLen_le_of_bij`: for a solvable `ClosedTrack` with a bijective licence
-  (`Chip.BijLicence`), `minLen T <= n(n+1)/2` — unconditional, via `run_eq_togRun` (the plan IS the
-  toggle run of its site list) and `M7Sharp.minLen_le_sharp_of_exists_one`.
+  (`Chip.BijLicence`) and `2 <= n`, `minLen T <= n(n+1)/2` — via `run_eq_togRun` (the plan IS the
+  toggle run of its site list) and `M7Sharp.minLen_le_sharp_of_exists_one`.  The hypothesis `2 <= n`
+  is removable and the `n <= 1` cases are proved in `M4Audit.Boundary.minLen_le_of_bij_all`, which
+  states the bound for EVERY `n`; cite that one for the unconditional form.
 
   Scope, stated so it cannot drift: this is the ALL-BIJECTIVE case of one named subclass
   (`M8Ring.ClosedTrack`).  A `ClosedTrack` bound is NOT a `PolyPlans` bound, and `n(n+1)/2` is
