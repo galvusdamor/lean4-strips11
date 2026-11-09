@@ -4713,6 +4713,45 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Flow.sum_single
 #print axioms Strips11.M8Flow.minLen_ge_half_add_two
 
+-- TwoGoalLaw.lean
+#print axioms Strips11.M2B.zState_eq_zst
+#print axioms Strips11.M2B.seedUp_mem_acts
+#print axioms Strips11.M2B.step_seedUp_zState
+#print axioms Strips11.M2B.tail_valid_from_z
+#print axioms Strips11.M2B.run_seedUp_tailPlan
+#print axioms Strips11.M2B.solvable_zState
+#print axioms Strips11.M2B.shift_self
+#print axioms Strips11.M2B.zState_eq_Tgt
+#print axioms Strips11.M2B.sufZero_eq_Src
+#print axioms Strips11.M2B.SrcTask_acts_eq
+#print axioms Strips11.M2B.SrcTask_goal_eq
+#print axioms Strips11.M2B.srcTask_eq_startTask
+#print axioms Strips11.M2B.solvable_srcTask_iff
+#print axioms Strips11.M2B.base4
+#print axioms Strips11.M2B.base5
+#print axioms Strips11.M2B.base4_six
+#print axioms Strips11.M2B.base5_ten
+#print axioms Strips11.M2B.base4_eq
+#print axioms Strips11.M2B.base5_eq
+#print axioms Strips11.M2B.tail_bound_of_step
+#print axioms Strips11.M2B.step_of_h12
+#print axioms Strips11.M2B.step_of_hlegs
+#print axioms Strips11.M2B.h12_of_cut
+#print axioms Strips11.M2B.hlegs_of_cut
+#print axioms Strips11.M2B.tail_bound_of_h12
+#print axioms Strips11.M2B.tail_bound_of_hlegs
+#print axioms Strips11.M2B.tail_law_of_h12
+#print axioms Strips11.M2B.two_goal_law_of_h12
+#print axioms Strips11.M2B.tail_law_of_cut
+#print axioms Strips11.M2B.two_goal_law_of_cut
+#print axioms Strips11.M2B.h12_of_h2
+#print axioms Strips11.M2B.tail_law_of_h2
+#print axioms Strips11.M2B.two_goal_law_of_h2
+#print axioms Strips11.M2B.tail_law
+#print axioms Strips11.M2B.two_goal_law
+#print axioms Strips11.M2B.tail_bound
+#print axioms Strips11.M2B.tail_bound_via_shift_hlegs
+
 -- TwoGoalNoCopy.lean
 #print axioms Strips11.TwoGoalAll.Fam.isFam_up
 #print axioms Strips11.TwoGoalAll.Fam.isFam_dn
@@ -6543,6 +6582,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8Flow.zeros_ge_one_goal
 #check @Strips11.M8Flow.sum_range_lt
 #check @Strips11.M8Flow.minLen_ge_half_add_two
+
+-- TwoGoalLaw.lean
+#check @Strips11.M2B.tail_law
+#check @Strips11.M2B.two_goal_law
 
 -- TwoGoalNoCopy.lean
 #check @Strips11.TwoGoalAll.Fam.fam_copy_pair_iff
