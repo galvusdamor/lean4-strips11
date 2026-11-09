@@ -1879,6 +1879,34 @@ import Lean.Util.FoldConsts
 -- FlipOC.lean
 #print axioms Strips11.FlipOC.oneClass_flipT
 
+-- FlipProfile.lean
+#print axioms Strips11.FlipProfile.prefInj_of_shortest
+#print axioms Strips11.FlipProfile.prefInj_tail
+#print axioms Strips11.FlipProfile.ne_of_ne_of_agree_off
+#print axioms Strips11.FlipProfile.cancel_of_step_ne
+#print axioms Strips11.FlipProfile.head_not_write
+#print axioms Strips11.FlipProfile.two_mul_wcnt_le
+#print axioms Strips11.FlipProfile.two_mul_wcnt_le_two_pow
+#print axioms Strips11.FlipProfile.wcnt_le_two_pow_sub_one
+#print axioms Strips11.FlipProfile.wcnt_eq_imp_hamiltonian
+#print axioms Strips11.FlipProfile.minLen_eq_two_pow_sub_one_of_wcnt
+#print axioms Strips11.FlipProfile.wcnt_le_two_pow_sub_one_sub_one
+#print axioms Strips11.FlipProfile.exists_wcnt_ge
+#print axioms Strips11.FlipProfile.profile_sandwich
+#print axioms Strips11.FlipProfile.length_le_mul_of_wcnt_le
+#print axioms Strips11.FlipProfile.minLen_le_mul_of_profile
+#print axioms Strips11.FlipProfile.minLen_le_sq_of_profile
+#print axioms Strips11.FlipProfile.profile_imp_length
+#print axioms Strips11.FlipProfile.length_imp_profile
+#print axioms Strips11.FlipProfile.isPoly_mul_id
+#print axioms Strips11.FlipProfile.polyPlans_iff_profile
+#print axioms Strips11.FlipProfile.N2_attains
+#print axioms Strips11.FlipProfile.N3_profile_not_attains
+#print axioms Strips11.FlipProfile.N4_profile
+#print axioms Strips11.FlipProfile.two_pow_sub_one_lt_two_pow
+#print axioms Strips11.FlipProfile.Path6_profile
+#print axioms Strips11.FlipProfile.Path7_profile
+
 -- FlipRank.lean
 #print axioms Strips11.Witness.isFlipB_eq
 #print axioms Strips11.Witness.flip_reloc_compl
@@ -7994,6 +8022,26 @@ import Lean.Util.FoldConsts
 #check @Strips11.M13.excess_identity
 #check @Strips11.M13.excess_le_moves
 #check @Strips11.M13.polyExc_iff_repeat
+
+-- FlipProfile.lean
+#check @Strips11.FlipProfile.prefInj_of_shortest
+#check @Strips11.FlipProfile.cancel_of_step_ne
+#check @Strips11.FlipProfile.head_not_write
+#check @Strips11.FlipProfile.two_mul_wcnt_le
+#check @Strips11.FlipProfile.two_mul_wcnt_le_two_pow
+#check @Strips11.FlipProfile.wcnt_le_two_pow_sub_one
+#check @Strips11.FlipProfile.wcnt_eq_imp_hamiltonian
+#check @Strips11.FlipProfile.wcnt_le_two_pow_sub_one_sub_one
+#check @Strips11.FlipProfile.exists_wcnt_ge
+#check @Strips11.FlipProfile.profile_sandwich
+#check @Strips11.FlipProfile.length_le_mul_of_wcnt_le
+#check @Strips11.FlipProfile.minLen_le_mul_of_profile
+#check @Strips11.FlipProfile.profile_imp_length
+#check @Strips11.FlipProfile.length_imp_profile
+#check @Strips11.FlipProfile.polyPlans_iff_profile
+#check @Strips11.FlipProfile.N2_attains
+#check @Strips11.FlipProfile.Path6_profile
+#check @Strips11.FlipProfile.Path7_profile
 
 -- FlipRank.lean
 #check @Strips11.Witness.flips_le_of_plan

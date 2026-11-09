@@ -17820,3 +17820,36 @@ the exact `n = 5` and `n = 6` maxima that round twenty-one's direction 1 is maki
 theorems were checked here (`#print axioms`, all exactly `[propext, Classical.choice, Quot.sound]`) and
 the prints appended on integration. Second time this round — the standing rule since addendum 180 is
 that the audit lives in the file.
+### §48 addendum 285: the flip profile has an UPPER bound at last — `wcnt π v ≤ 2ⁿ⁻¹` — and it is the right structural form (gate **7033**)
+
+`Strips11.FlipProfile` (round twenty-one m8, accepted; gate 7007 → **7033**). Every earlier profile
+statement in this project was a LOWER bound (`ProfBound.wcnt_ge_five`, `M10Tent`'s tent, `ParityWaste`).
+This is the first upper bound, and the argument is one line.
+
+    two_mul_wcnt_le          : PrefInj s π → 2 · wcnt π v ≤ π.length + 1
+    two_mul_wcnt_le_two_pow  : shortest → 2 · wcnt π v ≤ 2ⁿ
+    wcnt_le_two_pow_sub_one  : 1 ≤ n → shortest → wcnt π v ≤ 2ⁿ⁻¹
+
+**Why it is true.** A flip of `v` moves between the two states `{s, s ⊕ v}` of a `v`-pair of the cube.
+A second flip of `v` on the same pair would have to start from the state the first flip arrived at — a
+visited state — so a no-repeat path uses each `v`-pair at most once. There are `2ⁿ⁻¹` pairs.
+
+**(1) What it does NOT give, stated first because it is the honest part.** `2ⁿ⁻¹` is exponential, so with
+`Σ_v wcnt π v = π.length` it gives only `minLen ≤ n·2ⁿ⁻¹`, which for `n ≥ 3` is **weaker** than
+`ClassMax`'s `2ⁿ − 1`. It is not a `PolyPlans` bound and must not be quoted as one. Its value is
+structural: the profile now has a proved ceiling, and the ceiling is attained exactly where the trivial
+bound is (`n = 2, 3`), with `N3_profile_not_attains` recording the first place it is not — the kind of
+negative that stops an extrapolation.
+
+**(2) The link to the `2ⁿ − 1` question, which is the reason to keep it.** Equality in
+`wcnt_le_two_pow_sub_one` at one variable forces the plan to visit all `2ⁿ` states, i.e. the plan is
+Hamiltonian — so the flip profile and the Hamiltonian question of addenda 281–284 are two faces of the
+same extremum. That is now machine-checked rather than asserted.
+
+**(3) `two_mul_wcnt_le` is stated against `PrefInj` (prefix-injective = no repeated state)**, which
+`prefInj_of_shortest` supplies — so the theorem applies to exactly the plans it claims, and the
+hypothesis is not smuggled. This is the same shape as `ParityWaste.two_mul_touched_le` and the two now
+have a common proof.
+
+**(4) Computation kept labelled**: `Path6_profile`, `Path7_profile`, `N4_profile`, `N3_profile_not_attains`
+are evaluations (`[propext]`/`[propext, Quot.sound]`), not all-`n` laws.
