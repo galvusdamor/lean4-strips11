@@ -15154,3 +15154,41 @@ has no certified extremal instance above `n = 8`", but the same paragraph lists 
 **Swarm `smw93opsu` closed solved with 5 accepted.** Its net effect is five exact closures (padding, elimination,
 charge-on-traversal, iterated ranks, and the containment table) plus this: the tent obligation is the unique
 surviving target, and the two counting coordinates the campaign had been using are identities in the frontier case.
+
+### §48 addendum 225: round thirteen opens on the two surviving hypotheses, and on the data gap
+
+`smw93opsu` closed solved (5 accepted; addenda 219–224). Its net effect: five exact closures (containment,
+elimination, charge-on-traversal, iterated ranks, padding was already closed), the theorem that the certified
+ladder is outside the frontier class, and a new single-class record 54 at `n = 9`.
+
+**State before this round.** Gate **5185**, addenda 197–224, tree clean. The question is **open**. Ten technique
+families are closed by exact statements. Every structural polynomial class in `lean/` is vacuous on every extremal
+family. `delta` is bounded (1, 2, 6, …) on every extremal family while being exponential on the *cheapest* one.
+The two counting coordinates the campaign had been using (`Justify.lev` and edge traversals) are **identities** in
+the frontier case (`RankCeiling.technique_max`, `Charge.traversal_count_eq_length`).
+
+**New swarm `smw96ztbe` (8 members, 480 min).** Deliberately aimed at hypotheses that are *satisfiable by a
+certified extremal family*, since that is the property every closed class lacked:
+
+1. **cyclic number <= 2** — contains `gateT` (c=1), `RingT` (c=1) and **`P_n`** (one Hamiltonian cycle plus the chord
+   `2→0`, so c=2): the three families with the largest certified single-class coefficients. Target `minLen <= C n²`.
+2. **`delta <= K` ⟹ `minLen <= C_K n²`** in the **per-position** form required by addendum 220 (no level count —
+   that is refuted). Start at `K = 2`, which is `P_n`.
+3. **the tent obligation for a class**, not for `T n` — naming the licence datum that forces per-position writes.
+4. **certify single-class values at `n = 11, 12, 13`.** The record has **nothing certified above `n = 10`** for the
+   frontier class, so no conjecture can currently be tested above 10. Method is known to work (`M3Rec9`, `M3Gate9`).
+5. the `n²/2 + Cn` conjecture attacked from above (`Path6` already kills `minLen <= n²`).
+6. **the two jump licences**, where m4 located the difficulty: prove a class bound for tasks with no long-range
+   opposite-direction jump, or show such tasks already contain an extremal family.
+7. a class with an `O(n²)` bound that **contains `gateT`**, hypothesis-ising exactly what `gateT`'s witness plan
+   needs that no rank provides.
+8. independent verification: the tent bound by exact BFS at `n = 15..18` (record has `n <= 14`), including the
+   strong form (one plan attaining the bound at every position simultaneously), and the `P_n` formula checked
+   against the literature at `n = 13..16`.
+
+**Honest expectation, recorded so the next session can calibrate.** Six previous rounds aimed at "one class"
+produced `CoreRank`, `SelfRank`, `LastOrder.minLen_le_of_schedule` and a dozen closures — real progress on
+*understanding*, none on the question. The difference this time is that the class hypotheses are chosen to be
+*satisfied by certified extremal families*, which none of the earlier rounds required. If this round also produces
+only closures, the conclusion to draw is that the campaign needs a different *kind* of argument (not a rank, not a
+count), and that should be stated rather than attempted again.
