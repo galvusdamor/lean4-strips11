@@ -15973,3 +15973,43 @@ elsewhere calls the whole thing computation. And `GateScope`'s triviality result
 `ClosedTrack` licence with arbitrary values need not have a `SrcMap` at all (different actions on the same edge may
 read different values but the same variable — that part is fine — so `SrcMap` holds with `g = predV`; the mechanism's
 triviality then applies and gives only `n·B`, which is why the *construction* is the only route left).
+
+### §48 addendum 246: **one copy action on one edge is worth exactly 2** — and the value-freedom widening provably cannot reach `flipT`
+
+`Strips11.ValueWide` (swarm `smw9d1d8e` m6, accepted and integrated; gate 5509 -> **5535 theorems**).
+
+**(1) `PolyClass`'s `all_acts` hypothesis was unnecessary — supersets are free.**
+`minLen_le_of_ring_subset : (copies ⊆ T.acts) → (gate ⊆ T.acts) → (goal avoids the (0,1) pattern) →
+ring sub-task solvable ⟹ 2·minLen T + 2 ≤ n(n+3)`, for **any** init and goal in that class. The ingredient is
+`minLen_le_subTask` (minLen is monotone in the action set): *adding* actions can only shorten the optimal plan.
+`gateFlip L h` — the copy ring plus gates plus **both flips on `0→1`** — is a concrete instance: it is a closed
+track, provably **not** `RingClass` (`gateFlip_not_ringClass`), and it gets the bound.
+
+**(2) BUT THE WIDENING GOES THE OPPOSITE WAY FROM THE QUESTION THE ROUND ASKED, and this is now machine-checked.**
+`flipT_no_zero_copy : cpA ⟨0,_⟩ b ∉ (flipT L h).acts` for every `b`. So **`flipT` is not a superset of the copy
+ring**, and "supersets are free" cannot bound it. Value freedom *removes* the copies; monotonicity helps only when
+they are present. The gap is not bookkeeping — it is the loss of structure.
+
+**(3) THE SHARPEST LOCALISATION OF A FAMILY DIFFERENCE IN THIS RECORD.** The copy on edge `0→1` is present in
+`gateT`, present in `gateFlip`, and **absent in `flipT`** — and `flipT` is exactly where the `+2` lives:
+
+    gateT :  n(n+3)/2 − 2 + [n odd]        flipT :  n(n+3)/2 − [n odd]
+
+**One copy action on one edge is worth exactly 2.** Quote this whenever the two laws are compared; it replaces a
+whole class of speculative explanations.
+
+**(4) A value-agnostic linear result, better than the round asked for.** `minLen_le_of_wrap_pass`: if every edge
+`u → u+1` carries an action realising the goal pair `G u → G (u+1)`, the wrap carries `G(n−1) → G 0`, the init
+already has the right top value, and the goal is the **total** state `G`, then `n` fires solve it:
+**`minLen ≤ n`**, signs arbitrary. That is the trivial end of the class named exactly: a closed track whose licence
+is *consistent with the goal pair* is solved in one pass.
+
+**(5) Still open, and both are the live items:** no class bound for `ClosedTrack` + full availability, and the
+"repair cascade" (what to do when an edge's available actions do not realise the goal pair) is not formalised.
+
+**Consequence for how the round should be read.** The round's target was to *widen* the construction past value
+freedom. (1) widens it in the direction of *more* actions — real but orthogonal — and (2)+(3) prove the direction
+that matters cannot be widened this way. So the constructive route's applicability is now pinned: **it applies
+exactly when the licence contains a full set of copies around the cycle**, and the `(0,1)` goal pattern and the
+wrap's monotonicity are the only other conditions. That is a precise characterisation of the one mechanism the
+campaign has, and it is narrower than the round hoped.
