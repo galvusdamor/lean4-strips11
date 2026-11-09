@@ -149,6 +149,8 @@ import Strips11.M9Cert
 import Strips11.Main
 import Strips11.Marginal
 import Strips11.Mono
+import Strips11.N5Profile
+import Strips11.N6Attains
 import Strips11.Negative
 import Strips11.NetConfFree
 import Strips11.NoFlip

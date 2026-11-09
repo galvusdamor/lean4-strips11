@@ -4197,6 +4197,25 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M10Mono.minLen_eq_zero_of_mono
 #print axioms Strips11.M10Mono.two_colours_of
 
+-- N5Profile.lean
+#print axioms Strips11.N5Profile.wcnt_plan
+#print axioms Strips11.N5Profile.write_vector
+#print axioms Strips11.N5Profile.two_n_sub_one_attained_at_five
+#print axioms Strips11.N5Profile.n5_gap_one
+
+-- N6Attains.lean
+#print axioms Strips11.N6Attains.planL_solves
+#print axioms Strips11.N6Attains.planL_length
+#print axioms Strips11.N6Attains.psi_init
+#print axioms Strips11.N6Attains.psi_goal
+#print axioms Strips11.N6Attains.psi_step
+#print axioms Strips11.N6Attains.minLen_ge
+#print axioms Strips11.N6Attains.minLen_le
+#print axioms Strips11.N6Attains.minLen_eq
+#print axioms Strips11.N6Attains.wcnt_plan
+#print axioms Strips11.N6Attains.two_n_attained_at_six
+#print axioms Strips11.N6Attains.write_vector
+
 -- Negative.lean
 #print axioms Strips11.tokenCount_eq_sum
 #print axioms Strips11.tokenCount_update
@@ -9111,6 +9130,14 @@ import Lean.Util.FoldConsts
 -- Mono.lean
 #check @Strips11.M10Mono.mono_step
 #check @Strips11.M10Mono.minLen_eq_zero_of_mono
+
+-- N5Profile.lean
+#check @Strips11.N5Profile.wcnt_plan
+#check @Strips11.N5Profile.two_n_sub_one_attained_at_five
+
+-- N6Attains.lean
+#check @Strips11.N6Attains.wcnt_plan
+#check @Strips11.N6Attains.two_n_attained_at_six
 
 -- Negative.lean
 #check @Strips11.tokenCount_le_of_tgRun

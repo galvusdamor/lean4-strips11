@@ -18271,3 +18271,35 @@ integrated** — 11–14 GB each, `EngCert13` territory.
 Four independent routes: full enumeration of all 140 800 shortest plans at `n = 7`; two DP
 implementations over the geodesic DAG; the Lean `decide` tables; and reproduction of the tree's
 `N3/N4/N5/Path6/Path7/Path8` profiles and plan counts.
+### §48 addendum 295: the profile ladder corrected — `2, 3, 5, 9, 12` — and `2n` is ATTAINED at `n = 6`, crossed at `n = 7` (gate **7383**)
+
+`Strips11.N6Attains` and `Strips11.N5Profile` (round twenty-two m1, accepted; gate 7368 → **7383**).
+
+    N5Profile.wcnt_plan : wcnt M5Cert.plan ⟨2⟩ = 9            -- on the tree's OWN M5Cert.plan, T_minLen = 29
+    N5Profile.two_n_sub_one_attained_at_five : … wcnt π v = 2·5 − 1
+    N6Attains.two_n_attained_at_six : ∃ T π v, Solves π ∧ π.length = minLen T ∧ wcnt π v = 2·6
+
+**(1) Addendum 286's ladder was wrong in two places.** The `n = 5` rung is **9 = 2n − 1**, not 7 —
+`FlipProfile`'s 7 was `N5`'s value, and `M5Cert`'s own shortest plan writes variable 2 nine times. So the
+ladder is **`2, 3, 5, 9, 12` at `n = 2..6`**, and at `n = 6` the bound `2n` is **ATTAINED** — which, with
+m5's `Rec6` (`11 ≤ 12`), brackets the crossing from both sides: `2n` is reached at `n = 6` and crossed
+at `n = 7`.
+
+**(2) CORRECTION to my addendum 294.** I wrote that "`P4n` is TIGHT" on the strength of the engine's
+`4n − 13`. What is true is narrower and what I should have written: **`4n − 13` / `4n − 17` is the
+ENGINE's exact profile over all its shortest plans, not the class maximum** — at `n = 8` the class
+reaches **19** while `4n − 17 = 15`. What survives, and it is the part that matters for the target: the
+engine's ratio `(4n − 13)/n → 4`, so **any `c·n` profile bound needs `c ≥ 4` and the constant cannot be
+lowered**. What does not survive is any reading of the engine's formula as the class maximum.
+
+**(3) A third independent refutation of `P2n` is recorded but NOT integrated.** m1's `P2nRefute.lean`
+proves `P2n_false` on `Engine7.E2` with a fresh `minLen_E2 = 38`, and `length_of_four_n_profile` (the
+`4n` profile bound still gives `PolyPlans` with `p n = 4n²`). It is **not** integrated for two reasons:
+it uses the namespace `Strips11.P2nRefute`, which m5's module of that name already owns (addendum 294),
+and its content is redundant with the two refutations already in the tree. Recorded as
+member-verified.
+
+**(4) Labelling.** No exhaustive count at `n = 5, 6`; the maxima are bracketed only; `max_v wcnt ≤ 4n` is
+a conjecture with worst observed ratio 3.0. The search that produced the ladder (annealing over the full
+task space, ~5·10⁸ tasks, candidates scored exactly by BFS+DP on the shortest-path DAG) is computation
+and its result is a LOWER bound on the class maximum at each `n`.
