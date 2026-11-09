@@ -15343,3 +15343,39 @@ much as the *smallest class in which the known obstruction still lives*, which i
 **Action.** `δ = 1 ⟹ minLen <= C n²` is added to the live round's obligations, together with the `OneClass`
 certifications of addendum 227 (which are prerequisites: four of the five `δ = 1` families are not yet certified as
 being in the frontier class at all).
+
+### §48 addendum 230: the `gateT` licence bounded for **all init and all goals but one pattern** — `O(n²)`, no rank (gate **5256**)
+
+`Strips11.PolyClass` (swarm `smw96ztbe` m1, accepted and integrated after deleting a trailing `#print axioms` on a
+nonexistent name — the file did not compile as sent; gate 5222 -> **5256 theorems**).
+
+    minLen_le_ringClass : (2 ≤ n) → RingClass T (ifst hn)
+      → ¬(goal forces x0 = false ∧ x(n−1) = true)
+      → T.Solvable → 2·minLen T + 2 ≤ n(n+3)
+
+`RingClass` requires **all** forward copies `cpA u b`, the three monotone gate actions `gAd i0 false`,
+`gAd i0 true`, `gBd i0`, and **nothing else** in `acts`. So the licence is fixed and the theorem is uniform over
+**all init states and all goals** except the one excluded pattern. `gateT_mem_ringClass` + `gateT_bound` put `gateT`
+inside, so this is an `O(n²)` bound containing a certified extremal family, with `D` a single `n`-cycle and no rank.
+
+**(1) FRAMING, and it matters for what this does and does not claim.** This is the analogue for the gate ring of
+what `RingAllInit` (addendum 194) does for the copy ring: `GateExact` pinned one init and one goal, and this pins a
+whole family of them. It is **not** a structural class in the sense that `ACap` or `CoreRank` are — the licence is
+fixed, so the generality is over init/goal only. Say "licence class law", not "class bound".
+
+**(2) THE EXCLUDED PATTERN IS THE SAME ONE, and that is worth recording.** The excluded case — goal forces
+`x0 = false` together with `x(n−1) = true` — is exactly the `(x_{L−1}, x_L) = (0,1)` pattern that addendum 194(4)
+recorded as the one open case of `RingAllInit` and the one carrying the global maximum `n(n+3)/2 − 2`. **Two
+independent routes now leave the same single pattern open**, which is strong evidence that it is the real boundary
+of this technique rather than an artefact of either proof.
+
+**(3) THE MECHANISM IS NEW AND IS THE REUSABLE PART.** No rank, no potential: a **schedule with a held invariant** —
+keep `x(n−1)` at `false`, then for `p = n−2 … 0` fire the gate to write the shifted goal at `0` and copy up `p`
+times (`n(n−1)/2` steps), then one descending pass (`n−1`), then a final gate firing; a `≤ n−1` bootstrap covers a
+top value of `true`, all-true being a sink. "Re-establishable writes enabled by holding the top of the ring at
+false" is the first mechanism in this campaign that is neither a rank nor a count, and it is the shape to try on the
+`δ = 1` target (addendum 229), since `gateT`, `RingT`, `flipT` and `Copy6` are all `δ = 1`.
+
+**(4) Tightness is COMPUTATION** (`6, 14, 19, 27, 34, 44, 53, 65, 76, 90, 103` at `n = 3..13`, equal to
+`n(n+3)/2` at even `n`). Note the bound is exactly `gateT`'s value at odd `n` and one above it at even `n`, so it is
+essentially `GateExact` read backwards — which is fine for a licence law but means it gives no slack to exploit.
