@@ -2218,6 +2218,53 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Z.valid_append_right
 #print axioms Strips11.M3Z.minLen_ge_three_halves
 
+-- M4Table.lean
+#print axioms Strips11.M4Table.coreTask_empty
+#print axioms Strips11.M4Table.eq_empty_of_all_not_unipolar
+#print axioms Strips11.M4Table.class_collapses_of_all_bipolar
+#print axioms Strips11.M4Table.not_class_of_all_bipolar
+#print axioms Strips11.M4Table.gateT_dep_nxt
+#print axioms Strips11.M4Table.gateT_not_acyclicD
+#print axioms Strips11.M4Table.gateT_not_unipolar
+#print axioms Strips11.M4Table.gateT_coreRank_excluded
+#print axioms Strips11.M4Table.ringT_dep_nxt
+#print axioms Strips11.M4Table.ringT_not_acyclicD
+#print axioms Strips11.M4Table.gateOne_eff
+#print axioms Strips11.M4Table.gateZero_eff
+#print axioms Strips11.M4Table.writeFrom_zero_true
+#print axioms Strips11.M4Table.writeFrom_zero_false
+#print axioms Strips11.M4Table.ringT_not_unipolar
+#print axioms Strips11.M4Table.ringT_coreRank_excluded
+#print axioms Strips11.M4Table.flipT_dep_nxt
+#print axioms Strips11.M4Table.flipT_not_acyclicD
+#print axioms Strips11.M4Table.flipT_not_unipolar
+#print axioms Strips11.M4Table.flipT_coreRank_excluded
+#print axioms Strips11.M4Table.Pn_mem_wAct
+#print axioms Strips11.M4Table.Pn_mem_aOP
+#print axioms Strips11.M4Table.Pn_not_unipolar
+#print axioms Strips11.M4Table.Pn_mem_kAct
+#print axioms Strips11.M4Table.Pn_not_acyclicD
+#print axioms Strips11.M4Table.Pn_coreRank_excluded
+#print axioms Strips11.M4Table.up_eff_true
+#print axioms Strips11.M4Table.dn_eff_var
+#print axioms Strips11.M4Table.upChain_eff_true
+#print axioms Strips11.M4Table.dnChain_eff_var_le
+#print axioms Strips11.M4Table.good_seedUp
+#print axioms Strips11.M4Table.good_up
+#print axioms Strips11.M4Table.good_jumpUp
+#print axioms Strips11.M4Table.good_seedDn
+#print axioms Strips11.M4Table.good_jumpDn
+#print axioms Strips11.M4Table.good_upChain
+#print axioms Strips11.M4Table.good_dnChain
+#print axioms Strips11.M4Table.good_roundA0
+#print axioms Strips11.M4Table.good_roundB0
+#print axioms Strips11.M4Table.good_roundAj
+#print axioms Strips11.M4Table.good_roundBj
+#print axioms Strips11.M4Table.good_roundBj'
+#print axioms Strips11.M4Table.good_stages
+#print axioms Strips11.M4Table.plan_good
+#print axioms Strips11.M4Table.T_unipolar_last
+
 -- M5Pad.lean
 #print axioms Strips11.M5Pad.step_eq_self_of_sterile
 #print axioms Strips11.M5Pad.sterileFree_append
@@ -5886,6 +5933,24 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Z.zero_height
 #check @Strips11.M3Z.valid_append_right
 #check @Strips11.M3Z.minLen_ge_three_halves
+
+-- M4Table.lean
+#check @Strips11.M4Table.class_collapses_of_all_bipolar
+#check @Strips11.M4Table.not_class_of_all_bipolar
+#check @Strips11.M4Table.gateT_not_unipolar
+#check @Strips11.M4Table.gateT_coreRank_excluded
+#check @Strips11.M4Table.ringT_dep_nxt
+#check @Strips11.M4Table.ringT_not_unipolar
+#check @Strips11.M4Table.ringT_coreRank_excluded
+#check @Strips11.M4Table.flipT_dep_nxt
+#check @Strips11.M4Table.flipT_not_unipolar
+#check @Strips11.M4Table.flipT_coreRank_excluded
+#check @Strips11.M4Table.Pn_not_unipolar
+#check @Strips11.M4Table.Pn_not_acyclicD
+#check @Strips11.M4Table.Pn_coreRank_excluded
+#check @Strips11.M4Table.up_eff_true
+#check @Strips11.M4Table.plan_good
+#check @Strips11.M4Table.T_unipolar_last
 
 -- M5Pad.lean
 #check @Strips11.M5Pad.padding_survives

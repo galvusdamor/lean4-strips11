@@ -94,6 +94,7 @@ import Strips11.M11Ring
 import Strips11.M2Half
 import Strips11.M3Rank
 import Strips11.M3Zero
+import Strips11.M4Table
 import Strips11.M5Pad
 import Strips11.M6Rig
 import Strips11.M7Order
