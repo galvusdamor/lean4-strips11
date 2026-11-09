@@ -15724,3 +15724,52 @@ licence, exactly as `RingInstance.ringT_in_class` does for `ringT`), then bound 
 counts. **If `B ≤ n+1` is provable, this is the campaign's first `O(n²)` class bound covering the family with the
 largest known coefficient.** If `B` is not `O(n)` for `gateT`, that is equally important: it would say this
 mechanism cannot reach `gateT` and only reaches rings.
+
+### §48 addendum 240: **`NoGate` is ELIMINATED** — no relocation, no charge; and a CORRECTION to addendum 236's hypothesis list (gate **5506**)
+
+`Strips11.GateFree` (swarm `smw9a82wy` m5, accepted and integrated; gate 5459 -> **5506 theorems**).
+
+    minLen_le_sq_add_cycle_writes_noGate :
+      SrcMap T g -> NoSelf T -> T.Solves π -> NoIdle T.init π -> π.length = minLen T -> (B)
+        -> (∀ v, IsCyclePoint g v -> wcnt π v <= B)
+        ⟹  minLen T <= n² + n·B
+
+**Neither `NoGate` nor `GateSet` nor `GatePos` appears, and there is no charge of any kind.** This supersedes
+addendum 236's target (`NoGate` dropped, `2n − 2` per gate pair) *and* addendum 238's `GatePos` (gate pairs must
+write cycle points). The two families that matter are both in: `ringT` and `gateT` satisfy `SrcMap` with `g = predV`
+and `NoSelf` (addendum 239).
+
+**(1) THE PROOF IS A DIFFERENT IDEA, and it is the better one.** Addendum 236's route was to *charge* gate
+alternations. `m5`'s route removes them: a **bad pair** is two consecutive writes of `v` with no *read* of `v`
+between — deleting the earlier one keeps every intervening step applicable, keeps the later write applicable
+(`b.pre.var = g v ≠ v` by `NoSelf`), and leaves the same final state, so a shortest plan has none. Hence the
+**counting law**
+
+    wcnt π v  <=  1 + Σ_{w : g w = v} wcnt π w          (preimage sum, not a rank, not a charge)
+
+and weighting by the distance to the `g`-cycle telescopes: transient writes `<= n²`, cycle writes `<= n·B`. That is
+why the gate vanishes from the statement: a gate pair is only ever a bad pair, and shortest plans have none.
+
+**(2) CORRECTION to addendum 236: my hypothesis list was insufficient.** I listed `Valid`, `NoIdle`,
+`length = minLen` and **omitted `Solves`**. `GateFree.ledger_gap` is a machine-checked 2-position witness
+(`minLen = 2` proved) of a valid, no-idle, length-`minLen` plan that **misses the goal** and contains a bad pair.
+`T.Solves π` is required and holds in every intended use (a shortest plan is a solving plan). This is the fifth
+correction to this record from a member's audit and the sharpest kind — a *missing hypothesis* rather than an
+arithmetic slip, which would have made the target unprovable as I stated it.
+
+**(3) Two items to keep.** `NoIdle` is in the statement but **unused** (m5's own note); it should be dropped from
+the binder so the theorem states exactly what it needs. And: **injective `g` ⟹ `minLen <= n·B` with no task
+hypotheses**, so all the content is in non-injective `g` — the correct framing of the residual difficulty.
+
+**(4) The next and only remaining input is `B`.** With `SrcMap` + `NoSelf` + `Solves` now sufficient, a polynomial
+bound reduces to bounding `B`, the write count at the `g`-cycle points, by `O(n)` for a named class. For `ringT`,
+`B = L` from `fullPlan L L`'s profile gives `2n² − n` (addendum 238). **For `gateT` the question is open and it is
+the whole remaining question**: every position of `gateT` lies on the `predV` cycle, so `B` is the maximum write
+count over all positions of a witness plan, and the record's closed-track profile (one injector written `n+1` times,
+then `n, n−1, …, 2`) suggests `B = n+1`, giving `2n² + n`. **If `B = O(n)` for `gateT` this is the campaign's first
+`O(n²)` class bound covering the family with the largest known coefficient; if it is not, that is the answer to
+whether this mechanism can reach `gateT` at all.**
+
+**(5) Computation now confirmed three times:** `ringT`'s action-set diameter is `tri(n) + n − 2` (`12, 18, 25, 33,
+42, 52, 63` at `n = 4..10`), independently by `f11`, by my repaired figures in addendum 238, and by `m5`'s 800
+random-task sweep with no violations.
