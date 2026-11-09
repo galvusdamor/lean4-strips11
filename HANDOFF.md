@@ -14970,3 +14970,37 @@ and their side conditions (`2j ≤ n−1`, `2j ≤ n−2`) are exactly what make
 simultaneously give the best all-`n` lower bound and block every polynomial class. The difficulty is concentrated
 in two licences, not spread over the family. Any `δ`-based bound must therefore handle exactly these two actions,
 which is a much smaller obligation than "one strongly connected class".
+
+### §48 addendum 220: **CORRECTION to addendum 218(3)** — the `δ`-sketch's "at most `n` levels" half is FALSE, already inside this tree
+
+Addendum 218(3) proposed the proof shape for `δ(D) ≤ K ⟹ minLen ≤ C_K n²` as: *a shortest plan has at most `n`
+levels, and each level writes each position at most `δ` times, giving `L ≤ δ·n²`.* **The first half is refuted by
+machine-checked theorems in `lean/`**, and I should have checked before writing it:
+
+    Strips11.RunParamGround.p_six_ge_11  : ShortRunBound p -> 11 <= p 6
+    Strips11.RunParamGround.p_ten_ge_28  : ShortRunBound p -> 28 <= p 10
+
+`p` bounds the justification-chain **depth** in a single `D`-class (`depth_le_of_oneClass_runBound`), so a shortest
+plan at `n = 6` has depth `>= 11 > 6 = n`, and at `n = 10` depth `>= 28 > 10`. So the level count is **not**
+bounded by `n` — it is linear with constant ~3 (`Path6` 17 at `n = 6`, engine `~4n−17`), which is exactly the
+`p n` that `PolyPlans` is equivalent to. Using "≤ n levels" would therefore be circular: it assumes a bound on the
+very quantity the open statement bounds.
+
+**What survives, and what the target actually needs.** The `δ` target stands; only its *accounting* was wrong. The
+honest decomposition is per `(position, level)` and must be summed without assuming a level count:
+
+    L  =  Σ_levels  (writes in that level)   <=   Σ_levels  (δ · n)     -- needs  #levels <= p n, i.e. circular
+    or
+    L  <=  δ · Σ_levels |positions written in level|                     -- needs a bound on total distinct written pairs
+
+Neither is immediate. The datum that makes the target plausible is different and comes from the two-goal family:
+there, `M10Tent.tail_ge_of_tent` says the *per-position* bound `tent n q = min(2q+1, 2(n−1−q))` already totals
+`tri(n−1)` with **no** level count — the quadratic is entirely in the per-position multiplicities. So for a
+`δ`-bound the right target is a **per-position** multiplicity statement of the form
+`bw π q >= f_δ(q)` with `Σ f_δ ~ n²/K`, not a level count. `δ` would enter as the number of *distinct sources* a
+position can be re-fed from, which is at most `δ` by definition of the path count.
+
+**This correction is recorded before the swarm's members can build on the flawed half.** Members pursuing the
+"≤ n levels" formulation should be redirected; the per-position formulation is compatible with everything proved.
+
+State at this point: gate **4887**, addenda **197–219**, branch `strips11-lean-answer`, `smw93opsu` running with 8 members.
