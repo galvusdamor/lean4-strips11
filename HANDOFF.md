@@ -15004,3 +15004,38 @@ position can be re-fed from, which is at most `δ` by definition of the path cou
 "≤ n levels" formulation should be redirected; the per-position formulation is compatible with everything proved.
 
 State at this point: gate **4887**, addenda **197–219**, branch `strips11-lean-answer`, `smw93opsu` running with 8 members.
+
+### §48 addendum 221: backward elimination is CLOSED as an upper-bound route — goal costs do not add up (gate **4941**)
+
+`Strips11.Elim` (swarm `smw93opsu` m1, accepted and integrated; gate 4887 -> **4941 theorems**).
+
+**(1) THE NEGATIVE, and it kills the constructive route precisely.** `minLen_eraseGoalsVar_add_one_le`: from a
+shortest plan `π' ++ [a]`,
+
+    minLen (T with the goals on a.eff.var erased) + 1  <=  minLen T
+
+— the erased task is **easier**, so elimination bounds `minLen` from *below*. `goals_do_not_add_up`: on `wTask`
+(`n = 2`) the two goal literals cost 0 and 2 separately while `minLen = 3`, so even with every elimination step a
+theorem **the costs cannot be summed**. That is the precise reason the record's "`O(n³)` slack per step"
+diagnosis was never going to be repaired by tightening arithmetic, and it closes the only route that would have
+produced a *plan-building algorithm* (which is what `PolyPlans` asserts). Also: `hfreeze_indispensable` (a literal
+true at init is not eliminable, 3 vs 2), `no_variable_elimination` (dropping actions touching a variable can make
+a solvable task unsolvable).
+
+**(2) THE KILL CONDITION FOR THE FRONTIER.** all variables read and written ⟹ no zero-cost elimination. Every
+single-`D`-class task has all variables read and written — that is exactly `SCCReduction`'s reduction — so
+backward elimination is **vacuous** on the case that matters. This is the *third* independent confirmation of the
+frontier this session: m4's containment table (every structural class excludes every extremal family),
+addendum 218 (`δ ≤ 6` on every extremal family, so low multiplicity is where the hard instances live), and now
+this. **Three unrelated arguments agree that the difficulty is not in any of the parameters the tree has been
+using.**
+
+**(3) WHAT IS WORTH PORTING AS A TOOL.** `minLen_eraseLit_of_frozen` and `minLen_dropWriters_of_unread` are exact
+**equalities**, and `minLen_le_succ_of_backchain` **generalises `minLen_le_succ_of_usable_producer` by dropping the
+side condition on the guard**. That last one is a strict strengthening of a lemma already in the tree and should be
+cited as the canonical form. `sum_writes_eq_length` / `sum_reads_eq_length` are the closing observation that both
+counting coordinates equal the plan length — a tautology, useful only to rule out "free" per-variable accounting.
+
+**Live lines after this.** `smw93opsu` still has 5 members running, on: iterating `M3Rank`'s time-indexed rank;
+charge-on-traversal with a re-preparation gap; the tent obligation for an arbitrary single SCC; `δ`-widening of
+`CoreRank`; and the counterexample hunt at `n = 12..20`.
