@@ -16648,3 +16648,47 @@ costs nothing and doubles the strength of the campaign's best surviving target.*
 **Also worth noting:** at `c = 2` the sharp bound `n(n+3)/2` equals the exhaustive class maximum
 `n(n+3)/2 − [n odd]` up to the parity correction, so `c2` would give the class maximum **exactly** at even `n` —
 another reason to prefer it to the `n(n+1)` form.
+### §48 addendum 262: **CORRECTION to 256(3)** — the chip link is two-to-one, so `c2` needs a gauge-closure hypothesis; and a NEW operational trap
+
+`Strips11.Chip` (swarm `smw9ibcog` m4, accepted and integrated after a namespace fix; gate 5713 -> **5767 theorems**).
+
+**(1) The reduction is now machine-checked at the sequence level, in both directions.** `chip_valid_iff_toggle` and
+`chip_shortest_iff_toggle` show the chip model and the toggle model have the **same solution sets, site list for site
+list**, so every `k_v` statement transfers verbatim; `bij_shortest_plan_chip` + `wcnt_eq_kcount` send every shortest
+plan of a bijectively-licensed closed track to a legal chip sequence of the same length with `kcount = wcnt`; and
+`chip_seq_two_way` goes back. Addendum 256's "verified recoding" is now a theorem.
+
+**(2) CORRECTION: THE LAST LINK IS NOT WHAT I WROTE.** `defect_eq_iff` proves
+
+    defect ε p = defect ε q  ↔  p = q ∨ p = ¬q
+
+so **the defect map is two-to-one, with kernel exactly the gauge pair `{p, ¬p}`**. A chip sequence reaching a
+configuration `C` therefore corresponds to toggle sequences reaching *either* preimage, and **minimum length is not
+preserved**: `Gauge2.gauge_obstruction` is the smallest witness (`n = 2`, a chip instance solved in **0** moves whose
+two toggle states differ), and the member's computation at `n = 3`, `δ = (0,1,1)`, `P = (1,0,1)` gives chip
+`minLen = 1` against toggle `minLen = 2`.
+
+**Consequence:** `chipCycle_iff_toggle` states CHIP-CYCLE as a claim about the **target set**
+`{P : defect ε P = C}`, not a single state. So
+
+    c2 (all-bijective)  ⟸  CHIP-CYCLE for a single target configuration
+
+**needs one extra hypothesis: `minLen (goal) = minLen (gauge closure)`.** That is a genuine condition on the planning
+instance — a closed track's goal fixes a *state*, and its complement is a different state — **not a technicality, and
+nobody has checked it yet.** Until it is checked, `c2` cannot be claimed from the chip game. My addendum 256(3) is
+wrong as written and this is the correction.
+
+**(3) NEW OPERATIONAL TRAP — a member's file can break the audit gate without breaking the build.** m4's file opened
+`namespace Gauge2` **after** `end Strips11`, so five theorems lived outside `Strips11`. `tools/theorems.py` counts
+every declaration in the sources, but `Audit.lean`'s `#print axioms` output is matched by the regex
+`^'Strips11\..*'`, so those five were counted and never audited: the gate failed with
+**"5767 theorems in the sources, 5762 audited"** while every file elaborated and `Union` was fine. **The fix is to
+move the namespace inside `Strips11`** (and update its `#print` lines). Rules for future integrations: after copying a
+member file, check that every `namespace` it opens is inside `Strips11`, and treat the `expected != got` failure as
+"a declaration is outside the audited namespace", not as a tool bug.
+
+**(4) Scope, stated by the member and correct:** no CHIP-CYCLE, and a `ClosedTrack` bound is not a `PolyPlans` bound.
+
+**Where the chain now stands.** `minLen ≤ n·c + n(n−1)/2` (addendum 261, sharp at `c = 2` giving `n(n+3)/2`) ⟸ `c2` ⟸
+`c2`-all-bijective (gating case proved) ⟸ **CHIP-CYCLE for a gauge-closed target set**, with the single-state form
+requiring a gauge-closure hypothesis that has not been verified. **That is the new, and only, gap.**
