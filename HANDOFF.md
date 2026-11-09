@@ -15079,3 +15079,36 @@ elimination, and now the two counting coordinates — converge on it.
 cascade/copy-chains, pair invariants, padding control, zero-side multiplicity, backward elimination,
 charge-on-traversal, iterated time-indexed ranks. Ten technique families, each closed by an exact statement rather
 than by exhaustion.
+
+### §48 addendum 223: a name-collision hazard that `#print axioms` CANNOT catch — cite `M2B.two_goal_law`, never `M4A.two_goal_law`
+
+An audit of the 35 headline claims in `RESULTS.md` against the tree found all 35 present, so the record is not
+carrying phantom results. But it turned up a hazard of a kind this project has not hit before, and it is worse than
+the ones it has:
+
+    @Strips11.M2B.two_goal_law :  4 ≤ n → minLen (T n) = n(n+1)/2                        -- NO hypotheses
+    @Strips11.M4A.two_goal_law :  4 ≤ n → (h₂) → (h₃) → minLen (T n) = n(n+1)/2          -- TWO hypotheses
+    #print axioms Strips11.M2B.two_goal_law  -> [propext, Classical.choice, Quot.sound]
+    #print axioms Strips11.M4A.two_goal_law  -> [propext, Classical.choice, Quot.sound]
+
+**The axiom audit is identical for a conditional and an unconditional theorem.** A theorem with hypotheses is
+still "axiom-clean", so `check.sh` cannot distinguish them, and `grep "theorem two_goal_law"` finds `M4A`'s first.
+A future reader — or a member reading the file listing — can therefore cite the *conditional* statement and
+believe the law is proved from nothing. This is the same failure mode as the eight results recorded-but-not-
+integrated (addendum 180) and the four composites claimed-before-declared, but in a form no existing gate catches,
+because the *statement* is what differs and the gate only inspects axioms.
+
+There is a second, smaller collision in the same family: `TwoGoalFinite.N4.tail_law` is the **inequality**
+`6 ≤ minLen (Tail 4)`, not the equality `minLen (Tail n) = n(n−1)/2`.
+
+**Rules added, and they apply to every future claim in this record.**
+1. Cite a headline theorem by **fully-qualified name** (`Strips11.M2B.two_goal_law`), and state its **hypothesis
+   count**. "The law is proved" must be accompanied by "zero hypotheses" or it is not the law.
+2. `#print axioms` is necessary but **not sufficient**; a composite claim must also be checked with `#check @name`
+   to see the binders. This is now the standard verification step for anything conditional.
+3. Where a conditional and an unconditional version share a name, **rename the conditional one** at integration
+   (e.g. `two_goal_law_of_legs`), so that grep can never pick the wrong one.
+
+The record's citation of the law is `Strips11.M2B.two_goal_law` (addendum 217), which I re-verified with `#check`
+above: `∀ {n}, (hn : 2 ≤ n) → 4 ≤ n → minLen (TwoGoalAll.T hn) = n(n+1)/2`. **Zero hypotheses beyond `2 ≤ n` and
+`4 ≤ n`, which are the range conditions of the statement, not assumptions about the mathematics.**
