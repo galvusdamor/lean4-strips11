@@ -18453,3 +18453,87 @@ it.
 
 **Nothing in the tree was altered by this addendum** except `RESULTS.md`, `citecheck.py` and this text.
 The gate was green at 7419 before and after; `RESULTS.md` and `tools/` are not part of the Lean build.
+
+### §48 addendum 299: **CORRECTION — the engine's shortest-plan profile has NO parity split**; `4n−13` at every `n`, forced in every shortest plan, and 295(2)'s "class beats the engine" evidence is void
+
+Independent recomputation, script at `ro/engine_profile_indep.py` (+ `.md`), ~40 s, no dependencies.
+This addendum adds no Lean declaration; it corrects three record claims and strengthens the round's
+main hypothesis. It is **computation plus the tree's own docstrings**, labelled as such.
+
+**(1) The construction was validated before it was used.** The engine family is reconstructed from the
+tree's own definitions (`n = 5 + L`: hub `{0..4}` with the fixed 12 actions of `EngCert11.lean`, then a
+track `5..n−1`, two actions per cell), and the goal is taken to be the total assignment of the
+**farthest state from `0^n`** — the family's definition, not a transcribed bit string. Checked action
+for action and goal for goal against both in-tree instances: `EngCert11` (n = 11, 24 actions) and
+`P2nRefute` (n = 7, 16 actions), both `True`. Two transcription bugs in my first draft (hub goal
+all-false instead of all-true; a DP swept in the wrong order) were caught by exactly these two checks
+— which is why the check exists.
+
+**(2) The length law is confirmed, and it is what the record says.**
+`ecc(0^n) = (n² + 11n − 50)/2` at **every** `n = 6..20`, matching `EngCert11.T_minLen = 96`
+(machine-checked) and the certified ladder, and giving `150, 170, 191, 213, 236, 260, 285` at
+`n = 14..20` (a ladder rung is not a maximum — 193's rule still applies).
+
+**(3) THE CORRECTION.** The exact min **and** max write count of every variable over all shortest plans:
+
+```
+ n   profile (per variable, lo..hi)                                   max = 4n-13
+ 6   2..2 5..5 5..5 2..2 11..11 1..1                                        11
+ 7   3..3 7..7 7..7 3..3 15..15 2..2 1..1                                   15
+ 8   4..4 9..9 9..9 4..4 19..19 3..3 2..2 1..1                              19
+11   7..7 15..15 15..15 7..7 31..31 6..6 5..5 4..4 3..3 2..2 1..1           31
+20   16..16 33..33 33..33 16..16 67..67 15..15 ... 1..1                     67
+```
+
+the profile is exactly `(n−4, 2n−7, 2n−7, n−4, 4n−13, n−5, n−6, …, 1)` at **every** `n = 6..20`, with
+**no parity split**, and **`lo = hi` for every variable at every `n`**.
+
+> So `max_v wcnt = 4n − 13` at every `n`, and it is **forced**: the profile is identical in *every*
+> shortest plan. Addenda **139** and **290(3)** are wrong to give `4n−13` (odd `n`) / `4n−17` (even `n`).
+
+Two independent confirmations that were already in the record and were being read the other way:
+
+* `Strips11/Rounds.lean`'s docstring: engine `W = 4n − 13` at `n = 6` (**11**) and `n = 7` (15), and
+  `W ∈ {18, 19}` at `n = 8`. `4n − 17 = 15 ≠ 18`. The tree's own file contradicts the parity split at
+  `n = 8`, the first even `n` after the machine-checked vector's range.
+* `P2nRefute.lean`'s header: "`n = 8` (`Strips11.Ref8`): `minLen = 51`, **`19 > 16`** writes of
+  variable `4`" — i.e. 19 = `4n − 13` at `n = 8`.
+
+**Where `4n−17` came from, and it is the conflation addendum 178 already flagged.** Addendum 139
+derived the split from the machine-checked write vector of the engine's **explicit plan**,
+`W(h4) = 8m + 7` with `L = 2m`, `n = L + 5` — which is **odd `n` only** (n = 2m+5). There was no
+explicit plan at even `n`, so an even-`n` formula was read off a table of `7, 15, 23, 31`; those are
+`4n−17` at `n = 6,8,10,12` **and** `4(n−1)−13` at `n = 7,9,11,13`, i.e. the odd-`n` values shifted by
+one. `4n−17` is addendum 109's *causal depth*, and addendum 178 (line 13662 of this file) says in as
+many words: causal depth `4n−17` at even `n` and `Justify.depth = 4n−13` uniformly are **different
+quantities — do not conflate them**. 139 did; 290(3) repeated it; 295(2) built on it.
+
+**(4) CORRECTION to 295(2), and it removes evidence rather than adding it.** 295(2) reads "at `n = 8`
+the class reaches **19** while `4n − 17 = 15`", used to argue that the engine's formula is not the class
+maximum. But **19 *is* the engine's value at `n = 8`** (`4n−13`, and forced in every shortest plan by
+(3)). So that sentence is not evidence that any non-engine task beats the engine; it compares the
+engine with itself through a formula evaluated at the wrong parity.
+
+What survives from 294(2)/295(2), and it is the part that matters: **a family law is not a class law**,
+the engine's profile formula must never be quoted as the class maximum, and the only thing the engine
+establishes is `c ≥ 4` — because `(4n−13)/n → 4`.
+
+**(5) What this does to the round's hypothesis: it strengthens it, and it sharpens the target.** The
+engine is now known to be the profile champion at every `n` where anything is known, its value is
+forced, and there is **no** measured instance anywhere in the record with `max_v wcnt > 4n`. The reason
+`4n` is the right form to conjecture is not a fit — it is that `4n − 13` is attained and rigid, so the
+conjecture has **zero slack** above the only extremal family. `max_v wcnt ≤ 4n` therefore says exactly:
+*no gadget forces a variable to move more than four times per available coordinate.*
+
+**(6) A concrete, cheap target for the next round, from (3).** The tree proves the **lower** side at
+`n = 7` (`M3Eng7.T_writes_four_ge : ∀ π, Solves π → 15 ≤ wcnt π 4`) and has **no** upper side. But
+`P2nRefute` carries an exact `rho` distance table on 128 states, so a plan is shortest iff every step
+decreases `rho` by 1; a DP over that DAG gives, in Lean, `wcnt π 4 ≤ 15` for every **shortest** plan,
+hence `= 15` — the first `exactly`-statement for an engine profile, at 128 states, with no new
+certificate and no large build. If `lo = hi` holds at every `n` as (3) says, the same argument
+generalises and would make `4n−13` a theorem about all shortest plans rather than a computed value.
+
+**Not claimed.** (i) `W(T)` is a min over **all** solving plans, so "every shortest plan has
+`max_v wcnt = 4n−13`" does not by itself give `W = 4n−13`; the record's product BFS over all solving
+plans closes that and is independent of this script. (ii) Everything in (2)-(3) is computation at
+`n = 6..20`, not a theorem for all `n`. (iii) Nothing here bears on `PolyPlans` itself.
