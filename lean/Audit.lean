@@ -2128,6 +2128,99 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Justify.justDepth_le_depth
 #print axioms Strips11.Justify.polyPlans_of_lapBound
 
+-- KFlip.lean
+#print axioms Strips11.M2K.cpA_pre_var
+#print axioms Strips11.M2K.cpA_pre_val
+#print axioms Strips11.M2K.cpA_eff_var
+#print axioms Strips11.M2K.cpA_eff_val
+#print axioms Strips11.M2K.flA_pre_var
+#print axioms Strips11.M2K.flA_pre_val
+#print axioms Strips11.M2K.flA_eff_var
+#print axioms Strips11.M2K.flA_eff_val
+#print axioms Strips11.M2K.gAd_pre_val
+#print axioms Strips11.M2K.gAd_pre_var
+#print axioms Strips11.M2K.gAd_eff_var
+#print axioms Strips11.M2K.gAd_eff_val
+#print axioms Strips11.M2K.gBd_pre_val
+#print axioms Strips11.M2K.gBd_pre_var
+#print axioms Strips11.M2K.gBd_eff_var
+#print axioms Strips11.M2K.gBd_eff_val
+#print axioms Strips11.M2K.ifst_val
+#print axioms Strips11.M2K.jtop_val
+#print axioms Strips11.M2K.ifst_ne_jtop
+#print axioms Strips11.M2K.pos_ext
+#print axioms Strips11.M2K.step_eff_val
+#print axioms Strips11.M2K.step_ne
+#print axioms Strips11.M2K.run_append_one
+#print axioms Strips11.M2K.ev_invol
+#print axioms Strips11.M2K.sg_succ
+#print axioms Strips11.M2K.tr_zero
+#print axioms Strips11.M2K.tr_invol
+#print axioms Strips11.M2K.tr_succ
+#print axioms Strips11.M2K.tr_neutral_or
+#print axioms Strips11.M2K.aim_top
+#print axioms Strips11.M2K.aim_low
+#print axioms Strips11.M2K.aim_spec
+#print axioms Strips11.M2K.tr_vj
+#print axioms Strips11.M2K.actAt_pre_var
+#print axioms Strips11.M2K.actAt_pre_val
+#print axioms Strips11.M2K.actAt_eff_var
+#print axioms Strips11.M2K.actAt_eff_val
+#print axioms Strips11.M2K.actAt_mem
+#print axioms Strips11.M2K.ev_tr
+#print axioms Strips11.M2K.upA_succ
+#print axioms Strips11.M2K.length_upA
+#print axioms Strips11.M2K.run_upA
+#print axioms Strips11.M2K.valid_upA
+#print axioms Strips11.M2K.length_blk
+#print axioms Strips11.M2K.run_blk
+#print axioms Strips11.M2K.valid_blk
+#print axioms Strips11.M2K.fillA_irrel
+#print axioms Strips11.M2K.arith_fill
+#print axioms Strips11.M2K.length_fillA
+#print axioms Strips11.M2K.run_fillA
+#print axioms Strips11.M2K.valid_fillA
+#print axioms Strips11.M2K.downA_succ
+#print axioms Strips11.M2K.length_downA
+#print axioms Strips11.M2K.actAt_pre_aim
+#print axioms Strips11.M2K.actAt_eff_goal
+#print axioms Strips11.M2K.run_downA
+#print axioms Strips11.M2K.valid_downA
+#print axioms Strips11.M2K.gateAct_mem
+#print axioms Strips11.M2K.gateAct_pre
+#print axioms Strips11.M2K.gateAct_eff
+#print axioms Strips11.M2K.cmpA_mem
+#print axioms Strips11.M2K.cmpA_pre
+#print axioms Strips11.M2K.cmpA_eff
+#print axioms Strips11.M2K.gAd_pre_sat
+#print axioms Strips11.M2K.gBd_pre_sat
+#print axioms Strips11.M2K.edge_pre
+#print axioms Strips11.M2K.edge_eff
+#print axioms Strips11.M2K.length_sweepTop
+#print axioms Strips11.M2K.run_sweepTop
+#print axioms Strips11.M2K.valid_sweepTop
+#print axioms Strips11.M2K.length_sweepEdge
+#print axioms Strips11.M2K.run_sweepEdge
+#print axioms Strips11.M2K.valid_sweepEdge
+#print axioms Strips11.M2K.rho_succ
+#print axioms Strips11.M2K.rho_top
+#print axioms Strips11.M2K.ev_not
+#print axioms Strips11.M2K.trapped_top
+#print axioms Strips11.M2K.trapped_state_set
+#print axioms Strips11.M2K.trapped_edges_step
+#print axioms Strips11.M2K.trapped_gBd_step
+#print axioms Strips11.M2K.trapped_step
+#print axioms Strips11.M2K.trapped_run
+#print axioms Strips11.M2K.all_bad_trivial
+#print axioms Strips11.M2K.boot_cases
+#print axioms Strips11.M2K.plan_of_false
+#print axioms Strips11.M2K.arith_two
+#print axioms Strips11.M2K.arith_main
+#print axioms Strips11.M2K.two_mul_minLen_le
+#print axioms Strips11.M2K.gateT_mem_KFlip
+#print axioms Strips11.M2K.gateT_bound'
+#print axioms Strips11.M2K.flipT_mem_KFlip
+
 -- Kernel.lean
 #print axioms Strips11.M1Kernel.writes_le_one_of_unread
 #print axioms Strips11.M1Kernel.mem_readSet_iff
@@ -6577,6 +6670,15 @@ import Lean.Util.FoldConsts
 #check @Strips11.Justify.lev_le_n_add_laps
 #check @Strips11.Justify.depth_le_n_add
 #check @Strips11.Justify.polyPlans_of_lapBound
+
+-- KFlip.lean
+#check @Strips11.M2K.step_eff_val
+#check @Strips11.M2K.all_bad_trivial
+#check @Strips11.M2K.boot_cases
+#check @Strips11.M2K.plan_of_false
+#check @Strips11.M2K.arith_two
+#check @Strips11.M2K.two_mul_minLen_le
+#check @Strips11.M2K.gateT_bound'
 
 -- Kernel.lean
 #check @Strips11.M1Kernel.writes_le_one_of_unread

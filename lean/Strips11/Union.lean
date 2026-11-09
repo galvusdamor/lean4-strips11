@@ -88,6 +88,7 @@ import Strips11.Interface
 import Strips11.Inv
 import Strips11.IvCross
 import Strips11.Justify
+import Strips11.KFlip
 import Strips11.Kernel
 import Strips11.KernelCascade
 import Strips11.L4Energy
