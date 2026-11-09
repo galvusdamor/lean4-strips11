@@ -18014,3 +18014,39 @@ encoding's calibration is in m5's NOTES and does not reach it.
 
 **Kept for reuse:** m5's NOTES documents the *two SAT traps that produced wrong SAT answers* on this
 problem — the most useful thing in the submission for anyone who repeats the computation.
+### §48 addendum 288: one action per effect literal is a real restriction — class maxima `3, 6, 14, 24` vs the general `3, 7, 15, 29` (gate **7155**)
+
+`Strips11.A7Ladder` (round twenty-one m1, accepted; gate 7063 → **7155**). Round twenty-one is closed
+solved with **7 accepted**.
+
+**Class A** = tasks in which each effect literal is written by at most one action (so every blocker is a
+half-cube, ≤ `2n` actions). Exhaustive class maxima of `minLen`: **`3, 6, 14, 24` at `n = 2..5`**
+(search spaces `256`, `46 656`, `16 777 216`, `10¹⁰`), against the general `3, 7, 15, 29`.
+
+    A7Ladder.ladder    : six tasks with 4, 6, 8, 10, 12, 14 actions and minLen 3, 6, 14, 24, 31, 41
+                          at n = 2..7   (machine-checked, axioms standard)
+    A7Ladder.onePerEff : each of them really has ≤ 1 action per effect literal
+
+**(1) The separation at `n = 4` is exactly one action.** General max 15 (`ClassMax.N4`), class A max
+14 — and `N4` has **all blocker codimensions ≥ 2**, i.e. it needs at least one effect literal written by
+two actions. So "the extra unit at `n = 4`" is bought by exactly the one licence the class forbids.
+`n = 5` continues it: class A caps at 24, so `minLen ≥ 25` at `n = 5` forces a multi-action effect
+literal. That is the first *quantitative* statement in the record about which structural feature the
+extremal tasks need.
+
+**(2) `K_k`** = at most `k` blocked toggles at any state. Exhaustive: `n = 2`: 2, 3, 3; `n = 3`: 3, 5, 7;
+`n = 4`: `K₀ = 4`, `K₁ = 7` over all 925 082 113 such structures. `K₀ = n` (the free hypercube) and
+`K₁ = 2n − 1` is the **conjecture** — labelled as such and not proved. Negative, and it kills a
+plausible law: a task with `kb ≤ 2` at `n = 4` has diameter 12 > 8, so **no `n + 2k` formula holds**.
+
+**(3) THE GAUGE TRAP, and it is worth carrying next to the normalisation itself.** Addendum 280(5) and
+282 use "`init = 0ⁿ` is WLOG". That is true for `minLen` from a *fixed* init, and it is true for the
+identity `class max = max_T ecc_T(0ⁿ)` (each gauge class has exactly one representative with `init =
+0ⁿ`). But **`ecc(0ⁿ)` is not itself gauge-invariant**: if you gauge a task and keep computing the
+eccentricity of the old init, you silently under-count. m1 hit this — class A looked like `6, 10, 17`
+instead of `6, 14, 24`. **Quotient by the gauge, or pin `init = 0ⁿ`, but not both as if they were the
+same symmetry.**
+
+**(4) Labelling, as m1 gave it**: class maxima at `n ≤ 5` are exhaustive computation; `n = 6, 7`
+(`≥ 31, ≥ 41`) are search plus the machine-checked family above; `K₁ = 2n − 1` is a conjecture; and
+there is **no `PolyPlans` claim anywhere** — class A is a restricted blocker shape, not the frontier.

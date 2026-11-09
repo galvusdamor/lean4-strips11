@@ -16,6 +16,100 @@ import Lean.Util.FoldConsts
 /-! ### Part 1: axioms of every theorem -/
 
 
+-- A7Ladder.lean
+#print axioms Strips11.A7Cert2.encv_lt
+#print axioms Strips11.A7Cert2.rho_init
+#print axioms Strips11.A7Cert2.rho_goal
+#print axioms Strips11.A7Cert2.rho_step
+#print axioms Strips11.A7Cert2.length_lower_aux
+#print axioms Strips11.A7Cert2.plan_solves
+#print axioms Strips11.A7Cert2.plan_len
+#print axioms Strips11.A7Cert2.T_solvable
+#print axioms Strips11.A7Cert2.T_minLen_le
+#print axioms Strips11.A7Cert2.T_minLen_ge
+#print axioms Strips11.A7Cert2.T_minLen
+#print axioms Strips11.A7Cert2.T_acts_card
+#print axioms Strips11.A7Cert2.T_goal_card
+#print axioms Strips11.A7Cert2.actOnePerEff
+#print axioms Strips11.A7Cert2.goal_state_is_2
+#print axioms Strips11.A7Cert3.encv_lt
+#print axioms Strips11.A7Cert3.rho_init
+#print axioms Strips11.A7Cert3.rho_goal
+#print axioms Strips11.A7Cert3.rho_step
+#print axioms Strips11.A7Cert3.length_lower_aux
+#print axioms Strips11.A7Cert3.plan_solves
+#print axioms Strips11.A7Cert3.plan_len
+#print axioms Strips11.A7Cert3.T_solvable
+#print axioms Strips11.A7Cert3.T_minLen_le
+#print axioms Strips11.A7Cert3.T_minLen_ge
+#print axioms Strips11.A7Cert3.T_minLen
+#print axioms Strips11.A7Cert3.T_acts_card
+#print axioms Strips11.A7Cert3.T_goal_card
+#print axioms Strips11.A7Cert3.actOnePerEff
+#print axioms Strips11.A7Cert3.goal_state_is_6
+#print axioms Strips11.A7Cert4.encv_lt
+#print axioms Strips11.A7Cert4.rho_init
+#print axioms Strips11.A7Cert4.rho_goal
+#print axioms Strips11.A7Cert4.rho_step
+#print axioms Strips11.A7Cert4.length_lower_aux
+#print axioms Strips11.A7Cert4.plan_solves
+#print axioms Strips11.A7Cert4.plan_len
+#print axioms Strips11.A7Cert4.T_solvable
+#print axioms Strips11.A7Cert4.T_minLen_le
+#print axioms Strips11.A7Cert4.T_minLen_ge
+#print axioms Strips11.A7Cert4.T_minLen
+#print axioms Strips11.A7Cert4.T_acts_card
+#print axioms Strips11.A7Cert4.T_goal_card
+#print axioms Strips11.A7Cert4.actOnePerEff
+#print axioms Strips11.A7Cert4.goal_state_is_10
+#print axioms Strips11.A7Cert5.encv_lt
+#print axioms Strips11.A7Cert5.rho_init
+#print axioms Strips11.A7Cert5.rho_goal
+#print axioms Strips11.A7Cert5.rho_step
+#print axioms Strips11.A7Cert5.length_lower_aux
+#print axioms Strips11.A7Cert5.plan_solves
+#print axioms Strips11.A7Cert5.plan_len
+#print axioms Strips11.A7Cert5.T_solvable
+#print axioms Strips11.A7Cert5.T_minLen_le
+#print axioms Strips11.A7Cert5.T_minLen_ge
+#print axioms Strips11.A7Cert5.T_minLen
+#print axioms Strips11.A7Cert5.T_acts_card
+#print axioms Strips11.A7Cert5.T_goal_card
+#print axioms Strips11.A7Cert5.actOnePerEff
+#print axioms Strips11.A7Cert5.goal_state_is_18
+#print axioms Strips11.A7Cert6.encv_lt
+#print axioms Strips11.A7Cert6.rho_init
+#print axioms Strips11.A7Cert6.rho_goal
+#print axioms Strips11.A7Cert6.rho_step
+#print axioms Strips11.A7Cert6.length_lower_aux
+#print axioms Strips11.A7Cert6.plan_solves
+#print axioms Strips11.A7Cert6.plan_len
+#print axioms Strips11.A7Cert6.T_solvable
+#print axioms Strips11.A7Cert6.T_minLen_le
+#print axioms Strips11.A7Cert6.T_minLen_ge
+#print axioms Strips11.A7Cert6.T_minLen
+#print axioms Strips11.A7Cert6.T_acts_card
+#print axioms Strips11.A7Cert6.T_goal_card
+#print axioms Strips11.A7Cert6.actOnePerEff
+#print axioms Strips11.A7Cert6.goal_state_is_13
+#print axioms Strips11.A7Cert7.encv_lt
+#print axioms Strips11.A7Cert7.rho_init
+#print axioms Strips11.A7Cert7.rho_goal
+#print axioms Strips11.A7Cert7.rho_step
+#print axioms Strips11.A7Cert7.length_lower_aux
+#print axioms Strips11.A7Cert7.plan_solves
+#print axioms Strips11.A7Cert7.plan_len
+#print axioms Strips11.A7Cert7.T_solvable
+#print axioms Strips11.A7Cert7.T_minLen_le
+#print axioms Strips11.A7Cert7.T_minLen_ge
+#print axioms Strips11.A7Cert7.T_minLen
+#print axioms Strips11.A7Cert7.T_acts_card
+#print axioms Strips11.A7Cert7.T_goal_card
+#print axioms Strips11.A7Cert7.actOnePerEff
+#print axioms Strips11.A7Cert7.goal_state_is_56
+#print axioms Strips11.A7Ladder.ladder
+#print axioms Strips11.A7Ladder.onePerEff
+
 -- ACRefute.lean
 #print axioms Strips11.M5Refute.plan4_length
 #print axioms Strips11.M5Refute.plan4_valid
@@ -7575,6 +7669,14 @@ import Lean.Util.FoldConsts
 
 /-! ### Part 2: exact statements of the headline theorems -/
 
+
+-- A7Ladder.lean
+#check @Strips11.A7Cert2.T_minLen
+#check @Strips11.A7Cert3.T_minLen
+#check @Strips11.A7Cert4.T_minLen
+#check @Strips11.A7Cert5.T_minLen
+#check @Strips11.A7Cert6.T_minLen
+#check @Strips11.A7Cert7.T_minLen
 
 -- ACRefute.lean
 #check @Strips11.M5Refute.minLen_T4
