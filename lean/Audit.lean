@@ -786,6 +786,62 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Charge.P6.writes_two_eq_ten
 #print axioms Strips11.M8Charge.P6.mult_four_two
 
+-- Chip.lean
+#print axioms Strips11.M4Chip.prv_val
+#print axioms Strips11.M4Chip.nxt_inj
+#print axioms Strips11.M4Chip.nxt_ne_self
+#print axioms Strips11.M4Chip.nxt_prv
+#print axioms Strips11.M4Chip.prv_nxt
+#print axioms Strips11.M4Chip.prv_ne_self
+#print axioms Strips11.M4Chip.nxt_eq_iff
+#print axioms Strips11.M4Chip.prv_eq_iff
+#print axioms Strips11.M4Chip.state_set_apply
+#print axioms Strips11.M4Chip.not_xor3
+#print axioms Strips11.M4Chip.xor_not3
+#print axioms Strips11.M4Chip.togRun_nil
+#print axioms Strips11.M4Chip.togRun_cons
+#print axioms Strips11.M4Chip.togRun_append
+#print axioms Strips11.M4Chip.togValid_append
+#print axioms Strips11.M4Chip.togValid_of_append
+#print axioms Strips11.M4Chip.chipRun_nil
+#print axioms Strips11.M4Chip.chipRun_cons
+#print axioms Strips11.M4Chip.chipRun_append
+#print axioms Strips11.M4Chip.chipValid_append
+#print axioms Strips11.M4Chip.chipValid_of_append
+#print axioms Strips11.M4Chip.defect_togStep
+#print axioms Strips11.M4Chip.chipStep_apply
+#print axioms Strips11.M4Chip.chipStep_defect
+#print axioms Strips11.M4Chip.chip_valid_iff_toggle
+#print axioms Strips11.M4Chip.chipRun_defect
+#print axioms Strips11.M4Chip.chip_shortest_iff_toggle
+#print axioms Strips11.M4Chip.defect_neg
+#print axioms Strips11.M4Chip.neg_ne
+#print axioms Strips11.M4Chip.writesB_eq
+#print axioms Strips11.M4Chip.wcnt_eq_kcount
+#print axioms Strips11.M4Chip.noOpFree_head
+#print axioms Strips11.M4Chip.noOpFree_tail
+#print axioms Strips11.M4Chip.set_congr
+#print axioms Strips11.M4Chip.xor_eq_split
+#print axioms Strips11.M4Chip.step_eq_togStep
+#print axioms Strips11.M4Chip.bij_plan_chip
+#print axioms Strips11.M4Chip.mkAct_mem
+#print axioms Strips11.M4Chip.mkAct_pre
+#print axioms Strips11.M4Chip.mkActs_spec
+#print axioms Strips11.M4Chip.chip_seq_two_way
+#print axioms Strips11.M4Chip.bij_shortest_plan_chip
+#print axioms Strips11.M4Chip.chipCycle_iff_toggle
+#print axioms Strips11.M4Chip.chipCycle_set
+#print axioms Strips11.M4Chip.xor_cross
+#print axioms Strips11.M4Chip.xor_eq_false_iff
+#print axioms Strips11.M4Chip.xor_eq_true_iff
+#print axioms Strips11.M4Chip.bool_const_of_nxt
+#print axioms Strips11.M4Chip.defect_eq_iff
+#print axioms Strips11.Gauge2.neg_z2
+#print axioms Strips11.Gauge2.z2_ne_o2
+#print axioms Strips11.Gauge2.same_chip_config
+#print axioms Strips11.Gauge2.chip_empty
+#print axioms Strips11.Gauge2.gauge_obstruction
+
 -- ClassWitness.lean
 #print axioms Strips11.Witness.chainTask2_isRank
 #print axioms Strips11.Witness.chainTask2_rank_lt
@@ -6392,6 +6448,25 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8Charge.G6.minLen_le
 #check @Strips11.M8Charge.G6.minLen_eq
 #check @Strips11.M8Charge.G6.no_repreparation
+
+-- Chip.lean
+#check @Strips11.M4Chip.defect_togStep
+#check @Strips11.M4Chip.chipStep_defect
+#check @Strips11.M4Chip.chip_valid_iff_toggle
+#check @Strips11.M4Chip.chipRun_defect
+#check @Strips11.M4Chip.chip_shortest_iff_toggle
+#check @Strips11.M4Chip.step_eq_togStep
+#check @Strips11.M4Chip.bij_plan_chip
+#check @Strips11.M4Chip.mkActs_spec
+#check @Strips11.M4Chip.chip_seq_two_way
+#check @Strips11.M4Chip.bij_shortest_plan_chip
+#check @Strips11.M4Chip.chipCycle_iff_toggle
+#check @Strips11.M4Chip.chipCycle_set
+#check @Strips11.M4Chip.xor_cross
+#check @Strips11.M4Chip.defect_eq_iff
+#check @Strips11.Gauge2.same_chip_config
+#check @Strips11.Gauge2.chip_empty
+#check @Strips11.Gauge2.gauge_obstruction
 
 -- ClassWitness.lean
 #check @Strips11.Witness.chainTask2_isRank

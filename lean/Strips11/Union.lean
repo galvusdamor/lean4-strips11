@@ -37,6 +37,7 @@ import Strips11.ChainFamily
 import Strips11.ChainNoWaste
 import Strips11.ChainProfile
 import Strips11.Charge
+import Strips11.Chip
 import Strips11.ClassWitness
 import Strips11.CloCert10
 import Strips11.Closed14
