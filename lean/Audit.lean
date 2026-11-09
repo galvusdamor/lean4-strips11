@@ -1594,6 +1594,55 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M5Gate.gateT_ceiling_gap
 #print axioms Strips11.M5Gate.gateT_closed_track_attains
 
+-- GateFree.lean
+#print axioms Strips11.M5Gate.rcnt_nil
+#print axioms Strips11.M5Gate.wcnt_nil'
+#print axioms Strips11.M5Gate.rcnt_cons'
+#print axioms Strips11.M5Gate.wcnt_cons''
+#print axioms Strips11.M5Gate.BadPair.append_left
+#print axioms Strips11.M5Gate.wcnt_rcnt_aux
+#print axioms Strips11.M5Gate.wcnt_le_rcnt
+#print axioms Strips11.M5Gate.agreeOff_step
+#print axioms Strips11.M5Gate.trunc
+#print axioms Strips11.M5Gate.skip
+#print axioms Strips11.M5Gate.run_mid
+#print axioms Strips11.M5Gate.run_mid_cons
+#print axioms Strips11.M5Gate.exists_shorter_plan
+#print axioms Strips11.M5Gate.noBadPair_of_minLen
+#print axioms Strips11.M5Gate.mem_acts_of_valid
+#print axioms Strips11.M5Gate.rcnt_eq_sum
+#print axioms Strips11.M5Gate.wcnt_le_succ_sum_fiber
+#print axioms Strips11.M5Gate.gdep_nonempty
+#print axioms Strips11.M5Gate.gdep_spec
+#print axioms Strips11.M5Gate.gdep_le_of
+#print axioms Strips11.M5Gate.gdep_le
+#print axioms Strips11.M5Gate.gdep_min
+#print axioms Strips11.M5Gate.gdep_eq_zero
+#print axioms Strips11.M5Gate.gdep_pos
+#print axioms Strips11.M5Gate.isCyclePoint_step
+#print axioms Strips11.M5Gate.not_isCyclePoint_of_step
+#print axioms Strips11.M5Gate.gdep_step
+#print axioms Strips11.M5Gate.fiber_sum
+#print axioms Strips11.M5Gate.mem_Tr
+#print axioms Strips11.M5Gate.step_mem_Tr
+#print axioms Strips11.M5Gate.fiber_sum_apply
+#print axioms Strips11.M5Gate.sum_transient_le
+#print axioms Strips11.M5Gate.mem_Cyc
+#print axioms Strips11.M5Gate.sum_cycle_le
+#print axioms Strips11.M5Gate.minLen_le_sq_add_cycle_writes_noGate
+#print axioms Strips11.M5Gate.isCyclePoint_of_injective
+#print axioms Strips11.M5Gate.minLen_le_mul_add_of_injective
+#print axioms Strips11.M5Gate.mem_gapActs
+#print axioms Strips11.M5Gate.gapT_srcMap
+#print axioms Strips11.M5Gate.gapT_noSelf
+#print axioms Strips11.M5Gate.piGap_valid
+#print axioms Strips11.M5Gate.piGap_noIdle
+#print axioms Strips11.M5Gate.piGap_not_solves
+#print axioms Strips11.M5Gate.sigmaGap_solves
+#print axioms Strips11.M5Gate.piGap_length
+#print axioms Strips11.M5Gate.piGap_badPair
+#print axioms Strips11.M5Gate.ledger_gap
+
 -- GateLower.lean
 #print axioms Strips11.M4GateLow.f0_val
 #print axioms Strips11.M4GateLow.fL_val
@@ -6315,6 +6364,22 @@ import Lean.Util.FoldConsts
 #check @Strips11.M5Gate.gateT_minLen_exact
 #check @Strips11.M5Gate.gateT_ceiling_gap
 #check @Strips11.M5Gate.gateT_closed_track_attains
+
+-- GateFree.lean
+#check @Strips11.M5Gate.wcnt_rcnt_aux
+#check @Strips11.M5Gate.wcnt_le_rcnt
+#check @Strips11.M5Gate.trunc
+#check @Strips11.M5Gate.skip
+#check @Strips11.M5Gate.exists_shorter_plan
+#check @Strips11.M5Gate.noBadPair_of_minLen
+#check @Strips11.M5Gate.mem_acts_of_valid
+#check @Strips11.M5Gate.wcnt_le_succ_sum_fiber
+#check @Strips11.M5Gate.gdep_step
+#check @Strips11.M5Gate.fiber_sum_apply
+#check @Strips11.M5Gate.sum_transient_le
+#check @Strips11.M5Gate.minLen_le_sq_add_cycle_writes_noGate
+#check @Strips11.M5Gate.minLen_le_mul_add_of_injective
+#check @Strips11.M5Gate.ledger_gap
 
 -- GateLower.lean
 #check @Strips11.M4GateLow.wc_last_ge_two

@@ -70,6 +70,7 @@ import Strips11.FormDict
 import Strips11.GRneAlias
 import Strips11.Gap
 import Strips11.GateExact
+import Strips11.GateFree
 import Strips11.GateLower
 import Strips11.GatePos
 import Strips11.GateTrack
