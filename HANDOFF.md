@@ -14729,3 +14729,41 @@ instance is worth nothing, and members are told to say so themselves before a ju
 pointed at "one class" produced `CoreRank`, `SelfRank` and `minLen_le_of_schedule` — real widenings, none touching
 the frontier. The expected value is low. It is nonetheless the only direction that touches the question, and the
 kill condition is what makes even a failed direction a usable datum.
+
+### §48 addendum 214: LITERATURE CHECK — the question is still open (Feb 2026), and the `P_n` law gets four independent new data points
+
+I ran an external check of the one thing a formalisation campaign cannot verify from the inside: whether the
+question has already been settled. Sources read: `arxiv.org/pdf/2602.08708v1.pdf` (*Intermediate Results on the
+Complexity of STRIPS¹₁*, the paper this project is built around) and Bylander's AIJ 1994 paper.
+
+**(1) Status confirmed, in the paper's own words.** "the exact complexity of STRIPS¹₁ remains unknown, i.e. there
+is no proof of containment in NP nor for PSPACE-hardness". Bylander's `STRIPS 1 1` NP-hardness is via the
+positive-effect special case `STRIPS 1+ 1`; Jonsson et al. give PSPACE-completeness for `STRIPS 1 2`. So
+`PolyPlans` is open in the literature, and the tree's framing is correct. The paper's own results: a scaling
+system giving plans quadratic in the solution length, and a SAT-solver proof that the maximum *shortest*-plan
+length for `n = 5` and `n = 6` is less than `2^n` — they conjecture polynomial growth.
+
+**(2) INDEPENDENT CORROBORATION OF `P_n`, AT FOUR POINTS THE TREE DID NOT HAVE.** The paper's table
+
+    n   6   7   8   9  10   11   12   13   14   15   16
+    l  30  35  49  56  72   81   99  110  130  143  165
+
+matches this tree's computed law `minLen(P_n) = n(n+5)/2 − 3` (even `n`) / `− 7` (odd `n`) at **all eleven**
+values. The tree had computed `n = 6..12` (machine-checked at 8, 9, 10 only); `n = 13..16 → 110, 143, 165`
+are **new data points from an independent implementation**, and they fit. Note `PnAll`'s machine-checked statement
+is the division-free `2·minLen ≤ n(n+5)`; the `−3/−7` offsets are a sharper conjecture, and the paper's numbers
+support them.
+
+**(3) ARITHMETIC TRAP, recorded because it nearly produced a false alarm here.** `n²/2 + 5n/2` must be written
+`(n² + 5n)/2`, **not** as `n²/2 + 5n/2` with two separate floor-divisions — for odd `n` the latter is smaller by
+one and would make the exact-value claim look false at five of the eleven points (my first script did exactly
+that and reported 5 mismatches; with the correct division it is 0). Any Lean statement of a half-integer-valued
+formula should be in the division-free `2·f ≤ ...` form, which is what `PnAll` does.
+
+**(4) A LEAD worth a member's time in the next round.** Domshlak's *Structure and Complexity in Planning with
+Unary Operators* states that when the causal graph is **singly connected**, plan generation is in NP, and that
+more than three paths between two variables makes it NP-hard. That is a *membership* result for a structural
+class, which is the shape of thing this campaign has never had: it would have to be reconciled with
+`SCCReduction`'s single-strongly-connected reducibility. Not verified in detail, and the precise statement of
+"singly connected" must be read from the paper rather than inferred — but it is the most promising external lead
+the search produced, and it is the first literature pointer on the positive side.
