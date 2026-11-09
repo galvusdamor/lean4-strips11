@@ -4497,6 +4497,45 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M5Quad.Ttot_writes_four_ge
 #print axioms Strips11.M5Quad.totalGoal_refutes_quadWrites_two
 
+-- Quarter.lean
+#print axioms Strips11.sum_min_two_mul
+#print axioms Strips11.sum_min_two_mul_add_one
+#print axioms Strips11.sum_range_min_le
+#print axioms Strips11.mod_succ_mod_nat
+#print axioms Strips11.succ_iter_val
+#print axioms Strips11.le_add_of_iter
+#print axioms Strips11.nxt_iter_n
+#print axioms Strips11.le_add_of_prv_iter
+#print axioms Strips11.nxt_iter_prv_iter
+#print axioms Strips11.prv_iter_eq_of_nxt_iter
+#print axioms Strips11.cdist_lt
+#print axioms Strips11.add_mod_mod_right
+#print axioms Strips11.nxt_cdist
+#print axioms Strips11.prv_cdist
+#print axioms Strips11.le_add_cdist
+#print axioms Strips11.mod_add_cancel
+#print axioms Strips11.mod_add_inv
+#print axioms Strips11.sum_cdist_eq
+#print axioms Strips11.sum_cdist_le
+#print axioms Strips11.area_le
+#print axioms Strips11.wt_eq_card
+#print axioms Strips11.sdiff_filter
+#print axioms Strips11.card_le_of_wt
+#print axioms Strips11.exists_profile_le
+#print axioms Strips11.chipLen_le_quarter
+#print axioms Strips11.chipLen_half_exact_le
+#print axioms Strips11.not_every_sheet_flip
+#print axioms Strips11.wt_oddA
+#print axioms Strips11.wt_oddB
+#print axioms Strips11.reachable_odd
+#print axioms Strips11.dx_odd_lt
+#print axioms Strips11.dx_odd_eq
+#print axioms Strips11.dx_odd_gt
+#print axioms Strips11.pot_odd
+#print axioms Strips11.sum_pot_odd
+#print axioms Strips11.minv_pot_odd
+#print axioms Strips11.chipLen_odd_exact
+
 -- RankCeiling.lean
 #print axioms Strips11.M7RC.brank_step
 #print axioms Strips11.M7RC.brank_run
@@ -8256,6 +8295,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M5Quad.T_minmax_writes
 #check @Strips11.M5Quad.quadWrites_const_ge_three
 #check @Strips11.M5Quad.totalGoal_refutes_quadWrites_two
+
+-- Quarter.lean
+#check @Strips11.chipLen_le_quarter
+#check @Strips11.chipLen_half_exact_le
+#check @Strips11.not_every_sheet_flip
+#check @Strips11.chipLen_odd_exact
 
 -- RankCeiling.lean
 #check @Strips11.M7RC.brank_run_off

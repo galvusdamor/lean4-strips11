@@ -167,6 +167,7 @@ import Strips11.QuadAll
 import Strips11.QuadFamily
 import Strips11.QuadLaw
 import Strips11.QuadWrites2
+import Strips11.Quarter
 import Strips11.RankCeiling
 import Strips11.Record52
 import Strips11.Refute

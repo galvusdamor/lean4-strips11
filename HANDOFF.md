@@ -17488,3 +17488,37 @@ profile theorem for the frontier must be a growing bound.
 `decide` blocks), so a full rebuild now pays that. It is integrated rather than left in a member
 directory because the statement is load-bearing for the direction; if the tree's build time becomes a
 problem, this is the first file to un-integrate (as `EngCert13` was).
+### §48 addendum 278: the chip diameter is exactly `⌊n²/4⌋` for EVERY `n` — the first exact all-`n` law for the chip game (gate **6534**)
+
+`Strips11.Quarter` (round twenty m2, accepted; gate 6497 → **6534**). Addendum 273 recorded the chip
+diameter as computation with the even case proved (`chipLen_half_exact = m²`). Both halves are now
+theorems for every `n`:
+
+    chipLen_le_quarter   : 2 ≤ n → Reachable A B → chipLen A B h ≤ n*n/4        -- EVERY pair
+    chipLen_half_exact_le: chipLen (halfA m) (halfB m) = m*m                     -- n = 2m
+    chipLen_odd_exact    : chipLen (oddA m) (oddB m) = m(m+1)                    -- n = 2m+1
+
+**So the chip diameter is exactly `⌊n²/4⌋` for all `n ≥ 2`, and it is proved, not computed.** The
+upper half is the route 273 said was missing: an explicit profile (flip any `q` sites with `A = 1`,
+`B = 0`, so `dx ∈ {−1,0,1}` and `pot` becomes a cyclic unit-step walk whose area above its minimum is
+`≤ n²/4`), fed through `M5Exact.exists_play_of_profile` and `chipLen_min`. The two lower halves come
+from `chipLen_eq_min_pval` (the min-over-profiles is attained) at the half/odd pairs.
+
+**(1) This REPLACES the calibration status of 273.** The chip side of
+`toggle diameter = chip diameter + sheet cost` is now an all-`n` theorem, not a computation. What
+remains computation is only the sheet cost and the identity itself.
+
+**(2) CORRECTION to addendum 273, from `not_every_sheet_flip`.** 273 says "the sheet cost
+`max_{eps,p} dist(p, ¬p) = n` exactly". **False as stated**: at `eps = all-false, p = all-false` no
+move is legal at all, so no play reaches `¬p` and the distance is infinite — the sheet flip does not
+always exist (`not_every_sheet_flip : ¬ ∀ eps p, ∃ L, TogValid eps p L ∧ togRun p L = ¬p`). The correct
+statement is "over the pairs where a sheet flip exists, the maximum is `n`", and the extremal pair for
+the toggle diameter does admit one, so the identity survives at the extremum. The all-false/all-false
+dead end is of course exactly why the toggle graph has isolated states.
+
+**(3) What this does and does not give.** It is a theorem about the *chip* game. The chip route can
+therefore only ever demand `Θ(n²)`, which is the scale `PolyPlans` predicts — so this calibrates and
+cannot decide. But it does mean the all-bijective class constant is now one lemma away from exact:
+`minLen ≤ ⌊n²/4⌋ + n` for all-bijective closed tracks would follow from the chip bound plus a
+sheet-flip play of length `≤ n` at every reachable pair, and the computed maximum says nothing better
+is possible.
