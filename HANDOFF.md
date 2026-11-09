@@ -15430,7 +15430,7 @@ from this file rather than from scratch.
 `M4Gate.gateT_oneClass`, `M7OC.T_oneClass` and `PnOneClass.oneClass_P` were three separate hand proofs of
 essentially this; any future family is now a one-liner if it has a chain and a back edge.
 
-**(2) `RoundOC.oneClass_ringT : 1 ≤ L → SCCRed.OneClass (M7Ring.ringT L)`** — the demonstration. The copy ring's
+**(2) `RingOC.oneClass_ringT : 1 ≤ L → SCCRed.OneClass (M7Ring.ringT L)`** — the demonstration. The copy ring's
 dependency graph is the single cycle `0 → 1 → … → L → 0`, obtained from `writeFrom` (`M7Ring.writeFrom_mem` gives the
 membership, `gateOne` the back edge). Two wrinkles cost iterations and are worth recording: `writeFrom_mem` takes
 `L` **explicitly** (`M7Ring.writeFrom_mem L true _`), and the `if i.val = 0` in `writeFrom` needs full `simp`, not
