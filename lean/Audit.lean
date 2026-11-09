@@ -599,6 +599,10 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Cert.minLen_eq_certMinLen
 #print axioms Strips11.M1Cert.polyCert_iff_polyPlans
 
+-- ChainClass.lean
+#print axioms Strips11.ChainClass.reach_all_of_chain
+#print axioms Strips11.ChainClass.oneClass_of_chain
+
 -- ChainCount.lean
 #print axioms Strips11.ChainCount.dif_le_one
 #print axioms Strips11.ChainCount.dif_of_eq
@@ -4062,6 +4066,13 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Ring.closedTrack_not_five_n
 #print axioms Strips11.M8Ring.closedTrack_table
 
+-- RingOC.lean
+#print axioms Strips11.RingOC.writeFrom_pre_ne
+#print axioms Strips11.RingOC.writeFrom_eff_ne
+#print axioms Strips11.RingOC.gate_pre
+#print axioms Strips11.RingOC.gate_eff
+#print axioms Strips11.RingOC.oneClass_ringT
+
 -- RingT.lean
 #print axioms Strips11.M7.wc_nil
 #print axioms Strips11.M7.wc_cons
@@ -5843,6 +5854,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.M1Cert.minLen_eq_certMinLen
 #check @Strips11.M1Cert.polyCert_iff_polyPlans
 
+-- ChainClass.lean
+#check @Strips11.ChainClass.reach_all_of_chain
+#check @Strips11.ChainClass.oneClass_of_chain
+
 -- ChainCount.lean
 #check @Strips11.ChainCount.step_key
 #check @Strips11.ChainCount.pair_aux
@@ -6804,6 +6819,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8Ring.N7.not_ranked
 #check @Strips11.M8Ring.N8.not_ranked
 #check @Strips11.M8Ring.closedTrack_table
+
+-- RingOC.lean
+#check @Strips11.RingOC.oneClass_ringT
 
 -- RingT.lean
 #check @Strips11.M7.step_dj

@@ -29,6 +29,7 @@ import Strips11.Cert6Two
 import Strips11.Cert8Two
 import Strips11.Cert8b
 import Strips11.CertChain
+import Strips11.ChainClass
 import Strips11.ChainCount
 import Strips11.ChainFamily
 import Strips11.ChainNoWaste
@@ -157,6 +158,7 @@ import Strips11.Residual
 import Strips11.RingAllInit
 import Strips11.RingClass
 import Strips11.RingMax
+import Strips11.RingOC
 import Strips11.RingT
 import Strips11.Rounds
 import Strips11.Rules
