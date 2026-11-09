@@ -3555,6 +3555,34 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Rec9.reach_all
 #print axioms Strips11.M3Rec9.T_oneClass
 
+-- M3Rep.lean
+#print axioms Strips11.M3Rep.key_run_take_mem_projKeys
+#print axioms Strips11.M3Rep.two_mul_card_projKeys_ge
+#print axioms Strips11.M3Rep.wcnt_le_card_projKeys
+#print axioms Strips11.M3Rep.wcnt_le_min_card_repeats
+#print axioms Strips11.M3Rep.doubled_le_card_projKeys
+#print axioms Strips11.M3Rep.wcnt_le_doubled_le_card
+#print axioms Strips11.M3Rep.two_mul_doubled_le
+#print axioms Strips11.M3Rep.two_mul_wcnt_le_of_dual
+#print axioms Strips11.M3Rep.min_card_repeats_pair
+#print axioms Strips11.M3Rep.no_write_of_wcnt_zero
+#print axioms Strips11.M3Rep.wcnt_eq_zero_of_card_eq
+#print axioms Strips11.M3Rep.card_eq_of_wcnt_eq_zero
+#print axioms Strips11.M3Rep.card_ge_half
+#print axioms Strips11.M3Rep.card_gt_of_long
+#print axioms Strips11.M3Rep.dual_collapses_of_long
+#print axioms Strips11.M3Rep.wcnt_le_four_n_of_short
+#print axioms Strips11.M3Rep.profile_four_n_of_minLen
+#print axioms Strips11.M3Rep.minLen_le_of_repeats
+#print axioms Strips11.M3Rep.minLen_le_four_n_sq
+#print axioms Strips11.M3Rep.Path6_dual_values
+#print axioms Strips11.M3Rep.N2_dual_tight
+#print axioms Strips11.M3Rep.Path6_dual_gap
+#print axioms Strips11.M3Rep.Path6_max_repeats
+#print axioms Strips11.M3Rep.engine7_repeats_ge
+#print axioms Strips11.M3Rep.engine7_repeat_attained
+#print axioms Strips11.M3Rep.Record52_repeat_attained
+
 -- M3Zero.lean
 #print axioms Strips11.M3Z.jump_key
 #print axioms Strips11.M3Z.last_key
@@ -8965,6 +8993,31 @@ import Lean.Util.FoldConsts
 
 -- M3Rec9.lean
 #check @Strips11.M3Rec9.T_minLen
+
+-- M3Rep.lean
+#check @Strips11.M3Rep.key_run_take_mem_projKeys
+#check @Strips11.M3Rep.two_mul_card_projKeys_ge
+#check @Strips11.M3Rep.wcnt_le_card_projKeys
+#check @Strips11.M3Rep.wcnt_le_min_card_repeats
+#check @Strips11.M3Rep.doubled_le_card_projKeys
+#check @Strips11.M3Rep.wcnt_le_doubled_le_card
+#check @Strips11.M3Rep.two_mul_doubled_le
+#check @Strips11.M3Rep.two_mul_wcnt_le_of_dual
+#check @Strips11.M3Rep.min_card_repeats_pair
+#check @Strips11.M3Rep.wcnt_eq_zero_of_card_eq
+#check @Strips11.M3Rep.card_eq_of_wcnt_eq_zero
+#check @Strips11.M3Rep.card_ge_half
+#check @Strips11.M3Rep.card_gt_of_long
+#check @Strips11.M3Rep.dual_collapses_of_long
+#check @Strips11.M3Rep.wcnt_le_four_n_of_short
+#check @Strips11.M3Rep.profile_four_n_of_minLen
+#check @Strips11.M3Rep.minLen_le_of_repeats
+#check @Strips11.M3Rep.N2_dual_tight
+#check @Strips11.M3Rep.Path6_dual_gap
+#check @Strips11.M3Rep.Path6_max_repeats
+#check @Strips11.M3Rep.engine7_repeats_ge
+#check @Strips11.M3Rep.engine7_repeat_attained
+#check @Strips11.M3Rep.Record52_repeat_attained
 
 -- M3Zero.lean
 #check @Strips11.M3Z.zero_parent

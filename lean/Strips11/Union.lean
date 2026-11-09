@@ -130,6 +130,7 @@ import Strips11.M3Hunt
 import Strips11.M3P2nFalse
 import Strips11.M3Rank
 import Strips11.M3Rec9
+import Strips11.M3Rep
 import Strips11.M3Zero
 import Strips11.M4AuditFindings
 import Strips11.M4Boundary

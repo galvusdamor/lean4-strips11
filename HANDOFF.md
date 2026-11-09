@@ -18336,3 +18336,60 @@ geodesic paths among the 2 / 18 / 5712 Hamiltonian paths of `Q₂`, `Q₃`, `Q�
 
 That is a per-variable counting statement, the same shape as the round's main target — which is the
 right sign: both remaining questions are now about how often a single variable can move.
+
+### §48 addendum 297: the doubled-projection count is sandwiched — the mirror route to `4n` is PROVED dead, and `P4n` is reduced to plans longer than `8n` (gate **7419**)
+
+`Strips11.M3Rep` (round twenty-three m3, accepted; gate 7393 → **7419**). This was the one round-twenty-three
+submission already in the tree but not yet committed when addendum 296 was written; it is recorded here.
+
+**(1) The pigeonhole, machine-checked.** For a `PrefInj` plan (all shortest plans, by
+`FlipProfile.prefInj_of_shortest`) and any variable `v`,
+`two_mul_card_projKeys_ge : |π| + 1 ≤ 2 * (projKeys v s π).card`, by the injection
+`i ↦ (key v (state i), (state i) v)` of the `|π| + 1` visited states into `keys × Bool`. Every `v`-pair
+of the cube has at most two lifts, so this is a pigeonhole with no slack available
+(`N2_dual_tight` attains `#doubled = #keys` at `n = 2`).
+
+**(2) The sandwich, and the correction it carries.** Writing
+`#doubled := |π| + 1 − #keys`, `M4Profile.wcnt_add_card_projKeys_le` gives `wcnt ≤ #doubled`, and
+the pigeonhole gives `#doubled ≤ #keys`. So
+
+> `wcnt π v ≤ #doubled ≤ #keys ≤ |π| + 1`, and `wcnt ≤ min(#keys, #doubled) ≤ (|π| + 1)/2`.
+
+The `min` is **always** the second entry (`wcnt_le_min_card_repeats`), so
+`M4Profile.wcnt_le_length_sub_card` dominates the projection count outright. The natural mirror route
+— "bound `#keys`, conclude a bound on `wcnt`" — is therefore **dead**, and dead for a structural
+reason, not for want of an estimate. `FlipProfile.two_mul_wcnt_le` is exactly the statement that at
+most half the projections are doubled, with the middle term now named.
+
+**(3) The range reduction, which is the one genuinely new usable statement.** `P4n` is automatic for
+short plans: `wcnt_le_four_n_of_short` / `profile_four_n_of_minLen` give `wcnt ≤ 4n` whenever
+`|π| + 1 ≤ 8n`. So
+
+> **`max_v wcnt ≤ 4n` needs proof only on tasks with `8n ≤ minLen`.**
+
+That is a restriction of the *range*, not of the class, and it is where the superlinear regime begins.
+It is the first statement in this campaign that says anything is already true below a linear threshold.
+
+**(4) The interface a proof must fill.** `minLen_le_of_repeats`:
+`(∀ v, |π| + 1 − (projKeys v T.init π).card ≤ c) → minLen T ≤ n * c`, with `minLen_le_four_n_sq` the
+`c = 4n` instance (`minLen ≤ 4n²`). This is `M4Profile.repeats_imp_p2n` with `2n` replaced by an
+arbitrary `c`; the hypothesis is now stated once, in one place, for the round's target.
+
+**(5) Calibration, and one labelling correction.** On `Path6` (39 steps) the route's worst variable is
+not the profile's worst variable: `max_v #doubled = 16` at variable 4 while `max_v wcnt = 10` at
+variable 2 (`Path6_repeat_sharper` looks at variable 2, `#doubled = 14`), and the pair bound there is
+20 — so the reformulation *loses* on the record's own extremal task. On `M3Eng7` it costs nothing:
+`#doubled = wcnt = 15 = 4n − 13` for variable 4 in the certified shortest plan, and `#doubled ≥ 15`
+in **every** solving plan (`engine7_repeats_ge`). Recorded as: the doubled-count reformulation is
+neither easier nor harder than `max_v wcnt` in general; it is exact on the family where the constant
+is attained and lossy on `Path6`.
+
+**(6) What this does not do.** It does not prove `max_v wcnt ≤ 4n`; it has no class bound. Points (2)
+and (5) together say the reformulation is a reduction of the object, not progress on the count.
+
+**(7) A REPEAT of a rule this round needed twice.** `M3Rep` arrived with `#print axioms` lines present
+in the file and the namespace wrapped — that is the standing form, and it is why this integration was
+mechanical. Nothing in the file was altered.
+
+Axioms: `propext`, `Classical.choice`, `Quot.sound`. No `sorry`, no `native_decide`; the `decide`s are
+over the concrete tasks `Path6`, `ClassMax.N2` and `M3Eng7`.
