@@ -14684,3 +14684,48 @@ namespaces `N4, N5, N6, N7, N8, N9`, each with `minLen_T_tri`, and
 so the certified range is **n = 4..9** (values 10, 15, 21, 28, 36, 45). Addendum 211's "n = 4..8" is wrong; the
 rest of that addendum stands. This is the second time in two sessions that a range was recorded from a report
 rather than from the file — check the file, not the report, for anything that is a range or a count.
+
+### §48 addendum 213: STRATEGIC REDIRECTION — the charging problem gets the effort, the composite gets two members
+
+The person asked what the two-goal programme has actually bought for `PolyPlans`, and then whether the next round
+should be redirected. Both answers are recorded here because the reasoning matters more than the outcome.
+
+**(1) THE ASYMMETRY, stated plainly.** Everything the two-goal programme proves is a **lower** bound; `PolyPlans`
+is an **upper** bound. A family of hard instances constrains what a proof may assume and cannot supply a universal
+statement. The one bridge that would have helped is *extremality* — if `T n` were the worst task of its size, a law
+on it would bound the class — and that bridge is broken by measurement (addendum 200): the class maximum over goals
+of the same action set is `tri(n) + n − 3` at `F_n = 1^(n/2−1) 0 1 0^(n/2−2) 1`, which contains both two-goal
+literals. So `T n` is extremal only inside its own `|G| = 2` class.
+
+**(2) What the family work is actually worth.** Three things, all limited: (i) calibration of the constant — a
+theorem `minLen ≤ C n²` needs `C > 1/2`, and in fact `C > 1` already follows from `Path6` (39 > 36 at `n = 6`),
+*not* from this family, and `gateT` (`n²/2 + 3n/2`) dominates `T n` (`n²/2 + n/2`) as a calibration point;
+(ii) a **test suite** that kills candidate proof techniques — state potentials die on `Path6`'s reachable cycle,
+per-plan count relations die on the `M5Pad` pump, pair invariants die on `TwoGoalNoCopy`, the zero-side
+multiplicity programme dies on `M10Tent.tail_ge_of_zero_counts`; a proposed proof of `PolyPlans` can now be
+refuted in an afternoon instead of a month; (iii) the **tent bound** as the sharpest form of "what a hard instance
+forces" — a constraint on the shape of a future argument, not an argument.
+
+**(3) THE DECISION.** Two swarms, deliberately unbalanced:
+* `smw93oh1q` — **2 members**, 240 min — finish the two-goal composite (`h12` from `first_suf_zero` +
+  `suf_chain` + `IvCross.leg2_length`; bases and strong induction; then `two_goal_law` and `tail_law` with no
+  hypotheses). This is plumbing: every input is a theorem in the tree. It does not deserve eight members.
+* `smw93opsu` — **9 members**, 480 min — the **charging problem for one strongly connected `D`**, with nine
+  distinct attacks: iterate the time-indexed rank (`M3Rank` is the only technique immune to *both* the `Path6`
+  cycle and the `M5Pad` padding pump); charge-on-traversal with a re-preparation cost; constructive backward
+  elimination with an exact per-step cost (the only route that would produce a *plan-building algorithm*, which
+  is what `PolyPlans` asserts); the tent bound's obligation for an arbitrary single SCC; a containment table of
+  every class bound against every extremal family; widening `CoreRank` to cycles through unipolar variables; a
+  counterexample hunt at `n = 12..20`; sharpening the negative catalogue into uniform "no potential of shape `X`
+  bounds `gateT`" theorems; and casing the bipolar cycle edge by guard provenance.
+
+**(4) THE KILL CONDITION THAT MAKES FAILURE USABLE.** `smw93opsu` carries one standing requirement: **any class
+bound must either contain a known extremal family, or come with a machine-checked proof that it cannot and the
+exact hypothesis that excludes it.** `CoreRank` (addendum 208) is the model — its limitation is one line, and that
+line is now the sharpest statement of what the frontier needs. A class bound that quietly excludes every hard
+instance is worth nothing, and members are told to say so themselves before a judge does.
+
+**(5) HONEST EXPECTATION.** The charging problem is close to the open question itself, and three previous swarms
+pointed at "one class" produced `CoreRank`, `SelfRank` and `minLen_le_of_schedule` — real widenings, none touching
+the frontier. The expected value is low. It is nonetheless the only direction that touches the question, and the
+kill condition is what makes even a failed direction a usable datum.
