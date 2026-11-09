@@ -42,6 +42,7 @@ import Strips11.Chip
 import Strips11.ChipCover
 import Strips11.ChipCycle
 import Strips11.ChipExact
+import Strips11.ClassMax
 import Strips11.ClassWitness
 import Strips11.CloCert10
 import Strips11.Closed14

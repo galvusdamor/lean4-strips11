@@ -957,6 +957,89 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Exact.xcount_admissible
 #print axioms Strips11.M6Exact.chip_minLen_eq
 
+-- ClassMax.lean
+#print axioms Strips11.ClassMax.minLen_le_two_pow_sub_one
+#print axioms Strips11.ClassMax.N2.encv_lt
+#print axioms Strips11.ClassMax.N2.rho_init
+#print axioms Strips11.ClassMax.N2.rho_goal
+#print axioms Strips11.ClassMax.N2.rho_step
+#print axioms Strips11.ClassMax.N2.length_lower_aux
+#print axioms Strips11.ClassMax.N2.plan_len
+#print axioms Strips11.ClassMax.N2.plan_valid
+#print axioms Strips11.ClassMax.N2.plan_goal
+#print axioms Strips11.ClassMax.N2.plan_solves
+#print axioms Strips11.ClassMax.N2.T_solvable
+#print axioms Strips11.ClassMax.N2.T_minLen_le
+#print axioms Strips11.ClassMax.N2.T_minLen_ge
+#print axioms Strips11.ClassMax.N2.T_minLen
+#print axioms Strips11.ClassMax.N3.encv_lt
+#print axioms Strips11.ClassMax.N3.rho_init
+#print axioms Strips11.ClassMax.N3.rho_goal
+#print axioms Strips11.ClassMax.N3.rho_step
+#print axioms Strips11.ClassMax.N3.length_lower_aux
+#print axioms Strips11.ClassMax.N3.plan_len
+#print axioms Strips11.ClassMax.N3.plan_valid
+#print axioms Strips11.ClassMax.N3.plan_goal
+#print axioms Strips11.ClassMax.N3.plan_solves
+#print axioms Strips11.ClassMax.N3.T_solvable
+#print axioms Strips11.ClassMax.N3.T_minLen_le
+#print axioms Strips11.ClassMax.N3.T_minLen_ge
+#print axioms Strips11.ClassMax.N3.T_minLen
+#print axioms Strips11.ClassMax.N4.encv_lt
+#print axioms Strips11.ClassMax.N4.rho_init
+#print axioms Strips11.ClassMax.N4.rho_goal
+#print axioms Strips11.ClassMax.N4.rho_step
+#print axioms Strips11.ClassMax.N4.length_lower_aux
+#print axioms Strips11.ClassMax.N4.plan_len
+#print axioms Strips11.ClassMax.N4.plan_valid
+#print axioms Strips11.ClassMax.N4.plan_goal
+#print axioms Strips11.ClassMax.N4.plan_solves
+#print axioms Strips11.ClassMax.N4.T_solvable
+#print axioms Strips11.ClassMax.N4.T_minLen_le
+#print axioms Strips11.ClassMax.N4.T_minLen_ge
+#print axioms Strips11.ClassMax.N4.T_minLen
+#print axioms Strips11.ClassMax.N5.encv_lt
+#print axioms Strips11.ClassMax.N5.rho_init
+#print axioms Strips11.ClassMax.N5.rho_goal
+#print axioms Strips11.ClassMax.N5.rho_step
+#print axioms Strips11.ClassMax.N5.length_lower_aux
+#print axioms Strips11.ClassMax.N5.plan_len
+#print axioms Strips11.ClassMax.N5.plan_valid
+#print axioms Strips11.ClassMax.N5.plan_goal
+#print axioms Strips11.ClassMax.N5.plan_solves
+#print axioms Strips11.ClassMax.N5.T_solvable
+#print axioms Strips11.ClassMax.N5.T_minLen_le
+#print axioms Strips11.ClassMax.N5.T_minLen_ge
+#print axioms Strips11.ClassMax.N5.T_minLen
+#print axioms Strips11.ClassMax.classMax_two_upper
+#print axioms Strips11.ClassMax.classMax_two
+#print axioms Strips11.ClassMax.classMax_three_upper
+#print axioms Strips11.ClassMax.classMax_three
+#print axioms Strips11.ClassMax.classMax_four_upper
+#print axioms Strips11.ClassMax.classMax_four
+#print axioms Strips11.ClassMax.n5_record
+#print axioms Strips11.ClassMax.n5_upper
+#print axioms Strips11.ClassMax.N4.dep01
+#print axioms Strips11.ClassMax.N4.dep02
+#print axioms Strips11.ClassMax.N4.dep10
+#print axioms Strips11.ClassMax.N4.dep13
+#print axioms Strips11.ClassMax.N4.dep20
+#print axioms Strips11.ClassMax.N4.dep23
+#print axioms Strips11.ClassMax.N4.dep30
+#print axioms Strips11.ClassMax.N4.r01
+#print axioms Strips11.ClassMax.N4.r02
+#print axioms Strips11.ClassMax.N4.r10
+#print axioms Strips11.ClassMax.N4.r13
+#print axioms Strips11.ClassMax.N4.r20
+#print axioms Strips11.ClassMax.N4.r23
+#print axioms Strips11.ClassMax.N4.r30
+#print axioms Strips11.ClassMax.N4.r03
+#print axioms Strips11.ClassMax.N4.r12
+#print axioms Strips11.ClassMax.N4.r21
+#print axioms Strips11.ClassMax.N4.r31
+#print axioms Strips11.ClassMax.N4.r32
+#print axioms Strips11.ClassMax.N4.oneClass
+
 -- ClassWitness.lean
 #print axioms Strips11.Witness.chainTask2_isRank
 #print axioms Strips11.Witness.chainTask2_rank_lt
@@ -7618,6 +7701,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M6Exact.exists_play_of_profile
 #check @Strips11.M6Exact.chip_exact_distance
 #check @Strips11.M6Exact.chip_minLen_eq
+
+-- ClassMax.lean
+#check @Strips11.ClassMax.minLen_le_two_pow_sub_one
+#check @Strips11.ClassMax.N2.T_minLen
+#check @Strips11.ClassMax.N3.T_minLen
+#check @Strips11.ClassMax.N4.T_minLen
+#check @Strips11.ClassMax.N5.T_minLen
+#check @Strips11.ClassMax.classMax_two_upper
+#check @Strips11.ClassMax.classMax_two
+#check @Strips11.ClassMax.classMax_three
+#check @Strips11.ClassMax.classMax_four
+#check @Strips11.ClassMax.n5_record
+#check @Strips11.ClassMax.N4.oneClass
 
 -- ClassWitness.lean
 #check @Strips11.Witness.chainTask2_isRank

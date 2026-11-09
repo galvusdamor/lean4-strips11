@@ -17633,3 +17633,45 @@ edges of `Cert8b.actL` (discharged by evaluating the list), every variable
 52**, and the ladder of 280 reads **29, 39, 49, 59, 62, 77 at `n = 5..10`** (Path6 at 39, Cert8b at
 59). `M8Cert`'s 52 stays in the tree as the first-certified witness; `Cert8b`'s 59 supersedes it as a
 *value*. The audit item cost ~60 lines, which is the cheapest record improvement this project has had.
+### §48 addendum 281: **the exact class maximum at `n ≤ 4` is `2ⁿ − 1` — the trivial bound is ATTAINED**, and `n(n+3)/2` is FALSE at `n = 4` (gate **6928**)
+
+`Strips11.ClassMax` (round twenty m6, accepted; gate 6847 → **6928**). This corrects the record's
+*framing* of what an extremal task is, not just its numbers.
+
+    minLen_le_two_pow_sub_one : T.Solvable → minLen T ≤ 2^n − 1        -- sharpens Bounds' 2^n
+    classMax_two   : (∀ T : Task (Fin 2), Solvable → minLen T ≤ 3)  ∧ ∃ T, minLen T = 3
+    classMax_three : (∀ T : Task (Fin 3), Solvable → minLen T ≤ 7)  ∧ ∃ T, minLen T = 7
+    classMax_four  : (∀ T : Task (Fin 4), Solvable → minLen T ≤ 15) ∧ ∃ T, minLen T = 15
+
+**(1) The class maxima at `n = 2, 3, 4` are EXACTLY `3, 7, 15 = 2ⁿ − 1`.** The upper half is the
+trivial counting bound (a shortest plan repeats no state); the lower half is a task. So the trivial
+bound is *attained* at `n ≤ 4`, and no `n²/2`-type statement can be a theorem about the class here.
+
+**(2) `N4.T` is a new extremal task, and it beats every family at `n = 4`**: `minLen = 15`, against
+`Closed14`'s 14 (`= n(n+3)/2`), `RingMax.N4`'s 12 and `T 4`'s 10. It is single-`D`-SCC (`N4.oneClass`),
+init `0000`, total goal pinning `1000`, and its shortest plan is a **Hamiltonian path through all 16
+states**. I verified it independently: my own BFS on the reconstructed action list reaches all 16
+states, gives `dist(0000 → 0001) = 15`, validates the Hamiltonian plan `0 2 3 7 15 11 10 8 9 13 12 14 6
+4 5 1`, and finds the action set's directed diameter is 15.
+
+**(3) THE CONSEQUENCE FOR THE RECORD, and it is a framing correction.**
+* `15 > 14 = n(n+3)/2`, so **no bound of the form `n(n+3)/2`, nor any `n²/2 + O(n)` with leading
+  constant `1/2`, holds for all tasks at `n = 4`.** The closed-track laws (`KFlip`, `GatingG`,
+  `DelFirst`) are class laws and are untouched — but they must never be quoted as if `n(n+3)/2` were
+  a general ceiling.
+* **The six extremal families are not extremal at `n = 4`.** Every "the extremal families" sentence in
+  the record needs the qualifier "for the family ladder"; the class maximum is a different object and
+  at `n = 4` it is a task outside all six.
+
+**(4) The exponential does NOT continue, which is why this is a small-`n` phenomenon.** `Path6`'s
+optimum is 39 at `n = 6` (the literature's exact value, two weeks on one core), far below 63, and m6
+certifies 24 at `n = 5` while neither excluding 31 nor confirming the literature's 29. The ladder
+3, 7, 15, (24…31), 39 is consistent with the record's standing observation that the `minLen/n²` ratio
+FALLS with `n`; it is not evidence for an exponential class maximum.
+
+**Method note worth keeping.** m6's `∃ task with minLen = 2ⁿ − 1` search is *complete*: a Hamiltonian
+plan is geodesic iff every enabled edge `s_i → s_j` has `j ≤ i + 1`, so the search over "task with an
+exponential geodesic" is finite and local. Exhaustive over ALL tasks at `n = 3` (16 777 216) also gives
+7, and the one-precondition-literal class stops at 14 at `n = 4` — so multi-action effect literals are
+essential to the extremum. That is the correct shape for any future exact sweep, together with m8's
+`init = 0ⁿ` normalisation (addendum 280(5)).
