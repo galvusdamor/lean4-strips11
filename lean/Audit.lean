@@ -3329,6 +3329,15 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.PnCert10.T_minLen
 #print axioms Strips11.PnCert10.T_goal_card
 
+-- PnOneClass.lean
+#print axioms Strips11.PnOC.aOP_true_mem
+#print axioms Strips11.PnOC.dep_succ
+#print axioms Strips11.PnOC.dep_twist
+#print axioms Strips11.PnOC.reach_d
+#print axioms Strips11.PnOC.reach_up
+#print axioms Strips11.PnOC.reach_all
+#print axioms Strips11.PnOC.oneClass_P
+
 -- PolyClass.lean
 #print axioms Strips11.M1Ring.ifst_val
 #print axioms Strips11.M1Ring.jtop_val
@@ -6580,6 +6589,10 @@ import Lean.Util.FoldConsts
 -- PnAll.lean
 #check @Strips11.PnAll.minLen_even
 #check @Strips11.PnAll.minLen_odd
+
+-- PnOneClass.lean
+#check @Strips11.PnOC.reach_all
+#check @Strips11.PnOC.oneClass_P
 
 -- PolyClass.lean
 #check @Strips11.M1Ring.minLen_le_ringClass
