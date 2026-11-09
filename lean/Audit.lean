@@ -842,6 +842,21 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Gauge2.chip_empty
 #print axioms Strips11.Gauge2.gauge_obstruction
 
+-- ChipCover.lean
+#print axioms Strips11.ChipCycle.defect_togStep
+#print axioms Strips11.ChipCycle.defect_togStep_eq_or
+#print axioms Strips11.ChipCycle.Awit_eq
+#print axioms Strips11.ChipCycle.Bwit_eq
+#print axioms Strips11.ChipCycle.chip_wit_short
+#print axioms Strips11.ChipCycle.chip_wit_not_zero
+#print axioms Strips11.ChipCycle.tog_wit_not_one
+#print axioms Strips11.ChipCycle.tog_wit_two
+#print axioms Strips11.ChipCycle.recoding_not_exact
+#print axioms Strips11.ChipCycle.chip_minLen_one
+#print axioms Strips11.ChipCycle.toggle_minLen_ge_two
+#print axioms Strips11.defect_not
+#print axioms Strips11.defectSet_not
+
 -- ChipCycle.lean
 #print axioms Strips11.ChipCycle.nxt_val
 #print axioms Strips11.ChipCycle.nxt_ne
@@ -6490,6 +6505,11 @@ import Lean.Util.FoldConsts
 #check @Strips11.Gauge2.same_chip_config
 #check @Strips11.Gauge2.chip_empty
 #check @Strips11.Gauge2.gauge_obstruction
+
+-- ChipCover.lean
+#check @Strips11.ChipCycle.defect_togStep
+#check @Strips11.ChipCycle.recoding_not_exact
+#check @Strips11.defect_not
 
 -- ClassWitness.lean
 #check @Strips11.Witness.chainTask2_isRank
