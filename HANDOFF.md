@@ -15894,3 +15894,48 @@ instance (`GatePos.minLen_ringT_le_sq_add`, `2n² − n`). **`gateT` is not**: i
 (`GateExact.wc_chain`, `wc_chain_desc`, `wc_f1_ge`, `wc_f0_ge`). That one number is the whole remaining item, and it
 is either `n+1` (giving `minLen (gateT L) ≤ 2n² + n`, the first `O(n²)` class bound covering the largest-coefficient
 family) or not `O(n)` (settling that this mechanism reaches rings but not gates).
+
+### §48 addendum 244: **addendum 241's question is answered NEGATIVELY** — the mechanism cannot say anything at `gateT`
+
+`Strips11.GateScope` (written by me; gate 5506 -> **5509 theorems**).
+
+    minLen_le_mul_of_wcnt_le :  π.length = minLen T -> (∀ v, wcnt π v <= B) -> minLen T <= n·B
+    all_cycle_mechanism_is_trivial :  (∀ v, IsCyclePoint g v) -> … -> minLen T <= n·B
+    gateFree_conclusion_of_all_cycle :  the same with `GateFree`'s conclusion `n² + n·B`, obtained WITHOUT
+                                       any of `GateFree`'s task hypotheses
+
+**The mechanism's content is exactly the transient sum.** `GateFree` splits `minLen` into `n²` (writes at positions
+off the `g`-cycle, paid by their distance to the cycle) plus `n·B` (writes at cycle points). When **every** position
+is a cycle point there are no transient positions, and the write-count identity `Σ_v wcnt π v = π.length` alone
+gives `minLen <= n·B` — so `n²` is pure slack and the theorem's conclusion follows with **no `SrcMap`, no `NoSelf`,
+no surgery argument**.
+
+**`gateT` is exactly that degenerate case.** Its source map is `predV`, whose orbit is
+`0 → n−1 → n−2 → … → 1 → 0`: a **single cycle on all of `Fin (L+1)`**. So every `gateT` position is a cycle point,
+`B` must bound every position, and the best the mechanism can deliver is `n·B` — which is the trivial count.
+
+**So addendum 241's item — "prove `B = O(n)` for a shortest `gateT` plan and get `2n² + n`" — should NOT be
+pursued.** Even granting `B = n+1`, `2n² + n` is implied by the trivial `n·B = n² + n`, and `GateExact` already
+gives the exact `n²/2 + 3n/2 − 2 + [n odd]`, which is far better. There was never a gain available there; the
+`n²` term only pays for transient structure, and `gateT` has none. **This is the sixth route this campaign has
+closed by making it exact, and it closes the last item the fourteen rounds had left open in this direction.**
+
+**(1) Where the mechanism CAN say something, precisely.** Its content is `Σ_{v transient} wcnt π v <= n²`, paid by
+`distance(v, cycle)`. So it is informative exactly for tasks whose source map `g` has a **small cycle with long
+funnels**: `g` non-injective, one cycle, and transient chains of length `Θ(n)`. `ringT` has `g = predV` — also a
+single cycle — so `ringT`'s instantiation (`GatePos.minLen_ringT_le_sq_add`, `2n² − n`) is **also** of the trivial
+`n·B` kind, with `B = L` from the explicit plan's profile. That is worth stating: the campaign's "first `O(n²)`
+class bound containing a certified cyclic extremal family" is, at `ringT`, exactly the trivial count applied to a
+known profile.
+
+**(2) The honest accounting of what `GateFree` bought.** A theorem proved four ways, which at every family in the
+tree degenerates to `n·B` or is dominated by an existing family law. Its value is therefore **not** a bound; it is
+the identification that *the write-count identity plus shortest-ness gives nothing beyond the profile*, i.e. the
+quantitative content of the frontier is entirely in bounding a shortest plan's per-position profile — which is where
+`M10Tent`'s tent obligation already sits (addendum 228: `tent_sharp`, pointwise maximal). **Two independent lines now
+converge on the same object: the per-position write profile of a shortest plan, bounded pointwise.**
+
+**(3) What a next round should be told.** Not `B`. Not the gate. The open question is: *for which classes can a
+shortest plan's per-position write profile be bounded, and by what?* The known answers are all family-specific
+(`ringT`'s `L−j`, `gateT`'s `n+1, …, 2`, `T n`'s `tent`). A class-level answer would be the theorem the campaign
+has been looking for, and after fourteen rounds it is the only formulation that has survived every closure.
