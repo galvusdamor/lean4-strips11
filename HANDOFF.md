@@ -15506,3 +15506,66 @@ containment turned out to be computational (`M3Hunt.not_oneClass_of_sink`).
 error message points at `Bool` where a `Lit` is expected; and when patching seven similar lemmas, two of them can
 have *identical* source text (`0 -> 1` and `0 -> 2` both start at `0`), so a textual replace hits the first twice
 and the second never — patch by line range, not by string.
+
+### §48 addendum 235: the round's best result came from an **abandoned** direction; two CORRECTIONS to my own addenda (gate **5421**)
+
+Round thirteen's four abandoned directions posted findings first, and they are worth more than two of the three
+that "succeeded". Integrated: `Strips11.M2Delta`, `Strips11.Gap`, `Strips11.Pn9OneClass` (gate 5282 -> **5421**).
+**An abandoned direction is not an empty one; read the board's findings before closing a round.**
+
+**(1) THE BEST SURVIVING BOUND OF THE WHOLE CAMPAIGN — `M2Delta.minLen_le_sq_add_cycle_writes`.** Under
+
+    SrcMap T g  :  every action writing v reads the single variable g v        (one source per position, delta ≤ 1)
+    NoGate T    :  no two actions of T share a precondition literal
+    NoSelf T    :  no action writes what it reads
+
+and with `B` bounding the write count `wcnt π v` at every **`g`-cycle point**, one gets
+
+    minLen T  <=  n² + n·B.
+
+So **at `δ = 1` the quadratic question collapses to a per-position write bound at cycle points only** — no rank, no
+potential, no level count. The engine is
+`between_writes_pre_eq` : two consecutive writes of `v` with no write of `g v` between them ALWAYS share their
+precondition literal, so under `NoGate` the later is **idle**; hence
+`wcnt_le_source` : `wcnt π v <= wcnt π (g v) + 1` for every no-idle plan. Also in the file: `dep_eq_source`,
+`path_unique_of_length` (so `δ ≤ 1` for the class) and `srcUniq_ringT` (the copy ring is in it).
+
+**(2) AND ITS EXACT OBSTRUCTION, which names the culprit.** `ringT_not_noGate` — the copy ring has a **gate pair** at
+position 0 (two actions sharing a precondition literal) — and `ringT_reFeed_fails`: in ringT's certified shortest
+plan, position 2 writes the gate position twice while its own source is never written, the sharpest possible
+violation of `wcnt v <= wcnt (g v) + 1`. **The datum to charge is the gate**, not the cycle and not the rank — the
+first time in this campaign a route has produced both a conditional bound and the exact reason the condition fails
+on extremal families.
+
+**(3) THE CYCLIC-NUMBER ROUTE IS CLOSED, by machine-checked exclusion** (`Strips11.Gap`). `gateT_depCut` and
+`P_depCut` prove the containment (cycle rank 1 and 2, exactly) — and then:
+
+    gateT_not_posRanked (1 <= L) : ¬ ∃ f, PosRanked (gateT L) f
+    P_not_posRanked    (3 <= n) : ¬ ∃ f, PosRanked (P n) f
+
+where `PosRanked` is the binder of `SelfRank.minLen_le_mul_of_copyRank` (the tree's only unconditional `O(n²)` class,
+`minLen <= n·B`), read on `(position, value)` — stronger than reading it on `Lit`. **So cycle rank 1 or 2 is not
+enough: the tree's `O(n²)` class is indexed by the LITERAL digraph, never by `Dep`.** The width is exact too:
+deleting **one** action from `P_n` (`wAct false`) or **two** from `gateT` (`gcopy`, `gw false`) makes them
+literal-rankable (`Pcut_posRanked`, `gateTcut_posRanked`) — and those actions are not removable, since deleting any
+one of them makes `P_n` unsolvable (BFS, computation, `n = 6..11`).
+
+**(4) CORRECTION to addendum 224(3): the `n = 9` single-class record is 56, not 54.** `Pn9.P9_minLen` certifies
+`minLen P_9 = 56`, `M5Pn9.P9_oneClass` certifies that `P_9` is a frontier instance, and `nine_record_ge_56 : 54 <
+minLen P_9`. My addendum compared 54 with `VCP9`'s 51 and `gateT 8`'s 53 but **not** with `P_9`. Similarly the
+annealed 62 and 69 at `n = 11, 12` are not records: `PnAll.minLen_odd/even` give `minLen (P n) <= 81, 99, 110, 130`
+at `n = 11..14` with **zero hypotheses**, and `M6Pn11`/`M6Pn12` certify `81` and `99` exactly (with `OneClass` at
+both). The frontier ladder above `n = 10` is `P_n`'s row.
+
+**(5) A QUALIFICATION OF THE SURVIVING TARGET — the tent profile is NOT extremal on its own action set.** `M5Far n`
+(= `T n`'s action set, init `0^n`, goal `F n = 1^(n/2−1) 0 1 0^(n/2−2) 1`) has, machine-checked,
+`minLen = 24, 32, 41, 51` at `n = 6..9`, i.e. **`tri n + n − 3`**, with `OneClass` and `F n` the *unique* farthest
+goal; the action set's diameter over all (init, goal) pairs is `tri(n) + n − 3` at `n = 5..13` (computation). So a
+per-position law that explains the quadratic cost of *this action set* must total `tri n + n − 3`, not `tri(n−1)`.
+`tent_sharp` remains true and remains the strongest law of its shape **for the two-goal goal** — but the tent
+obligation is not the whole of the action set's cost, and addendum 228's framing needs that qualification.
+
+**(6) Also recorded (computation, from `m2`'s `gatering.c`):** the `ringT` **action set** attains
+`tri(n) + n − 2` over all (init, goal) pairs (`12, 18, 25, 33, 42, 52, 63, 75, 88, 102` at `n = 4..13`), against
+`n(n−1)/2` for `ringT`'s own init/goal. So `ringT`'s law is not extremal for its own action set either — the same
+phenomenon as (5), and a warning against reading a family's exact law as a statement about its licence.
