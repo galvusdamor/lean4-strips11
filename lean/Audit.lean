@@ -2551,6 +2551,38 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2K.gateT_bound'
 #print axioms Strips11.M2K.flipT_mem_KFlip
 
+-- KShape.lean
+#print axioms Strips11.KShape.tri_double
+#print axioms Strips11.KShape.T_solvable
+#print axioms Strips11.KShape.T_goal_nonempty
+#print axioms Strips11.KShape.restrict_T_card
+#print axioms Strips11.KShape.restrict_T_minLen_le
+#print axioms Strips11.KShape.deletion_increment
+#print axioms Strips11.KShape.marginal_ratio
+#print axioms Strips11.KShape.no_linear_goal_cost
+#print axioms Strips11.KShape.not_GRne
+#print axioms Strips11.KShape.not_HoleGRne
+#print axioms Strips11.KShape.not_GRne'
+#print axioms Strips11.KShape.exists_goal_card_eq_tri
+#print axioms Strips11.KShape.shape
+#print axioms Strips11.KShape.justDepth_quadratic
+#print axioms Strips11.KShape.lap_quadratic
+#print axioms Strips11.KShape.T_helper_last
+#print axioms Strips11.KShape.not_GRpoly_of_lt_tri
+#print axioms Strips11.KShape.isPoly_mul_self
+#print axioms Strips11.KShape.polyPlans_of_GRpoly
+#print axioms Strips11.KShape.shape_sandwich
+#print axioms Strips11.KShape.not_GRU
+#print axioms Strips11.KShape.not_GRpolyU
+#print axioms Strips11.KShape.not_exists_GRne
+#print axioms Strips11.KShape.isPoly_tri
+#print axioms Strips11.KShape.polyPlans_of_GRpoly_tri
+#print axioms Strips11.KShape.holeBoundPoly_quadratic
+#print axioms Strips11.KShape.holeBound_const
+#print axioms Strips11.KShape.level_bound_iff
+#print axioms Strips11.KShape.exists_free_deletion
+#print axioms Strips11.KShape.one_literal_carries_all
+
 -- Kernel.lean
 #print axioms Strips11.M1Kernel.writes_le_one_of_unread
 #print axioms Strips11.M1Kernel.mem_readSet_iff
@@ -3100,6 +3132,37 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Z.zero_height
 #print axioms Strips11.M3Z.valid_append_right
 #print axioms Strips11.M3Z.minLen_ge_three_halves
+
+-- M4AuditFindings.lean
+#print axioms Strips11.M4Audit.lipT_srcAt
+#print axioms Strips11.M4Audit.lipT_funSrc
+#print axioms Strips11.M4Audit.lipT_valid
+#print axioms Strips11.M4Audit.lipT_wcnt
+#print axioms Strips11.M4Audit.srcAt_funSrc_noOpFree_necessary
+#print axioms Strips11.M4Audit.not_gating_of_bijLicence
+#print axioms Strips11.M4Audit.EffCycle.exists_pos_period
+#print axioms Strips11.M4Audit.EffCycle.surjective_f
+#print axioms Strips11.M4Audit.EffCycle.injective_f
+#print axioms Strips11.M4Audit.EffCycle.period_le
+#print axioms Strips11.M4Audit.EffCycle.period_ge
+#print axioms Strips11.M4Audit.EffCycle.effMap_singleSCC_bij
+#print axioms Strips11.M4Audit.EffCycle.effMap_singleSCC_iterate_n
+#print axioms Strips11.M4Audit.EffCycle.effMap_singleSCC_conj
+#print axioms Strips11.M4Audit.Levels.hjust_of_shortest
+#print axioms Strips11.M4Audit.Levels.minLen_le_n_mul_depth_of_shortest
+#print axioms Strips11.M4Audit.Levels.justDepth_le_depth_of_shortest
+#print axioms Strips11.M4Audit.Levels.levels_gt_of_sq_lt_minLen_every
+#print axioms Strips11.M4Audit.Levels.path6_every_shortest_ge_seven
+#print axioms Strips11.M4Audit.Census.T5_no_dep_43
+#print axioms Strips11.M4Audit.Census.T5_dep_census
+
+-- M4Boundary.lean
+#print axioms Strips11.M4Audit.Boundary.nxt_fin_one
+#print axioms Strips11.M4Audit.Boundary.eff_val_step
+#print axioms Strips11.M4Audit.Boundary.run_val
+#print axioms Strips11.M4Audit.Boundary.minLen_le_one
+#print axioms Strips11.M4Audit.Boundary.minLen_le_zero
+#print axioms Strips11.M4Audit.Boundary.minLen_le_of_bij_all
 
 -- M4Lip.lean
 #print axioms Strips11.M4Lip.step_other
@@ -5369,6 +5432,49 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7Param.p_quarter_square
 #print axioms Strips11.M7Param.collapse
 
+-- Runs.lean
+#print axioms Strips11.Runs.wB_eq
+#print axioms Strips11.Runs.filter_wB
+#print axioms Strips11.Runs.wB_eq_false
+#print axioms Strips11.Runs.runs_flatten
+#print axioms Strips11.Runs.mem_runs_imp
+#print axioms Strips11.Runs.runs_ne_nil
+#print axioms Strips11.Runs.exists_split_of_mem_runs
+#print axioms Strips11.Runs.card_filter_eq_sum_runs
+#print axioms Strips11.Runs.sum_map_length_le
+#print axioms Strips11.Runs.card_filter_le_runs
+#print axioms Strips11.Runs.length_le_sum_map_length
+#print axioms Strips11.Runs.length_le_of_shortest_runs
+#print axioms Strips11.Runs.minLen_le_of_runs
+#print axioms Strips11.Runs.runs_length_eq_wcnt
+#print axioms Strips11.Runs.length_le_runs_singleton
+#print axioms Strips11.Runs.not_dep_of_unread
+#print axioms Strips11.Runs.ranked_of_unread_brTask
+#print axioms Strips11.Runs.minLen_le_sum_rank_of_unread
+#print axioms Strips11.Runs.dropWhile_runs_head
+#print axioms Strips11.Runs.headSlack_le_one
+#print axioms Strips11.Runs.runs_length_le_add_headSlack
+#print axioms Strips11.Runs.runs_length_le_succ_offCount
+#print axioms Strips11.Runs.Ex4.mem_acts_cases
+#print axioms Strips11.Runs.Ex4.goal_cases
+#print axioms Strips11.Runs.Ex4.solves_imp_ok
+#print axioms Strips11.Runs.Ex4.no_good_nil
+#print axioms Strips11.Runs.Ex4.no_good_one
+#print axioms Strips11.Runs.Ex4.no_good_two
+#print axioms Strips11.Runs.Ex4.not_solves_short
+#print axioms Strips11.Runs.Ex4.plan_solves
+#print axioms Strips11.Runs.Ex4.solvable
+#print axioms Strips11.Runs.Ex4.minLen_eq_three
+#print axioms Strips11.Runs.Ex4.read_closed
+#print axioms Strips11.Runs.Ex4.dep_cycle
+#print axioms Strips11.Runs.Ex4.shortest_plan_two_runs
+#print axioms Strips11.Runs.Ex4.shortest_plan_unique
+#print axioms Strips11.Runs.Ex4.all_shortest_two_runs
+#print axioms Strips11.Runs.Ex4.class_A_fails
+#print axioms Strips11.Runs.minLen_le_of_one_run
+#print axioms Strips11.Runs.minLen_le_of_no_run
+#print axioms Strips11.Runs.length_le_of_feedback_vertex
+
 -- SCC8.lean
 #print axioms Strips11.SCC8.scc_closure
 #print axioms Strips11.SCC8.cyc_pre
@@ -7545,6 +7651,24 @@ import Lean.Util.FoldConsts
 #check @Strips11.M2K.two_mul_minLen_le
 #check @Strips11.M2K.gateT_bound'
 
+-- KShape.lean
+#check @Strips11.KShape.deletion_increment
+#check @Strips11.KShape.marginal_ratio
+#check @Strips11.KShape.no_linear_goal_cost
+#check @Strips11.KShape.not_GRne
+#check @Strips11.KShape.exists_goal_card_eq_tri
+#check @Strips11.KShape.shape
+#check @Strips11.KShape.lap_quadratic
+#check @Strips11.KShape.T_helper_last
+#check @Strips11.KShape.not_GRpoly_of_lt_tri
+#check @Strips11.KShape.polyPlans_of_GRpoly
+#check @Strips11.KShape.shape_sandwich
+#check @Strips11.KShape.not_exists_GRne
+#check @Strips11.KShape.polyPlans_of_GRpoly_tri
+#check @Strips11.KShape.holeBoundPoly_quadratic
+#check @Strips11.KShape.level_bound_iff
+#check @Strips11.KShape.exists_free_deletion
+
 -- Kernel.lean
 #check @Strips11.M1Kernel.writes_le_one_of_unread
 #check @Strips11.M1Kernel.minLen_succ_le_of_writeBound
@@ -7727,6 +7851,21 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Z.zero_height
 #check @Strips11.M3Z.valid_append_right
 #check @Strips11.M3Z.minLen_ge_three_halves
+
+-- M4AuditFindings.lean
+#check @Strips11.M4Audit.srcAt_funSrc_noOpFree_necessary
+#check @Strips11.M4Audit.not_gating_of_bijLicence
+#check @Strips11.M4Audit.EffCycle.effMap_singleSCC_bij
+#check @Strips11.M4Audit.EffCycle.effMap_singleSCC_iterate_n
+#check @Strips11.M4Audit.EffCycle.effMap_singleSCC_conj
+#check @Strips11.M4Audit.Levels.hjust_of_shortest
+#check @Strips11.M4Audit.Levels.minLen_le_n_mul_depth_of_shortest
+#check @Strips11.M4Audit.Levels.justDepth_le_depth_of_shortest
+#check @Strips11.M4Audit.Levels.levels_gt_of_sq_lt_minLen_every
+
+-- M4Boundary.lean
+#check @Strips11.M4Audit.Boundary.minLen_le_one
+#check @Strips11.M4Audit.Boundary.minLen_le_of_bij_all
 
 -- M4Lip.lean
 #check @Strips11.M4Lip.wcnt_le_of_srcAt_funSrc
@@ -8304,6 +8443,28 @@ import Lean.Util.FoldConsts
 #check @Strips11.M7Param.p_ten_gt_five_mul
 #check @Strips11.M7Param.p_quarter_square
 #check @Strips11.M7Param.collapse
+
+-- Runs.lean
+#check @Strips11.Runs.runs_flatten
+#check @Strips11.Runs.exists_split_of_mem_runs
+#check @Strips11.Runs.card_filter_le_runs
+#check @Strips11.Runs.length_le_of_shortest_runs
+#check @Strips11.Runs.minLen_le_of_runs
+#check @Strips11.Runs.runs_length_eq_wcnt
+#check @Strips11.Runs.not_dep_of_unread
+#check @Strips11.Runs.ranked_of_unread_brTask
+#check @Strips11.Runs.runs_length_le_add_headSlack
+#check @Strips11.Runs.runs_length_le_succ_offCount
+#check @Strips11.Runs.Ex4.not_solves_short
+#check @Strips11.Runs.Ex4.minLen_eq_three
+#check @Strips11.Runs.Ex4.read_closed
+#check @Strips11.Runs.Ex4.shortest_plan_two_runs
+#check @Strips11.Runs.Ex4.shortest_plan_unique
+#check @Strips11.Runs.Ex4.all_shortest_two_runs
+#check @Strips11.Runs.Ex4.class_A_fails
+#check @Strips11.Runs.minLen_le_of_one_run
+#check @Strips11.Runs.minLen_le_of_no_run
+#check @Strips11.Runs.length_le_of_feedback_vertex
 
 -- SCC8.lean
 #check @Strips11.SCC8.scc_closure

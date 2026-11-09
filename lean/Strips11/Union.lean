@@ -100,6 +100,7 @@ import Strips11.Inv
 import Strips11.IvCross
 import Strips11.Justify
 import Strips11.KFlip
+import Strips11.KShape
 import Strips11.Kernel
 import Strips11.KernelCascade
 import Strips11.L4Energy
@@ -120,6 +121,8 @@ import Strips11.M3Hunt
 import Strips11.M3Rank
 import Strips11.M3Rec9
 import Strips11.M3Zero
+import Strips11.M4AuditFindings
+import Strips11.M4Boundary
 import Strips11.M4Lip
 import Strips11.M4Table
 import Strips11.M5Exact
@@ -193,6 +196,7 @@ import Strips11.Rules
 import Strips11.RunBound4
 import Strips11.RunParam
 import Strips11.RunParamGround
+import Strips11.Runs
 import Strips11.SCC8
 import Strips11.SCCReduction
 import Strips11.Sandwich

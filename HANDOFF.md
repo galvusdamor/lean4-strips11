@@ -17378,3 +17378,78 @@ tracked by `git ls-files lean/Strips11/`, and the only tracked module not import
 `Union` itself. That is the invariant the untracked-`OneClassTwoGoal` bug violated (269(1)); it holds
 at `2521cbe`. Re-run both checks after any harvest: `git ls-files` against `Union`'s imports, and
 `python3 lean/tools/citecheck.py --all` against the record.
+### §48 addendum 276: `GRne` is false for EVERY constant; the runs problem is the profile problem; and a CORRECTION I owe about `|G| = 2` (gate **6433**)
+
+Round twenty (swarm `smw9npk78`), three accepted. Gate 6365 → **6433**.
+
+**(1) `Strips11.KShape` — THE DELETION CHAIN IS FALSE FOR EVERY CONSTANT, not just for `C ≤ 2`.**
+
+    not_GRne (C)          : ¬ Increment.GRne C                       -- for EVERY C, no hypotheses
+    not_GRpoly_of_lt_tri  : f N < N(N−1)/2 → ¬ GRpoly f              -- every sub-quadratic price is false
+    polyPlans_of_GRpoly   : IsPoly f → GRpoly f → PolyPlans         -- the knife edge, 2 hyps
+    deletion_increment    : minLen (restrictTask (T n) l) + n(n−1)/2 ≤ minLen (T n)   -- every goal l
+    exists_free_deletion  : deleting x(n/2)=1 leaves minLen = 0
+    T_helper_last         : the last action of a shortest T n plan writes a NON-goal variable
+
+`GRne C` says some goal literal can be deleted at cost ≤ `C·n`. At `T n` (minLen `n(n+1)/2`,
+`M2B.two_goal_law`) every deletion costs exactly `n(n−1)/2`, while the one-goal sub-task is ≤ `n`
+(`SingleGoal`), so `N = 2C+4` kills every `C`. **The record's belief that "the chain needs `C ≥ 3`"
+(`Grne2.lean`'s header, from `¬ GRne 1` and `¬ GRne 2`) is superseded: there is no `C` at all.**
+`polyPlans_of_GRne` and `inNP_of_GRne` are therefore vacuous, and addendum 63's "`GRne 3` has
+margin" is refuted. The sharpest line is `exists_free_deletion`: **one goal literal carries the
+entire quadratic cost**, which is stronger than `Elim.goals_do_not_add_up`.
+
+**(2) `Strips11.Runs` — the runs problem IS the write-profile problem, and all three candidate
+classes fail.**
+
+    card_filter_le_runs  : #S-writes π ≤ #runs S π · 2^|S|              -- 274's prose, now a theorem
+    minLen_le_of_runs    : (∀ shortest π, #runs S π ≤ K) →
+                             minLen T ≤ (K·2^|S| + 1)·(Σ_{v ∈ effVars (brTask T S)} ρ v + 1)
+    runs_length_eq_wcnt  : |S| = 1 → #runs S π = wcnt π v
+    length_le_of_feedback_vertex : (every D-cycle meets v) →
+                             π.length ≤ (2·wcnt π v + 1)·(Σρ + 1)
+    Ex4.class_A_fails    : a certified 4-variable task, read-closed S that IS a D-cycle,
+                             minLen = 3, and EVERY shortest plan has exactly 2 runs
+
+**The unification in the middle is the result worth keeping**: at a feedback vertex the "polynomially
+many runs" statement and the write-profile bound `wcnt π v ≤ poly(n)` are the *same* inequality, so the
+record's two frontiers are one frontier — now machine-checked, not asserted. The three candidate
+classes of the round's brief are each settled negatively: (a) read-closure bounds nothing (`Ex4`);
+(b) an unread `S` already gives a full rank certificate on `T` (`ranked_of_unread_brTask`), so that
+class is `ACap`; (c) "each run is preceded by a re-preparation" is a *tally*
+(`runs_length_le_succ_offCount`), as large as the plan. Limitation: `2^|S|` makes the framework
+informative only for small `S`, and **no class with cyclic `D` and polynomially many runs is
+exhibited** — this is a framework plus negatives, not a bound.
+
+**(3) CORRECTION, and it is mine.** I wrote in the round-twenty brief that "for `|G| = 2` nothing is
+known in general". **False, and the record has said so since addendum 49**:
+`Bounds.minLen_le_pow_goal_card : T.Solvable → minLen T ≤ (2n+1)^|G|`, "fixed goal size is
+polynomial". So `|G| ≤ 2` has had a quadratic bound `(2n+1)²` for a hundred addenda. What is actually
+open about `|G| = 2` is only the CONSTANT: `tri(n) ≤ minLen ≤ (2n+1)² = 4n² + 4n + 1`, a factor ≈ 8.
+The lesson is the one this record keeps relearning in new forms: **read the record, not the summary of
+it** — the brief was written from a memory index line about the two-goal *family* programme.
+
+**(4) `Strips11.M4AuditFindings` + `Strips11.M4Boundary` — the round's audit, eight corrections, and
+two of them are mine.**
+
+* **`minLen_le_of_bij`'s `2 ≤ n` is REMOVABLE** and my docstring ("no hypothesis beyond `ClosedTrack`,
+  `BijLicence` and solvability") glossed over it. `M4Audit.Boundary.minLen_le_of_bij_all` proves the
+  bound for **every** `n`, and the `n = 1` case is a real proof: with one variable a `BijLicence`
+  action is a toggle at that variable, so only `init 0` and `!init 0` are reachable (`run_val`) and
+  the flip is in `T.acts`. Cite the `_all` version.
+* **My addendum 272's `tn5_srcAt_census` sentence is off by one**: `tn5_srcAt_census` is about ten
+  ORDERED PAIRS, not ten `D`-edges — `(4,3)` is not a `D`-edge of `T 5` (`Census.T5_no_dep_43`), so
+  the correct reading is "exactly one of the NINE `D`-edges among those ten pairs".
+* `hjust_of_shortest` makes the justification hypothesis **free on shortest plans**, hence
+  `Levels.path6_every_shortest_ge_seven`: EVERY shortest plan of `Path6` has `depth ≥ 7` — the literal
+  reading, not the `justDepth` proxy. Side effect: the `hjust` carried by `ACap`, `ACSplit` and
+  `NoFreeLap` costs nothing.
+* `M4Lip`'s `NoOpFree` cannot be weakened to `Valid` (`srcAt_funSrc_noOpFree_necessary`, a 2-variable
+  witness) — and in the applications it is free anyway (`noOpFree_of_shortest`).
+* `ProfileGen`'s "closed track up to relabelling" was prose; it is now three theorems
+  (`effMap_singleSCC_bij` a bijection, `_iterate_n`, `_conj`: `f (e k) = e (succ k)`).
+* `not_gating_of_bijLicence`: under `BijLicence` **no** position is gating, so `GatingG` and
+  `DelFirst` act on disjoint classes — which is why `GatingG` at `|G| = n` giving `2n` does not
+  contradict the toggle class's computed maximum `⌊n²/4⌋ + n`. A tension I had waved away in prose is
+  now a theorem.
+* My 271 signature line for `minLen_le_of_gates` omitted `2 ≤ n`; the theorem has five hypotheses.
