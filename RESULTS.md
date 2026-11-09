@@ -14,11 +14,11 @@ explicitly.
 inventory (every theorem, statement, axioms, corollary graph).  Gate at the last commit:
 **5841 theorems, 0 non-standard axioms.**
 
-> ## STATUS AS OF ADDENDUM 271 — **read this block first; every block below it is superseded**
+> ## STATUS AS OF ADDENDUM 274 — **read this block first; every block below it is superseded**
 >
-> Gate at the last commit: **6209 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
-> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–271** are the
-> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–271 carry
+> Gate at the last commit: **6335 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
+> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–274** are the
+> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–274 carry
 > corrections to 266's own text (see "Corrections since 266" below).
 >
 > ### The question
@@ -73,6 +73,24 @@ inventory (every theorem, statement, axioms, corollary graph).  Gate at the last
 >   `path6_levels_ge_seven`). The mechanism itself is `π.length ≤ depth π · (n · levMult π)` with the **plan's**
 >   multiplicity, not a function `δ(D)` of the action graph; and `polyPlans_of_levelBound` shows a level bound is
 >   an intermediate form of the frontier, not a way around it.
+>
+> * **`CoreRank`'s containment table is COMPLETE** (`ResetRank`): for every `U`, `T n` fails `CoreRank`'s
+>   hypothesis (`T_coreRank_excluded`, `n ≥ 4`) — the sixth family, and the only one for which
+>   `class_collapses_of_all_bipolar` does not apply, since `T n` HAS a unipolar variable. The same file
+>   generalises the framework: `π.length ≤ (q+1)·Σρ + q` for an ARBITRARY set `S` and an ARBITRARY rank `ρ` of
+>   the blocked task (no acyclicity, no unipolarity), and states the structural negative that an acyclic rank on
+>   `V∖S` **cannot** bound `S`-writes (only `2^|S|` per maximal run, and the number of runs is invisible to the
+>   rank).
+> * **Two widenings of the profile technology, both CLOSED with machine-checked scope statements.** `M4Lip`: the
+>   two-sided Lipschitz law is edge-local (`SrcAt` + `FunSrc` + `u ≠ v`, no `ClosedTrack`/`NoGate`/`NoSelf`/`NoIdle`),
+>   but `SrcAt` fails at 9 of the 10 `D`-edges of `T 5` and on `Sharp6` (the sharp two-gate instance) the reverse
+>   half fails by 3 — so no one-sided control at gates can be sharp. `ProfileGen`: under a functional read→write map
+>   a single `D`-SCC makes the variable set ONE orbit (`effMap_singleSCC_orbit`), i.e. a closed track up to
+>   relabelling; and `no_length_bound_from_balance` says nothing derivable from the balance system alone bounds a
+>   plan length above `n`.
+> * **The all-bijective class maximum is `⌊n²/4⌋ + n`** — *computation only* (addendum 273): toggle diameter
+>   `= chip diameter + sheet cost`, both computed exactly. So `DelFirst`'s proved `n(n+1)/2` is the best proved
+>   constant but is loose by a factor approaching 2.
 >
 > ### Corrections since 266 (each costs a stale sentence somewhere below)
 > * **268(6)**: `ChipExact` already had the flow-realisability upper half at HEAD; the packaging, not the half, was

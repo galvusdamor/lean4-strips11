@@ -626,7 +626,10 @@ end Strips11
 #print axioms Strips11.M3Arc.run_gate_left
 #print axioms Strips11.M3Arc.no_block_of_gate
 #print axioms Strips11.M3Arc.wcnt_le_two_of_gating
+#print axioms Strips11.M3Arc.wcnt_le_two_of_gating
 #print axioms Strips11.M3Arc.minLen_le_mul_of_gating
+#print axioms Strips11.M3Arc.two_gate_sum
+#print axioms Strips11.M3Arc.minLen_le_two_gate
 #print axioms Strips11.M3Arc.minLen_le_sq_add
 #print axioms Strips11.M3Arc.sharp6_gate0
 #print axioms Strips11.M3Arc.sharp6_gate1
