@@ -3329,6 +3329,42 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.PnCert10.T_minLen
 #print axioms Strips11.PnCert10.T_goal_card
 
+-- PolyClass.lean
+#print axioms Strips11.M1Ring.ifst_val
+#print axioms Strips11.M1Ring.jtop_val
+#print axioms Strips11.M1Ring.ifst_ne_jtop
+#print axioms Strips11.M1Ring.pos_ext
+#print axioms Strips11.M1Ring.step_eff_val
+#print axioms Strips11.M1Ring.step_ne
+#print axioms Strips11.M1Ring.run_append_one
+#print axioms Strips11.M1Ring.copyUp_zero
+#print axioms Strips11.M1Ring.run_copyUp
+#print axioms Strips11.M1Ring.valid_copyUp
+#print axioms Strips11.M1Ring.length_copyUp
+#print axioms Strips11.M1Ring.length_upCopies
+#print axioms Strips11.M1Ring.run_upCopies
+#print axioms Strips11.M1Ring.valid_upCopies
+#print axioms Strips11.M1Ring.run_wr
+#print axioms Strips11.M1Ring.valid_wr
+#print axioms Strips11.M1Ring.length_wr
+#print axioms Strips11.M1Ring.length_blocks
+#print axioms Strips11.M1Ring.run_blocks
+#print axioms Strips11.M1Ring.valid_blocks
+#print axioms Strips11.M1Ring.length_passd
+#print axioms Strips11.M1Ring.run_passd
+#print axioms Strips11.M1Ring.valid_passd
+#print axioms Strips11.M1Ring.shG_top
+#print axioms Strips11.M1Ring.shG_of_le
+#print axioms Strips11.M1Ring.shG_prev
+#print axioms Strips11.M1Ring.shG_ifst
+#print axioms Strips11.M1Ring.mainPlan_spec
+#print axioms Strips11.M1Ring.run_of_all_true
+#print axioms Strips11.M1Ring.arith_key
+#print axioms Strips11.M1Ring.minLen_le_ringClass
+#print axioms Strips11.M1Ring.gateT_mem_ringClass
+#print axioms Strips11.M1Ring.gateT_goal_ok
+#print axioms Strips11.M1Ring.gateT_bound
+
 -- Provenance.lean
 #print axioms Strips11.M3P.shaped_up
 #print axioms Strips11.M3P.shaped_dn
@@ -6544,6 +6580,11 @@ import Lean.Util.FoldConsts
 -- PnAll.lean
 #check @Strips11.PnAll.minLen_even
 #check @Strips11.PnAll.minLen_odd
+
+-- PolyClass.lean
+#check @Strips11.M1Ring.minLen_le_ringClass
+#check @Strips11.M1Ring.gateT_mem_ringClass
+#check @Strips11.M1Ring.gateT_bound
 
 -- Pump.lean
 #check @Strips11.M11Pump.repCount_add_card
