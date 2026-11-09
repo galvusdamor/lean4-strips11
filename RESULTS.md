@@ -14,11 +14,11 @@ explicitly.
 inventory (every theorem, statement, axioms, corollary graph).  Gate at the last commit:
 **5841 theorems, 0 non-standard axioms.**
 
-> ## STATUS AS OF ADDENDUM 278 — **read this block first; every block below it is superseded**
+> ## STATUS AS OF ADDENDUM 281 — **read this block first; every block below it is superseded**
 >
-> Gate at the last commit: **6534 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
-> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–278** are the
-> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–278 carry
+> Gate at the last commit: **6928 theorems, 0 non-standard axioms** (only `propext`, `Classical.choice`,
+> `Quot.sound`); `cd lean && ./check.sh` builds and audits everything. `HANDOFF.md` §48 addenda **197–281** are the
+> authoritative narrative; **addendum 178** lists which earlier addenda are FALSE, and addenda 268–281 carry
 > corrections to 266's own text (see "Corrections since 266" below).
 >
 > ### The question
@@ -127,6 +127,19 @@ inventory (every theorem, statement, axioms, corollary graph).  Gate at the last
 >   `gateT`'s values (25 vs 27 at `n = 6`), and `SharpChain`'s header overstates the `flipT` match at odd `n`.
 > * **271(2)**: 269(3)'s "the only remaining conditional constant is the two-gate one" was false —
 >   `M3Arc.minLen_le_two_gate` (two distinct gating positions) was already unconditional in the tree.
+>
+> ### A framing correction: what "extremal" means
+> * **The exact class maximum at `n = 2, 3, 4` is `3, 7, 15 = 2ⁿ − 1`** (`ClassMax`), i.e. the trivial
+>   counting bound is ATTAINED at `n ≤ 4` (`minLen_le_two_pow_sub_one` is the matching upper bound, and
+>   `classMax_four` pairs it with an attaining task). `N4.T` has `minLen = 15`, beating every family at
+>   `n = 4` (`Closed14` = 14, `RingMax.N4` = 12, `T 4` = 10); it is single-`D`-SCC and its shortest plan
+>   is a Hamiltonian path through all 16 states.
+> * So **`n(n+3)/2` is FALSE at `n = 4` as a statement about all tasks**, and the six extremal families
+>   are **not** extremal at `n = 4`. Every "the extremal families" sentence needs the qualifier "for the
+>   family ladder"; the class maximum is a different object. The closed-track laws (`KFlip`, `GatingG`,
+>   `DelFirst`) are class laws and are untouched by this.
+> * The exponential does **not** continue: `Path6`'s optimum is 39 at `n = 6`, and the certified `n = 5`
+>   value is 24. The ladder `3, 7, 15, (24…31), 39` is consistent with the falling `minLen/n²` ratio.
 >
 > ### Where the difficulty is NOT — four independent arguments
 > 1. **Containment** (`M4Table`): every structural polynomial class excludes every extremal family.
