@@ -2058,6 +2058,47 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Arc.sharp6_gate1
 #print axioms Strips11.M3Arc.sharp6_bound
 
+-- GatingG.lean
+#print axioms Strips11.M3G.sum_Icc_self_mul_two
+#print axioms Strips11.M3G.two_mul_sum_rank
+#print axioms Strips11.M3G.iterate_zero_eq
+#print axioms Strips11.M3G.iterate_eq_self_lt
+#print axioms Strips11.M3G.gap_eq_of_succ_iterate
+#print axioms Strips11.M3G.gap_inj
+#print axioms Strips11.M3G.dg_exists
+#print axioms Strips11.M3G.dg_pos
+#print axioms Strips11.M3G.dg_mem
+#print axioms Strips11.M3G.dg_min
+#print axioms Strips11.M3G.dg_le_gap
+#print axioms Strips11.M3G.wcnt_le_add_dg
+#print axioms Strips11.M3G.dg_le_rank
+#print axioms Strips11.M3G.two_mul_sum_dg_le
+#print axioms Strips11.M3G.sum_wcnt_le_of_cheap
+#print axioms Strips11.M3G.sum_wcnt_le
+#print axioms Strips11.M3G.minLen_le_of_gates
+#print axioms Strips11.M3G.minLen_le_of_cheap_at
+#print axioms Strips11.M3G.minLen_le_one_gate
+#print axioms Strips11.M3G.half_mono
+#print axioms Strips11.M3G.minLen_le_of_card_gates
+#print axioms Strips11.M3G.arith_two_gate
+#print axioms Strips11.M3G.minLen_le_two_gate_of_pair
+#print axioms Strips11.M3G.one_gate_sum
+#print axioms Strips11.M3G.length_le_sharp_via_rank
+#print axioms Strips11.M3G.minLen_le_one_gate'
+#print axioms Strips11.M3G.sharp6_attains_G_bound
+#print axioms Strips11.M3G.check_one_gate_values
+#print axioms Strips11.M3G.check_two_gate_values
+#print axioms Strips11.M3G.check_G_strictly_decreasing
+#print axioms Strips11.M3G.sharp6_G_law_applies
+#print axioms Strips11.M3G.sharp6_via_two_gate_law
+#print axioms Strips11.M3G.one_gate_law_tight_four
+#print axioms Strips11.M3G.one_gate_law_tight_six
+#print axioms Strips11.M3G.one_gate_law_tight_eight
+#print axioms Strips11.M3G.one_gate_law_sharp_four
+#print axioms Strips11.M3G.one_gate_law_sharp_six
+#print axioms Strips11.M3G.one_gate_law_sharp_eight
+#print axioms Strips11.M3G.one_gate_law_values
+
 -- Gauge.lean
 #print axioms Strips11.flipState_apply
 #print axioms Strips11.flipState_involutive
@@ -2665,6 +2706,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.LastStep.minLen_le_of_goalCard_pred_bound
 #print axioms Strips11.LastStep.holeBound_of_goalCard_pred
 #print axioms Strips11.LastStep.minLen_le_of_totalGoal_bound
+
+-- LevMech.lean
+#print axioms Strips11.LevMech.levCard_le_mult
+#print axioms Strips11.LevMech.one_le_levCard_self
+#print axioms Strips11.LevMech.one_le_levMult
+#print axioms Strips11.LevMech.level_card_eq_sum_levCard
+#print axioms Strips11.LevMech.length_le_depth_mul_mult
+#print axioms Strips11.LevMech.posCnt_le_depth_mul_mult
+#print axioms Strips11.LevMech.exists_shortest_length_le
+#print axioms Strips11.LevMech.levels_gt_of_sq_lt_minLen
+#print axioms Strips11.LevMech.path6_levels
+#print axioms Strips11.LevMech.path6_levels_ge_seven
+#print axioms Strips11.LevMech.not_levelBound_one
+#print axioms Strips11.LevMech.polyPlans_of_levelBound
+#print axioms Strips11.LevMech.minLen_le_justDepth_mul_of_mult
+#print axioms Strips11.LevMech.minLen_le_sq_of_bounds
+#print axioms Strips11.LevMech.levelBound_of_depthBound
+#print axioms Strips11.LevMech.wcnt_eq_sum_positions
+#print axioms Strips11.LevMech.wcnt_eq_posCnt
+#print axioms Strips11.LevMech.wcnt_le_depth_mul_mult
+#print axioms Strips11.LevMech.length_le_n_mul_depth_mul_mult
+#print axioms Strips11.LevMech.levMult_le_wcnt
 
 -- LexPot.lean
 #print axioms Strips11.LexPot.lexLt_irrefl
@@ -7189,6 +7252,36 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Arc.minLen_le_two_gate
 #check @Strips11.M3Arc.sharp6_bound
 
+-- GatingG.lean
+#check @Strips11.M3G.two_mul_sum_rank
+#check @Strips11.M3G.iterate_zero_eq
+#check @Strips11.M3G.iterate_eq_self_lt
+#check @Strips11.M3G.gap_eq_of_succ_iterate
+#check @Strips11.M3G.gap_inj
+#check @Strips11.M3G.dg_exists
+#check @Strips11.M3G.wcnt_le_add_dg
+#check @Strips11.M3G.dg_le_rank
+#check @Strips11.M3G.two_mul_sum_dg_le
+#check @Strips11.M3G.sum_wcnt_le_of_cheap
+#check @Strips11.M3G.sum_wcnt_le
+#check @Strips11.M3G.minLen_le_of_gates
+#check @Strips11.M3G.minLen_le_of_cheap_at
+#check @Strips11.M3G.minLen_le_one_gate
+#check @Strips11.M3G.minLen_le_of_card_gates
+#check @Strips11.M3G.minLen_le_two_gate_of_pair
+#check @Strips11.M3G.one_gate_sum
+#check @Strips11.M3G.length_le_sharp_via_rank
+#check @Strips11.M3G.minLen_le_one_gate'
+#check @Strips11.M3G.sharp6_attains_G_bound
+#check @Strips11.M3G.sharp6_G_law_applies
+#check @Strips11.M3G.sharp6_via_two_gate_law
+#check @Strips11.M3G.one_gate_law_tight_four
+#check @Strips11.M3G.one_gate_law_tight_six
+#check @Strips11.M3G.one_gate_law_tight_eight
+#check @Strips11.M3G.one_gate_law_sharp_four
+#check @Strips11.M3G.one_gate_law_sharp_six
+#check @Strips11.M3G.one_gate_law_sharp_eight
+
 -- Gauge.lean
 #check @Strips11.minLen_gauge
 #check @Strips11.exists_gauge_init_false
@@ -7389,6 +7482,23 @@ import Lean.Util.FoldConsts
 #check @Strips11.LastStep.minLen_le_of_goalCard_pred_bound
 #check @Strips11.LastStep.holeBound_of_goalCard_pred
 #check @Strips11.LastStep.minLen_le_of_totalGoal_bound
+
+-- LevMech.lean
+#check @Strips11.LevMech.level_card_eq_sum_levCard
+#check @Strips11.LevMech.length_le_depth_mul_mult
+#check @Strips11.LevMech.posCnt_le_depth_mul_mult
+#check @Strips11.LevMech.exists_shortest_length_le
+#check @Strips11.LevMech.levels_gt_of_sq_lt_minLen
+#check @Strips11.LevMech.path6_levels
+#check @Strips11.LevMech.not_levelBound_one
+#check @Strips11.LevMech.polyPlans_of_levelBound
+#check @Strips11.LevMech.minLen_le_justDepth_mul_of_mult
+#check @Strips11.LevMech.minLen_le_sq_of_bounds
+#check @Strips11.LevMech.levelBound_of_depthBound
+#check @Strips11.LevMech.wcnt_eq_sum_positions
+#check @Strips11.LevMech.wcnt_eq_posCnt
+#check @Strips11.LevMech.wcnt_le_depth_mul_mult
+#check @Strips11.LevMech.levMult_le_wcnt
 
 -- LexPot.lean
 #check @Strips11.LexPot.lex_run_bound

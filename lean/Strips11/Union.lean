@@ -85,6 +85,7 @@ import Strips11.GatePos
 import Strips11.GateScope
 import Strips11.GateTrack
 import Strips11.Gating
+import Strips11.GatingG
 import Strips11.Gauge
 import Strips11.Grne2
 import Strips11.GuardDet
@@ -106,6 +107,7 @@ import Strips11.Laps
 import Strips11.LapsAppend
 import Strips11.LastOrder
 import Strips11.LastStep
+import Strips11.LevMech
 import Strips11.LexPot
 import Strips11.LitPotential
 import Strips11.Locks

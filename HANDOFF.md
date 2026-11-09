@@ -17130,3 +17130,57 @@ work potential** whose falls are free and whose accumulated rise is paid for.
 1, 3, 6, 10` at `n = 2..5`); the `SCCReduction` transfer gives exactly `minLen ≤ n(n+1)·p n`, and
 `chap_eq_of_between` shows the interval form of `RunBoundFor` IS the set form (the prose was not a
 weakening); `flipT_minLen_exact` still does not exist (addendum 268 re-verified).
+### §48 addendum 271: the `G`-gate law (unconditional, all `G`) closes the `c2`-per-run gap; the `δ`/levels route refuted at constant 1; **CORRECTION to 269(3)** (gate **6209**)
+
+Round nineteen, two more accepted. Gate 6123 → **6209**.
+
+**(1) `Strips11.GatingG` — THE `G`-GATE LAW, and it is the shape the project has been missing.**
+
+    sum_wcnt_le_of_cheap : G.Nonempty → (∀ u, wcnt π u ≤ wcnt π (succ u) + 1) →
+                             (∀ g ∈ G, wcnt π g ≤ c) →
+        Σ u, wcnt π u ≤ c·n + (n − |G|)(n − |G| + 1)/2
+    minLen_le_of_cheap_at : … → (∀ π shortest, ∀ g ∈ G, wcnt π g ≤ c) → minLen T ≤ c·n + (n−|G|)(n−|G|+1)/2
+    minLen_le_of_gates : ClosedTrack → Solvable → G.Nonempty → (∀ g ∈ G, ∃ b, Gating T g b) →
+        minLen T ≤ 2n + (n − |G|)(n − |G| + 1)/2
+    minLen_le_one_gate : … → minLen T ≤ n(n+3)/2          -- absent from the tree before this file
+
+**No `c2` anywhere, for any nonempty gate set.** The mechanism, in three lines: the forward chain
+`f u ≤ f (succ u) + 1` iterated to the first gate gives `f u ≤ 2 + dg G u` for every `u`; summing,
+`Σ_{u∉G} dg u = Σ_i ℓ_i(ℓ_i+1)/2` over the gate arcs, which is maximised when ONE arc takes all
+`n − |G|` non-gate positions, giving `(n−|G|)(n−|G|+1)/2`. That maximisation is tight, so the formula
+cannot be improved at `G = 1, 2` — and it reproduces **all four machine-checked attainments exactly**:
+`G = 1` at `n = 4, 6, 8` gives `14 = Closed14.T_minLen`, `27 = N6.T_minLen`, `44 = N8.T_minLen`, and
+`G = 2` at `n = 6` gives `22 = Sharp6.T_minLen` (`sharp6_attains_G_bound`). **This closes the
+`c2`-per-run gap of `TwoGate` completely**: `TwoGate.minLen_le_two_gate_runs` is now superseded, and
+the docstring-only `G`-form that audit C4 flagged as unproved is a theorem.
+
+**(2) CORRECTION to addendum 269(3), and it is mine.** 269 said "the only remaining conditional
+constant in the direction is the two-gate one". **False**: `M3Arc.minLen_le_two_gate` (`3 ≤ n`,
+`ClosedTrack`, `Solvable`, two distinct gating POSITIONS, no `c2`) was already in the tree from the
+harvest `c04ff94`. The truth is narrower: the *run-based route* in `TwoGate` was conditional on `c2`
+per run; the *constant* was unconditional on the two-gate set. With (1) even the run-based route is
+no longer needed. The licence table of 269(3) should read: single-effect `n²`; gating edge `n(n+1)`;
+all-bijective **`n(n+1)/2`**; `|G|` gates **`2n + (n−|G|)(n−|G|+1)/2`** (so `G = 1` gives `n(n+3)/2`
+and `G = 2` gives `n(n+1)/2 + 1`), all unconditional.
+
+**(3) `Strips11.LevMech` — the `δ`/levels route, formalised and REFUTED at constant 1** (a
+machine-checked NEGATIVE, which counts fully).
+
+    length_le_depth_mul_mult : π.length ≤ depth π * (n * levMult π)        -- 0 hypotheses
+    levels_gt_of_sq_lt_minLen : n*n < minLen T → n < justDepth T
+    path6_levels_ge_seven     : 7 ≤ justDepth Path6.T
+    not_levelBound_one        : ¬ LevelBound 1
+    levelBound_of_depthBound  : DepthBound C → LevelBound (2C)
+    polyPlans_of_levelBound   : LevelBound C → PolyPlans
+
+`Path6` has `n = 6`, `minLen = 39 > 36 = n²`, so **no shortest plan has at most `n` levels** — half (i)
+of addendum 218's shape is dead at constant 1, and a constant is forced (`7 ≤ 6C`). Two further
+lessons, both machine-checked: the multiplicity in the mechanism is the **plan's** `levMult π`, not a
+function `δ(D)` of the action graph (that is what 218 got wrong), and `levMult_le_wcnt` shows `levMult`
+is a profile quantity — so the route lands on the same object as everything else. And
+`DepthBound C ⟹ LevelBound 2C ⟹ PolyPlans` puts the level bound *inside* the frontier, not around it.
+
+**(4) One precision note on `Gating.lean`** (m10's audit): its `#print axioms` list omits
+`two_gate_sum` and `minLen_le_two_gate` — two of its own theorems, including the headline. Both are
+clean, but by the project's submission rule the file should print them. `sharp6_bound` IS printed
+(line 633); m10's complaint listed three, the correct count is two.
