@@ -3331,6 +3331,33 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Half.minLen_ge_three_halves
 #print axioms Strips11.M2Half.minLen_two
 
+-- M3Eng7.lean
+#print axioms Strips11.M3Eng7.plan_solves
+#print axioms Strips11.M3Eng7.plan_len
+#print axioms Strips11.M3Eng7.T_solvable
+#print axioms Strips11.M3Eng7.encv_lt
+#print axioms Strips11.M3Eng7.rho_init
+#print axioms Strips11.M3Eng7.rho_goal
+#print axioms Strips11.M3Eng7.rho_step
+#print axioms Strips11.M3Eng7.length_lower_aux
+#print axioms Strips11.M3Eng7.T_minLen_ge
+#print axioms Strips11.M3Eng7.T_minLen_le
+#print axioms Strips11.M3Eng7.T_minLen
+#print axioms Strips11.M3Eng7.plan_writes_15
+#print axioms Strips11.M3Eng7.plan_writes_all
+#print axioms Strips11.M3Eng7.P2n_fails_at_seven
+#print axioms Strips11.M3Eng7.rhoW_init
+#print axioms Strips11.M3Eng7.rhoW_goal
+#print axioms Strips11.M3Eng7.rhoW_step
+#print axioms Strips11.M3Eng7.writes_lower_aux
+#print axioms Strips11.M3Eng7.T_writes_four_ge
+#print axioms Strips11.M3Eng7.P2n_fails_every_plan_at_seven
+#print axioms Strips11.M3Eng7.no_plan_below_two_n
+#print axioms Strips11.M3Eng7.acts_engine
+#print axioms Strips11.M3Eng7.goal_engine
+#print axioms Strips11.M3Eng7.init_T
+#print axioms Strips11.M3Eng7.init_eng
+
 -- M3Gate9.lean
 #print axioms Strips11.M3Gate9.encv_lt
 #print axioms Strips11.M3Gate9.rho_init
@@ -3366,6 +3393,17 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Hunt.eng12_mem_zero
 #print axioms Strips11.M3Hunt.eng12_not_oneClass
 #print axioms Strips11.M3Hunt.ladder_outside_class
+
+-- M3P2nFalse.lean
+#print axioms Strips11.M3P2n.wcnt_eq_writesOf
+#print axioms Strips11.M3P2n.record52_plan_profile
+#print axioms Strips11.M3P2n.record52_plan_shortest
+#print axioms Strips11.M3P2n.P2n_fails
+#print axioms Strips11.M3P2n.not_P2n
+#print axioms Strips11.M3P2n.P2n_fails_every_plan
+#print axioms Strips11.M3P2n.profile_const_ge_three
+#print axioms Strips11.M3P2n.profile_const_ge_three'
+#print axioms Strips11.M3P2n.certified_profile_ladder
 
 -- M3Rank.lean
 #print axioms Strips11.M3T.step_apply
@@ -8698,6 +8736,16 @@ import Lean.Util.FoldConsts
 #check @Strips11.M2Half.inv_aux
 #check @Strips11.M2Half.minLen_ge_double
 
+-- M3Eng7.lean
+#check @Strips11.M3Eng7.length_lower_aux
+#check @Strips11.M3Eng7.T_minLen
+#check @Strips11.M3Eng7.plan_writes_15
+#check @Strips11.M3Eng7.P2n_fails_at_seven
+#check @Strips11.M3Eng7.writes_lower_aux
+#check @Strips11.M3Eng7.T_writes_four_ge
+#check @Strips11.M3Eng7.P2n_fails_every_plan_at_seven
+#check @Strips11.M3Eng7.no_plan_below_two_n
+
 -- M3Gate9.lean
 #check @Strips11.M3Gate9.TK_minLen
 
@@ -8705,6 +8753,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Hunt.not_oneClass_of_sink
 #check @Strips11.M3Hunt.eng9_not_oneClass
 #check @Strips11.M3Hunt.ladder_outside_class
+
+-- M3P2nFalse.lean
+#check @Strips11.M3P2n.P2n_fails
+#check @Strips11.M3P2n.not_P2n
+#check @Strips11.M3P2n.P2n_fails_every_plan
+#check @Strips11.M3P2n.profile_const_ge_three
 
 -- M3Rank.lean
 #check @Strips11.M3T.InF_step

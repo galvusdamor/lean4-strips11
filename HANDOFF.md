@@ -18098,3 +18098,40 @@ are sound and complete for the reason claimed.
 imports the five `M*Cert` modules, not the reverse, and their `T_minLen_ge` is a potential argument
 (`length_lower_aux`), not a `decide` over the encoding. Injectivity is a *consistency check*, not a
 load-bearing part of those certificates. 287(5) said the opposite and is now corrected in place.
+### §48 addendum 290: **`P2n` IS FALSE** — the engine at `n = 7` writes one variable 15 > 2·7 times, and its `minLen = 38` is now OPTIMAL (gate **7221**)
+
+`Strips11.M3Eng7` and `Strips11.M3P2nFalse` (round twenty-two m3, accepted; gate 7187 → **7221**).
+`P2n` was my own conjecture from addendum 286(2) and it survived one round. It is dead, and it is dead
+in its strongest form.
+
+    M3Eng7.T_minLen          : minLen T = 38                     -- T = M10Engine.engTask 2 on Fin 7
+    M3Eng7.T_writes_four_ge  : ∀ π, T.Solves π → 15 ≤ wcnt π 4   -- EVERY solving plan, not just shortest
+    M3Eng7.P2n_fails_at_seven: 15 > 14 = 2·7
+    M3P2n.not_P2n            : ¬ P2n                             -- the brief's statement, verbatim
+    M3P2n.P2n_fails          : the n = 8 refutation from Record52 (19 > 16)
+
+**(1) The cross-checks that make it credible.** `38` is not an artefact of the encoding: it is
+`EngineFamily.engine_len_even 1 = 2·1 + 21 + 15 = 38`, the tree's own certified plan length for the
+engine at `L = 2`, and the identification `(M10Engine.engTask 2).acts.image relA = T.acts` is
+machine-checked by `decide`. The profile `(3,7,7,3,15,2,1)` sums to 38. I recomputed the whole own-goal
+engine ladder from the tree's formula and it agrees with m3's: `16, 38, 41, 65, 70, 96, 103, 131, 140`
+at `n = 6..14`.
+
+**(2) A first for the engine family: OPTIMALITY, not just attainment.** The tree had the 38-step plan,
+i.e. an upper bound; `T_minLen` adds a `rho` potential table over all `2⁷ = 128` states, both `decide`.
+This is the gap `Engine7.lean` left open ("an upper bound is not a lower bound").
+
+**(3) THE REPAIR, and it is tight.** m3's computation gives the shortest-plan profile maximum as
+`4n − 13` (`n` odd) / `4n − 17` (`n` even) for `n = 6..19`, and this task ATTENDS it at `n = 7`
+(`4·7 − 13 = 15`). So the live conjecture is `P4n` — *every variable is written at most `4n` times in a
+shortest plan* — which implies `PolyPlans` with `p n = 4n²`, and is consistent with every value the
+project has. `M3P2n.profile_const_ge_three` puts any constant profile bound at `≥ 3`, so a constant is
+not available either.
+
+**(4) Two labels corrected.** Addendum 286 called `2, 3, 5, 7, 10` "the maxima"; they are ATTAINED
+long-path values beside upper bounds `15, 31` — the corrected ladder is `2, 3, 5, 7, 10, 15, 19` at
+`n = 2..8`, with the profile carried by HUB tasks. And HANDOFF's
+`3, 7, 15, 29, 39, 49, 59, 65, 80, 96, 113, 131, 150` is the **farthest-goal** engine (addendum 175
+distinguishes it from the own-goal values explicitly: "the engine's own goal gives only 70" at
+`n = 10`). The two ladders must never be quoted interchangeably; both are in the record and both are
+right.

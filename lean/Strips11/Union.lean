@@ -123,8 +123,10 @@ import Strips11.M10Tent
 import Strips11.M11Ring
 import Strips11.M2Delta
 import Strips11.M2Half
+import Strips11.M3Eng7
 import Strips11.M3Gate9
 import Strips11.M3Hunt
+import Strips11.M3P2nFalse
 import Strips11.M3Rank
 import Strips11.M3Rec9
 import Strips11.M3Zero
