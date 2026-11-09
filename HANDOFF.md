@@ -17553,3 +17553,74 @@ them for tree theorems.
 * addenda **≤ 196**: names may be *member-file* results. Treat "judged" as "verified by the
   coordinator in a member directory", never as "in the tree"; the standing rule since addendum 180
   says exactly this, and the tool now measures it.
+### §48 addendum 280: the `OneClass` ladder is now 29, 39, 49, 52, 62, 77 at `n = 5..10`; and three audits from an abandoned hunt (gate **6832**)
+
+Harvested from round nineteen m8's direction 5, which was **abandoned** (no submission) and produced
+more than most submissions. Gate 6534 → **6832** (+298 declarations). Sixth round in seven in which an
+abandoned direction carried real content.
+
+**(1) FIVE NEW MACHINE-CHECKED EXTREMAL `OneClass` INSTANCES.** Each file proves
+`minLen T = <value>` with `T_minLen_le` / `T_minLen_ge` / `T_minLen`, `SCCRed.OneClass T`, and (where it
+beats the record) `runBound_at`; all axioms exactly `[propext, Classical.choice, Quot.sound]`.
+
+| module | `n` | `minLen` | beats, WITH a `OneClass` proof |
+|---|---|---|---|
+| `M5Cert` | 5 | **29** | nothing was certified with `OneClass` at `n = 5` |
+| `M7Cert` | 7 | **49** | 34 (`M8Ring.N7`); also covers `Path7.T`'s 49, which has no `OneClass` proof |
+| `M8Cert` | 8 | **52** | 44 (`M8Ring.N8`) |
+| `M9Cert` | 9 | **62** | 56 (`Pn9`) |
+| `M10Cert` | 10 | **77** | at most 72 |
+
+**The `OneClass` ladder is now 29, 39, 49, 52, 62, 77 at `n = 5..10`** (with `Path6`'s 39 at `n = 6`).
+`OneClass` is the currency of `SCCReduction` — it is what makes a value a statement about
+`ShortRunBound` — so these are worth more than their numbers suggest: the engine's 65 at `n = 9` is
+larger but is **not** `OneClass` (`M3Hunt.not_oneClass_of_sink`).
+
+Frontier consequences, and only these two are NOT dominated:
+
+    M5Cert.runBound_at : ShortRunBound p → 6 ≤ p 5        -- prior 4
+    M7Cert.runBound_at : ShortRunBound p → 7 ≤ p 7        -- prior 6
+
+`M8Cert`'s `7 ≤ p 8`, `M9Cert`'s and `M10Cert`'s are dominated by `RunParamGround.p_eight_ge_18`,
+`p_nine_ge_23`, `p_ten_ge_28` — **do not cite them as improvements.** m8 said so itself, which is the
+right instinct.
+
+**(2) AUDIT — two `OneClass` gaps the tree can close cheaply, and it should.**
+* `Cert8b.T_minLen = 59` at `n = 8` **is** single-class, but `Cert8b.lean` never proves `OneClass`
+  (no occurrence in the file). Adding the `Dep`-path proof (~30 lines) would beat `M8Cert`'s 52 with
+  59. **So 52 is not the `n = 8` record; 59 is, once certified.**
+* `Path7.T_minLen = 49` at `n = 7` likewise has no `OneClass` proof; `M7Cert` now supplies 49 *with*
+  one, so the value is covered, but the module is not.
+* Addendum 178's "`P_7` has `minLen = 49 = 7²`" cites the wrong module: `Pn7.P7_minLen = 35` (the
+  published value); 49 is `Pn8`'s. The claim `p 7 ≥ 7` survives, the citation does not.
+
+**(3) AUDIT — a code bug behind a recorded number.** `pathsearch.c`'s printed "best ecc" (`gbest`) is
+updated from **rejected** proposals: `e2` is computed before the accept/reject test and `incl` is
+reverted before `load()`. The *saved* file is consistent (it writes the accepted `curecc` with the
+accepted actions); the *printed* number is not. So the header's "rewiring took `n = 8` from 51 to 52
+and reached 54 at `n = 9`" rests on `gbest`, not on a re-verified file. **Treat those three numbers as
+unverified.**
+
+**(4) `P_n` is exactly solved at `n = 6..16` by computation** — 30, 35, 49, 56, 72, 81, 99, 110, 130,
+143, 165 — reproducing all eleven published values of arXiv:2602.08708, and matching
+`PnAll.minLen_even/odd` exactly. So the tree's `P_n` upper bound is **ATTAINED** at `n = 6..16`
+(equality by exact BFS; machine-checked only at `n = 6..10`). The benchmark any new bound must beat is
+`n²/2 + 5n/2 − 3`, tight at `n = 16` with 165. The paper's own best family is `R_n`
+(31, 38, 52, 59, 77, 86, 106, 117, 139, 152, 176) whose construction is **not in the paper** (it
+defers to Edelkamp–Jonsson 2024), so it is unverified here and not used.
+
+**(5) A search-space normalisation worth formalising** (m8's f23, a proof sketch, not Lean). With
+`φ_f : s ↦ s ⊕ f` acting on literals, actions and goals, `φ_f (step s a) = step (φ_f s) (φ_f a)` and
+`Sat` is preserved, so `φ_f` is a length-preserving bijection of plans and `Dep`/`effVars`/`OneClass`
+are invariant. Hence **`init = 0^n` is WLOG**, the extremal goal may be taken total, `OneClass` does not
+mention the goal, and
+
+    max over (A, init, goal) of minLen  =  max over A of ecc_A(0^n) ,
+
+i.e. the exhaustive search is over **action sets alone**, `2^(4n²)` of them. That is the correct
+formulation for any future exhaustive round, and it should be a theorem before the next sweep.
+
+**Cost, recorded.** The five certificates add ~160 s to a full rebuild (M9Cert and M10Cert are the
+expensive ones: 77 KB and 140 KB of `decide` certificates). Together with `ProfBound`'s ~140 s, the two
+heaviest files in the tree are now both certificates. If build time becomes a problem, `M9Cert` and
+`M10Cert` are the first to un-integrate.

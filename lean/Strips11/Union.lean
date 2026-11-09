@@ -112,6 +112,7 @@ import Strips11.LevMech
 import Strips11.LexPot
 import Strips11.LitPotential
 import Strips11.Locks
+import Strips11.M10Cert
 import Strips11.M10Tent
 import Strips11.M11Ring
 import Strips11.M2Delta
@@ -125,11 +126,15 @@ import Strips11.M4AuditFindings
 import Strips11.M4Boundary
 import Strips11.M4Lip
 import Strips11.M4Table
+import Strips11.M5Cert
 import Strips11.M5Exact
 import Strips11.M5Pad
 import Strips11.M6Rig
+import Strips11.M7Cert
 import Strips11.M7Order
+import Strips11.M8Cert
 import Strips11.M8RelocRefute
+import Strips11.M9Cert
 import Strips11.Main
 import Strips11.Marginal
 import Strips11.Mono

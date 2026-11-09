@@ -2845,6 +2845,78 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Lock.engine1_rebuild_plus
 #print axioms Strips11.M3Lock.engine1_rebuild_minus
 
+-- M10Cert.lean
+#print axioms Strips11.M10Cert.encv_lt
+#print axioms Strips11.M10Cert.rho_init
+#print axioms Strips11.M10Cert.rho_goal
+#print axioms Strips11.M10Cert.rho_step_0
+#print axioms Strips11.M10Cert.rho_step_1
+#print axioms Strips11.M10Cert.rho_step_2
+#print axioms Strips11.M10Cert.rho_step_3
+#print axioms Strips11.M10Cert.rho_step_4
+#print axioms Strips11.M10Cert.rho_step_5
+#print axioms Strips11.M10Cert.rho_step_6
+#print axioms Strips11.M10Cert.rho_step_7
+#print axioms Strips11.M10Cert.rho_step_8
+#print axioms Strips11.M10Cert.rho_step_9
+#print axioms Strips11.M10Cert.rho_step_10
+#print axioms Strips11.M10Cert.rho_step_11
+#print axioms Strips11.M10Cert.rho_step_12
+#print axioms Strips11.M10Cert.rho_step_13
+#print axioms Strips11.M10Cert.rho_step_14
+#print axioms Strips11.M10Cert.rho_step_15
+#print axioms Strips11.M10Cert.rho_step_16
+#print axioms Strips11.M10Cert.rho_step_17
+#print axioms Strips11.M10Cert.rho_step_18
+#print axioms Strips11.M10Cert.rho_step_19
+#print axioms Strips11.M10Cert.rho_step_20
+#print axioms Strips11.M10Cert.rho_step_21
+#print axioms Strips11.M10Cert.rho_step_22
+#print axioms Strips11.M10Cert.rho_step_23
+#print axioms Strips11.M10Cert.rho_step_24
+#print axioms Strips11.M10Cert.rho_step_25
+#print axioms Strips11.M10Cert.rho_step_26
+#print axioms Strips11.M10Cert.rho_step_27
+#print axioms Strips11.M10Cert.rho_step_28
+#print axioms Strips11.M10Cert.rho_step_29
+#print axioms Strips11.M10Cert.rho_step_30
+#print axioms Strips11.M10Cert.rho_step_31
+#print axioms Strips11.M10Cert.rho_step_32
+#print axioms Strips11.M10Cert.rho_step_33
+#print axioms Strips11.M10Cert.rho_step_34
+#print axioms Strips11.M10Cert.rho_step_35
+#print axioms Strips11.M10Cert.rho_step_36
+#print axioms Strips11.M10Cert.rho_step_37
+#print axioms Strips11.M10Cert.rho_step_38
+#print axioms Strips11.M10Cert.mem_actL
+#print axioms Strips11.M10Cert.rho_step
+#print axioms Strips11.M10Cert.length_lower_aux
+#print axioms Strips11.M10Cert.plan_solves
+#print axioms Strips11.M10Cert.plan_len
+#print axioms Strips11.M10Cert.T_solvable
+#print axioms Strips11.M10Cert.T_minLen_le
+#print axioms Strips11.M10Cert.T_minLen_ge
+#print axioms Strips11.M10Cert.T_minLen
+#print axioms Strips11.M10Cert.T_goal_card
+#print axioms Strips11.M10Cert.edge_0_7
+#print axioms Strips11.M10Cert.edge_1_5
+#print axioms Strips11.M10Cert.edge_1_7
+#print axioms Strips11.M10Cert.edge_2_0
+#print axioms Strips11.M10Cert.edge_3_8
+#print axioms Strips11.M10Cert.edge_4_3
+#print axioms Strips11.M10Cert.edge_4_5
+#print axioms Strips11.M10Cert.edge_5_1
+#print axioms Strips11.M10Cert.edge_5_4
+#print axioms Strips11.M10Cert.edge_6_9
+#print axioms Strips11.M10Cert.edge_7_0
+#print axioms Strips11.M10Cert.edge_7_1
+#print axioms Strips11.M10Cert.edge_8_6
+#print axioms Strips11.M10Cert.edge_9_2
+#print axioms Strips11.M10Cert.reach_to_root
+#print axioms Strips11.M10Cert.reach_from_root
+#print axioms Strips11.M10Cert.T_oneClass
+#print axioms Strips11.M10Cert.runBound_at
+
 -- M10Tent.lean
 #print axioms Strips11.M10Tent.bw_sum
 #print axioms Strips11.M10Tent.tent_sum_two_mul
@@ -3244,6 +3316,54 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Table.plan_good
 #print axioms Strips11.M4Table.T_unipolar_last
 
+-- M5Cert.lean
+#print axioms Strips11.M5Cert.encv_lt
+#print axioms Strips11.M5Cert.rho_init
+#print axioms Strips11.M5Cert.rho_goal
+#print axioms Strips11.M5Cert.rho_step_0
+#print axioms Strips11.M5Cert.rho_step_1
+#print axioms Strips11.M5Cert.rho_step_2
+#print axioms Strips11.M5Cert.rho_step_3
+#print axioms Strips11.M5Cert.rho_step_4
+#print axioms Strips11.M5Cert.rho_step_5
+#print axioms Strips11.M5Cert.rho_step_6
+#print axioms Strips11.M5Cert.rho_step_7
+#print axioms Strips11.M5Cert.rho_step_8
+#print axioms Strips11.M5Cert.rho_step_9
+#print axioms Strips11.M5Cert.rho_step_10
+#print axioms Strips11.M5Cert.rho_step_11
+#print axioms Strips11.M5Cert.rho_step_12
+#print axioms Strips11.M5Cert.rho_step_13
+#print axioms Strips11.M5Cert.rho_step_14
+#print axioms Strips11.M5Cert.rho_step_15
+#print axioms Strips11.M5Cert.rho_step_16
+#print axioms Strips11.M5Cert.rho_step_17
+#print axioms Strips11.M5Cert.rho_step_18
+#print axioms Strips11.M5Cert.rho_step_19
+#print axioms Strips11.M5Cert.rho_step_20
+#print axioms Strips11.M5Cert.mem_actL
+#print axioms Strips11.M5Cert.rho_step
+#print axioms Strips11.M5Cert.length_lower_aux
+#print axioms Strips11.M5Cert.plan_solves
+#print axioms Strips11.M5Cert.plan_len
+#print axioms Strips11.M5Cert.T_solvable
+#print axioms Strips11.M5Cert.T_minLen_le
+#print axioms Strips11.M5Cert.T_minLen_ge
+#print axioms Strips11.M5Cert.T_minLen
+#print axioms Strips11.M5Cert.T_goal_card
+#print axioms Strips11.M5Cert.edge_0_1
+#print axioms Strips11.M5Cert.edge_0_2
+#print axioms Strips11.M5Cert.edge_0_3
+#print axioms Strips11.M5Cert.edge_1_0
+#print axioms Strips11.M5Cert.edge_1_4
+#print axioms Strips11.M5Cert.edge_2_3
+#print axioms Strips11.M5Cert.edge_3_0
+#print axioms Strips11.M5Cert.edge_4_1
+#print axioms Strips11.M5Cert.reach_to_root
+#print axioms Strips11.M5Cert.reach_from_root
+#print axioms Strips11.M5Cert.T_oneClass
+#print axioms Strips11.M5Cert.runBound_at
+
 -- M5Exact.lean
 #print axioms Strips11.M5Exact.wt_nonneg
 #print axioms Strips11.M5Exact.wt_le
@@ -3344,6 +3464,71 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Rig.prefix_len_ge
 #print axioms Strips11.M6Rig.minLen_ge_n
 
+-- M7Cert.lean
+#print axioms Strips11.M7Cert.encv_lt
+#print axioms Strips11.M7Cert.rho_init
+#print axioms Strips11.M7Cert.rho_goal
+#print axioms Strips11.M7Cert.rho_step_0
+#print axioms Strips11.M7Cert.rho_step_1
+#print axioms Strips11.M7Cert.rho_step_2
+#print axioms Strips11.M7Cert.rho_step_3
+#print axioms Strips11.M7Cert.rho_step_4
+#print axioms Strips11.M7Cert.rho_step_5
+#print axioms Strips11.M7Cert.rho_step_6
+#print axioms Strips11.M7Cert.rho_step_7
+#print axioms Strips11.M7Cert.rho_step_8
+#print axioms Strips11.M7Cert.rho_step_9
+#print axioms Strips11.M7Cert.rho_step_10
+#print axioms Strips11.M7Cert.rho_step_11
+#print axioms Strips11.M7Cert.rho_step_12
+#print axioms Strips11.M7Cert.rho_step_13
+#print axioms Strips11.M7Cert.rho_step_14
+#print axioms Strips11.M7Cert.rho_step_15
+#print axioms Strips11.M7Cert.rho_step_16
+#print axioms Strips11.M7Cert.rho_step_17
+#print axioms Strips11.M7Cert.rho_step_18
+#print axioms Strips11.M7Cert.rho_step_19
+#print axioms Strips11.M7Cert.rho_step_20
+#print axioms Strips11.M7Cert.rho_step_21
+#print axioms Strips11.M7Cert.rho_step_22
+#print axioms Strips11.M7Cert.rho_step_23
+#print axioms Strips11.M7Cert.rho_step_24
+#print axioms Strips11.M7Cert.rho_step_25
+#print axioms Strips11.M7Cert.rho_step_26
+#print axioms Strips11.M7Cert.rho_step_27
+#print axioms Strips11.M7Cert.rho_step_28
+#print axioms Strips11.M7Cert.rho_step_29
+#print axioms Strips11.M7Cert.rho_step_30
+#print axioms Strips11.M7Cert.rho_step_31
+#print axioms Strips11.M7Cert.rho_step_32
+#print axioms Strips11.M7Cert.rho_step_33
+#print axioms Strips11.M7Cert.mem_actL
+#print axioms Strips11.M7Cert.rho_step
+#print axioms Strips11.M7Cert.length_lower_aux
+#print axioms Strips11.M7Cert.plan_solves
+#print axioms Strips11.M7Cert.plan_len
+#print axioms Strips11.M7Cert.T_solvable
+#print axioms Strips11.M7Cert.T_minLen_le
+#print axioms Strips11.M7Cert.T_minLen_ge
+#print axioms Strips11.M7Cert.T_minLen
+#print axioms Strips11.M7Cert.T_goal_card
+#print axioms Strips11.M7Cert.edge_0_1
+#print axioms Strips11.M7Cert.edge_0_4
+#print axioms Strips11.M7Cert.edge_0_6
+#print axioms Strips11.M7Cert.edge_1_0
+#print axioms Strips11.M7Cert.edge_1_5
+#print axioms Strips11.M7Cert.edge_2_0
+#print axioms Strips11.M7Cert.edge_3_1
+#print axioms Strips11.M7Cert.edge_4_0
+#print axioms Strips11.M7Cert.edge_4_3
+#print axioms Strips11.M7Cert.edge_5_6
+#print axioms Strips11.M7Cert.edge_6_0
+#print axioms Strips11.M7Cert.edge_6_2
+#print axioms Strips11.M7Cert.reach_to_root
+#print axioms Strips11.M7Cert.reach_from_root
+#print axioms Strips11.M7Cert.T_oneClass
+#print axioms Strips11.M7Cert.runBound_at
+
 -- M7Order.lean
 #print axioms Strips11.M7Order.min_add_one
 #print axioms Strips11.M7Order.stair_step
@@ -3366,6 +3551,67 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7Order.tri_le_minLen_of_counts
 #print axioms Strips11.M7Order.minLen_eq_tri_of_counts
 
+-- M8Cert.lean
+#print axioms Strips11.M8Cert.encv_lt
+#print axioms Strips11.M8Cert.rho_init
+#print axioms Strips11.M8Cert.rho_goal
+#print axioms Strips11.M8Cert.rho_step_0
+#print axioms Strips11.M8Cert.rho_step_1
+#print axioms Strips11.M8Cert.rho_step_2
+#print axioms Strips11.M8Cert.rho_step_3
+#print axioms Strips11.M8Cert.rho_step_4
+#print axioms Strips11.M8Cert.rho_step_5
+#print axioms Strips11.M8Cert.rho_step_6
+#print axioms Strips11.M8Cert.rho_step_7
+#print axioms Strips11.M8Cert.rho_step_8
+#print axioms Strips11.M8Cert.rho_step_9
+#print axioms Strips11.M8Cert.rho_step_10
+#print axioms Strips11.M8Cert.rho_step_11
+#print axioms Strips11.M8Cert.rho_step_12
+#print axioms Strips11.M8Cert.rho_step_13
+#print axioms Strips11.M8Cert.rho_step_14
+#print axioms Strips11.M8Cert.rho_step_15
+#print axioms Strips11.M8Cert.rho_step_16
+#print axioms Strips11.M8Cert.rho_step_17
+#print axioms Strips11.M8Cert.rho_step_18
+#print axioms Strips11.M8Cert.rho_step_19
+#print axioms Strips11.M8Cert.rho_step_20
+#print axioms Strips11.M8Cert.rho_step_21
+#print axioms Strips11.M8Cert.rho_step_22
+#print axioms Strips11.M8Cert.rho_step_23
+#print axioms Strips11.M8Cert.rho_step_24
+#print axioms Strips11.M8Cert.rho_step_25
+#print axioms Strips11.M8Cert.rho_step_26
+#print axioms Strips11.M8Cert.rho_step_27
+#print axioms Strips11.M8Cert.rho_step_28
+#print axioms Strips11.M8Cert.rho_step_29
+#print axioms Strips11.M8Cert.rho_step_30
+#print axioms Strips11.M8Cert.mem_actL
+#print axioms Strips11.M8Cert.rho_step
+#print axioms Strips11.M8Cert.length_lower_aux
+#print axioms Strips11.M8Cert.plan_solves
+#print axioms Strips11.M8Cert.plan_len
+#print axioms Strips11.M8Cert.T_solvable
+#print axioms Strips11.M8Cert.T_minLen_le
+#print axioms Strips11.M8Cert.T_minLen_ge
+#print axioms Strips11.M8Cert.T_minLen
+#print axioms Strips11.M8Cert.T_goal_card
+#print axioms Strips11.M8Cert.edge_0_4
+#print axioms Strips11.M8Cert.edge_0_7
+#print axioms Strips11.M8Cert.edge_1_2
+#print axioms Strips11.M8Cert.edge_2_3
+#print axioms Strips11.M8Cert.edge_3_7
+#print axioms Strips11.M8Cert.edge_4_0
+#print axioms Strips11.M8Cert.edge_4_3
+#print axioms Strips11.M8Cert.edge_4_6
+#print axioms Strips11.M8Cert.edge_5_1
+#print axioms Strips11.M8Cert.edge_6_5
+#print axioms Strips11.M8Cert.edge_7_0
+#print axioms Strips11.M8Cert.reach_to_root
+#print axioms Strips11.M8Cert.reach_from_root
+#print axioms Strips11.M8Cert.T_oneClass
+#print axioms Strips11.M8Cert.runBound_at
+
 -- M8RelocRefute.lean
 #print axioms Strips11.M8.path6_datum
 #print axioms Strips11.M8.not_relocConj
@@ -3385,6 +3631,68 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8.oneHoleSharp_hypothesis_unsatisfiable
 #print axioms Strips11.M8.window_is_empty
 #print axioms Strips11.M8.relocGoalSharp_allows_path6
+
+-- M9Cert.lean
+#print axioms Strips11.M9Cert.encv_lt
+#print axioms Strips11.M9Cert.rho_init
+#print axioms Strips11.M9Cert.rho_goal
+#print axioms Strips11.M9Cert.rho_step_0
+#print axioms Strips11.M9Cert.rho_step_1
+#print axioms Strips11.M9Cert.rho_step_2
+#print axioms Strips11.M9Cert.rho_step_3
+#print axioms Strips11.M9Cert.rho_step_4
+#print axioms Strips11.M9Cert.rho_step_5
+#print axioms Strips11.M9Cert.rho_step_6
+#print axioms Strips11.M9Cert.rho_step_7
+#print axioms Strips11.M9Cert.rho_step_8
+#print axioms Strips11.M9Cert.rho_step_9
+#print axioms Strips11.M9Cert.rho_step_10
+#print axioms Strips11.M9Cert.rho_step_11
+#print axioms Strips11.M9Cert.rho_step_12
+#print axioms Strips11.M9Cert.rho_step_13
+#print axioms Strips11.M9Cert.rho_step_14
+#print axioms Strips11.M9Cert.rho_step_15
+#print axioms Strips11.M9Cert.rho_step_16
+#print axioms Strips11.M9Cert.rho_step_17
+#print axioms Strips11.M9Cert.rho_step_18
+#print axioms Strips11.M9Cert.rho_step_19
+#print axioms Strips11.M9Cert.rho_step_20
+#print axioms Strips11.M9Cert.rho_step_21
+#print axioms Strips11.M9Cert.rho_step_22
+#print axioms Strips11.M9Cert.rho_step_23
+#print axioms Strips11.M9Cert.rho_step_24
+#print axioms Strips11.M9Cert.rho_step_25
+#print axioms Strips11.M9Cert.rho_step_26
+#print axioms Strips11.M9Cert.rho_step_27
+#print axioms Strips11.M9Cert.rho_step_28
+#print axioms Strips11.M9Cert.rho_step_29
+#print axioms Strips11.M9Cert.mem_actL
+#print axioms Strips11.M9Cert.rho_step
+#print axioms Strips11.M9Cert.length_lower_aux
+#print axioms Strips11.M9Cert.plan_solves
+#print axioms Strips11.M9Cert.plan_len
+#print axioms Strips11.M9Cert.T_solvable
+#print axioms Strips11.M9Cert.T_minLen_le
+#print axioms Strips11.M9Cert.T_minLen_ge
+#print axioms Strips11.M9Cert.T_minLen
+#print axioms Strips11.M9Cert.T_goal_card
+#print axioms Strips11.M9Cert.edge_0_4
+#print axioms Strips11.M9Cert.edge_0_8
+#print axioms Strips11.M9Cert.edge_1_7
+#print axioms Strips11.M9Cert.edge_2_3
+#print axioms Strips11.M9Cert.edge_2_8
+#print axioms Strips11.M9Cert.edge_3_2
+#print axioms Strips11.M9Cert.edge_4_1
+#print axioms Strips11.M9Cert.edge_4_7
+#print axioms Strips11.M9Cert.edge_5_6
+#print axioms Strips11.M9Cert.edge_6_3
+#print axioms Strips11.M9Cert.edge_7_5
+#print axioms Strips11.M9Cert.edge_8_0
+#print axioms Strips11.M9Cert.edge_8_2
+#print axioms Strips11.M9Cert.reach_to_root
+#print axioms Strips11.M9Cert.reach_from_root
+#print axioms Strips11.M9Cert.T_oneClass
+#print axioms Strips11.M9Cert.runBound_at
 
 -- Main.lean
 #print axioms Strips11.Witness.trichotomy
@@ -7889,6 +8197,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Lock.consumption_le_consumer
 #check @Strips11.M3Lock.engine1_rebuild_plus
 
+-- M10Cert.lean
+#check @Strips11.M10Cert.T_minLen
+#check @Strips11.M10Cert.edge_0_7
+#check @Strips11.M10Cert.T_oneClass
+#check @Strips11.M10Cert.runBound_at
+
 -- M10Tent.lean
 #check @Strips11.M10Tent.tail_ge_of_tent
 #check @Strips11.M10Tent.minLen_T_eq_tri_of_tent
@@ -8003,6 +8317,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Table.plan_good
 #check @Strips11.M4Table.T_unipolar_last
 
+-- M5Cert.lean
+#check @Strips11.M5Cert.T_minLen
+#check @Strips11.M5Cert.edge_0_1
+#check @Strips11.M5Cert.T_oneClass
+#check @Strips11.M5Cert.runBound_at
+
 -- M5Exact.lean
 #check @Strips11.M5Exact.exists_shortest_play
 #check @Strips11.M5Exact.chipLen_eq_min_pval
@@ -8023,11 +8343,23 @@ import Lean.Util.FoldConsts
 #check @Strips11.M6Rig.ones_last_ge_one
 #check @Strips11.M6Rig.minLen_ge_n
 
+-- M7Cert.lean
+#check @Strips11.M7Cert.T_minLen
+#check @Strips11.M7Cert.edge_0_1
+#check @Strips11.M7Cert.T_oneClass
+#check @Strips11.M7Cert.runBound_at
+
 -- M7Order.lean
 #check @Strips11.M7Order.stair_closed
 #check @Strips11.M7Order.count_total
 #check @Strips11.M7Order.tri_le_minLen_of_counts
 #check @Strips11.M7Order.minLen_eq_tri_of_counts
+
+-- M8Cert.lean
+#check @Strips11.M8Cert.T_minLen
+#check @Strips11.M8Cert.edge_0_4
+#check @Strips11.M8Cert.T_oneClass
+#check @Strips11.M8Cert.runBound_at
 
 -- M8RelocRefute.lean
 #check @Strips11.M8.not_relocConj
@@ -8035,6 +8367,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8.not_relocOneHole
 #check @Strips11.M8.not_relocOneHoleSharp
 #check @Strips11.M8.not_relocPartialConj
+
+-- M9Cert.lean
+#check @Strips11.M9Cert.T_minLen
+#check @Strips11.M9Cert.edge_0_4
+#check @Strips11.M9Cert.T_oneClass
+#check @Strips11.M9Cert.runBound_at
 
 -- Marginal.lean
 #check @Strips11.Increment.minLen_le_of_GRpoly
