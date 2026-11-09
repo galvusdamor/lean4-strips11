@@ -15851,3 +15851,46 @@ shortest `gateT` plan. The tree has only *lower* bounds on those counts (`GateEx
 is done, and the number is either `n+1` (giving `minLen (gateT L) <= 2n² + n`, the first `O(n²)` class bound
 covering the largest-coefficient family) or not `O(n)` (which settles that this mechanism reaches rings but not
 gates).
+
+### §48 addendum 243: **FOUR independent proofs of the same theorem in one round** — the result is not route-sensitive
+
+Round fourteen (`smw9a82wy`, 7 members) closed solved with **5 accepted**. The same theorem —
+`SrcMap T g → NoSelf T → T.Solves π → π.length = minLen T → (B at g-cycle points) ⟹ minLen T ≤ n² + n·B`, with
+**`NoGate` absent and no gate charge** — was derived independently by `m5` (integrated as `Strips11.GateFree`),
+`m6` (`M6Gate`), `m3` (`Strips11.GateFree`, different namespace) and `m1` (`M1Children`). All four compile with
+standard axioms. Only `m5`'s is in the tree; the other three are verified but not integrated, because a duplicate
+declaration in a second namespace is what produced two copies of `EngCert10`/`EngCert11` once already.
+
+**Why that matters.** Four routes to one statement, by four members, with four different surgeries, is the
+strongest confirmation this campaign has produced of anything: the theorem is not an artefact of one proof strategy.
+The four surgeries:
+
+| member | surgery | row law |
+|---|---|---|
+| m5 | delete the **earlier** of two consecutive writes of `v` with no **read** of `v` between | `wcnt v ≤ 1 + Σ_{w : g w = v} wcnt w` |
+| m6 | delete **both**, since by `SrcMap` a reader of `v` writes a **child** of `v` | `wcnt v ≤ 1 + #{a : g a.eff.var = v}` |
+| m3 | on a cycle the re-feed law is a **tautology**; the law must go through **reads** | same, plus `B_j` preimage levels |
+| m1 | delete a write whose **window** to the next write of `v` holds no child-write | `wcnt_le_children`, no source term at all |
+
+**The single clearest explanation of why addendum 236 was wrong, from m1:** *the charge holds only along the source —
+a gate alternation writes the same position twice and never a child-write in the pumped position's window.* Addendum
+236 proposed to charge `2n − 2` per gate pair; m3 shows `n² + n·B + 2n·k ≤ n² + n·B + 2n·k` is implied by the new
+theorem for **every** `k` (`..._add_gateCharge`), so my charge was dominated, not merely unnecessary.
+
+**THREE CORRECTIONS accumulated on one quantity** — `ringT`'s action-set diameter:
+* addendum 236: I wrote `19, 34, 53` (wrong: used `n(n−1)/2` for `tri`); added 238 repaired it;
+* m3's `PROOF.md`: claims `tri(n) + 2n − 2` — **also wrong**; the eight BFS values `12, 18, 25, 33, 42, 52, 63, 75`
+  fit `tri(n) + n − 2` and none fits the other form;
+* settled: **`tri(n) + n − 2 = n(n+1)/2 + n − 2`**, confirmed independently by `f11`, by m5's 800-task sweep, and by
+  m3's own values.
+
+**Rule added:** a closed form claimed from BFS values must be checked against **all** of them by substitution before
+it is written. Both errors on this quantity were visible in under a second.
+
+**Where the campaign stands after fourteen rounds.** The theorem is done and proved four ways. `ringT` is an
+instance (`GatePos.minLen_ringT_le_sq_add`, `2n² − n`). **`gateT` is not**: instantiating needs
+`B = O(n)` for the per-position write counts of a *shortest* `gateT` plan, and every `gateT` position lies on the
+`predV` cycle, so `B` is the maximum write count of a shortest plan. The tree has only *lower* bounds on those
+(`GateExact.wc_chain`, `wc_chain_desc`, `wc_f1_ge`, `wc_f0_ge`). That one number is the whole remaining item, and it
+is either `n+1` (giving `minLen (gateT L) ≤ 2n² + n`, the first `O(n²)` class bound covering the largest-coefficient
+family) or not `O(n)` (settling that this mechanism reaches rings but not gates).
