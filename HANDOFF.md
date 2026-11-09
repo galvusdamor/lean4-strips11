@@ -14885,3 +14885,50 @@ swarm `smw93opsu`.
 and reported it; the file was restored byte-identically (md5 match) and the tree is clean. Members must not write
 into `lean/Strips11/` under any circumstances, and the integrator must `cp` **from** the member's directory, never
 into it.
+
+### §48 addendum 218: `δ` is bounded on **every** extremal family — so the missing class bound is `δ ≤ K ⟹ minLen ≤ C_K n²`
+
+Follow-up to addendum 216. I measured `δ` (max number of directed paths between a pair of nodes of the dependency
+graph) on all the extremal families, from the tree's own definitions.
+
+| family | `δ(D)` | measured / proved `minLen` |
+|---|---|---|
+| `M7Ring`/`RingT` | **1** | `n(n−1)/2` (exact) |
+| `M4Gate.gateT` | **1** | `n²/2 + 3n/2 − 2 + [n odd]` (exact) |
+| `FlipTrack.flipT` | **1** | `n²/2 + 3n/2 − [n odd]` |
+| `PnAll.P_n` | **2** (constant for `n = 6..16`) | `n²/2 + 5n/2 − 3 / − 7` |
+| `EngineFamily.engTask` | **6** (constant for `L = 1..11`) | `L(L+1)/2 + 15 + 20⌊L/2⌋` |
+| `TwoGoalAll.T n` | **Θ(φⁿ)** (2,3,5,8,14,22,35,57,93 at `n = 4..12`) | `tri n` (addendum 217) |
+
+**(1) THE PATTERN IS ANTI-CORRELATION, AND THAT IS THE FINDING.** `T n` has *exponential* `δ` and the *smallest*
+leading coefficient (`n²/2 + n/2`); `P_n` and the engine have *constant* `δ` and larger coefficients
+(`+5n/2` and `+15`). So path multiplicity does not cause long plans — if anything the converse. **δ is therefore
+not an obstruction**, and addendum 216's framing ("`δ` is the parameter") needs this correction: it is the right
+parameter for *stating* a class bound, not a mechanism that forces cost.
+
+**(2) WHAT THE TABLE DOES BUY, and it is the sharpest target the campaign has had.** Every extremal family has
+`δ ≤ 6`. So
+
+    TARGET:   δ(D) ≤ K  ⟹  minLen T ≤ C_K · n²
+
+covers **`P_n` (δ = 2) and the engine (δ = 6)** — the two families with the *largest* known quadratic coefficients —
+and **no class bound in `lean/` covers either of them**: `ACap` needs acyclic, `SelfRank` needs `Dep'`-acyclic,
+`CoreRank` needs an acyclic core with unipolar `U` (and every variable of both families is bipolar, so `U = ∅`),
+`minLen_le_of_schedule` needs a goal-side rank they do not have. So this is a strictly wider class than anything
+proved, stated in a literature-standard parameter, and the literature's acyclic version (Domshlak–Brafman Thm 4,
+`δ n²`) is dominated here by `ACap`, i.e. **the cyclic case is untouched by anyone.**
+
+**(3) THE PROOF SHAPE, which is why this is worth a swarm.** With `δ` paths, route each write to one of at most
+`δ` paths from its source position; if the number of *levels* (rounds of re-establishment) is at most `n`, then
+each position is written at most `δ` times per level, giving `L ≤ δ·n²`. That matches `M10Tent`'s obligation
+exactly (per-position write counts, both values, no slack) with `δ` supplying the multiplicity that
+`tail_ge_of_zero_counts` showed a single-lane count cannot. **The missing lemma is: a shortest plan has at most
+`n` levels, and each level writes each position at most `δ` times.** Neither half is proved; both are stated in
+terms already in the tree (`Justify.lev`, `M10Tent.bw`).
+
+**(4) WHAT IT WOULD AND WOULD NOT SETTLE.** It would give a polynomial plan bound for a class containing both
+`P_n` and the engine — a genuine `PolyPlans` advance for that class, and the first class bound in this project to
+cover a family the existing technology excludes. It would **not** settle `PolyPlans`, because `δ` is unbounded in
+general (`T n` is exponential in `δ`). But note: `T n` shows exponential `δ` with only quadratic cost, so a
+counterexample would need *both* large `δ` and a mechanism that `T n` lacks — the search space is now much
+narrower than "any single `D`-SCC".
