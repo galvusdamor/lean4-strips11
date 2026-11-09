@@ -15268,3 +15268,35 @@ a machine-checked proof that it cannot").
 
 **Action.** `OneClass (P n)` is added to the round's obligations as a finishable, low-risk target; it unblocks
 direction 1 and it fixes a record claim that has been quoted as established for many addenda.
+
+### §48 addendum 228: the tent obligation is **pointwise maximal** — it cannot be weakened (gate **5222**)
+
+`Strips11.TentProfile` (swarm `smw96ztbe` m3, accepted and integrated; gate 5199 -> **5222 theorems**).
+
+    bw_tailPlan   : bw (tailPlan hn) q = tent n q                       -- for every n, every q
+    tent_attained : ∃ π solving Tail n, ∀ q, bw π q = tent n q
+    tent_sharp    : (∀ solving π, ∀ q, f q <= bw π q) -> ∀ q, f q <= tent n q
+
+**`tent_sharp` is the statement that changes the target's status.** Any pointwise-lower-bound `f` that every solving
+plan dominates satisfies `f <= tent`. So `M10Tent.tail_ge_of_tent`'s hypothesis is the **pointwise strongest
+obligation of its shape**: there is no slack to find, no weakening available, and a proof of `tent <= bw` would be
+*optimal*, not merely sufficient. That is stronger than the tightness-by-computation the record had at `n <= 14`, and
+it means the surviving target is now pinned from both sides for every `n`.
+
+`bw_tailPlan`'s closed form is the canonical per-position profile:
+
+    bw (tailPlan hn) q  =  min q (n-1-q) + min q (n-2-q) + [q <= n-2]
+
+**(2) A CORRECTION TO THE LITERATURE, verified against its own table.** arXiv:2602.08708's odd-`n` values are
+`35, 56, 81, 110, 143` at `n = 7, 9, 11, 13, 15`, so the differences are `21, 25, 29, 33`. Its prose gives
+`21, 25, 29, 34, 38`, which both contradicts the table and contradicts its own stated "increase is 4". Its even
+sequence `19, 23, 27, 31, 35` is correct. Addendum 214 quoted the paper's *table*, which is right; the prose is not.
+
+**(3) `P_n` now holds at every `n <= 20`** by exact BFS (m3's `pn.c`): `30, 35, 49, 56, 72, 81, 99, 110, 130, 143,
+165, 180, 204, 221, 247`, i.e. the `-3/-7` law at every `n`, against `n <= 10` certified. Since addendum 227 found
+there is no `OneClass (P n)` theorem in the tree, that is the strongest evidence the family's law is right and the
+missing `OneClass` is the only thing between `P_n` and certified frontier status.
+
+**(4) Also computed (labelled):** `min bw π q = tent n q` over ALL solving plans for `n = 3..24`; the
+length-optimal plan is **unique** for `n = 3..18`; and `TwoGoalCount`'s `F, G` are recovered as the per-(position,
+value) profile for `n <= 25`.
