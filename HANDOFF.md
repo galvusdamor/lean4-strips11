@@ -17624,3 +17624,12 @@ formulation for any future exhaustive round, and it should be a theorem before t
 expensive ones: 77 KB and 140 KB of `decide` certificates). Together with `ProfBound`'s ~140 s, the two
 heaviest files in the tree are now both certificates. If build time becomes a problem, `M9Cert` and
 `M10Cert` are the first to un-integrate.
+
+**POSTSCRIPT to 280: the `n = 8` gap is CLOSED — `Cert8b.T` is certified `OneClass` (gate 6847).**
+`Strips11.Cert8bOneClass` proves `SCCRed.OneClass Cert8b.T` by the route m8's audit named: twelve `Dep`
+edges of `Cert8b.actL` (discharged by evaluating the list), every variable
+`→* 0` (`to_zero`), and `0 →*` every variable (`from_zero`), so `u →* 0 →* v`. Axioms exactly
+`[propext, Classical.choice, Quot.sound]`. **So the `n = 8` `OneClass` record is 59, not `M8Cert`'s
+52**, and the ladder of 280 reads **29, 39, 49, 59, 62, 77 at `n = 5..10`** (Path6 at 39, Cert8b at
+59). `M8Cert`'s 52 stays in the tree as the first-certified witness; `Cert8b`'s 59 supersedes it as a
+*value*. The audit item cost ~60 lines, which is the cheapest record improvement this project has had.

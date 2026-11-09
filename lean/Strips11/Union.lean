@@ -29,6 +29,7 @@ import Strips11.Cert
 import Strips11.Cert6Two
 import Strips11.Cert8Two
 import Strips11.Cert8b
+import Strips11.Cert8bOneClass
 import Strips11.CertChain
 import Strips11.ChainAny
 import Strips11.ChainClass

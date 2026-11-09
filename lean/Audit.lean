@@ -609,6 +609,23 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Cert8b.T_minLen
 #print axioms Strips11.Cert8b.T_goal_card
 
+-- Cert8bOneClass.lean
+#print axioms Strips11.Cert8bOC.dep_0_6
+#print axioms Strips11.Cert8bOC.dep_0_3
+#print axioms Strips11.Cert8bOC.dep_1_2
+#print axioms Strips11.Cert8bOC.dep_2_0
+#print axioms Strips11.Cert8bOC.dep_3_1
+#print axioms Strips11.Cert8bOC.dep_3_4
+#print axioms Strips11.Cert8bOC.dep_3_7
+#print axioms Strips11.Cert8bOC.dep_4_2
+#print axioms Strips11.Cert8bOC.dep_4_5
+#print axioms Strips11.Cert8bOC.dep_5_4
+#print axioms Strips11.Cert8bOC.dep_6_2
+#print axioms Strips11.Cert8bOC.dep_7_0
+#print axioms Strips11.Cert8bOC.to_zero
+#print axioms Strips11.Cert8bOC.from_zero
+#print axioms Strips11.Cert8bOC.T_oneClass
+
 -- CertChain.lean
 #print axioms Strips11.M1Cert.valid_of_applies
 #print axioms Strips11.M1Cert.applies_of_valid
@@ -7499,6 +7516,9 @@ import Lean.Util.FoldConsts
 
 -- Cert8b.lean
 #check @Strips11.Cert8b.T_minLen
+
+-- Cert8bOneClass.lean
+#check @Strips11.Cert8bOC.T_oneClass
 
 -- CertChain.lean
 #check @Strips11.M1Cert.cert_sound
