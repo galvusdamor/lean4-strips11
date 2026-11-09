@@ -15773,3 +15773,42 @@ whether this mechanism can reach `gateT` at all.**
 **(5) Computation now confirmed three times:** `ringT`'s action-set diameter is `tri(n) + n − 2` (`12, 18, 25, 33,
 42, 52, 63` at `n = 4..10`), independently by `f11`, by my repaired figures in addendum 238, and by `m5`'s 800
 random-task sweep with no violations.
+
+### §48 addendum 241: `GateFree` is the stronger theorem but has **no instance** — `GatePos`'s `ringT` is still the only concrete bound, and here is exactly what is missing
+
+Checked in the integrated file rather than inferred from the report. `Strips11.GateFree` contains two declarations
+of the form "bound" —
+
+    minLen_le_sq_add_cycle_writes_noGate   (SrcMap, NoSelf, Solves, NoIdle, len = minLen, B) ⟹ minLen <= n² + nB
+    minLen_le_mul_add_of_injective          (g injective)                                   ⟹ minLen <= n·B
+
+— and **no instantiation for any task**. So:
+
+* the **stronger statement** is `GateFree` (no `NoGate`, no `GateSet`, no charge);
+* the **only concrete polynomial class bound containing a family** is still
+  `GatePos.minLen_ringT_le_sq_add : minLen (ringT L) <= 2n² − n`.
+
+**Do not read addendum 240 as "a class bound is proved for two families".** What is proved is: the *hypotheses* are
+now satisfied by `ringT` **and** `gateT` (addenda 238–239), the *mechanism* needs nothing else but `B`, and `B` has
+been supplied for `ringT` only.
+
+**Exactly what is missing for `gateT`, stated so it can be attacked.** `GateFree`'s `B` must bound `wcnt π v` at
+every `predV`-cycle point for a plan `π` with `π.length = minLen (gateT L)`. In `gateT` **every** position is on the
+cycle (the cycle is all of `Fin (L+1)`), so `B` is the maximum per-position write count of a **shortest** `gateT`
+plan. The record's computed profile for the closed track is `n+1, n, n−1, …, 2` — one injector written `n+1` times —
+which would give `B = n+1` and hence `minLen (gateT L) <= 2n² + n`. **But the tree has only *lower* bounds on
+`gateT`'s write counts** (`GateExact.wc_chain`, `wc_chain_desc`, `wc_f1_ge`, `wc_f0_ge`), so `B = n+1` is
+computation and would have to be *proved* by a counting argument over `GateTrack`'s explicit plan and its invariant
+`inv j`. That is a concrete, bounded piece of work: count the writes per position in that plan, using the invariant
+the plan is already proved against.
+
+**Why it is worth doing and what it would give.** `gateT` is the extremal family with the *largest* known quadratic
+coefficient (`n²/2 + 3n/2 − 2 + [n odd]`), and it is excluded by `ACap`, `SelfRank`, `CoreRank`, the copy-rank
+class and `CoreRank`'s `Dep'` variant. A `2n² + n` bound for it would be the campaign's first `O(n²)` **class**
+theorem covering it — and, with `ringT`, the first covering two cyclic extremal families. If instead the shortest
+plan's per-position counts are *not* `O(n)`, that settles that this mechanism cannot reach `gateT`, which is equally
+decisive.
+
+**Status of the live round.** `smw9a82wy` has 4 members running (parity of alternations, the direct repair, a global
+double count, tightness of the charge, bounding `B` for a named class — direction 6 is exactly this item — and the
+audit). Direction 6 subsumes the `gateT` question, so it should be judged against addendum 241's precise form.
