@@ -14767,3 +14767,28 @@ class, which is the shape of thing this campaign has never had: it would have to
 `SCCReduction`'s single-strongly-connected reducibility. Not verified in detail, and the precise statement of
 "singly connected" must be read from the paper rather than inferred — but it is the most promising external lead
 the search produced, and it is the first literature pointer on the positive side.
+
+### §48 addendum 215: the `hlegs` split is closed — the two-goal law is down to **bases + induction** (gate **4805**)
+
+`Strips11.HLegs` (swarm `smw93oh1q` m2, accepted and integrated; gate 4793 -> **4805 theorems**).
+
+    h12 / hlegs :  4 <= m -> (m−1) + (m−2) + M4A.Dist hm (M4A.zState hm) <= minLen (Tail hm)
+
+**hypothesis-free**, i.e. exactly the `h12` that `TwoGoalAssemble.two_goal_law_of_legs12` consumes. The parts
+that made it non-trivial: `sufZero_eq_Src` and `zState_eq_Tgt` (the states are **not** defeq across the modules —
+this is the transport the tree lacked), `cut_sufZero` (restating `M1Iv.leg2_crossing` in `StartTask`/`zState`
+form), `h2_legs` (`M4A.leg2_of_cut`), then `h12` = leg 1 (`dist_allOnes_ge`) + leg 2 + `omega`. Also delivered:
+`cut_legs12` (the full cut form: every `Tail m`-solving plan splits at `zState m` with prefix `>= 2m−3`),
+`zst_eq_zState`, `hlegs_shift` (discharging `Shift.minLen_Tail_shift`'s hypothesis), `tail_bound_step12`, and
+`two_goal_law_of_leg3` / `tail_law_of_leg3`.
+
+**TWO SPINES, different residual hypotheses — do not conflate them.**
+* `two_goal_law_of_leg3` names **`h3`** = `(m−2)(m−3)/2 <= Dist (zState m)`.
+* the `Shift` spine (`hlegs_shift` + `tail_bound_step12` + IH) names the **bases** `6 <= minLen (Tail 4)` and
+  `10 <= minLen (Tail 5)` instead.
+
+**The `Shift` spine is primary**, because the bases are finite and `decide`-checkable (`TwoGoalFinite` already
+certifies the values at n = 4, 5), whereas `h3` is the leg-3 statement whose projection argument is a longer
+route. So the remaining obligation for `minLen (T n) = tri n` for all `n` is exactly: two finite base cases and
+the strong induction on the step `minLen (Tail M) + (2M+1) <= minLen (Tail (M+2))`. That is `smw93oh1q` m1's
+direction and nothing else.
