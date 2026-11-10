@@ -3407,6 +3407,33 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Half.minLen_ge_three_halves
 #print axioms Strips11.M2Half.minLen_two
 
+-- M2Norm.lean
+#print axioms Strips11.M2Norm.xorS_invol
+#print axioms Strips11.M2Norm.xorS_self
+#print axioms Strips11.M2Norm.xlit_invol
+#print axioms Strips11.M2Norm.sat_xlit
+#print axioms Strips11.M2Norm.xact_invol
+#print axioms Strips11.M2Norm.step_xact
+#print axioms Strips11.M2Norm.xT_init
+#print axioms Strips11.M2Norm.xT_goal
+#print axioms Strips11.M2Norm.xT_acts
+#print axioms Strips11.M2Norm.mem_acts_xT
+#print axioms Strips11.M2Norm.xT_xT
+#print axioms Strips11.M2Norm.run_map
+#print axioms Strips11.M2Norm.valid_map
+#print axioms Strips11.M2Norm.solves_map
+#print axioms Strips11.M2Norm.solvable_xT
+#print axioms Strips11.M2Norm.minLen_xT_le
+#print axioms Strips11.M2Norm.minLen_xT
+#print axioms Strips11.M2Norm.exists_init_zero
+#print axioms Strips11.M2Norm.valid_congr
+#print axioms Strips11.M2Norm.mem_totalGoal
+#print axioms Strips11.M2Norm.totalGoal_card
+#print axioms Strips11.M2Norm.exists_total_goal
+#print axioms Strips11.M2Norm.exists_normal_form
+#print axioms Strips11.M2Norm.classBound_of_normal_form
+#print axioms Strips11.M2Norm.normal_goal_card
+
 -- M2TwoGoal.lean
 #print axioms Strips11.M2TwoGoal.mem_trueLits
 #print axioms Strips11.M2TwoGoal.trueLits_card
@@ -9140,6 +9167,15 @@ import Lean.Util.FoldConsts
 -- M2Half.lean
 #check @Strips11.M2Half.inv_aux
 #check @Strips11.M2Half.minLen_ge_double
+
+-- M2Norm.lean
+#check @Strips11.M2Norm.sat_xlit
+#check @Strips11.M2Norm.step_xact
+#check @Strips11.M2Norm.minLen_xT
+#check @Strips11.M2Norm.exists_init_zero
+#check @Strips11.M2Norm.exists_total_goal
+#check @Strips11.M2Norm.exists_normal_form
+#check @Strips11.M2Norm.classBound_of_normal_form
 
 -- M2TwoGoal.lean
 #check @Strips11.M2TwoGoal.trueLits_injective

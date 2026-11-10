@@ -18999,3 +18999,67 @@ counterexample. The round's two questions stand as: (I) `max_v wcnt ≤ 4n`, wit
 and its ∀-form now known to settle (II) for `n ≠ 8`; (II) `2ⁿ − 1` unattainable for `n ≥ 5`, exhausted at
 `n = 5, 6, 7`, structurally constrained for `n ≥ 8` by `BidirRich.not_rich_of_minLen_top`, and now
 implied by (I)'s ∀-form for `n ≥ 9`.
+
+### §48 addendum 307: `M2Norm` gives a PER-TASK normal form (stronger than the tree's bound-transfer), and round twenty-three closes solved with 7 accepted (gate **7603**)
+
+`Strips11.M2Norm` (m2, direction 5, accepted — the swarm's seventh and last). Gate `7578 → **7603**`.
+
+**(1) What is new, stated exactly.** The tree already had the normal-form reduction, but only in
+**bound-transfer** form: `M6SelfFree.classMax_at_zero` is
+`(∀ T, T.Solvable → minLen T ≤ c) ↔ (∀ A g, normal-form task ≤ c)`, which is enough to conclude that the
+class maximum is attained among tasks with `init = 0ⁿ` and one total goal — the operational fact every
+exhaustive sweep in this project relies on. It says nothing about a *single* task. m2's
+
+```
+M2Norm.exists_normal_form :  T.Solvable → ∃ T' g, T'.init = 0ⁿ ∧ T'.goal = totalGoal g ∧
+                                              minLen T' = minLen T
+```
+
+gives the **per-task** statement with `minLen` preserved **exactly**, so a specific extremal instance can
+be normalised without loss. That is strictly stronger, and it is the version a future argument wants when
+it needs to move one witness into normal form rather than compare maxima. The reusable core is
+`M2Norm.minLen_xT`: the XOR gauge as a length-preserving bijection of plans (`run_map`, `valid_map`,
+`solves_map`, `xT_xT`), in the `Fin n` form the tree lacked — `M6SelfFree` had the composed statement, not
+the per-task invariance.
+
+**(2) A LABEL CORRECTION.** The submission calls this "addendum 280(5)'s missing theorem". It is not
+missing: 280(5) asked for the class-maximum reduction, and `classMax_at_zero` supplies it. The correct
+description is **a per-task strengthening of the normal-form reduction**. This matters because a future
+brief reading "the normal-form justification was missing" would re-derive what is already there — the
+failure mode that cost this project two swarm members before (`Basic.lean`'s encoding).
+
+**(3) The gap the member states honestly, and it should stay stated.** `acts` is **not** trimmed to the
+actions of a shortest plan, so `T'` carries the whole action set. The gap between this theorem and "the
+search space is the actions that appear in a shortest plan" is exactly that trimming step. Nothing in the
+file claims it; a brief must not infer it.
+
+**(4) The `n = 7` outcome is a NEGATIVE, and a useful one.** Exhaustively, no task within `±3` actions of
+`Path7` has eccentricity `≥ 50` — 1.4e9 candidates scored — and the best over ~1.7e9 is 49. So **the
+published 50-action witness is not a small perturbation of the tree's record**, which is a real statement
+about the shape of the missing object. It is neither an upper bound nor a refutation, and the live gap is
+unchanged: **tree 49, literature 50**. The independent SAT procedure is likewise a negative: it
+reproduces the maxima `3, 7, 15, 29` at `n = 2..5`, which validates the encoding, and returns no verdict
+in 1000 s (`n = 6`, `L = 39`) or 1500 s (`n = 7`, `L = 50`). It settles nothing new.
+
+**(5) Round twenty-three closes SOLVED with 7 accepted of 8 members** (direction 3 abandoned on its budget,
+with no result). Nine modules integrated: `M3Rep`, `M5Refeed`, `TwoGoalBlocks`, `BidirRich`, `M1Hub`,
+`M1Plan`, `M1Class`, `M6Audit`, `M2Norm`. Gate **7419 → 7603**, every theorem on
+`propext`/`Classical.choice`/`Quot.sound`, no `sorry`.
+
+**What the round actually bought.**
+* The doubled-projection sandwich, and the **mirror route to `4n` proved dead** (297).
+* The rank machinery's source-paid law **refuted**, with the tight replacement
+  `wcnt v ≤ 1 + Σ_dependents` (300).
+* The two-goal block route **refuted**, and the exact two-goal class maximum at `n = 3` (300).
+* A **correct proof that rich instances are never Hamiltonian** for `n ≥ 8`, which is a structural
+  necessary condition on any extremal instance (301).
+* The **`engTask` profile law for all `n`** — upper side unconditional — and, with it, the discovery that
+  the record carries **two different engine tasks** (305).
+* **`p4n_excludes_top`: the ∀-form of `P4n` settles question (II) for every `n ≠ 8`, with `n = 8` escaping
+  by exactly one** (306). The first real coupling of the two open questions.
+* A **per-task normal form** (this addendum).
+
+**What it did not buy.** `PolyPlans` is still **open** — no polynomial plan bound, no counterexample. Both
+remaining questions are unproved. The honest summary of five rounds on this target is unchanged: the
+question has been reduced to one sharp per-variable counting statement, its constant is pinned, its
+alternatives are closed one by one, and the statement itself has resisted every technique tried on it.
