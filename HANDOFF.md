@@ -18806,3 +18806,54 @@ The literature ladder was corrected to `3, 7, 15, 29, 39, ≥50`, with `n = 7` t
 **No equivalent form of `PolyPlans` may be added** — seventeen exist, and the campaign's own record says
 so. The honest summary is that the question is a research problem, that this project has reduced it to
 one sharp counting statement, and that the statement has resisted every technique tried on it.
+
+### §48 addendum 304: the record's `P_n` closed form is confirmed by the LITERATURE at eleven points, and the record's engine beats the published scaling families from `n = 9`
+
+Source: arXiv:2602.08708v1, **Table 1** ("Growth of optimal solution length `l_P`, `l_Q`, `l_R` wrt. `n`
+and `k`"), which lists `l_P, l_Q, l_R` for `n = 6..16`. This is the strongest external check the record
+has had on any formula, and it was sitting in the paper that addendum 300 verified the ladder from.
+
+**(1) The record's `P_n` formula is CONFIRMED at all eleven values.** The record's claim is
+`minLen (P_n) = (n²+5n)/2 − 3` (even `n`) `/− 7` (odd `n`), previously computed at `n = 6..12` and
+machine-checked only at `n = 8, 9, 10`. The paper's `l_P`:
+
+```
+ n        6   7   8   9  10  11  12  13  14  15  16
+ l_P     30  35  49  56  72  81  99 110 130 143 165
+ record  30  35  49  56  72  81  99 110 130 143 165     <- 11/11, both parities
+```
+
+So **`n = 13..16` (110, 130, 143, 165) is a new rung of the `P_n` ladder, and it comes from the literature
+rather than from this project's annealing** — which is the right way for a ladder rung to arrive. Adding
+to addendum 303 (which reproduced `n = 6..12` independently): the record's `P_n` formula now agrees with
+an independent source at **eleven** consecutive values across both parity branches. That is as much
+validation as a quadratic closed form can get short of a proof, and `PnAll` still has **no all-`n`
+theorem** — the formula remains computation.
+
+**(2) The record's engine is STRONGER than every scaling family in the paper.** The paper introduces
+three systems `P_n`, `Q_n`, `R_n` and reports `l_R` as the one that "strictly outperformed `P_n`". Against
+the record's engine `(n²+11n−50)/2`:
+
+```
+ n            6   7   8   9  10  11  12  13  14
+ engine      26  38  51  65  80  96 113 131 150
+ l_R         31  38  52  59  77  86 106 117 139
+```
+
+They cross at `n = 7` and the **record's engine is larger from `n = 9` on**, by a growing margin. So the
+project's own farthest-goal engine is a better extremal family than any published one for `n ≥ 9`. This
+is calibration, not a result: `l_R` is one of three *scaling* families, not a class maximum, and the
+paper's true class maxima (29, 39, 50) are better at `n = 5, 6, 7` — which is exactly why addendum 300's
+ladder correction to `≥ 50` matters.
+
+**(3) Two byproducts worth keeping, because they bound what the paper can claim.**
+* `l_R − l_P = 1, 3, 3, 3, 5, 5, 7, 7, 9, 9, 11` — the paper's own statement that `R_n` "outgrows `P_n`
+  only by a linear amount of at most `k+2`" is exactly this, and it holds.
+* `l_Q` is **linear**: differences `9, 10, 8, 9, 9, 9, 9, 9, 9, 9`, i.e. slope 9 with one-off noise at the
+  start. So the paper's `Q_n` is a linear family, not a quadratic one, and must not be quoted beside
+  `P_n` and `R_n` as if it scaled the same way.
+
+**(4) What this changes.** Nothing about `PolyPlans`, which stays open: no polynomial plan bound and no
+counterexample. It does mean the record can state three things it could only guess before — its `P_n`
+formula is externally validated at eleven points, its `P_n` ladder extends to `n = 16` from a citation,
+and its engine family is the best extremal family either this project or the literature has for `n ≥ 9`.
