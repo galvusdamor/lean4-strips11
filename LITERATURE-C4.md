@@ -297,6 +297,57 @@ very hard to find** ("DFAs having quadratic reset threshold … are very difficu
 few of them are known" **[verified]**), which matches this project's experience that extremal
 STRIPS instances have to be hand-built and that random search finds nothing (addendum 302).
 
+### 6.1 Is our conjecture *equivalent* to Černý's? No — and here is the computation
+
+This was asked directly, so it gets its own answer. The cleanest single reason is a measurement:
+
+> **The Černý automata, which attain the conjectured bound for the reset threshold, have
+> directed diameter exactly `n − 1`.** Computed for `n = 2..10`
+> (`ro/cerny_reset_vs_diameter.py`): `C_n` has `rt = (n−1)²` and diameter `n − 1`, every `n`.
+
+So the family that is *extremal* for Černý's functional is *maximally non-extremal* for ours.
+The two conjectures are about **different graph functionals**:
+
+* **Černý:** the *reset threshold* — the shortest word that works from **every** start at once
+  (a ∀-start statement). Trivially `≤ 2^N`; conjecturally `≤ N²`.
+* **Ours:** the *directed distance* from **one** start to **one** goal, for a system whose
+  description is `O(n²)` actions but whose state set has `2^n` elements.
+
+Three independent reasons they cannot be the same problem:
+
+1. **The extremal families are disjoint.** As measured above. Moreover, for any `N`-state DFA
+   the directed distance is trivially `≤ N − 1` (a shortest path visits distinct states), so a
+   "diameter conjecture" in Černý's parameter `N` is *vacuous*. Our question is only
+   non-trivial because our parameter is `log N`: we ask for `poly(log N)` diameter.
+2. **The letters are structurally different.** A Černý letter is an arbitrary total map on the
+   state set, i.e. a **global** move. A STRIPS-1-1 action is a **single-coordinate guarded
+   assignment** — it changes one bit and reads one bit. Simulating one global move by
+   single-bit moves costs many steps and, worse, the intermediate states are new states a plan
+   may exploit, so a Černý lower bound does not transport. Equivalently: the class on our side
+   is far narrower, and a bound for the narrow class says nothing about the wide one.
+3. **No implication in either direction.** Černý bounds `rt` *in the state count*: for a
+   `2^n`-state system that is exponential in our parameter and gives no diameter bound at all.
+   And our class does not contain `C_n`, so a bound for our class does not transfer either.
+   Note also that a *general* succinct encoding of a long path would need an odometer, which
+   this fragment cannot force — the record already isolates exactly this: **counters are
+   expressible but not forceable, because a STRIPS-1-1 action has exactly one precondition
+   literal.**
+
+**What is genuinely shared, and worth keeping.** (a) The meta-shape: *a distance-type quantity
+is polynomial in the description size, for a family of `2^n`-state systems* — and the subset
+automaton of an `n`-state DFA really does have `2^n` states, so Černý's question is literally a
+question about a `2^n`-state system with an `n`-bit description. That is a real point of
+contact. (b) **Černý's hardness is entirely in the ∀-start direction** — which is the same
+universal-versus-existential theme as `LITERATURE.md` L4's universal-run obstruction, so it
+*reinforces* our obstacle rather than duplicating our problem. (c) The Pin–Frankl proof method
+is the record's existing set-size currency, already machine-checked equivalent to `PolyPlans`,
+so importing it adds nothing (see §10.3).
+
+**Verdict: siblings, not equivalents.** A proof technique might transfer — and §6 says the one
+obvious candidate already is one of the seventeen equivalent forms — but the conjectures are
+not equivalent, and settling either would leave the other open.
+
+
 ---
 
 ## 7. 1-safe Petri nets and T-systems

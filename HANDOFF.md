@@ -19186,3 +19186,62 @@ search of the *record*. Concretely: `LITERATURE.md`, `RESULTS.md` and the `HANDO
 before addendum 200 must all be read before any survey is written.
 
 **Gate unchanged at 7603** — this is a documentation correction; no Lean source touched.
+
+### §48 addendum 310: **our conjecture is NOT equivalent to Černý's** — measured: the family that attains Černý's bound has linear diameter
+
+Asked directly ("could our hypothesis be equivalent to Černý's Hypothesis?"), so answered with a
+computation rather than an opinion. Script `ro/cerny_reset_vs_diameter.py`, notes
+`ro/cerny_reset_vs_diameter.md`; new §6.1 in `LITERATURE-C4.md`.
+
+**(1) The measurement that settles it.** For the Černý automaton `C_n` (states `0..n−1`; letter `a`:
+`0 ↦ 1`, `m ↦ m`; letter `b`: `m ↦ m+1 mod n`), computed for `n = 2..10`:
+
+| | `n = 2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `10` |
+|---|---|---|---|---|---|---|---|---|---|
+| reset threshold | 1 | 4 | 9 | 16 | 25 | 36 | 49 | 64 | 81 |
+| **directed diameter** | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+
+So `rt = (n−1)²` exactly (Černý), and the **directed diameter is exactly `n − 1`**. The family
+that *attains* the conjectured bound for Černý's functional is **maximally non-extremal** for
+ours. Their extremal objects are disjoint, so neither conjecture can be settled by refuting the
+other.
+
+**(2) Three reasons they are different problems.**
+1. **Different functional.** Černý: the *reset threshold*, a shortest word that works from
+   **every** start at once (∀-start). Ours: the directed distance from **one** start to **one**
+   goal. Moreover for any `N`-state DFA the directed distance is trivially `≤ N − 1` (a shortest
+   path visits distinct states), so a diameter conjecture stated in Černý's parameter is
+   **vacuous**; ours is non-trivial only because our parameter is `log N`.
+2. **Different letters.** A Černý letter is an arbitrary **total map** on the state set — a global
+   move. A STRIPS-1-1 action is a **single-coordinate guarded assignment**: it changes one bit and
+   reads one bit. Simulating a global move by single-bit moves costs many steps, and the
+   intermediate states are new states a plan may exploit, so a Černý lower bound does not
+   transport. Conversely a bound for our narrow class says nothing about the wide one.
+3. **No implication either way.** Černý bounds `rt` *in the state count*; for a `2^n`-state system
+   that is exponential in our parameter and yields no diameter bound. And our class does not
+   contain `C_n`. Note the record already isolates exactly the obstruction on the encoding side:
+   **counters are expressible but not forceable, because a STRIPS-1-1 action has exactly one
+   precondition literal**, so a general succinct presentation of a long path is unavailable.
+
+**(3) What IS shared, and it is not nothing.**
+* The meta-shape is the same: *a distance-type quantity is polynomial in the description size, for
+  a family of `2^n`-state systems.* And this is not a loose analogy — the **subset automaton of an
+  `n`-state DFA has `2^n` states**, so Černý's question is literally a question about a
+  `2^n`-state system with an `n`-bit description. That is a genuine point of contact and it is why
+  the analogy was worth asking about.
+* **Černý's hardness lies entirely in the ∀-start direction**, which is the *same* theme as
+  `LITERATURE.md` L4's universal-run obstruction. So the literature comparison **reinforces** our
+  obstacle (everything known is universal; we need a some-run, some-goal bound) rather than
+  offering a shortcut.
+* The Pin–Frankl proof method is the record's existing set-size currency (`PolyReloc`,
+  `HoleBound`, `PolyOcc`), each machine-checked equivalent to `PolyPlans` — so importing the
+  method adds no new leverage.
+
+**(4) Verdict: siblings, not equivalents.** A proof technique might transfer, but the one obvious
+candidate is already an equivalent form (and adding an eighteenth is forbidden by standing rule
+193). Settling either conjecture would leave the other open. **Recorded as a negative so the
+question is not re-opened without new evidence** — and if someone does find a reduction in either
+direction, it would be a significant result and should be checked against (1) first, because (1)
+already forbids the most natural one (Černý-hard instance ↦ large-diameter STRIPS task).
+
+**Gate unchanged at 7603** — computation and documentation only.
