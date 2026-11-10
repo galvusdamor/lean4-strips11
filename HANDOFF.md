@@ -18685,3 +18685,52 @@ gate **7419 → 7506**. `PolyPlans` remains open — no polynomial plan bound, n
 `max_v wcnt ≤ 4n` is unproved; its constant is pinned at 4 (299) and its mirror route is dead (297).
 Target (II) is unproved; guard counting is vacuous on it (296) and it now has a structural necessary
 condition for every `n ≥ 8` (this addendum).
+
+### §48 addendum 302: the length maximum and the profile maximum live at DIFFERENT tasks, and the engine is a local optimum for the profile (computation)
+
+Scripts in `ro/` (`profile_exact.py`, `profile_hillclimb.py`, `profile_hillclimb_restarts.py`,
+`profile_README.md`). **Computation only — no Lean declaration, and this addendum proves nothing.**
+
+**(1) Why this was run.** Every recorded profile ratio (`≤ 3.24`, the `4n−13` law, the ladder
+`2,3,5,9,12`) came from **inspecting the profiles of length-extremal families**, never from optimising
+the profile. Two of my own earlier checks in this session turned on exactly that distinction (299
+corrected a parity split read off the explicit plan; m5's `wcnt_le_one_add_sum_dep` turned out tight on
+the extreme instances). So the profile deserved its own search.
+
+**(2) The tree's LONGEST `n = 8` task has a BALANCED profile.** `Strips11.Cert8b` (`minLen = 59`,
+reproduced exactly by my own DP): profile `(3, 10, 8, 6, 9, 10, 7, 6)`, sum 59, **max 10**, and
+`lo = hi` on every variable. Against the engine at `n = 8` (minLen 51, profile max 19), this separates
+the two objectives:
+
+> **at `n = 8` the length maximum is 59 with profile 10, and the profile maximum is 19 with length 51.
+> They are different tasks.** Maximising length *spreads* writes; the engine *concentrates* them.
+
+So "the class maximum" is not a single extremal object, and a future brief must say which maximum it
+means. It also explains why the recorded ratios looked small: they were read off length-extremal tasks,
+which are precisely the ones that spread.
+
+**(3) The engine is a LOCAL OPTIMUM for the profile, and this had not been checked.** Seeded with the
+engine at `n = 7` (minLen 38, `max_v wcnt` 15) and `n = 8` (51, 19), I scored the **exhaustive
+single-action neighbourhood** — replace one action by any of the `4n(n−1)` actions, add one, drop one
+(~2.9k neighbours at `n = 7`, ~4.3k at `n = 8`) — exactly, by BFS + DP over the geodesic DAG:
+
+* no neighbour increases `max_v wcnt`, not even while holding it and raising `minLen`;
+* so `4n − 13` is not an artefact of a badly chosen plan or a fragile action set: it is a local maximum
+  of the profile under one-action moves at both sizes.
+
+**(4) And extremal profile tasks are ISOLATED.** Six random restarts at `n = 7` (10–20 actions, hill
+climbing to a local optimum with the same neighbourhood) reach `max_v wcnt` **3–4**, never near 15. The
+landscape is sparse the same way it is for length, which is why the record's only extremal objects are
+hand-built gadgets.
+
+**(5) The arithmetic that makes the conjecture fragile, restated because it is easy to lose.**
+On the engine `max_v wcnt / (4n) = (4n − 13)/(4n) → 1` **from below**, so `max_v wcnt ≤ 4n` has **no
+slack** above the only extremal family: a gadget forcing more than **four writes of one variable per
+available coordinate** refutes it. And a refutation needs more than concentration alone: by
+`FlipProfile.two_mul_wcnt_le` (`2·max_v wcnt ≤ |π| + 1`) together with
+`M3Rep.profile_four_n_of_minLen`, it needs `minLen > 8n − 1` **and** concentration `> 4n` simultaneously.
+
+**(6) What this does not do.** Local optimality is not global optimality — two-action and structural
+moves are not searched, and no bound is established. This is **evidence for** `max_v wcnt ≤ 4n`, filed
+as computation, and it says nothing about `PolyPlans`. The question remains open; nothing in this
+addendum changes that.
