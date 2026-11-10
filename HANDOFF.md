@@ -18734,3 +18734,75 @@ available coordinate** refutes it. And a refutation needs more than concentratio
 moves are not searched, and no bound is established. This is **evidence for** `max_v wcnt ≤ 4n`, filed
 as computation, and it says nothing about `PolyPlans`. The question remains open; nothing in this
 addendum changes that.
+
+### §48 addendum 303: the record's `P_n` IS the literature's `P_n`, its profile is maximally spread, and the three quadratic families compared (computation)
+
+Script `ro/pn_profile.py`, notes in `ro/profile_README.md`. **Computation; no Lean declaration.**
+
+**(1) An identification worth having.** `Strips11.PnAll.P` is **exactly** the paper's `P_n`
+(arXiv:2602.08708): `aOP i b` is `(i,b) → (i+1,b)` for `i : Fin (n−1)` — the `2(n−1)` chain actions —
+plus `wAct` (the twist `(n−1,!b) → 0 := b`) and `kAct` (the chord `(2,false) → 0 := true`), so **`2n+1`
+actions**, matching the paper's explicit `a0 … a12` at `n = 6` action for action. So the record's `P_n`
+values are comparable with the literature's own "plans quadratic in the solution length" family, and a
+future brief may say so instead of treating `P_n` as an in-house gadget.
+
+**(2) All seven `minLen` values reproduced**, with the profile, at `n = 6..12`:
+
+```
+ n   minLen  record   max_v wcnt   record W   profile
+ 6     30      30         7            7       [7,6,5,5,4,3]
+ 9     56      56         9            9       [9,8,7,7,7,6,5,4,3]
+12     99      99        13           13       [13,12,11,11,10,9,8,7,6,5,4,3]
+```
+
+The tree certifies `n = 8, 9, 10` only, so `n = 6, 11, 12` are new — **still computation, not theorems**.
+`W = n+1` (even `n`) / `n` (odd `n`) is confirmed, matching `Strips11/Rounds.lean`'s docstring, and the
+profile is **strictly decreasing along the index**: `P_n` spreads its length as evenly as a chain allows.
+
+**(3) The calibration this makes possible, and it is the reason to record it.** Three quadratic families
+with three very different profiles:
+
+| family | `minLen` | `max_v wcnt` | ratio to `n` |
+|---|---|---|---|
+| `P_n` | `(n²+5n)/2 − O(1)` | `n+1` / `n` | → 1 |
+| `T n` | `n(n+1)/2` | `≈ n` (balanced) | → 1 |
+| `Cert8b`, `n = 8` | 59 | 10 | 1.25 |
+| **engine** | `(n²+11n−50)/2` | **`4n − 13`** | **→ 4** |
+
+**Length and profile are independent objectives, and the engine is the unique concentrator among every
+family this project knows.** Two families of the same quadratic order differ by a factor of four in
+profile. That is precisely why the constant in `max_v wcnt ≤ 4n` is worth pinning, why it cannot be
+lowered (299), and why the conjecture has no slack: it is a statement about the *one* mechanism anybody
+has found that concentrates work on a single coordinate.
+
+**(4) What this does not do.** No bound, no class statement, nothing about `PolyPlans`. `PolyPlans` stays
+open: no polynomial plan bound and no counterexample.
+
+---
+
+## §49 State of the question after addenda 297–303
+
+**The question.** `PolyPlans` for STRIPS-1-1 — does every solvable `n`-variable task with one
+precondition literal and one effect literal have a polynomial-length plan? — **is open.** Confirmed
+against the primary source in its own words: "the exact complexity of STRIPS¹₁ remains unknown, i.e.
+there is no proof of containment in NP nor for PSPACE-hardness" (arXiv:2602.08708v1, 9 Feb 2026).
+
+**What this session added.** Four member modules integrated (`M3Rep`, `M5Refeed`, `TwoGoalBlocks`,
+`BidirRich`), gate **7419 → 7506**; five record corrections (297, 298, 299, 300, 301), of which two were
+substantive: **the two-goal law was already a declaration** (`M2B.two_goal_law`, all `n ≥ 4`) while the
+record instructed that it was not, and **the engine's profile has no parity split** — `4n − 13` at every
+`n`, forced in every shortest plan, so `4n − 17` is addendum 109's causal depth and not this quantity.
+The literature ladder was corrected to `3, 7, 15, 29, 39, ≥50`, with `n = 7` the live gap.
+
+**Where it stands.** Both remaining questions are per-variable counting statements:
+* **(I)** `max_v wcnt ≤ 4n` on shortest plans of `NoSelf` tasks, which gives `minLen ≤ 4n²`. The constant
+  is pinned at exactly 4 by a family, the mirror route is proved dead, the range is reduced to
+  `minLen > 8n − 1`, the extremal task is a local optimum of the profile, and the law
+  `wcnt v ≤ 1 + Σ_{dependents}` is tight on it. **No proof.**
+* **(II)** `minLen = 2ⁿ − 1` unattainable for `n ≥ 5`, i.e. `K ≤ 18` flips per variable in a geodesic
+  Hamiltonian enumeration. Guard counting is proved vacuous; `n ≥ 8` now has a structural necessary
+  condition (`BidirRich.not_rich_of_minLen_top`). **No proof.**
+
+**No equivalent form of `PolyPlans` may be added** — seventeen exist, and the campaign's own record says
+so. The honest summary is that the question is a research problem, that this project has reduced it to
+one sharp counting statement, and that the statement has resisted every technique tried on it.
