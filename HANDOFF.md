@@ -18857,3 +18857,74 @@ ladder correction to `≥ 50` matters.
 counterexample. It does mean the record can state three things it could only guess before — its `P_n`
 formula is externally validated at eleven points, its `P_n` ladder extends to `n = 16` from a citation,
 and its engine family is the best extremal family either this project or the literature has for `n ≥ 9`.
+
+### §48 addendum 305: **CORRECTION TO MY OWN ADDENDUM 299** — the record has TWO "engine" tasks, and the parity split is `engTask`'s law, not an arithmetic error; `M1Hub`/`M1Plan`/`M1Class` integrated (gate **7558**)
+
+`Strips11.M1Hub`, `Strips11.M1Plan`, `Strips11.M1Class` (m1, direction 7, accepted; gate 7506 → **7558**).
+And a correction I owe: **addendum 299 was wrong about addenda 139 and 290**, in the direction of
+over-claiming an error. Scripts and notes: `ro/engtask_W.py`, `ro/engtask_W_README.md`,
+`ro/engine_W_all_plans.py`.
+
+**(1) THE RECORD HAS TWO TASKS THAT BOTH GET CALLED "THE ENGINE", AND THEY DIFFER AT ODD TRACK LENGTH.**
+Both are `hub (5 cells) + track (L cells)`, `n = 5 + L`, same hub automaton, same emitters, same copying
+track. They differ only in the **track goal**:
+
+| | track goal | `minLen` | `max_v wcnt` / `W` |
+|---|---|---|---|
+| `M10Engine.engTask L` | `patB L i = ((L−i) % 2 = 1)` | `blen L` = **16, 38, 41, 65, 70, 96** at `L = 1..6` | `7 + 8⌊L/2⌋` = **7, 15, 15, 23, 23, 31** |
+| certified (`EngCert9..13`, `Rec6`, `P2nRefute`) | total assignment of the **farthest state**: `i % 2 = 1` | `(n²+11n−50)/2` = **26, 38, 51, 65, 80, 96** at `n = 6..11` | **`4n − 13` at EVERY `n`** = 11, 15, 19, 23, 27, 31 |
+
+The two goals agree when `L` is even and are **complementary** when `L` is odd, so the tasks coincide
+**only at odd `n`** (`L` even) — both give 38/15 at `n = 7`, 65/23 at `n = 9`, 96/31 at `n = 11`.
+**Machine-checked discriminator:** `EngCert10.T_minLen : minLen T = 80` at `n = 10`, while
+`blen 5 = 70`. That single pair of declarations settles that they are different tasks.
+
+**(2) The correction.** Addendum 139 wrote `W_max = 4n−13` (odd `n`) / `4n−17` (even `n`) and supported
+it with the table `7, 15, 23, 31` at `n = 6, 8, 10, 12`. **That table is exactly `engTask`'s values**
+(`L = 1,3,5,7` give `7+8⌊L/2⌋ = 7, 15, 23, 31`), so **139 was right in its own setting**. Addendum 294's
+`4n − 13` at every `n` is right for the **certified** engine. Addendum 290(3) is the one that went wrong:
+it attached the split to the **certified** engine's shortest-plan profile, where it is false.
+**Addendum 299 (mine) then over-corrected**: I wrote that 139 and 290(3) are "wrong to give" the split.
+What is wrong is only the *attribution* in 290; **the formula is a true law of `engTask`**, and m1 has now
+machine-checked both of its sides. 299's substantive content stands unchanged — the **certified** engine's
+shortest-plan profile is `4n − 13` at every `n`, forced in every shortest plan (independently recomputed
+here, and again by the `W` computation in (1)) — but its diagnosis of 139 was wrong and is hereby
+corrected.
+
+**(3) m1's result, stated with the right family.** For `M10Engine.engTask L`:
+* **UPPER, unconditional, all `L ≥ 1`**: `M1Plan.plan_cost` — the tree's own `M10Engine.plan`, which
+  `M10Engine.engine_solves` proves solves the task, writes hub cell 4 exactly `7 + 8⌊L/2⌋` times.
+  So `W ≤ 7 + 8⌊L/2⌋` for every `L`, machine-checked, no hypothesis.
+* **LOWER, conditional**: `M1Hub.hub_lower` — any hub trajectory from `hubNone` to `hubAll` realising the
+  `L` alternating emitter gates writes hub-4 at least `7 + 8⌊L/2⌋` times, over a two-table potential with
+  six `decide`-checked facts; and `M1Class.classify / shift_spec / emit_spec / hAct_track` machine-check
+  the prerequisites for all `L`. **The remaining premise — every solving plan realises those `L` gates —
+  is the GAP the member states in README §4, and it is not proved.** So the lower side is not yet a
+  statement about all solving plans.
+* The member's "8 per PAIR is forced, not 4 per level" is the interesting mechanism: the 7 states
+  satisfying both emitter gates discharge all outstanding requirements free, so the law is
+  `7 + 8⌊L/2⌋` rather than `7 + 4L`. A walk-liveness condition is needed (`hub_lower` is false at
+  `hub = 10001`), from the closed set `{1,4,5,12,13,17,19}`.
+
+**(4) I verified m1's law independently before accepting it, and that is how the two-task distinction
+surfaced.** Reconstructing `engTask L` from `hubList`/`emitP`/`emitM`/`trackActs`/`trackGoal` and
+computing `W = min over ALL solving plans of hub-4 writes` by a (state, capped-count) reachability search
+gives `7, 15, 15, 23, 23, 31` and `minLen = 16, 38, 41, 65, 70, 96` — **both of m1's sides true**. Running
+the same `W` computation on the certified engine gives `11, 15, 19, 23, 27, 31 = 4n−13` at every `n`. The
+two agree only at odd `n`. So the parity split was never an arithmetic slip; it was a **family
+identification error**, and it is the same failure mode as `M8Ring.ClosedTrack` vs `gateT` — two,
+structurally similar families with the same informal name, one formula quoted for the other.
+
+**(5) What this means for the round's target.** The constant in `max_v wcnt ≤ c·n` still cannot be below
+**4**: both families give ratio `→ 4` (`(4n−13)/n` and `(4n−17)/n`). But the two all-`n` statements are
+different in strength, and the brief should say which: `M3Eng7.T_writes_four_ge` is the only
+machine-checked statement that **every** solving plan of a **certified** engine writes a cell `≥ 15`
+times (`n = 7`); m1's unconditional theorem is about `engTask`'s **explicit plan**, and its all-plan form
+awaits the gate-realisation lemma. Closing that lemma would give `W = 7 + 8⌊L/2⌋` for `engTask` at every
+`n`, which is the cleanest all-`n` profile statement in the project.
+
+**(6) Discipline note.** Twice this session a "correction" of mine was itself the error (here, and the
+`TwoGoalLaw`-module-name confusion in 297/298 where the qualifier, not the declaration, was wrong). The
+guard that caught both is the same one: **recompute the object from the tree's own definitions rather than
+comparing formulas.** Every claim in (1) is a computation from `EngineFamily.lean`'s definitions, and the
+`80 ≠ 70` pair is machine-checked.

@@ -3301,6 +3301,64 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Ring.ring4_solvable
 #print axioms Strips11.M11Ring.ring4_minLen
 
+-- M1Class.lean
+#print axioms Strips11.M1Class.hAct_eff
+#print axioms Strips11.M1Class.hAct_pre
+#print axioms Strips11.M1Class.emitP_eff
+#print axioms Strips11.M1Class.emitP_pre
+#print axioms Strips11.M1Class.emitM_eff
+#print axioms Strips11.M1Class.emitM_pre
+#print axioms Strips11.M1Class.classify
+#print axioms Strips11.M1Class.shift_spec
+#print axioms Strips11.M1Class.emit_spec
+#print axioms Strips11.M1Class.hAct_track
+#print axioms Strips11.M1Class.emitP_track
+
+-- M1Hub.lean
+#print axioms Strips11.M1Hub.Psi_free
+#print axioms Strips11.M1Hub.Psi_g0
+#print axioms Strips11.M1Hub.Psi_g1_zero
+#print axioms Strips11.M1Hub.Psi_g1_pos
+#print axioms Strips11.M1Hub.aT_none
+#print axioms Strips11.M1Hub.aT_all
+#print axioms Strips11.M1Hub.free_none
+#print axioms Strips11.M1Hub.free_all
+#print axioms Strips11.M1Hub.dead_all
+#print axioms Strips11.M1Hub.flip_zero
+#print axioms Strips11.M1Hub.flip_one
+#print axioms Strips11.M1Hub.flip_le
+#print axioms Strips11.M1Hub.a_step
+#print axioms Strips11.M1Hub.b_step
+#print axioms Strips11.M1Hub.free_b_step
+#print axioms Strips11.M1Hub.nofree
+#print axioms Strips11.M1Hub.gateP
+#print axioms Strips11.M1Hub.gateM
+#print axioms Strips11.M1Hub.dead_closed
+#print axioms Strips11.M1Hub.div2_drop
+#print axioms Strips11.M1Hub.Psi_disch
+#print axioms Strips11.M1Hub.Psi_step
+#print axioms Strips11.M1Hub.advM_correct
+#print axioms Strips11.M1Hub.advM_snd_le
+#print axioms Strips11.M1Hub.dead_stays
+#print axioms Strips11.M1Hub.dead_not_goal
+#print axioms Strips11.M1Hub.Psi_end
+#print axioms Strips11.M1Hub.walk_lower
+#print axioms Strips11.M1Hub.hub_lower
+
+-- M1Plan.lean
+#print axioms Strips11.M1Plan.costA_append
+#print axioms Strips11.M1Plan.costA_W0
+#print axioms Strips11.M1Plan.costA_H1
+#print axioms Strips11.M1Plan.costA_H2
+#print axioms Strips11.M1Plan.costA_emitP
+#print axioms Strips11.M1Plan.costA_emitM
+#print axioms Strips11.M1Plan.costA_shiftW
+#print axioms Strips11.M1Plan.costA_blockAt
+#print axioms Strips11.M1Plan.costP_succ
+#print axioms Strips11.M1Plan.costA_planFrom
+#print axioms Strips11.M1Plan.costP_closed
+#print axioms Strips11.M1Plan.plan_cost
+
 -- M2Delta.lean
 #print axioms Strips11.M2Delta.wcnt_nil
 #print axioms Strips11.M2Delta.wcnt_eq_zero_of_no_write
@@ -9030,6 +9088,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Ring.ring_no_linear_bound
 #check @Strips11.M11Ring.every_var_on_cycle
 #check @Strips11.M11Ring.ring4_minLen
+
+-- M1Hub.lean
+#check @Strips11.M1Hub.hub_lower
+
+-- M1Plan.lean
+#check @Strips11.M1Plan.plan_cost
 
 -- M2Delta.lean
 #check @Strips11.M2Delta.srcMap_of_srcUniq
