@@ -479,6 +479,24 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.not_class_law_free_six
 #print axioms Strips11.not_class_law_free_seven
 
+-- BidirRich.lean
+#print axioms Strips11.BidirRich.set_set
+#print axioms Strips11.BidirRich.card_halves
+#print axioms Strips11.BidirRich.two_mul_card
+#print axioms Strips11.BidirRich.card_coord
+#print axioms Strips11.BidirRich.card_two
+#print axioms Strips11.BidirRich.card_three
+#print axioms Strips11.BidirRich.posn_step_le
+#print axioms Strips11.BidirRich.posn_pair_consec
+#print axioms Strips11.BidirRich.state_eq_of_posn_eq
+#print axioms Strips11.BidirRich.pair_aligned
+#print axioms Strips11.BidirRich.pair_crossed_false
+#print axioms Strips11.BidirRich.no_rich_enum
+#print axioms Strips11.BidirRich.not_rich_of_minLen_top
+#print axioms Strips11.BidirRich.minLen_le_of_rich
+#print axioms Strips11.BidirRich.rich_count_contradiction
+#print axioms Strips11.BidirRich.N4_rich_and_extremal
+
 -- Bipolar.lean
 #print axioms Strips11.Bip.run_take_apply_of_no_write
 #print axioms Strips11.Bip.stretch_bound
@@ -8130,6 +8148,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.Bellman.minLen_eq_of_bd
 #check @Strips11.Bellman.valid_mono
 #check @Strips11.Bellman.demo_minLen
+
+-- BidirRich.lean
+#check @Strips11.BidirRich.card_halves
+#check @Strips11.BidirRich.card_three
+#check @Strips11.BidirRich.posn_step_le
+#check @Strips11.BidirRich.posn_pair_consec
+#check @Strips11.BidirRich.pair_aligned
+#check @Strips11.BidirRich.pair_crossed_false
+#check @Strips11.BidirRich.no_rich_enum
+#check @Strips11.BidirRich.not_rich_of_minLen_top
+#check @Strips11.BidirRich.minLen_le_of_rich
+#check @Strips11.BidirRich.N4_rich_and_extremal
 
 -- Bipolar.lean
 #check @Strips11.Bip.stretch_bound

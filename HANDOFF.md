@@ -18622,3 +18622,66 @@ full text and quote it directly:
 bound, no counterexample. The round's two per-variable questions are unchanged in status —
 `max_v wcnt ≤ 4n` unproved (with its constant now pinned by addendum 299 and its mirror route dead by
 addendum 297), and the `K ≤ 18` flip bound unproved with guard counting proved vacuous (296).
+
+### §48 addendum 301: `BidirRich` integrated — a correct proof that rich instances are never Hamiltonian, and a structural narrowing of the `2ⁿ−1` question (gate **7506**)
+
+`Strips11.BidirRich` (m7, direction 8, accepted; gate 7490 → **7506**). 17 declarations, every axiom
+`propext`/`Classical.choice`/`Quot.sound`, no `sorry`. **Integrated under `namespace Strips11.BidirRich`**
+— the member filed it in bare `Strips11`, and `card_two`, `card_three`, `card_coord`, `pair_aligned`,
+`posn_step_le` there are exactly the generic helper names that clash with the next member's; the
+statements and proofs are unchanged, the rebuild and the audit were re-run after the rename.
+
+**(1) What it proves.**
+
+```
+BidirRich.Rich A  :=  ∀ v, ∃ u₁ u₂ b₁ b₂,  u₁ ≠ v ∧ u₂ ≠ v ∧ (u₁ ≠ u₂ ∨ b₁ = b₂) ∧
+              ⟨⟨u₁,b₁⟩,⟨v,true⟩⟩ ∈ A ∧ ⟨⟨u₂,b₂⟩,⟨v,false⟩⟩ ∈ A
+BidirRich.no_rich_enum            :  8 ≤ n → Bijective s → NoShortcut A s → Rich A → False
+BidirRich.not_rich_of_minLen_top  :  8 ≤ n → Solvable → minLen T = 2ⁿ−1 → ¬ Rich T.acts
+BidirRich.minLen_le_of_rich       :  8 ≤ n → Rich T.acts → minLen T ≤ 2ⁿ − 2
+BidirRich.N4_rich_and_extremal    :  Rich ClassMax.N4.T.acts ∧ minLen ClassMax.N4.T = 2⁴ − 1
+```
+
+So at `n ≥ 8` a rich action set admits **no geodesic Hamiltonian enumeration**, and the trivial bound
+`2ⁿ − 1` is never attained on such a task. `BidirRich.N4_rich_and_extremal` shows the threshold is not 4: the
+`n = 4` class-extremal instance IS rich, so 8 is a real threshold and not an artefact.
+
+**(2) It is not vacuous, and I checked that first.** `Rich` is inhabited at every `n ≥ 2` by the explicit
+`2n`-action family `{(0,true)→v:=1, (0,true)→v:=0 : v ≠ 0} ∪ {(1,true)→0:=1, (1,true)→0:=0}` —
+verified at `n = 2, 4, 8, 10, 20`. Vacuity is the first way a hypothesis like this fails, and the file
+offers no witness at `n ≥ 8`, so the check had to be made here.
+
+**(3) TWO LABELS CORRECTED, and both matter for how the record uses this.**
+* **It is not a repair of the source's Theorem 1.** arXiv:2602.08708 claims `minLen ≤ 3·2^{n−2}` for
+  `n ≥ 16`; `BidirRich.minLen_le_of_rich` gives `2ⁿ − 2`. Since `3·2^{n−2} = 0.75·2ⁿ`, the paper's claimed bound
+  is **strictly stronger** at every `n`, so nothing here supersedes it numerically. What is new is the
+  *statement*: a rich instance is **never Hamiltonian**, which the paper does not assert. (Whether the
+  paper's stronger bound is true is open — its proof is not valid, see (4).)
+* **The hypothesis is STRONGER, not weaker.** `Rich` requires `u₁ ≠ v ∧ u₂ ≠ v`, which the paper's
+  `good` does not, so `Rich ⊆ Good`. The member wrote "weaker hypothesis"; the defensible claim is "the
+  hypothesis the source's Lemma 1 actually needs, which the source does not state", and the file is
+  labelled that way here.
+
+**(4) The critique of the paper's proof, confirmed.** With total incidence `n·2^{n−2}` and maximum degree
+`n`, the number `x` of vertices of degree `≥ n/4` satisfies
+`x·n + (2ⁿ − x)·n/4 ≥ n·2^{n−2}`, and `n·2^{n−2} = 2ⁿ·n/4`, so the inequality reduces to **`x ≥ 0`** —
+no lower bound on `x` follows. Lemma 2's averaging step is therefore vacuous as written. Recorded as a
+*labelled critique*: it refutes the proof, not the statement. The paper's own appendix proof of a
+polynomial bound is disowned by its authors ("we are, however, not convinced that its proof is
+complete"), so neither is citable as a proof of anything.
+
+**(5) The part to carry forward, for question (II).** `BidirRich.not_rich_of_minLen_top` says: at `n ≥ 8`, an
+instance attaining `minLen = 2ⁿ − 1` must have a variable `v` such that **every** pair of writers
+`(u₁,b₁)→v:=1`, `(u₂,b₂)→v:=0` fails `Rich` — i.e. every such pair is self-guarded (`uᵢ = v`) or
+complementary-guarded (`u₁ = u₂ ∧ b₁ ≠ b₂`). With `NoSelf` (which costs nothing, since a self-guarded
+action is a no-op and `exists_noSelf_minLen_eq` normalises it away) that leaves only the complementary
+case. **That is a genuine structural constraint on the top of the range**, and it composes with the
+exhaustive negatives at `n = 5, 6, 7` (addendum 284) rather than replacing them: the computation covers
+`n ≤ 22`, this covers every `n ≥ 8` in one statement about the shape any extremal instance must have.
+It is a structural result about the top of the range, **not** a `PolyPlans` bound.
+
+**(6) State after this round's four integrations** (`M3Rep`, `M5Refeed`, `TwoGoalBlocks`, `BidirRich`):
+gate **7419 → 7506**. `PolyPlans` remains open — no polynomial plan bound, no counterexample. Target (I)
+`max_v wcnt ≤ 4n` is unproved; its constant is pinned at 4 (299) and its mirror route is dead (297).
+Target (II) is unproved; guard counting is vacuous on it (296) and it now has a structural necessary
+condition for every `n ≥ 8` (this addendum).
