@@ -19063,3 +19063,67 @@ with no result). Nine modules integrated: `M3Rep`, `M5Refeed`, `TwoGoalBlocks`, 
 remaining questions are unproved. The honest summary of five rounds on this target is unchanged: the
 question has been reduced to one sharp per-variable counting statement, its constant is pinned, its
 alternatives are closed one by one, and the statement itself has resisted every technique tried on it.
+
+### §48 addendum 308: the `C = 4` literature search — no direct hit, but one construct explains why every potential argument has failed (record crossed-checked against five external literatures)
+
+New artefact: **`LITERATURE-C4.md`** at the repo root. Search commissioned by the person ("can you
+search the literature for similar types of problems and similar proof ideas"). It searches for
+results of the shape of target (I∃) — *a shortest plan in which no single variable is written more
+than `C·n` times* — and rates each field on object similarity and on transferability of method.
+**It is a survey, not a result: nothing in it proves or refutes (I∃).**
+
+**(1) The summary, in order of similarity.**
+
+| field | object | method | verdict |
+|---|---|---|---|
+| **Asynchronous Boolean networks** (Robert; Melliti–Regnault–Richard–Sené, arXiv:1606.05172) | **0.90** | 0.3 | the asynchronous graph `Γ(f)` **is** our state graph; our class is in-degree ≤ 1 |
+| **CP-nets / dominance** (Goldsmith–Lang–Truszczyński–Wilson, JAIR 2008) | **0.85** | 0.25 | "a sequence of improving single-bit flips from `o` to `o'`" **is** our reachability; **they list bounded parents as open** — our class |
+| **Directed hypercubes, arbitrary orientation** (Everett–Gupta 1989; Domshlak 2002) | 0.55 | **0.7** | acyclic orientations of `Q_n` with **exponential** diameter and **linear** radius |
+| **Unary STRIPS / causal graphs** (Brafman–Domshlak, JAIR 2003) | **0.8** | 0.5 | polytree + bounded indegree ⟹ poly plan generation; our `D` is not a polytree |
+| **Synchronizing automata / Černý** | 0.15 | **0.55** | quadratic conjecture, quadratic extremal family, best upper bound cubic, open 60 years |
+| 1-safe Petri nets; snake-in-the-box; STRIPS¹₁ itself | ≤ 0.4 | ≤ 0.2 | existence-not-length; undirected room only; the source of the question |
+
+**(2) THE FINDING THAT MATTERS, and it is a negative result about method.** Domshlak
+(*On Recursively Directed Hypercubes*, Electron. J. Combin. 9(1) R23, 2002; full text read) proves
+that a recursively directed hypercube is **acyclic**, has a unique source `s` and sink `t`, has
+`l(s,v) ≤ n+1` and `l(v,t) ≤ n+1` for **every** node — and still has **exponential diameter**
+(Thm 4, of order `(3/2)^{0.63n}`). Everett–Gupta (Inf. Process. Lett. 32(5), 1989) give the same
+phenomenon with `diameter ≥ F_{n+1}`.
+
+> **A linear radius is compatible with an exponential diameter, and the exponential distance sits
+> between two *middle* nodes.** Every potential/rank argument in this project establishes exactly a
+> *radius* statement about a chosen pair (`ρ(start) ≤ B`, `ρ(goal) = 0`, decrease by 1). The record
+> has machine-checked that every such family fails. Domshlak's construction says why that was
+> predictable: **hypercube structure plus acyclicity never forces a small diameter.** A proof of
+> (I∃) must therefore use the one resource none of the failed techniques used — **(P2), the
+> subcube-uniformity of the orientation**: one action orients `2^{n−2}` edges of a single direction
+> at once. I could find no paper that exploits an analogous uniformity.
+
+**(3) Two structural offers worth acting on.**
+* **A one-sided reformulation, new to this project and not refuted by any existing negative.** In
+  Domshlak's shape: instead of a potential from start to goal, prove that for the pairs
+  *maximising* `minLen`, **at least one** of the two one-sided distances (`start → ·`, `· → goal`)
+  is polynomial. Domshlak shows both can be linear while the diameter is exponential, so this is
+  genuinely weaker than a potential — and it is not one of the seventeen equivalent forms. This is
+  the one candidate direction the survey produced.
+* **The "goal choice dominates" lesson.** Melliti et al. prove that for a monotone network every
+  start reaches *some* fixed point within **`n`** updates, while a *specified* fixed point can need
+  **`2^{n/2}`** — same action set, linear versus exponential. That is a clean external explanation
+  of why the record's single-goal and "for each start there is a good goal" results
+  (`HoleBound`, `d_min`, `SingleGoal`) are structurally unable to settle (I∃), which quantifies
+  over all goals.
+
+**(4) The gap the literature leaves, stated so nobody re-searches it.** No paper bounds the diameter
+of an asynchronous Boolean network with in-degree ≤ 1; no paper studies subcube-uniform
+orientations of `Q_n` (it appears only as the *negative* remark in arXiv:2602.08708 that "the
+direction defined by STRIPS¹₁ actions is not recursively defined"); the CP-net bounded-parents
+question is listed as open by its own survey; Petri-net theory asks existence, never length; no
+published polynomial plan bound for STRIPS¹₁ exists. All five statements are recorded with
+citations and verbatim quotes in `LITERATURE-C4.md` §11.
+
+**(5) What was NOT done and must not be read into it.** The document contains no proof, no new
+theorem, and no Lean. Its similarity scores are my judgement, with reasons given so they can be
+disagreed with. Three sources I read only as abstracts or as quoted by a secondary source and are
+marked accordingly: Everett–Gupta (read via Domshlak's quotation of it, not the original),
+Robert's theorem (read as stated in Melliti et al.), and the Černý literature (read as two recent
+surveys). The paper titles and bibliographic data were checked against arXiv/DOI records.
