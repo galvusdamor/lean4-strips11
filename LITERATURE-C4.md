@@ -19,6 +19,28 @@ project has tried keeps failing. That last item is the most useful thing in the 
 
 ---
 
+## 0.5 Relation to the existing `LITERATURE.md` — read this before the table
+
+The record **already** contains a literature review, `LITERATURE.md` (swarm `smw3svo6y`,
+judged), which settled three areas and left five pending. This document does not replace and
+must not be read as overturning it. The division is:
+
+| area | in `LITERATURE.md` | here |
+|---|---|---|
+| L4 asynchronous Boolean networks | **done** — NO TRANSFER, with the machine-checked obstruction `M5L4.path6_not_descends_reachable` | §2: external confirmation, and *why* it is an **object** match with no **method** transfer |
+| L3 reconfiguration-graph diameters | **done** — NO TRANSFER, quantified (slack, invariants) | not revisited |
+| L5 planning complexity | **done** — the fragment *is* Bylander's `PLANSAT^1_1`, open since 1994 | §5 and §9 add the adjacent 2003–2026 work |
+| L1 Petri nets, L2 MAPF, L6, L7, L8 (Černý-type) | **pending** | §7 (Petri nets) and §6 (Černý) fill two of the pending entries |
+| **directed hypercubes / arbitrary orientation** | **absent** | **§4 — the new finding of this document** |
+| **CP-nets / dominance** | **absent** | §3 |
+
+So of the seven substantive sections below, **§3 and §4 are new to the record**, §6 and §7
+discharge pending entries L8 and L1, and §2, §5, §9 corroborate what was already judged. The
+similarity scores in §1 are about *how close the object is*, not about whether a proof
+transfers; where they differ from the older file's verdicts the older verdicts stand.
+
+---
+
 ## 0. The object, stated so the comparisons are checkable
 
 Strip a STRIPS-1-1 task to its graph. A task is an action set `A` and states `{0,1}^n`. An
@@ -53,7 +75,7 @@ Both are my judgement, reasons in the sections.
 
 | # | Field / reference | `S_o` | `S_m` | What it gives us |
 |---|---|---|---|---|
-| 2 | **Asynchronous Boolean networks** — Robert; Melliti–Regnault–Richard–Sené 2016 | **0.90** | 0.3 | The state graph *is* ours. Acyclic interaction graph ⟹ geodesic to the fixed point (**re-proves our `ACap`**). Monotone networks: every start has a fixed point within **`n`** steps, but a *specified* one can need `2^{n/2}`. |
+| 2 | **Asynchronous Boolean networks** — Robert; Melliti–Regnault–Richard–Sené 2016 | **0.90** | **0.3** | The state graph *is* ours. **But `LITERATURE.md` L4 already proved no theorem transfers, with a machine-checked obstruction** — see §2. Adds: the `n` vs `2^{n/2}` goal-choice contrast. |
 | 3 | **CP-nets / dominance** — Goldsmith–Lang–Truszczyński–Wilson, JAIR 2008 | **0.85** | 0.25 | "Is there a sequence of improving single-bit flips from `o` to `o'`" = our reachability. **They list "bounded number of parents" as an open problem** — that is exactly our class. |
 | 4 | **Directed hypercubes, arbitrary orientation** — Everett–Gupta 1989; Domshlak 2002 | 0.55 | **0.7** | Acyclic orientations of `Q_n` with diameter `≥ F_{n+1}` and `≥ ~(3/2)^{0.63n}`, while radius stays `≤ n+1`. **This is why potential/rank arguments cannot work in general.** |
 | 5 | **Unary STRIPS & causal graphs** — Brafman–Domshlak, JAIR 2003 | **0.8** | **0.5** | Polytree causal graph + bounded indegree ⟹ poly plan generation. Our `D` is not a polytree, so it does not apply — and their exponential example needs multi-literal preconditions, so it does not refute us either. |
@@ -79,9 +101,9 @@ record's dependency digraph `D`.
 * **Robert's theorem** (as stated in [Melliti et al. 2016, Thm 1.1]): if `G(f)` is acyclic then
   `f` has a unique fixed point `y`, `Γ(f)` is acyclic, and **every `x` has a geodesic to `y`**,
   i.e. `d(x,y) = d_H(x,y) ≤ n`. **[verified]**
-  This is our acyclic case, and it is *stronger* than what our record proves: `ACap` gives
-  `minLen ≤ tri(n)` from acyclicity of `D`; Robert gives `≤ n` but only when the goal is the
-  unique fixed point of a *functional* network.
+  This is our acyclic case. `ACap` gives `minLen ≤ tri(n)` from acyclicity of `D`; Robert gives
+  `≤ n`. `LITERATURE.md` L4 notes Robert's hypothesis is already `Witness.IsRank` (`2n²`) in the
+  tree, so this is *inside* the ranked class and contributes no new class — a useful negative.
 * **Melliti–Regnault–Richard–Sené, arXiv:1606.05172 (2016) [verified, abstract]:** for every
   even `n` there is a **monotone** `f` and an initial `x` with a fixed point `y` reachable
   asynchronously, such that **every** asynchronous strategy from `x` to `y` has at least
@@ -97,12 +119,36 @@ monotone functions, i.e. in-degree ≥ 2; a monotone in-degree-1 network is a pu
 copy/constant network (our `T n` and `PolyPlans`-type families), and no exponential diameter
 is known for those.
 
-**What it contributes.** (a) The `n` vs `2^{n/2}` contrast is the cleanest available statement
-that **the choice of goal dominates**: same action set, linear or exponential depending on
-which fixed point is the target. That is why (I∃) must quantify over *all* goals and why every
-"for each start there is a good goal" theorem (our `HoleBound`, `d_min`, single-goal results)
-is structurally unable to settle it. (b) Robert's theorem is a template for what a proof looks
-like when the interaction graph is tame — and the record's `D` is *not* tame, by hypothesis.
+**What it contributes — and the correction the record already made.** `LITERATURE.md` L4
+judged this line **NO TRANSFER** and it was right; the reason is a distinction I would have
+missed and which any future attempt must respect:
+
+> **Every length theorem in this literature is a *universal-run* statement** — a potential
+> decreases at every step, so *every* run is short. `PolyPlans` needs a **some**-run statement:
+> *some* shortest plan is short. Universal-run theorems cannot give existential-run bounds.
+
+And the failure is not merely methodological, it is **machine-checked**:
+`M5L4.path6_not_descends_reachable : ¬ ∃ Φ, DescendsReach Path6.T Φ` — no `Φ : State → ℕ`
+decreasing at every step exists on the record's own `n = 6` extremal task, because two actions
+writing opposite values of one variable with compatible guards create a 2-cycle
+(`0^6 ↔ 100000`). So the potential method is *impossible* at the extremum, not just weak. My
+`S_m = 0.3` above is a statement about objects; L4's verdict on methods stands.
+
+What this literature adds **on top of** L4 is one thing (a), which sharpens the same theme in a
+second coordinate:
+
+* **(a) The goal choice dominates, and it is exponential.** Melliti et al. prove that for a
+  monotone network *every* start reaches *some* fixed point within **`n`** updates, while a
+  *specified* fixed point can need **`2^{n/2}`** — same action set, linear or exponential,
+  decided by which goal you name. L4's obstruction is about the *run*; this one is about the
+  *goal*. Together they say a proof of (I∃) needs a bound for a prescribed goal **and** a
+  prescribed style of run, and every theorem in either literature gives one or the other, never
+  both. That is a clean explanation of why the record's single-goal and
+  "for each start there is a good goal" results (`HoleBound`, `d_min`, `SingleGoal`) cannot
+  settle (I∃), which quantifies over all goals.
+* **(b) Robert's theorem** shows what a positive result looks like when the interaction graph is
+  tame. Note that L4 already identifies Robert's acyclicity hypothesis as `Witness.IsRank`
+  (`2n²`) in the tree, so it is inside the ranked class and adds no new class.
 
 ---
 
@@ -333,20 +379,27 @@ Ordered by how much I think it is worth, with the reason.
 2. **Try the one-sided (Domshlak-shaped) reformulation.** Instead of a potential from start to
    goal, prove that for the pairs maximising `minLen`, **one** of the two one-sided distances
    is polynomial. Domshlak's Thm 3 shows a structure can have both one-sided distances linear
-   while the diameter is exponential, so this is genuinely weaker than a potential and is
-   **not refuted by any of the record's negative results**. This is the only reformulation I
-   found that is both new to the project and not obviously equivalent to `PolyPlans`. It is
-   worth a member-direction.
+   while the diameter is exponential, so this is genuinely weaker than a potential. Two things
+   to be careful about: it is **not** refuted by `M5L4.path6_not_descends_reachable`, because
+   that theorem kills *every-step-decreasing* potentials rather than one-sided distances; but
+   it must also be checked against `LITERATURE.md` L3's finding that the content here is
+   **entirely directional** (symmetrised distances 3, 5, 5 against directed 39, 49, 59), so a
+   one-sided argument must not silently symmetrise. This is the only reformulation I found that
+   is both new to the project and not obviously equivalent to `PolyPlans`. Worth a
+   member-direction, with those two caveats written into the brief.
 
 3. **Do not re-import set-size compression.** §6's Pin–Frankl method is the record's
    `PolyReloc`/`HoleBound` currency, already machine-checked equivalent to `PolyPlans`. Adding
    it as an eighteenth equivalent form is explicitly forbidden by standing rule 193.
 
-4. **Take the "goal choice dominates" lesson seriously.** §2's `n` vs `2^{n/2}` contrast says
-   any result of the form "for each start there is *some* good goal" is structurally unable to
-   settle (I∃), which quantifies over all goals. The record's `HoleBound`, `d_min` and
-   single-goal results are of that shape, and this is a clean explanation of why they did not
-   close it.
+4. **Take the two "one-or-the-other" lessons seriously, together.** §2's `n` vs `2^{n/2}`
+   contrast says any result of the form "for each start there is *some* good goal" cannot
+   settle (I∃), which quantifies over all goals; `LITERATURE.md` L4's
+   universal-run/existential-run distinction says any result of the form "every run is short"
+   cannot settle it either, which quantifies over one run. A proof needs a prescribed goal
+   **and** a prescribed run, and the record's `HoleBound`, `d_min` and single-goal results are
+   of the first shape while every potential is of the second. Stated positively: the target is
+   an **existential** statement in both coordinates, and nothing in either literature is.
 
 5. **Calibrate against snake numbers and against `4n − 13`.** Both are now precise: a
    counterexample must be a path of length `ω(n²)` (quadratic is attainable) inside a
@@ -366,7 +419,14 @@ Stated explicitly so nobody repeats the search:
 * **no resolution of the CP-net bounded-parents question** (§3), which is the closest
   published statement of our case.
 * **no length bound from Petri-net theory** — that literature asks existence, not length.
+  (This discharges the record's pending entry L1 in the negative direction only.)
 * **no published polynomial plan bound for STRIPS^1_1**, consistent with §9's own summary.
+* **nothing for the record's still-pending entries L2 (MAPF / token sliding) and L6, L7.** I
+  did not search those; they remain pending.
+
+Also worth stating: I did **not** find any paper that refutes `PolyPlans`, and I did not find
+any paper that proves it. The question is open in every literature I looked at, which is the
+one thing all seven sections agree on.
 
 ---
 
@@ -398,6 +458,14 @@ Stated explicitly so nobody repeats the search:
 12. A. A. Evdokimov. Maximal length of circuit in a unitary `n`-dimensional cube.
     *Mathematical Notes* 6(3):642–648, 1969.
 
-Project-internal items referenced above (`ACap`, `CoreRank`, `HoleBound`, `PolyReloc`,
-`Path6`, the certified engine's `4n−13`, the class-maximum ladder `3, 7, 15, 29, 39, ≥50`) are
-documented in `/HANDOFF.md` §48 addenda 193, 290, 297–307 and in `/RESULTS.md`.
+Project-internal items referenced above are documented in `/HANDOFF.md` §48 addenda 193, 290,
+297–308 and in `/RESULTS.md`. Specifically:
+
+* `LITERATURE.md` (repo root; swarm `smw3svo6y`, judged) — the record's earlier review, whose
+  L3, L4, L5 verdicts this document defers to and whose L1, L8 pendings it partly discharges.
+* `M5L4.path6_not_descends_reachable` (`lean/Strips11/L4Energy.lean`) — no every-step-decreasing
+  potential exists on `Path6`; the machine-checked obstruction behind L4's NO TRANSFER.
+* `DetEffect.minLen_le_card` — positive-effect tasks are polynomially bounded, so the whole
+  question is whether a *negative* effect literal can force superpolynomially many steps (L5).
+* `ACap`, `CoreRank`, `HoleBound`, `PolyReloc`, `Path6`, the certified engine's `4n − 13`, the
+  class-maximum ladder `3, 7, 15, 29, 39, ≥50` — as documented in `HANDOFF.md` and `RESULTS.md`.

@@ -19127,3 +19127,62 @@ disagreed with. Three sources I read only as abstracts or as quoted by a seconda
 marked accordingly: Everett–Gupta (read via Domshlak's quotation of it, not the original),
 Robert's theorem (read as stated in Melliti et al.), and the Černý literature (read as two recent
 surveys). The paper titles and bibliographic data were checked against arXiv/DOI records.
+
+### §48 addendum 309: `LITERATURE-C4.md` revised — it had been written without reconciling against the record's OWN earlier review, which had already settled the ABN line with a machine-checked obstruction
+
+**A process error worth recording, because it nearly produced a document that contradicted the
+record.** `LITERATURE-C4.md` (addendum 308) was written from a fresh literature search and rated
+**asynchronous Boolean networks 0.90 on object similarity** — the highest score in the document.
+Only after writing it did I read the repo root and find **`LITERATURE.md`**, the record's own
+earlier review (swarm `smw3svo6y`, judged), which had already examined exactly that literature
+and recorded **L4: asynchronous Boolean networks — NO TRANSFER, obstruction machine-checked**.
+A reader of the first version would have concluded that the highest-similarity field was untouched
+territory. It is not: it is the one field the record had already closed.
+
+**(1) What L4 had that my search missed, and it is the sharpest distinction in the area.**
+
+> **Every length theorem in the asynchronous-Boolean-network literature is a *universal-run*
+> statement** — a potential decreases at every step, hence *every* run is short. `PolyPlans` needs
+> a **some**-run statement: *some* shortest plan is short. Universal-run theorems cannot give
+> existential-run bounds.
+
+And the obstruction is machine-checked, not rhetorical: `M5L4.path6_not_descends_reachable :
+¬ ∃ Φ, DescendsReach Path6.T Φ` — **no** `Φ : State → ℕ` decreasing at every step exists on the
+record's own `n = 6` extremal task, because two actions writing opposite values of one variable
+with compatible guards create a 2-cycle (`0^6 ↔ 100000`). So the potential method is *impossible*
+at the extremum, not merely weak. This is a stronger statement than anything in my new survey and
+it was already in the tree.
+
+**(2) What survives as new, and the document now says so in a new §0.5.** Of its seven substantive
+sections: **§4 (directed hypercubes: Everett–Gupta 1989, Domshlak 2002) and §3 (CP-nets /
+dominance) are new to the record**; §6 (Černý) and §7 (Petri nets) discharge the pendings **L8**
+and **L1** of the older file; §2, §5, §9 corroborate what was already judged and now defer to it
+explicitly. The division of labour is tabulated at the top of the document, and the older verdicts
+stand wherever the two differ.
+
+**(3) The one finding that is genuinely new, restated.** Domshlak's *On Recursively Directed
+Hypercubes* (Electron. J. Combin. 9(1) R23, 2002) proves such a hypercube is acyclic with a unique
+source `s` and sink `t`, has `l(s,v) ≤ n+1` and `l(v,t) ≤ n+1` for **every** node — and still has
+**exponential diameter** (Thm 4, order `(3/2)^{0.63n}`); Everett–Gupta give `≥ F_{n+1}`. So
+**a linear radius is compatible with an exponential diameter, and the exponential distance sits
+between two middle nodes.** That is a constructive explanation of why a decade of
+potential-and-rank technique in this project failed, and it localises what a proof must use: **(P2),
+the subcube-uniformity of the orientation** — one action orients `2^{n−2}` edges of a single
+direction at once — which no paper I found exploits.
+
+**(4) The one candidate direction the survey produced**, and it now carries `LITERATURE.md`'s two
+caveats: prove that for the pairs *maximising* `minLen`, at least **one** of the two one-sided
+distances is polynomial. It is weaker than a potential (so not refuted by
+`path6_not_descends_reachable`, which kills every-step-decreasing potentials), it is not one of the
+seventeen equivalent forms — but per L3 the content here is **entirely directional**
+(symmetrised distances 3, 5, 5 against directed 39, 49, 59 for `Path6`, `Path7`, `Cert8b`), so a
+one-sided argument must not silently symmetrise. Both caveats are now written into the document.
+
+**(5) The lesson, and it is the same one this session keeps relearning.** Three times now the
+error has been to *not read the record before writing*: addendum 298's `TwoGoalLaw` module-name
+confusion, 299's over-correction on the engine parity split (corrected in 305), and now this. The
+tree is large and the record is ~18 400 lines; a search of the *literature* must be preceded by a
+search of the *record*. Concretely: `LITERATURE.md`, `RESULTS.md` and the `HANDOFF.md` addenda
+before addendum 200 must all be read before any survey is written.
+
+**Gate unchanged at 7603** — this is a documentation correction; no Lean source touched.
