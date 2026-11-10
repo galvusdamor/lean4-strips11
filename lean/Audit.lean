@@ -3984,6 +3984,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M5Refeed.T4_cold_all
 #print axioms Strips11.M5Refeed.rankStep_false_every
 
+-- M6Audit.lean
+#print axioms Strips11.M6Audit.hot_of_top
+#print axioms Strips11.M6Audit.no_uniform_of_top
+#print axioms Strips11.M6Audit.eighteen_add_one
+#print axioms Strips11.M6Audit.seven_add_one
+#print axioms Strips11.M6Audit.four_sq_add_one
+#print axioms Strips11.M6Audit.no_seven_flip_hamiltonian
+#print axioms Strips11.M6Audit.no_eighteen_flip_hamiltonian
+#print axioms Strips11.M6Audit.flip_bound_iff
+#print axioms Strips11.M6Audit.no_top_of_flip_bound
+#print axioms Strips11.M6Audit.uniform_bound_necessary
+#print axioms Strips11.M6Audit.top_at_four
+#print axioms Strips11.M6Audit.bound_at_four_ge
+#print axioms Strips11.M6Audit.p4n_excludes_top
+#print axioms Strips11.M6Audit.p4n_refutes_attainment
+#print axioms Strips11.M6Audit.one_goal_no_gain
+#print axioms Strips11.M6Audit.zero_goal_no_gain
+#print axioms Strips11.M6Audit.two_goal_gain_strict
+#print axioms Strips11.M6Audit.forall_form_imp_exists_form
+#print axioms Strips11.M6Audit.p2n_exists_form_false
+#print axioms Strips11.M6Audit.p2n_exists_form_was_the_live_one
+
 -- M6Rig.lean
 #print axioms Strips11.M6Rig.cshaped_up
 #print axioms Strips11.M6Rig.cshaped_dn
@@ -9295,6 +9317,17 @@ import Lean.Util.FoldConsts
 #check @Strips11.M5Refeed.wcnt_ge_of_weighted_potential
 #check @Strips11.M5Refeed.T4_every_plan_two
 #check @Strips11.M5Refeed.rankStep_false_every
+
+-- M6Audit.lean
+#check @Strips11.M6Audit.hot_of_top
+#check @Strips11.M6Audit.no_uniform_of_top
+#check @Strips11.M6Audit.flip_bound_iff
+#check @Strips11.M6Audit.no_top_of_flip_bound
+#check @Strips11.M6Audit.uniform_bound_necessary
+#check @Strips11.M6Audit.p4n_excludes_top
+#check @Strips11.M6Audit.one_goal_no_gain
+#check @Strips11.M6Audit.forall_form_imp_exists_form
+#check @Strips11.M6Audit.p2n_exists_form_false
 
 -- M6Rig.lean
 #check @Strips11.M6Rig.pref_step

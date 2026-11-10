@@ -87,8 +87,12 @@ inventory (every theorem, statement, axioms, corollary graph). Gate at the curre
 >   `DetEffect.EffectsDetermined`. Linear classes never settle the question but they are what a proof would
 >   extend.
 > * **Two-goal bound `minLen ≤ 2n² + 2n + 1`** (`M2TwoGoal.minLen_le_two_goal`), improved from `4n²+4n+1`
->   because a token-game configuration is a **partial assignment**, so the count is `Σ_{k≤c} C(2n,k)`;
->   this also improves the general goal-card bound `minLen_le_goal_card` at every size.
+>   because a token-game configuration is a **partial assignment**, so the count is `Σ_{k ≤ c} C(2n,k)`
+>   rather than `(2n+1)^c`. The general goal-card bound is `M2TwoGoal.minLen_le_goal_card :
+>   minLen T ≤ Σ_{k ∈ range (|G|+1)} C(2n,k) = Σ_{k ≤ |G|} C(2n,k)`. **It improves on `(2n+1)^|G|` only
+>   for `|G| ≥ 2`** — at `|G| = 1` the two are EQUAL (`M6Audit.one_goal_no_gain`) and at `|G| = 0` the
+>   choose-sum is worse, so the earlier phrasing "strictly smaller at every `c`" / "improved at every
+>   goal size" (addenda 291(1), 300) is **false at `|G| ≤ 1`**; corrected in addendum 306.
 > * Class maxima at small `n`: `3, 7, 15, 29` at `n = 2,3,4,5`, all four machine-checked (`29` needs
 >   `M5Cert.T_minLen` plus three independent exclusions of 30). `OneClass` ladder `29, 39, 49, 59, 62, 77`
 >   at `n = 5..10`.

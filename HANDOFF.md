@@ -18928,3 +18928,74 @@ awaits the gate-realisation lemma. Closing that lemma would give `W = 7 + 8⌊L/
 guard that caught both is the same one: **recompute the object from the tree's own definitions rather than
 comparing formulas.** Every claim in (1) is a computation from `EngineFamily.lean`'s definitions, and the
 `80 ≠ 70` pair is machine-checked.
+
+### §48 addendum 306: the round's audit lands four corrections and one real implication — `P4n` excludes the top for `n ≥ 9` — and it independently confirms the two-engine distinction of addendum 305 (gate **7578**)
+
+`Strips11.M6Audit` (m6, direction 1 — the adversarial audit — accepted; gate 7558 → **7578**). 20
+theorems, standard axioms. `M6Hyp.lean` declares nothing and is a `#check @` file printing hypothesis
+counts, which is what the standing rule asks for, not an omission.
+
+**(1) THE IMPLICATION, and it connects the two open questions.** `M6Audit.p4n_excludes_top`:
+
+```
+9 ≤ n → (∀ T π, T.Solves π → π.length = minLen T → ∀ v, wcnt π v ≤ 4n)
+      → ∀ T, T.Solvable → minLen T < 2ⁿ − 1
+```
+
+via `M6Audit.no_top_of_flip_bound` (a uniform `K` with `n·K < 2ⁿ − 1` forces `minLen < 2ⁿ − 1`) and
+`M6Audit.four_sq_add_one : 9 ≤ n → 4n² + 1 < 2ⁿ`. So the arithmetic is tight and the threshold is right:
+at `n = 8`, `4n² = 256 > 255 = 2⁸ − 1`, so `n = 8` is the single size that escapes, **by one**. Combined
+with 281/282 (`2ⁿ − 1` attained at `n ≤ 4`, impossible at `n = 5, 6, 7` by exhaustion), question (II)
+would then be closed at every `n` except 8.
+
+> **The qualification that must travel with it.** `p4n_excludes_top`'s hypothesis is the **∀-plan form**
+> of `P4n` — *every* shortest plan has all counts `≤ 4n`. `PolyPlans` needs only the **∃-plan form**
+> (`FlipProfile.profile_imp_length` applies to one plan). The two forms are genuinely different, and the
+> member's own point (3) below proves it for `P2n`. So the honest statement is: **the ∀-plan form of
+> `P4n` settles (II) for `n ≠ 8`**; the ∃-plan form gives `PolyPlans` and does not, by this route, give
+> (II). `M6Audit.forall_form_imp_exists_form` records the one direction that does hold.
+
+**(2) CORRECTION to addendum 291(1) and 300, and I had propagated it.** `minLen_le_goal_card` is
+`minLen T ≤ Σ_{k ∈ range (|G|+1)} C(2n,k)`, i.e. `Σ_{k ≤ |G|}` — **not** `Σ_{k ≤ |G|+1}` as addendum
+291 states. Consequently `M6Audit.one_goal_no_gain (n) : Σ_{k ≤ 1} C(2n,k) = (2n+1)¹`, and at `|G| = 1`
+the new bound is **EQUAL** to `Bounds`' `2n+1`, not strictly smaller; at `|G| = 0` the choose-sum is
+worse. So 291's "strictly smaller at every `c`" and "beats `(2n+1)^|G|` for every goal size" are **false
+at `|G| ≤ 1`**, and `RESULTS.md` repeated the claim ("improves … at every size") — now corrected there.
+What survives, and it is the part that matters: the improvement is real for `|G| ≥ 2`
+(`two_goal_gain_strict`), which is the only regime where the bound was ever used.
+
+**(3) CORRECTION, and it sharpens what (II) needs.** `M6Audit.p2n_exists_form_false`: the **∃-plan** form
+of `P2n` is false at `n = 7` (`P2nRefute.every_shortest_plan_gt`), so `P2n` was dead in *both* forms — the
+earlier refutations happened to be stated in the ∀ form. `M6Audit.p2n_exists_form_was_the_live_one`
+records which form `profile_imp_length` consumes. This is the distinction (1) needs.
+
+**(4) A CLARIFICATION, not a refutation.** `M6Audit.no_seven_flip_hamiltonian : 6 ≤ n →
+π.length = 2ⁿ−1 → ¬ ∀ v, wcnt π v ≤ 7`, with `no_eighteen_flip_hamiltonian` at `n ≥ 7`, and the general
+`flip_bound_iff`: for `n·K < 2ⁿ − 1`, the uniform `K`-bound on length-`2ⁿ−1` plans is **equivalent** to
+"no such plan exists". So 296's `K ≤ 18` is the target restated rather than a weakening — useful.
+**But** the report's "296(3)'s '7 flips' is false for any COMPLETE enumeration" attacks something 296 did
+not say: 296(3) said "no variable flips more than 7 times **anywhere in that tree**", and "that tree" was
+the geodesic search tree truncated at depth `6n − 11`, not the set of all length-`2ⁿ−1` paths. The new
+theorems are the right form for the complete-plan version, which is what 296(4)'s reduction needs — a
+sharpening of the requirement, not a correction of a false claim.
+
+**(5) THE INDEPENDENT CONFIRMATION THAT MATTERS.** m6 recomputed engine profiles for `n = 6..22` on
+**both** goals and reports: `engTask` gives `4n−13` (odd `n`) / `4n−17` (even `n`), the far-goal engine
+gives `4n−13` uniformly, and "294(1) is right". That is exactly the two-task distinction addendum 305
+established from `EngineFamily.lean`'s definitions, reached by a different route with different code. Two
+independent computations agreeing on the family split is the strongest support 305 could have, and it is
+recorded here as such.
+
+**(6) Also from the audit, worth keeping.** `uniform_bound_necessary`: a uniform `K` at a size where
+`2ⁿ − 1` is *attained* must satisfy `2ⁿ − 1 ≤ n·K` (so `K ≥ 4` at `n = 4`, `top_at_four`) — a genuine
+consistency check on any proposed uniform bound. 51 tree tasks recomputed from `Basic.lean` with **zero
+disagreement** (`P2nRefute` 38 with 140 800 shortest plans, `M5Cert` 29 with 8, `Path6` 39 with 486), all
+rigid; Hamiltonian counts 2/18/5712 against realisable 2/6/96 with profile max 2/3/5 matching
+`FlipProfile`; class maximum at `n ≤ 2` exhaustive. And the brief's "worst ratio 3.0" is confirmed stale
+in the right direction: it is `4 − 13/n`, tending to 4.
+
+**(7) State.** Gate `7558 → 7578`. `PolyPlans` remains **open**: no polynomial plan bound, no
+counterexample. The round's two questions stand as: (I) `max_v wcnt ≤ 4n`, with the constant pinned at 4
+and its ∀-form now known to settle (II) for `n ≠ 8`; (II) `2ⁿ − 1` unattainable for `n ≥ 5`, exhausted at
+`n = 5, 6, 7`, structurally constrained for `n ≥ 8` by `BidirRich.not_rich_of_minLen_top`, and now
+implied by (I)'s ∀-form for `n ≥ 9`.
