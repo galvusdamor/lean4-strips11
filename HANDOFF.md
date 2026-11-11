@@ -19532,3 +19532,48 @@ would make the constant-4 lower bound a theorem rather than an observation.
 
 **State.** Gate **7760**, branch `strips11-lean-answer`, axioms exactly the standard three.
 `PolyPlans` remains open.
+
+### §48 addendum 317: **GATE REALISATION CLOSED** — `M8Gate.eng_writes_ge` proves the engine profile law `7 + 8⌊L/2⌋ ≤ wcnt π 4` for EVERY solving plan, all `L ≥ 1`, unconditionally; with `eng_writes_eq_plan` the family law is pinned at both ends (gate **7846**)
+
+Swarm `smwcgu6ee` ended **solved** with one accepted submission: `Strips11.M8Gate` (m8, direction
+8), gate 7760 → **7846**. 80 declarations, standard axioms, no `sorry`/`native_decide`, no
+`axiom`/`unsafe` declarations; namespace wrapped; 12 in-file `#print axioms`. The other seven
+members were abandoned on budget, but m8 found a route that bypasses the planned plan-level fold
+entirely.
+
+**The theorems** (`#check @`-verified before integration; the gate fails on `sorryAx`, so its green
+run is independent confirmation):
+
+```
+M8Gate.eng_phGo_clears : (engTask L hL).Solves π → (phGo hubNone (hubWord π) L 0).1 = 0
+M8Gate.eng_writes_ge   : (engTask L hL).Solves π → 7 + 8*(L/2) ≤ wcntE π (Sum.inl 4)
+M8Gate.eng_writes_eq_plan : wcntE (M10Engine.plan hL) (Sum.inl 4) = 7 + 8*(L/2)
+```
+
+`wcntE π v = (π.filter (fun a => a.eff.var = v)).length` — the same shape as `M2Delta.wcnt`, on the
+engine's variable type `V L = Fin 5 ⊕ Fin L`, so these are statements about the real write count.
+
+**The mechanism** (different from the planned W fold, and simpler): fold the plan through a
+provenance state recording, for each track cell, the index of the emission that last wrote it.
+Provenance is antitone along the track, so a final track equal to `patB L` forces `L` strictly
+decreasing provenance indices whose emission values alternate; each emission occurred at a hub
+state offering the matching gate (validity + the precondition), so reading them off yields a
+**nondecreasing gate schedule** in the hub word; `M1Gate.gfold_clears` clears the phase process, and
+`M1Hub.hub_lower` yields the count. No zigzag/`alt` invariant, no plan-level phase fold.
+
+**Cross-checked against independent computation:** `ro/engtask_W.py` gives
+`W = min over ALL solving plans = 7+8⌊L/2⌋` at `L = 1..6` (7, 15, 15, 23, 23, 31) with `minLen =
+blen L` — exactly the theorem's lower side — and `eng_writes_eq_plan` + `M10Engine.engine_solves`
++ `costA_eq_wcntE` (bridging `M1Plan.costA`) give the matching upper side. Kernel `decide`s at
+`L = 1..4` give 7, 15, 15, 23, matching. So **the engine family law `W = 7 + 8⌊L/2⌋` is now
+machine-checked at BOTH ends for every `L ≥ 1`** — `M1Hub.hub_lower`'s hypothesis is discharged,
+not assumed.
+
+**What this means.** The constant in `max_v wcnt ≤ c·n` cannot be below 4 is now a **theorem about
+the family** (`(7+8⌊L/2⌋)/(L+5) → 4`), not an observation — the sharpest lower-bound statement in
+the tree, and the ∀-plan form at that. **Labelling, kept:** this is a FAMILY law about `engTask`,
+not a class bound; `P4n-∀-NoSelf` itself remains unproved and unrefuted, and `PolyPlans` remains
+open. Note also this settles the constant question for `engTask` exactly (both sides equal), whereas
+the certified (farthest-state, parity-selected) family attains `4n − 13`.
+
+**State.** Gate **7846**, branch `strips11-lean-answer`, axioms exactly the standard three.

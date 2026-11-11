@@ -4443,6 +4443,94 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Conc.no_jump_of_self_guard
 #print axioms Strips11.M8Conc.single_crossing_impossible
 
+-- M8Gate.lean
+#print axioms Strips11.M8Gate.setN_same
+#print axioms Strips11.M8Gate.setN_of_ne
+#print axioms Strips11.M8Gate.gidx_true
+#print axioms Strips11.M8Gate.gidx_false
+#print axioms Strips11.M8Gate.St.emit_hub
+#print axioms Strips11.M8Gate.St.emit_tr
+#print axioms Strips11.M8Gate.St.emit_prod
+#print axioms Strips11.M8Gate.St.emit_evs
+#print axioms Strips11.M8Gate.St.emit_evp
+#print axioms Strips11.M8Gate.St.emit_evg
+#print axioms Strips11.M8Gate.St.emit_hs
+#print axioms Strips11.M8Gate.St.shift_hub
+#print axioms Strips11.M8Gate.St.shift_tr
+#print axioms Strips11.M8Gate.St.shift_prod
+#print axioms Strips11.M8Gate.St.shift_evs
+#print axioms Strips11.M8Gate.St.shift_evp
+#print axioms Strips11.M8Gate.St.shift_evg
+#print axioms Strips11.M8Gate.St.shift_hs
+#print axioms Strips11.M8Gate.St.hmove_hub
+#print axioms Strips11.M8Gate.St.hmove_tr
+#print axioms Strips11.M8Gate.St.hmove_prod
+#print axioms Strips11.M8Gate.St.hmove_evs
+#print axioms Strips11.M8Gate.St.hmove_evp
+#print axioms Strips11.M8Gate.St.hmove_evg
+#print axioms Strips11.M8Gate.St.hmove_hs
+#print axioms Strips11.M8Gate.St.cnt_emit
+#print axioms Strips11.M8Gate.St.cnt_shift
+#print axioms Strips11.M8Gate.St.cnt_hmove
+#print axioms Strips11.M8Gate.St.pos_emit
+#print axioms Strips11.M8Gate.St.pos_shift
+#print axioms Strips11.M8Gate.St.pos_hmove
+#print axioms Strips11.M8Gate.St.fstep_hub
+#print axioms Strips11.M8Gate.St.fstep_inl
+#print axioms Strips11.M8Gate.St.fstep_emit
+#print axioms Strips11.M8Gate.St.fstep_shift
+#print axioms Strips11.M8Gate.St.fstep_hub_none
+#print axioms Strips11.M8Gate.St.fstep_sem
+#print axioms Strips11.M8Gate.St.frun_sem
+#print axioms Strips11.M8Gate.St.hub_frun
+#print axioms Strips11.M8Gate.St.hs_frun
+#print axioms Strips11.M8Gate.St.inv_init
+#print axioms Strips11.M8Gate.St.getD_concat
+#print axioms Strips11.M8Gate.St.evAt_emit_self
+#print axioms Strips11.M8Gate.St.evAt_emit_other
+#print axioms Strips11.M8Gate.St.prod_emit_zero
+#print axioms Strips11.M8Gate.St.prod_emit_succ
+#print axioms Strips11.M8Gate.St.hs_last_append
+#print axioms Strips11.M8Gate.St.getD_append_mono
+#print axioms Strips11.M8Gate.St.emit_evp_le
+#print axioms Strips11.M8Gate.St.emit_evp_gt
+#print axioms Strips11.M8Gate.St.emit_evg_eq
+#print axioms Strips11.M8Gate.St.emit_evg_ne
+#print axioms Strips11.M8Gate.St.hmove_evp_le
+#print axioms Strips11.M8Gate.St.hmove_evp_gt
+#print axioms Strips11.M8Gate.St.inv_emit
+#print axioms Strips11.M8Gate.St.setN_anti
+#print axioms Strips11.M8Gate.St.inv_shift
+#print axioms Strips11.M8Gate.St.inv_hmove
+#print axioms Strips11.M8Gate.St.valid_mem
+#print axioms Strips11.M8Gate.St.inv_step
+#print axioms Strips11.M8Gate.St.inv_frun
+#print axioms Strips11.M8Gate.St.hOk_of_valid
+#print axioms Strips11.M8Gate.St.hmem_hubWord
+#print axioms Strips11.M8Gate.St.phGo_snd_le
+#print axioms Strips11.M8Gate.St.mod2_succ_eq
+#print axioms Strips11.M8Gate.St.mod2_succ_eq'
+#print axioms Strips11.M8Gate.St.patB_gate
+#print axioms Strips11.M8Gate.St.patB_last
+#print axioms Strips11.M8Gate.St.patB_ne
+#print axioms Strips11.M8Gate.St.patB_parity
+#print axioms Strips11.M8Gate.St.prod_mono
+#print axioms Strips11.M8Gate.St.slot_eq
+#print axioms Strips11.M8Gate.St.sched_eq
+#print axioms Strips11.M8Gate.St.evp_le_of_le
+#print axioms Strips11.M8Gate.wcntE_cons
+#print axioms Strips11.M8Gate.hcost_hubWord
+#print axioms Strips11.M8Gate.hseq_cons_tail
+#print axioms Strips11.M8Gate.eng_phGo_clears
+#print axioms Strips11.M8Gate.eng_writes_ge
+#print axioms Strips11.M8Gate.costA_eq_wcntE
+#print axioms Strips11.M8Gate.eng_writes_eq_plan
+#print axioms Strips11.M8Gate.eng_writes_ge_plan
+#print axioms Strips11.M8Gate.wcntE_plan_one
+#print axioms Strips11.M8Gate.wcntE_plan_two
+#print axioms Strips11.M8Gate.wcntE_plan_three
+#print axioms Strips11.M8Gate.wcntE_plan_four
+
 -- M8RelocRefute.lean
 #print axioms Strips11.M8.path6_datum
 #print axioms Strips11.M8.not_relocConj
@@ -9648,6 +9736,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8Conc.jumps_agree_on_guard
 #check @Strips11.M8Conc.no_jump_of_self_guard
 #check @Strips11.M8Conc.single_crossing_impossible
+
+-- M8Gate.lean
+#check @Strips11.M8Gate.eng_phGo_clears
+#check @Strips11.M8Gate.eng_writes_ge
 
 -- M8RelocRefute.lean
 #check @Strips11.M8.not_relocConj
