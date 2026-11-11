@@ -19339,3 +19339,71 @@ the first positive structural inequality toward it that is not already known to 
 
 **(5) Not claimed.** P4n-∀-NoSelf is neither proved nor refuted by this; the submission says so and
 is labelled accordingly.
+
+### §48 addendum 313: findings harvested from the abandoned directions of `smwca1w0a` — P4n is unconditional for `n ≤ 5`, no counterexample exists below `n = 6`, and the hard regime starts at `n = 10`; also a CORRECTION to 305 (the two engines differ in the HUB goal, not the track goal) (gate **7669**)
+
+Three machine-checked files from *abandoned* directions of swarm `smwca1w0a`, verified by me
+(rebuilt, `#check @` on every headline, clash-checked) and integrated: `Strips11.M3Audit` (m3),
+`Strips11.M4Rung` (m4), `Strips11.M7Mult` (m7). Gate 7651 → **7669**, standard axioms, no `sorry`.
+`smwca1w0a/m1/MultRefute.lean` was **not** integrated: one of its theorems
+(`wcnt_le_writers_mul_occMax`) carries `sorryAx`; its clean headline theorems overlap `M7Mult`
+and are recorded as member-verified.
+
+**(1) The range of P4n-∀-NoSelf is now pinned at both ends (machine-checked).**
+* `M4Rung.wcnt_le_four_mul_of_le_five : 1 ≤ n → n ≤ 5 → Solves π → |π| = minLen T → wcnt π v ≤ 4n` —
+  **no `NoSelf` hypothesis at all**; it is `FlipProfile.wcnt_le_two_pow_sub_one` plus
+  `2^(n−1) ≤ 4n`, which first fails at `n = 6` (32 > 24). `M3Audit.p4n_of_le_five` is the `2 ≤ n`
+  form. So **P4n is a theorem for every `n ≤ 5`, on all tasks.**
+* `M4Rung.six_le_of_four_mul_lt_wcnt : 4n < wcnt π v → 6 ≤ n` — **no counterexample exists below
+  `n = 6`**.
+* `M4Rung.eight_mul_succ_le_minLen_of_four_mul_lt_wcnt : 4n < wcnt π v → 8n + 1 ≤ minLen T` — a
+  counterexample is strictly inside the long regime (matches `M3Rep`'s range reduction).
+* m6's count (finding f1): the hard regime `8n ≤ minLen` is not even *attainable* below `n = 10` on
+  known data — attained maxima 29, 39, 49, 59, 65 at `n = 5..9` all sit below `8n − 1`, and the first
+  size with a certified instance in the hard regime is `n = 10` (`EngCert10`, `minLen = 80 =
+  8·10`). **In the hard regime (`n = 10..13`) every tree instance has `max_v wcnt = 4n − 13`
+  exactly** (m3's recomputation) — the engine is the hard-regime champion everywhere it is measured.
+* m4's computation (own code, exact): on the certified engine's action set the profile max is
+  `4n − 13` for **every** total goal (all `2ⁿ` scanned) and every partial goal (all `3ⁿ` subcubes,
+  `n = 6, 7, 8`) — **goal choice cannot beat `4n − 13` on the extremal family.**
+
+**(2) CORRECTION to addendum 305's prose, from m3's audit (f9).** I wrote that the two engines
+"differ in the track goal (`patB` vs `i % 2 = 1`)". Wrong: **the track goal is `patB L` in all of
+them; they differ in the HUB goal.** `engTask` fixes hub goal `11111`; the certified `EngCert9..12`
+use the farthest state, whose hub part is `01101` at even `n` and `11111` at odd `n` — so the
+certified family is a **parity-selected** instance: at the wrong-parity hub goal the same
+construction gives `4n − 17` and a different `minLen` (recomputed: hub-`01101`+patB gives
+26/11, 28/11, 51/19, 55/19, 80/27, … at `n = 6..13`; hub-`11111`+patB gives 16/7, 38/15, 41/15,
+65/23, …). Nothing quantitative changes — the ratio tends to 4 either way — but no brief may say
+"a family with profile `4n − 13` at every `n`" without saying *which* parity-selected goal. The
+substance of 305 stands: the two tasks are different, `blen 5 = 70 ≠ EngCert10 = 80`, and the
+parity split is `engTask`'s law.
+
+**(3) New structural facts (machine-checked).**
+* `M3Audit.exists_noSelf_ge_wcnt` — **`NoSelf` is WLOG for ATTAINED profile values, not only for
+  bounds**: any task with a shortest plan writing `v` at least once has a `NoSelf` task with a
+  shortest plan writing some variable at least as much. Corollary `noSelf_attains_twelve_at_six`:
+  a **self-free** `n = 6` task attains `wcnt ≥ 12 = 2n`. (Note `Path6`/`M5Cert`/`N6Attains` themselves
+  contain self-guarded actions, so their rungs had no `NoSelf` witness in the tree until now.)
+* `M3Audit.four_n_sub_thirteen_not_a_class_bound` — `4n − 13` is **not** a class bound at `n = 6`
+  (12 > 11), so P4n cannot be sharpened to the engine's constant.
+* `M3Audit.eight_top_balanced` — the `n = 8` knife edge made precise: IF P4n holds at `n = 8` AND a
+  Hamiltonian plan exists there, its profile is **forced** to `{31, 32×7}` (sum 255): one variable
+  written 31 times, seven written 32. `M6Audit.p4n_excludes_top` needs `n·K < 2ⁿ − 1` and at
+  `n = 8`, `K = 4n` gives `256 > 255`, so `n = 8` is the single escaping size.
+
+**(4) The action-multiplicity route is dead, machine-checked.** `M7Mult.exists_shortest_plan_action_mult_five`:
+at `n = 7` (`M3Eng7.T`, `NoSelf`, `minLen = 38`) some shortest plan uses ONE action 5 times, and one
+precondition literal 5 times for the same effect variable. m7's own exact computation gives
+`max_a uses(a) = 4, 5, 7, 8, 10, 11, 13` at `n = 6..12` — `Θ(n)`. So "uses(a) ≤ 2" is false at every
+`n ≥ 6`, and `wcnt v ≤ #writers · occMax` cannot yield `4n`. (m1's `MultRefute` reaches the same
+conclusion independently by pigeonhole from `M3Eng7.T_writes_four_ge`: 15 writes of var 4 over 4
+writers ⟹ some action used ≥ 4 times.) **Any local per-action or per-literal charging is dead.**
+
+**(5) m6's negative on extending `BidirRich`:** one-way arcs give no pigeonhole — for a one-way
+arc `t → t^v` the constraint `posn(t^v) ≤ posn(t) + 1` and the map `(v,t) ↦ min(posn t, posn t^v)`
+fails injectivity, so enabled-flip-arc counting cannot extend the complementary-guard analysis.
+
+**State.** Gate **7669**. `PolyPlans` still open; P4n-∀-NoSelf is now known to hold for all `n ≤ 5`
+with no hypothesis, to have no counterexample below `n = 6`, and to be non-vacuous only from
+`n = 10` on current data — where every measured instance sits exactly at `4n − 13`.

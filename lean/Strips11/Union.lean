@@ -129,6 +129,7 @@ import Strips11.M2Delta
 import Strips11.M2Half
 import Strips11.M2Norm
 import Strips11.M2TwoGoal
+import Strips11.M3Audit
 import Strips11.M3Eng7
 import Strips11.M3Gate9
 import Strips11.M3Hunt
@@ -141,6 +142,7 @@ import Strips11.M4AuditFindings
 import Strips11.M4Boundary
 import Strips11.M4Lip
 import Strips11.M4Profile
+import Strips11.M4Rung
 import Strips11.M4Table
 import Strips11.M5Cert
 import Strips11.M5Exact
@@ -150,6 +152,7 @@ import Strips11.M6Audit
 import Strips11.M6Rig
 import Strips11.M6SelfFree
 import Strips11.M7Cert
+import Strips11.M7Mult
 import Strips11.M7Order
 import Strips11.M8Cert
 import Strips11.M8Collision

@@ -3451,6 +3451,17 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2TwoGoal.card_cfg_le_choose
 #print axioms Strips11.M2TwoGoal.minLen_le_goal_card
 
+-- M3Audit.lean
+#print axioms Strips11.M3Audit.profile_four_n_of_le_five
+#print axioms Strips11.M3Audit.p4n_of_le_five
+#print axioms Strips11.M3Audit.exists_noSelf_ge_wcnt
+#print axioms Strips11.M3Audit.noSelf_attains_twelve_at_six
+#print axioms Strips11.M3Audit.exists_noSelf_shortest_at_five
+#print axioms Strips11.M3Audit.wcnt_ge_of_sum_le
+#print axioms Strips11.M3Audit.eight_top_balanced
+#print axioms Strips11.M3Audit.eight_top_profile_forced
+#print axioms Strips11.M3Audit.four_n_sub_thirteen_not_a_class_bound
+
 -- M3Eng7.lean
 #print axioms Strips11.M3Eng7.plan_solves
 #print axioms Strips11.M3Eng7.plan_len
@@ -3807,6 +3818,13 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Profile.flipBoth_mix
 #print axioms Strips11.M4Profile.flipBoth_not_noCross
 #print axioms Strips11.M4Profile.N2_repeat_tight
+
+-- M4Rung.lean
+#print axioms Strips11.M4Rung.two_pow_pred_le_four_mul
+#print axioms Strips11.M4Rung.not_eight_mul_lt_two_pow
+#print axioms Strips11.M4Rung.wcnt_le_four_mul_of_le_five
+#print axioms Strips11.M4Rung.six_le_of_four_mul_lt_wcnt
+#print axioms Strips11.M4Rung.eight_mul_succ_le_minLen_of_four_mul_lt_wcnt
 
 -- M4Table.lean
 #print axioms Strips11.M4Table.coreTask_empty
@@ -4178,6 +4196,12 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7Cert.reach_from_root
 #print axioms Strips11.M7Cert.T_oneClass
 #print axioms Strips11.M7Cert.runBound_at
+
+-- M7Mult.lean
+#print axioms Strips11.M7Mult.plan_uses_a3_five
+#print axioms Strips11.M7Mult.exists_shortest_plan_action_mult_five
+#print axioms Strips11.M7Mult.plan_same_guard_literal_five
+#print axioms Strips11.M7Mult.plan_mult_and_wcnt
 
 -- M7Order.lean
 #print axioms Strips11.M7Order.min_add_one
@@ -9239,6 +9263,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M2TwoGoal.card_cfg_le_choose
 #check @Strips11.M2TwoGoal.minLen_le_goal_card
 
+-- M3Audit.lean
+#check @Strips11.M3Audit.profile_four_n_of_le_five
+#check @Strips11.M3Audit.exists_noSelf_ge_wcnt
+#check @Strips11.M3Audit.noSelf_attains_twelve_at_six
+#check @Strips11.M3Audit.wcnt_ge_of_sum_le
+#check @Strips11.M3Audit.eight_top_balanced
+
 -- M3Eng7.lean
 #check @Strips11.M3Eng7.length_lower_aux
 #check @Strips11.M3Eng7.T_minLen
@@ -9354,6 +9385,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Profile.wcnt_le_one_of_shortest_mix
 #check @Strips11.M4Profile.N2_repeat_tight
 
+-- M4Rung.lean
+#check @Strips11.M4Rung.wcnt_le_four_mul_of_le_five
+#check @Strips11.M4Rung.six_le_of_four_mul_lt_wcnt
+
 -- M4Table.lean
 #check @Strips11.M4Table.class_collapses_of_all_bipolar
 #check @Strips11.M4Table.not_class_of_all_bipolar
@@ -9454,6 +9489,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.M7Cert.edge_0_1
 #check @Strips11.M7Cert.T_oneClass
 #check @Strips11.M7Cert.runBound_at
+
+-- M7Mult.lean
+#check @Strips11.M7Mult.exists_shortest_plan_action_mult_five
 
 -- M7Order.lean
 #check @Strips11.M7Order.stair_closed
