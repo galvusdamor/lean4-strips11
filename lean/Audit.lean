@@ -3953,6 +3953,19 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M5Exact.pval_zero_half
 #print axioms Strips11.M5Exact.chipLen_half_exact
 
+-- M5Mult.lean
+#print axioms Strips11.M5Mult.valid_acts_mem
+#print axioms Strips11.M5Mult.wcnt_as_countP
+#print axioms Strips11.M5Mult.wcnt_le_card_mul
+#print axioms Strips11.M5Mult.writers_card_le
+#print axioms Strips11.M5Mult.plan_writers_card_le
+#print axioms Strips11.M5Mult.unit_multiplicity_route
+#print axioms Strips11.M5Mult.exists_repeat_of_wcnt_gt
+#print axioms Strips11.M5Mult.two_n_mul_exceeds
+#print axioms Strips11.M5Mult.engine_writers_filter
+#print axioms Strips11.M5Mult.engine_writers_card
+#print axioms Strips11.M5Mult.engine7_some_action_four
+
 -- M5Pad.lean
 #print axioms Strips11.M5Pad.step_eq_self_of_sterile
 #print axioms Strips11.M5Pad.sterileFree_append
@@ -4050,6 +4063,38 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Audit.forall_form_imp_exists_form
 #print axioms Strips11.M6Audit.p2n_exists_form_false
 #print axioms Strips11.M6Audit.p2n_exists_form_was_the_live_one
+
+-- M6Boundary.lean
+#print axioms Strips11.M6Boundary.mem_LReach
+#print axioms Strips11.M6Boundary.card_lit_le
+#print axioms Strips11.M6Boundary.lrank_le
+#print axioms Strips11.M6Boundary.LReach_mono
+#print axioms Strips11.M6Boundary.lrank_arc_le
+#print axioms Strips11.M6Boundary.lrank_arc_lt
+#print axioms Strips11.M6Boundary.boundary_strict
+#print axioms Strips11.M6Boundary.lit_mk
+#print axioms Strips11.M6Boundary.term_some
+#print axioms Strips11.M6Boundary.term_none
+#print axioms Strips11.M6Boundary.term_congr
+#print axioms Strips11.M6Boundary.term_le
+#print axioms Strips11.M6Boundary.Phi_univ
+#print axioms Strips11.M6Boundary.Phi_le
+#print axioms Strips11.M6Boundary.Phi_nxtMove
+#print axioms Strips11.M6Boundary.Phi_nxtSplit
+#print axioms Strips11.M6Boundary.bcnt_le_Phi
+#print axioms Strips11.M6Boundary.fresh_not_mem
+#print axioms Strips11.M6Boundary.labels_nxt_false
+#print axioms Strips11.M6Boundary.labels_nxt_true
+#print axioms Strips11.M6Boundary.labels_lfinal
+#print axioms Strips11.M6Boundary.ssum_le
+#print axioms Strips11.M6Boundary.boundary_count
+#print axioms Strips11.M6Boundary.acts_of_runOk
+#print axioms Strips11.M6Boundary.boundary_of_not_sameClass
+#print axioms Strips11.M6Boundary.boundary_of_acyclic
+#print axioms Strips11.M6Boundary.bcnt_eq_length
+#print axioms Strips11.M6Boundary.length_le_of_acyclic_literal
+#print axioms Strips11.M6Boundary.reflTransGen_eq_of_no_arc
+#print axioms Strips11.M6Boundary.exTask_boundary
 
 -- M6Rig.lean
 #print axioms Strips11.M6Rig.cshaped_up
@@ -9423,6 +9468,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M5Exact.sq_le_chipLen_half
 #check @Strips11.M5Exact.chipLen_half_exact
 
+-- M5Mult.lean
+#check @Strips11.M5Mult.wcnt_le_card_mul
+#check @Strips11.M5Mult.writers_card_le
+#check @Strips11.M5Mult.unit_multiplicity_route
+#check @Strips11.M5Mult.exists_repeat_of_wcnt_gt
+#check @Strips11.M5Mult.engine7_some_action_four
+
 -- M5Pad.lean
 #check @Strips11.M5Pad.padding_survives
 
@@ -9451,6 +9503,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M6Audit.one_goal_no_gain
 #check @Strips11.M6Audit.forall_form_imp_exists_form
 #check @Strips11.M6Audit.p2n_exists_form_false
+
+-- M6Boundary.lean
+#check @Strips11.M6Boundary.bcnt_le_Phi
+#check @Strips11.M6Boundary.boundary_count
+#check @Strips11.M6Boundary.length_le_of_acyclic_literal
+#check @Strips11.M6Boundary.exTask_boundary
 
 -- M6Rig.lean
 #check @Strips11.M6Rig.pref_step

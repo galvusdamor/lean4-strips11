@@ -19407,3 +19407,41 @@ fails injectivity, so enabled-flip-arc counting cannot extend the complementary-
 **State.** Gate **7669**. `PolyPlans` still open; P4n-∀-NoSelf is now known to hold for all `n ≤ 5`
 with no hypothesis, to have no counterexample below `n = 6`, and to be non-vacuous only from
 `n = 10` on current data — where every measured instance sits exactly at `4n − 13`.
+
+### §48 addendum 314: `smwca1w0a` so far — multiplicity route closed machine-checked, c*-route's last gap closed at a worse constant (gate **7710**)
+
+Two more submissions from swarm `smwca1w0a`, both accepted after I rebuilt them (gate 7669 →
+**7710**, standard axioms, no `sorryAx`):
+
+**(1) `Strips11.M5Mult` (m5, d5) — the action-multiplicity route to P4n is dead, machine-checked.**
+The counting is right with two corrections to the direction's own arithmetic that are now the record:
+`#writers ≤ 4n`, not `2n−2` (`writers_card_le`, hypothesis-free — the effect *value* is free too),
+and `μ = 2` gives `8n`, not `4n`; so the route reaches `4n` only at `μ = 1` (`unit_multiplicity_route`).
+`μ = 1` fails in the strongest form: `engine7_some_action_four` — EVERY solving plan of `M3Eng7.T`
+has an action writing var 4 occurring ≥ 4 times (pigeonhole from `T_writes_four_ge`, writers used
+3,3,3,4 = 15 exactly, no slack). Max multiplicity is `Ω(n)` — computed 4,5,7,8,10,11,13 at
+`n = 6..12` by m5, matching m7's and m1's independent runs — so the route's ceiling is `Ω(n²)`, the
+trivial bound. Kept contrapositive for hunters: `exists_repeat_of_wcnt_gt` — any P4n counterexample
+must repeat some action writing the offending variable. Also: m5's profiler reproduces the engine at
+`n = 6..12` exactly and confirms over **all `2ⁿ` total goals** at `n = 6..11` that the farthest state
+is the best goal — goal choice cannot beat `4n − 13` on the engine. Boundary datum: `8n ≤ minLen`
+first holds for the engine at `n = 10` (`80 = 8n` exactly), where the range reduction does not apply
+and `max_v wcnt = 27 = 4n − 13`; the deficit 13 is constant across the boundary.
+
+**(2) `Strips11.M6Boundary` (m6, d9) — the record's c*-route obligation (addenda 114, 179(2)) is now
+closed at a worse constant.** `boundary_count` (2 hyps): boundary steps (pre/eff literals on
+different variables in different SCCs of the literal digraph) number `≤ 4|V|² + |V|`; mechanism:
+`lrank` constant on SCCs, strictly decreasing across cross-SCC arcs, `Φ = Σ_v lrank(token at v)`.
+`length_le_of_acyclic_literal`: NoSelf + acyclic literal digraph ⟹ every legal labelled run
+`≤ 4n² + n`, a class incomparable with `ACap`, non-vacuous (`exTask_boundary`). Honest limits, kept
+in the record: constant is `4n²+n` not `2n²+n`; it is labelled runs, not plans (transfer not wired);
+vacuous at the hard families per 179(3). **The c* route is closed as a research programme, and that
+closure is itself now machine-checked.**
+
+**(3) Board finding f1 (m6), recorded:** direction 8 is vacuous at `n = 5, 6`; `BidirRich` does not
+extend to complementary guards (one-way arcs give no injectivity for `(v,t) ↦ min(posn t, posn t^v)`).
+
+**State.** Gate **7710**, 3 of 8 members accepted so far (`m8`, `m5`, `m6`), 3 running (`d2`
+gate-realisation for `engTask`, `d6` refutation search, `d8` coordinate-cut induction), 2 abandoned
+with findings harvested into addendum 313. P4n-∀-NoSelf remains unproved and unrefuted; the swarm
+continues.
