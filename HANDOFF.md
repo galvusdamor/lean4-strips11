@@ -19289,3 +19289,53 @@ solved, so nothing was running and nothing was started. All work from here is di
 remains open: the single missing proposition is now packaged as
 `P4nRoute.polyPlans_of_noSelf_forall`'s hypothesis. Question (II) (`2ⁿ − 1`) remains coupled to it
 via `M6Audit.p4n_excludes_top` (∀-form, all `n ≠ 8`).
+
+### §48 addendum 312: `M8Collision` — a hypothesis-free same-reader gate lemma, the single-reader payment law, and machine-checked negatives fixing what the constant 4 cannot be (gate **7651**)
+
+`Strips11.M8Collision` (swarm `smwca1w0a` m8, direction 1, accepted; gate 7605 → **7651**). 46
+theorems, standard axioms, no `sorry`/`native_decide`. Statements `#check @`-verified before
+integration.
+
+**(1) The hypothesis-free core.** `M8Collision.pre_eq_of_same_reader`:
+
+```
+T.Valid s (α ++ a :: β ++ b :: γ) → a.eff.var = v → b.eff.var = v →
+a.pre.var = u → b.pre.var = u → u ≠ v → (∀ z ∈ β, z.eff.var ≠ u) → a.pre = b.pre
+```
+
+No shortness, no `NoSelf`, no gate hypothesis: if two steps both write `v` and both read the same
+`u ≠ v`, with no `u`-write between, then `u`'s value is identical at both steps, so the two
+precondition literals — each of which holds at its own step — are the same literal. From it,
+`gate_pair_of_same_reader` (consecutive same-reader `v`-writes with no intervening `v`-write force
+`a.pre = b.pre ∧ a ≠ b`) and `same_reader_needs_reader_write` (under `GateFreeOn v`, they cannot
+both read `u`). I checked the logic by hand; it is correct.
+
+**(2) The first positive payment law that survives `NoSelf`.**
+`M8Collision.wcnt_le_single_reader : NoSelf T → SingleReader T u v → GateFreeOn T v → Solves π →
+|π| = minLen T → wcnt π v ≤ wcnt π u + 1`, with the cold case `wcnt u = 0 ⟹ wcnt v ≤ 1`. When ALL
+writers of `v` share one reader `u`, the writes of `v` are paid by writes of `u`. This strictly
+weakens the hypotheses of `M2Delta.wcnt_le_source`, so it applies more widely — and note the
+contrast with `M5Refeed.wcnt_le_one_add_sum_dep`, which pays the DEPENDENTS: on the single-reader
+task the two laws coincide in form.
+
+**(3) The negatives, independently re-derived.** On the `n = 9` engine (and `n = 10`), var 4 is
+written `23 = 4n − 13` times in every shortest plan — matching my own forced-profile computation —
+while `srcSet 4 = {0,1,2,3}` (card 4, computed from the action list) and only 4 actions write 4:
+
+> `Eng9.per_reader_false`, `Eng10.per_reader_false` : `4 * #srcSet < wcnt` (16 < 23, 16 < 27);
+> `per_action_false` : `4 * #writers < wcnt`; packaged as `Eng9.exists_per_reader_violation`:
+> a `NoSelf` `n = 9` task, shortest plan, `4·#srcSet v < wcnt π v`.
+> `reader_block_bound_false` : `1 + wcnt 3 < rcount 4 3` — 8 writes of 4 read var 3, whose wcnt is 5.
+
+So **"≤ 4 writes per reader variable"** and **"≤ 4 per action"** are machine-checked FALSE, and
+"each repeat of a reader needs a re-write of it" is false. The correctly-drawn conclusion: **the
+constant 4 must use all `n` positions — var 4 is gate-free yet dense — not per-neighbour counting.**
+
+**(4) Where this points.** `wcnt_le_single_reader` covers `|srcSet v| = 1`; the engine has
+`|srcSet 4| = 4` readers. The natural next step — a bound of the shape
+`wcnt v ≤ Σ_{u ∈ srcSet v} (wcnt u + 1)` or a refinement using `pre_eq_of_same_reader` to say
+same-reader repeats are gate-locked — is where a proof of P4n-∀-NoSelf would have to live. This is
+the first positive structural inequality toward it that is not already known to be circular.
+
+**(5) Not claimed.** P4n-∀-NoSelf is neither proved nor refuted by this; the submission says so and
+is labelled accordingly.

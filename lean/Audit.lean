@@ -4262,6 +4262,54 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M8Cert.T_oneClass
 #print axioms Strips11.M8Cert.runBound_at
 
+-- M8Collision.lean
+#print axioms Strips11.M8Collision.pre_eq_of_same_reader
+#print axioms Strips11.M8Collision.gate_pair_of_same_reader
+#print axioms Strips11.M8Collision.mem_of_valid
+#print axioms Strips11.M8Collision.same_reader_needs_reader_write
+#print axioms Strips11.M8Collision.noIdle_of_shortest
+#print axioms Strips11.M8Collision.wcnt_append_singleton
+#print axioms Strips11.M8Collision.dangle_append
+#print axioms Strips11.M8Collision.wcnt_le_single_reader_aux
+#print axioms Strips11.M8Collision.wcnt_le_single_reader
+#print axioms Strips11.M8Collision.wcnt_le_one_of_cold_single_reader
+#print axioms Strips11.M8Collision.Eng9.noSelf
+#print axioms Strips11.M8Collision.Eng9.plan_shortest
+#print axioms Strips11.M8Collision.Eng9.plan_solves
+#print axioms Strips11.M8Collision.Eng9.wcnt_four
+#print axioms Strips11.M8Collision.Eng9.srcSet_four_card
+#print axioms Strips11.M8Collision.Eng9.writers_four_card
+#print axioms Strips11.M8Collision.Eng9.gateFree_at_four
+#print axioms Strips11.M8Collision.Eng9.readers_noAdjDup
+#print axioms Strips11.M8Collision.Eng9.reader_block_bound_false
+#print axioms Strips11.M8Collision.Eng9.per_reader_false
+#print axioms Strips11.M8Collision.Eng9.per_action_false
+#print axioms Strips11.M8Collision.Eng9.exists_per_reader_violation
+#print axioms Strips11.M8Collision.Eng10.noSelf
+#print axioms Strips11.M8Collision.Eng10.plan_shortest
+#print axioms Strips11.M8Collision.Eng10.plan_solves
+#print axioms Strips11.M8Collision.Eng10.wcnt_four
+#print axioms Strips11.M8Collision.Eng10.srcSet_four_card
+#print axioms Strips11.M8Collision.Eng10.writers_four_card
+#print axioms Strips11.M8Collision.Eng10.gateFree_at_four
+#print axioms Strips11.M8Collision.Eng10.readers_noAdjDup
+#print axioms Strips11.M8Collision.Eng10.reader_block_bound_false
+#print axioms Strips11.M8Collision.Eng10.per_reader_false
+#print axioms Strips11.M8Collision.Eng10.per_action_false
+#print axioms Strips11.M8Collision.Eng10.exists_per_reader_violation
+#print axioms Strips11.M8Collision.Eng11.noSelf
+#print axioms Strips11.M8Collision.Eng11.plan_shortest
+#print axioms Strips11.M8Collision.Eng11.plan_solves
+#print axioms Strips11.M8Collision.Eng11.wcnt_four
+#print axioms Strips11.M8Collision.Eng11.srcSet_four_card
+#print axioms Strips11.M8Collision.Eng11.writers_four_card
+#print axioms Strips11.M8Collision.Eng11.gateFree_at_four
+#print axioms Strips11.M8Collision.Eng11.readers_noAdjDup
+#print axioms Strips11.M8Collision.Eng11.reader_block_bound_false
+#print axioms Strips11.M8Collision.Eng11.per_reader_false
+#print axioms Strips11.M8Collision.Eng11.per_action_false
+#print axioms Strips11.M8Collision.Eng11.exists_per_reader_violation
+
 -- M8Concentration.lean
 #print axioms Strips11.M8Conc.jump_blocked
 #print axioms Strips11.M8Conc.jump_falsifies
@@ -9418,6 +9466,29 @@ import Lean.Util.FoldConsts
 #check @Strips11.M8Cert.edge_0_4
 #check @Strips11.M8Cert.T_oneClass
 #check @Strips11.M8Cert.runBound_at
+
+-- M8Collision.lean
+#check @Strips11.M8Collision.pre_eq_of_same_reader
+#check @Strips11.M8Collision.gate_pair_of_same_reader
+#check @Strips11.M8Collision.same_reader_needs_reader_write
+#check @Strips11.M8Collision.wcnt_le_single_reader_aux
+#check @Strips11.M8Collision.wcnt_le_single_reader
+#check @Strips11.M8Collision.wcnt_le_one_of_cold_single_reader
+#check @Strips11.M8Collision.Eng9.gateFree_at_four
+#check @Strips11.M8Collision.Eng9.readers_noAdjDup
+#check @Strips11.M8Collision.Eng9.reader_block_bound_false
+#check @Strips11.M8Collision.Eng9.per_reader_false
+#check @Strips11.M8Collision.Eng9.per_action_false
+#check @Strips11.M8Collision.Eng10.gateFree_at_four
+#check @Strips11.M8Collision.Eng10.readers_noAdjDup
+#check @Strips11.M8Collision.Eng10.reader_block_bound_false
+#check @Strips11.M8Collision.Eng10.per_reader_false
+#check @Strips11.M8Collision.Eng10.per_action_false
+#check @Strips11.M8Collision.Eng11.gateFree_at_four
+#check @Strips11.M8Collision.Eng11.readers_noAdjDup
+#check @Strips11.M8Collision.Eng11.reader_block_bound_false
+#check @Strips11.M8Collision.Eng11.per_reader_false
+#check @Strips11.M8Collision.Eng11.per_action_false
 
 -- M8Concentration.lean
 #check @Strips11.M8Conc.jump_blocked

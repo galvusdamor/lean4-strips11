@@ -152,6 +152,7 @@ import Strips11.M6SelfFree
 import Strips11.M7Cert
 import Strips11.M7Order
 import Strips11.M8Cert
+import Strips11.M8Collision
 import Strips11.M8Concentration
 import Strips11.M8RelocRefute
 import Strips11.M9Cert
