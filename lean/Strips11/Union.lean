@@ -168,6 +168,7 @@ import Strips11.Normalize
 import Strips11.Occ
 import Strips11.OneClassTwoGoal
 import Strips11.P2nRefute
+import Strips11.P4nRoute
 import Strips11.ParityFloor
 import Strips11.ParityWaste
 import Strips11.Path6

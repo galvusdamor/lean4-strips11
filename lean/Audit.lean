@@ -4689,6 +4689,10 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Rec6.plan_wcnt_vector
 #print axioms Strips11.Rec6.ten_lt_wcnt
 
+-- P4nRoute.lean
+#print axioms Strips11.P4nRoute.exists_shortest_profile_of_noSelf_forall
+#print axioms Strips11.P4nRoute.polyPlans_of_noSelf_forall
+
 -- ParityFloor.lean
 #print axioms Strips11.M3Floor.wcnt_eq_wcv
 #print axioms Strips11.M3Floor.displaced_le
@@ -9535,6 +9539,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.P2nRefute.every_shortest_plan_gt
 #check @Strips11.P2nRefute.p2n_false
 #check @Strips11.Rec6.T_minLen
+
+-- P4nRoute.lean
+#check @Strips11.P4nRoute.exists_shortest_profile_of_noSelf_forall
+#check @Strips11.P4nRoute.polyPlans_of_noSelf_forall
 
 -- ParityFloor.lean
 #check @Strips11.M3Floor.length_ge_four_n_sub

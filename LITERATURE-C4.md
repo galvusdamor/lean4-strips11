@@ -219,10 +219,9 @@ show that your start is a source and your goal is a sink — or more generally t
 `l(start, ·) ≤ poly` and `l(·, goal) ≤ poly` — you get the bound. The record's `CoreRank` and
 `lastOrder` results are exactly of this shape, and their limitation ("no extremal family is in
 the class") is exactly the statement that the extremal families' extremal pairs are *not*
-extremal in Domshlak's sense. **A promising reformulation of (I∃), which nobody has tried:
-prove that for the pairs that maximise `minLen`, at least one of the two one-sided distances is
-polynomial.** That is weaker than a potential and is not refuted by any of the record's
-negative results.
+extremal in Domshlak's sense. **Caution, corrected in §10.2: the one-sided reformulation is not
+weaker than the target** — for the normalised start `0ⁿ` with a farthest-state goal it *is* the
+diameter bound (`d(s,t) ≤ max_x d(s,x)`), so it is a proof shape, not a shortcut.
 
 **Why these examples do not transfer.** Both constructions choose orientations *edge by edge*.
 Our orientation decides `2^{n−2}` edges at once and only in one direction (P2), so a
@@ -427,17 +426,16 @@ Ordered by how much I think it is worth, with the reason.
    `2^{n−2}` edges, one direction — is the only remaining resource, and I could find no paper
    that exploits an analogous uniformity.
 
-2. **Try the one-sided (Domshlak-shaped) reformulation.** Instead of a potential from start to
-   goal, prove that for the pairs maximising `minLen`, **one** of the two one-sided distances
-   is polynomial. Domshlak's Thm 3 shows a structure can have both one-sided distances linear
-   while the diameter is exponential, so this is genuinely weaker than a potential. Two things
-   to be careful about: it is **not** refuted by `M5L4.path6_not_descends_reachable`, because
-   that theorem kills *every-step-decreasing* potentials rather than one-sided distances; but
-   it must also be checked against `LITERATURE.md` L3's finding that the content here is
-   **entirely directional** (symmetrised distances 3, 5, 5 against directed 39, 49, 59), so a
-   one-sided argument must not silently symmetrise. This is the only reformulation I found that
-   is both new to the project and not obviously equivalent to `PolyPlans`. Worth a
-   member-direction, with those two caveats written into the brief.
+2. **The one-sided (Domshlak-shaped) idea collapses to the target itself — do not spend a
+   direction on it.** Domshlak's Thm 3 shows a structure can have both one-sided distances
+   linear while the diameter is exponential, so "small radius does not imply small diameter".
+   But the converse is what we would need: proving `max_x d(s,x) ≤ poly` for the normalised
+   start `s = 0ⁿ` (wlog by `M2Norm.exists_normal_form` and `M6SelfFree.classMax_at_zero`)
+   **is** the diameter bound, since the goal is chosen as a farthest state and
+   `d(s,t) ≤ max_x d(s,x)`. So the one-sided route is sufficient but **equivalent in strength**
+   to the target, not weaker; its only value is as a proof *shape* (an eccentricity argument
+   instead of a potential). Recorded here so it is not dispatched as a fresh, easier
+   sub-problem.
 
 3. **Do not re-import set-size compression.** §6's Pin–Frankl method is the record's
    `PolyReloc`/`HoleBound` currency, already machine-checked equivalent to `PolyPlans`. Adding

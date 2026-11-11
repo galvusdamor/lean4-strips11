@@ -19245,3 +19245,47 @@ direction, it would be a significant result and should be checked against (1) fi
 already forbids the most natural one (Černý-hard instance ↦ large-diameter STRIPS task).
 
 **Gate unchanged at 7603** — computation and documentation only.
+
+### §48 addendum 311: the ∃-form `NoSelf` reduction is now FORMAL — `P4nRoute.polyPlans_of_noSelf_forall` packages the whole route to `PolyPlans` (gate **7605**); Ultramath off for this session at the person's instruction
+
+**On the transfer question, asked directly.** No result can be *based on* the Černý conjecture —
+addendum 310 measured that the family attaining its bound (`C_n`, `rt = (n−1)²`) has directed
+diameter exactly `n − 1`, so the extremal families are disjoint and neither conjecture settles the
+other; and its proof method is already one of the seventeen equivalent forms. More broadly, the
+`LITERATURE-C4.md` survey found **no positive length bound that transfers** into our class from any
+of the seven surveyed literatures. What *does* transfer is negative and methodological: Domshlak /
+Everett–Gupta show hypercube-plus-acyclicity is compatible with exponential diameter, which is the
+constructive reason every potential/rank route here failed (and `M5L4.path6_not_descends_reachable`
+machine-checks that failure at the extremum). One overclaim of mine is corrected in the same file:
+the "one-sided distance" reformulation is **not** weaker than the target — for the normalised start
+`0ⁿ` with a farthest-state goal, `max_x d(s,x) ≤ poly` *is* the diameter bound, since
+`d(s,t) ≤ max_x d(s,x)`. §10.2 now says so.
+
+**The formal gap closed.** `Strips11.P4nRoute` (new, gate 7603 → **7605**, standard axioms, no
+`sorry`/`native_decide`/`decide`; statements verified by `#check @` before integration):
+
+```
+P4nRoute.exists_shortest_profile_of_noSelf_forall (hn : 2 ≤ n) (p : ℕ → ℕ) :
+  (∀ T, NoSelf T → ∀ π, T.Solves π → |π| = minLen T → ∀ v, wcnt π v ≤ p n) →
+  ∀ T, T.Solvable → ∃ π, T.Solves π ∧ |π| = minLen T ∧ ∀ v, wcnt π v ≤ p n
+
+P4nRoute.polyPlans_of_noSelf_forall :
+  (∀ n, 2 ≤ n → ∀ T : Task (Fin n), NoSelf T → ∀ π, T.Solves π → |π| = minLen T →
+    ∀ v, wcnt π v ≤ 4*n) → Witness.PolyPlans
+```
+
+The second is the packaged route: **one mathematical input** — `max_v wcnt ≤ 4n` on every shortest
+plan of every `NoSelf` task, `n ≥ 2` — now suffices for `PolyPlans`, via `p n = 4n + 2`
+(`FlipProfile.polyPlans_iff_profile`), with `n < 2` discharged by the trivial
+`minLen ≤ 2ⁿ − 1 ≤ 1` (`ClassMax.minLen_le_two_pow_sub_one`). The bridge through
+`M6SelfFree.profile_selfFree` is the ∀-plan transfer; the ∃-form then follows from
+`Witness.minLen_spec`. Both directions of the earlier ambiguity ("∃-form unwritten") are now
+settled in the tree, and the asymmetry `PolyPlans → InNP` (not the converse) is unchanged and correct.
+
+**Process note.** The person turned Ultramath off for this session; `smw9w3cld` had already ended
+solved, so nothing was running and nothing was started. All work from here is direct.
+
+**State.** Gate **7605**, all files elaborated, axioms exactly the standard three. `PolyPlans`
+remains open: the single missing proposition is now packaged as
+`P4nRoute.polyPlans_of_noSelf_forall`'s hypothesis. Question (II) (`2ⁿ − 1`) remains coupled to it
+via `M6Audit.p4n_excludes_top` (∀-form, all `n ≠ 8`).
