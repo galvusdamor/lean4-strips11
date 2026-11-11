@@ -123,6 +123,7 @@ import Strips11.M10Cert
 import Strips11.M10Tent
 import Strips11.M11Ring
 import Strips11.M1Class
+import Strips11.M1Gate
 import Strips11.M1Hub
 import Strips11.M1Plan
 import Strips11.M2Delta

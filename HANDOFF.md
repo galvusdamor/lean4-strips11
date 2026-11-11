@@ -19445,3 +19445,37 @@ extend to complementary guards (one-way arcs give no injectivity for `(v,t) ↦ 
 gate-realisation for `engTask`, `d6` refutation search, `d8` coordinate-cut induction), 2 abandoned
 with findings harvested into addendum 313. P4n-∀-NoSelf remains unproved and unrefuted; the swarm
 continues.
+
+### §48 addendum 315: `M1Gate` harvested from abandoned d2 — the clearing lemma and the zigzag domination reduce `hub_lower`'s gap to one schedule; m7's computation confirms the engine is an isolated local optimum under two-action moves too (gate **7760**)
+
+**(1) Harvest from an abandoned direction (standing rule).** m2's d2 (gate-realisation for
+`engTask`) was abandoned on budget with partial work: `.ultramath/smwca1w0a/m2/GateMid.lean`
+compiles clean — 57 declarations, standard axioms, 0 `sorryAx` — and I integrated it as
+**`Strips11.M1Gate`** (gate 7710 → **7760**). What it proves:
+* `M1Gate.phGo_eq_gfold` — the phase process `phGo` is literally a `foldl` over the hub-state
+  sequence, so it becomes pure arithmetic.
+* `M1Gate.gfold_clears` — **the clearing lemma**: if the hub-state sequence offers gates at
+  nondecreasing indices `p 0 ≤ … ≤ p (L−1)` with `gateOK (H[p k]) (k mod 2)`, the greedy clears all
+  `L` phases. So `M1Hub.hub_lower`'s hypothesis reduces to exhibiting one monotone gate schedule.
+* `M1Gate.hasAlt_le_zrun` — the greedy zigzag `zrun` dominates EVERY alternating subsequence
+  (`HasAlt`), i.e. "final track = `patB L` ⟹ the greedy discharged `L`" without constructing the
+  schedule by hand.
+* Remaining (designed, written, NOT compiling — `GateFold.lean`/`GateAll.lean` have 6/~20
+  tactic-level errors, not integrated): the plan fold with provenance, invariant
+  `m ≤ L − min alt L`, then `alt ≥ L` from `patB L` gives `m = 0`, closing `hub_lower` and making
+  `7 + 8⌊L/2⌋ ≤ wcnt π 4` unconditional for all `L`. **No mathematical gap was found** — only
+  elaboration work remains. This is the closest any direction has come to a finished all-`n`
+  profile theorem.
+
+**(2) m7's submission (d8), accepted as negative + computation.** Its Lean half (`M7Mult`) was
+already integrated in addendum 313 — not integrated twice. The new computation: engine reproduced
+for `n = 6..16` (minLen 26..191, `max_v wcnt = 4n−13`, full profile vector, forced over all shortest
+plans, `8n ≤ minLen` from `n = 10`) — a fourth independent confirmation. The refutation-target law
+`W = c(n−h) + K` (forced hub of size `h`, per-emission cost `c`) refutes P4n at `n > (ch−7)/(c−4)` —
+e.g. `(h,c) = (5,5) → n ≥ 19`, `(6,6) → n ≥ 15`, inside BFS range. And the isolation data: at
+`n = 14`, 214 single + 21 796 double mutations of the engine design, none above 43; at `n = 18`,
+21 796 doubles, none above 59; 60 random restarts peak at 22 — **the engine design is an isolated
+local optimum under two-action moves too**. Layered hubs are not forced.
+
+**State.** Gate **7760**, 4 of 8 members accepted (`m8`, `m5`, `m6`, `m7`), 1 running (d6 refutation
+search), 3 abandoned with findings harvested. P4n-∀-NoSelf remains unproved and unrefuted.

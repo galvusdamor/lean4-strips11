@@ -3314,6 +3314,58 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Class.hAct_track
 #print axioms Strips11.M1Class.emitP_track
 
+-- M1Gate.lean
+#print axioms Strips11.M1Gate.hseq_nil
+#print axioms Strips11.M1Gate.hseq_cons
+#print axioms Strips11.M1Gate.hseq_length
+#print axioms Strips11.M1Gate.gfold_nil
+#print axioms Strips11.M1Gate.gfold_cons
+#print axioms Strips11.M1Gate.gfold_append
+#print axioms Strips11.M1Gate.phGo_eq_gfold
+#print axioms Strips11.M1Gate.flip_le_one
+#print axioms Strips11.M1Gate.flip_eq
+#print axioms Strips11.M1Gate.mod2_a
+#print axioms Strips11.M1Gate.mod2_b
+#print axioms Strips11.M1Gate.advM_zero
+#print axioms Strips11.M1Gate.advM_succ
+#print axioms Strips11.M1Gate.advM_le
+#print axioms Strips11.M1Gate.advM_lt
+#print axioms Strips11.M1Gate.advM_lt'
+#print axioms Strips11.M1Gate.advM_not_gate
+#print axioms Strips11.M1Gate.advM_s_le
+#print axioms Strips11.M1Gate.OKq_init
+#print axioms Strips11.M1Gate.advM_phase
+#print axioms Strips11.M1Gate.advM_OKq
+#print axioms Strips11.M1Gate.gfold_OKq
+#print axioms Strips11.M1Gate.gfold_m_le'
+#print axioms Strips11.M1Gate.gfold_m_le
+#print axioms Strips11.M1Gate.take_succ_get
+#print axioms Strips11.M1Gate.gfold_succ_take
+#print axioms Strips11.M1Gate.take_take'
+#print axioms Strips11.M1Gate.gfold_m_mono
+#print axioms Strips11.M1Gate.advM_stuck
+#print axioms Strips11.M1Gate.clear_here
+#print axioms Strips11.M1Gate.gfold_clears
+#print axioms Strips11.M1Gate.hubOf_hAct
+#print axioms Strips11.M1Gate.hubOf_emitP
+#print axioms Strips11.M1Gate.hubOf_emitM
+#print axioms Strips11.M1Gate.hubOf_tAct
+#print axioms Strips11.M1Gate.eq_hAct_of_hubOf
+#print axioms Strips11.M1Gate.hubWord_nil
+#print axioms Strips11.M1Gate.hubWord_cons_some
+#print axioms Strips11.M1Gate.hubWord_cons_none
+#print axioms Strips11.M1Gate.advM_idem
+#print axioms Strips11.M1Gate.phGo_advM
+#print axioms Strips11.M1Gate.pgo_phGo
+#print axioms Strips11.M1Gate.zrun_append
+#print axioms Strips11.M1Gate.zrun_append_sing
+#print axioms Strips11.M1Gate.foldl_zstep_pair
+#print axioms Strips11.M1Gate.zrun_gate
+#print axioms Strips11.M1Gate.zrun_flip_ge_one
+#print axioms Strips11.M1Gate.hasAlt_prepend
+#print axioms Strips11.M1Gate.hasAlt_of_drop
+#print axioms Strips11.M1Gate.hasAlt_le_zrun
+
 -- M1Hub.lean
 #print axioms Strips11.M1Hub.Psi_free
 #print axioms Strips11.M1Hub.Psi_g0
@@ -9258,6 +9310,9 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Ring.ring_no_linear_bound
 #check @Strips11.M11Ring.every_var_on_cycle
 #check @Strips11.M11Ring.ring4_minLen
+
+-- M1Gate.lean
+#check @Strips11.M1Gate.gfold_clears
 
 -- M1Hub.lean
 #check @Strips11.M1Hub.hub_lower
