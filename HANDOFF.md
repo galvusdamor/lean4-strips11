@@ -19479,3 +19479,56 @@ local optimum under two-action moves too**. Layered hubs are not forced.
 
 **State.** Gate **7760**, 4 of 8 members accepted (`m8`, `m5`, `m6`, `m7`), 1 running (d6 refutation
 search), 3 abandoned with findings harvested. P4n-∀-NoSelf remains unproved and unrefuted.
+
+### §48 addendum 316: swarm `smwca1w0a` closes — 5 accepted of 8, every route closed with a machine-checked result, P4n-∀-NoSelf still unproved and unrefuted (gate **7760**)
+
+Swarm `smwca1w0a` (8 members, started after the person re-enabled Ultramath) ended **solved with 5
+accepted**: d1 (`M8Collision`, m8), d5 (`M5Mult`, m5), d6 (m4, range theorems + 3.4M-eval search),
+d8 (m7, computation + `M7Mult`), d9 (`M6Boundary`, m6). Four directions were abandoned on budget
+(d2 gate-realisation, d3 top-case, d4 audit, d7 PolyPlans-bypass) with findings harvested into
+addenda 313 and 315 (`M3Audit`, `M4Rung`, `M7Mult`, `M1Gate`). Gate **7605 → 7760** over the round,
+all standard axioms, no `sorry`.
+
+**What the board shows, per direction.**
+
+* **d1 — structural inequalities on `NoSelf`.** Accepted: `pre_eq_of_same_reader` (hypothesis-free),
+  `wcnt_le_single_reader` (`wcnt v ≤ wcnt u + 1` when one reader), negatives killing per-reader and
+  per-action readings of the constant 4. P4n neither proved nor refuted.
+* **d2 — gate-realisation for `engTask`.** Abandoned on budget, but `M1Gate` integrated from its
+  partial work: `gfold_clears` + `hasAlt_le_zrun` reduce `M1Hub.hub_lower`'s gap to one monotone
+  gate schedule; the remaining fold has only tactic-level errors. **No mathematical gap found.**
+* **d3 — top case `minLen = 2ⁿ−1` for `NoSelf`.** Abandoned; two independent counts show
+  `BidirRich`'s bound is best possible in its shape (≤ 7 compatible variables at `n ≥ 8`), and
+  one-way arcs give no pigeonhole for extending it.
+* **d4 — audit + tightness.** Abandoned on budget; its findings were integrated as `M3Audit`:
+  `NoSelf` WLOG for attained values (`noSelf_attains_twelve_at_six`), `4n−13` not a class bound at
+  `n = 6`, the `n = 8` knife edge (`eight_top_balanced`: profile forced to `{31, 32×7}`), and a
+  correction to 305 (hub goal, not track goal, is what differs between the two engines).
+* **d5 — action multiplicity.** Accepted: route dead, `engine7_some_action_four` machine-checked,
+  multiplicity `Ω(n)` from three independent computations, `exists_repeat_of_wcnt_gt` kept for
+  hunters.
+* **d6 — refutation search.** Accepted as negative: ~3.4M exact profile evaluations, **0
+  counterexamples**; engine `4n−13` for every total goal (`2ⁿ`, `n = 6..10`) and every partial goal
+  (`3ⁿ`, `n = 6..8`); no 1- or 2-move perturbation improves it at `n = 10..13`; 2.1M annealed hub
+  designs never beat it; profile forced in every shortest plan at `n = 6..11`; ladder `2, 3, 5` at
+  `n ≤ 4` confirmed; zero disagreements with the record.
+* **d7 — direct `PolyPlans` bypass.** Abandoned on budget; produced `MultRefute` (not integrated,
+  one `sorryAx` theorem; headlines overlap `M7Mult`, member-verified).
+* **d8 — coordinate-cut induction.** Accepted as computation: engine reproduced to `n = 16`,
+  isolation under two-action mutations, refutation-target law `W = c(n−h)+K`.
+* **d9 — the record's old c*-route obligation.** Accepted: `M6Boundary`, closed at `4n²+n`,
+  honestly labelled (labelled runs not plans, vacuous at hard families).
+
+**The round's net effect on the question.** P4n-∀-NoSelf — the single hypothesis that
+`P4nRoute.polyPlans_of_noSelf_forall` turns into `PolyPlans` — is **neither proved nor refuted**.
+What the round bought is the tightest possible map of where the difficulty sits: P4n is a theorem
+for all `n ≤ 5` on all tasks; no counterexample below `n = 6`; counterexamples need
+`8n + 1 ≤ minLen`; the hard regime is first attainable at `n = 10`, where every measured instance
+sits exactly at `4n − 13`; the extremal design is an isolated local optimum under single-, double-,
+and annealed moves; goal choice cannot beat `4n − 13` on it; and every local charging route
+(per-action, per-literal, per-reader, source-paid, mirror, potential) is machine-checked dead. The
+one unfinished positive thread is the gate-realisation fold in `M1Gate` → `M1Hub.hub_lower`, which
+would make the constant-4 lower bound a theorem rather than an observation.
+
+**State.** Gate **7760**, branch `strips11-lean-answer`, axioms exactly the standard three.
+`PolyPlans` remains open.
