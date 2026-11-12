@@ -3840,6 +3840,23 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Audit.Boundary.minLen_le_zero
 #print axioms Strips11.M4Audit.Boundary.minLen_le_of_bij_all
 
+-- M4Freeze.lean
+#print axioms Strips11.M4Freeze.mem_support
+#print axioms Strips11.M4Freeze.support_le
+#print axioms Strips11.M4Freeze.window_length_le
+#print axioms Strips11.M4Freeze.length_le_two_pow_support
+#print axioms Strips11.M4Freeze.support_ge_of_length
+#print axioms Strips11.M4Freeze.minLen_le_two_pow_support
+#print axioms Strips11.M4Freeze.wcnt_le_two_pow_support
+#print axioms Strips11.M4Freeze.four_step_three
+#print axioms Strips11.M4Freeze.cex_needs_support
+#print axioms Strips11.M4Freeze.wcnt_le_two_pow_pred
+#print axioms Strips11.M4Freeze.profile_of_small_support
+#print axioms Strips11.M4Freeze.prefInj_append_left
+#print axioms Strips11.M4Freeze.prefInj_append_right
+#print axioms Strips11.M4Freeze.window_segment
+#print axioms Strips11.M4Freeze.window_support_ge
+
 -- M4Lip.lean
 #print axioms Strips11.M4Lip.step_other
 #print axioms Strips11.M4Lip.step_own
@@ -9755,6 +9772,19 @@ import Lean.Util.FoldConsts
 -- M4Boundary.lean
 #check @Strips11.M4Audit.Boundary.minLen_le_one
 #check @Strips11.M4Audit.Boundary.minLen_le_of_bij_all
+
+-- M4Freeze.lean
+#check @Strips11.M4Freeze.window_length_le
+#check @Strips11.M4Freeze.length_le_two_pow_support
+#check @Strips11.M4Freeze.support_ge_of_length
+#check @Strips11.M4Freeze.minLen_le_two_pow_support
+#check @Strips11.M4Freeze.wcnt_le_two_pow_support
+#check @Strips11.M4Freeze.four_step_three
+#check @Strips11.M4Freeze.cex_needs_support
+#check @Strips11.M4Freeze.wcnt_le_two_pow_pred
+#check @Strips11.M4Freeze.profile_of_small_support
+#check @Strips11.M4Freeze.window_segment
+#check @Strips11.M4Freeze.window_support_ge
 
 -- M4Lip.lean
 #check @Strips11.M4Lip.wcnt_le_of_srcAt_funSrc

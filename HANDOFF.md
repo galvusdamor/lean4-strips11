@@ -19832,3 +19832,35 @@ engine's `4n−13` being extremal. The exhausted channels are recorded: the `M3R
 1 abandoned. The single missing proposition is now: **a constant bound on justification-chain laps
 for `NoSelf` shortest plans** (`laps π i ≤ D` ⟹ `wcnt π v ≤ n(D+1)` ⟹ `PolyPlans` via
 `P4nRoute.polyPlans_of_noSelf_forall_const`). `PolyPlans` open.
+
+### §48 addendum 325: `M4Freeze` — the window bound generalised to arbitrary variable sets and made segment-local; `c·n` support interface; one refutation lead flagged and refuted by data (gate **8025**)
+
+`Strips11.M4Freeze` (swarm `smwdk3nah` m4, d4, accepted; gate 8010 → **8025**). 15 declarations,
+standard axioms, no sorryAx; verified by rebuild before integration.
+
+**(1) The generalised window bound, no task hypothesis.** `window_length_le : PrefInj s π → (∀ a ∈
+π, a.eff.var ∈ S) → |π|+1 ≤ 2^|S|` — only effect variables are restricted (the tree's
+`Window.exists_short_block` needed both literals inside `C`); proof injects visited states
+into `S → Bool`. Segment-local forms: `prefInj_append_left/right`, `window_segment`, and
+**`window_support_ge`: any window of a geodesic of length `l` writes at least `log2(l+1)` distinct
+variables** — a dense stretch must keep introducing fresh variables. Composes with `M6Geo`
+segment geodesy.
+
+**(2) The support-form `c·n` interface**, in exactly the shape `P4nRoute.polyPlans_of_noSelf_forall_const`
+consumes: `wcnt_le_two_pow_pred` (support ≤ s ⟹ `wcnt ≤ 2^(s−1)`), `profile_of_small_support`
+(support ≤ s and `2^(s−1) ≤ c·n` ⟹ `wcnt ≤ c·n`), `cex_needs_support` (counterexample ⟹ `8n < 2^#support`),
+`four_step_three`, `length_le_two_pow_support`, `minLen_le_two_pow_support`.
+
+**(3) The refutation lead, flagged AND refuted by data.** m4's ratio law `c·L/(h+L) > 4 iff
+L > 4h/(c−4)` and the two-point fit `c = 2(h−3)` (h=4→c=2, h=5→c=4) would give a quadratic
+`wcnt ~ n²/4` at `h = n/2` — the one mechanism that could refute P4n. But the data contradicts
+continuing the pattern: hand-built 6-cell hubs give exactly `4L+7` (same as h=5), and m1's exhaustive
+`n = 8, 9` runs (3 359 232 designs each) show extra cell writers never help. **Do not extrapolate
+the `c = 2(h−3)` pattern** — recorded so nobody treats the h=n/2 quadratic mechanism as live.
+
+**(4) Engine re-verified from scratch**: `minLen = blen(L)`, max-over-all-shortest-plans
+`wcnt(4) = 7+8⌊L/2⌋` exactly, `L = 1..6` — matches the record.
+
+**State.** Gate **8025**, 6 of 8 accepted in `smwdk3nah` (m6, m3, m7, m2, m8, m4), 1 running (d5
+refutation hunt), 1 abandoned. Missing proposition unchanged: constant bound on
+justification-chain laps for `NoSelf` shortest plans. `PolyPlans` open.
