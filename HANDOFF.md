@@ -19577,3 +19577,35 @@ open. Note also this settles the constant question for `engTask` exactly (both s
 the certified (farthest-state, parity-selected) family attains `4n − 13`.
 
 **State.** Gate **7846**, branch `strips11-lean-answer`, axioms exactly the standard three.
+
+### §48 addendum 318: `M7Gate` — the gate-pair (P2) structure formalised, and the `GateFreeOn` hypothesis of the single-reader law proved NECESSARY (gate **7896**)
+
+`Strips11.M7Gate` (swarm `smwd9ibe0` m7, direction d6, accepted; gate 7846 → **7896**). 44
+declarations, standard axioms, no `sorryAx`. I verified the two witness tasks independently by BFS
+before integrating.
+
+**(1) The P2 structure, made usable.** `M7Gate.GatePair T ℓ v` := two actions with the same pre
+literal `ℓ`, same effect variable `v`, opposite effect values. `gatePair_control`: on the subcube
+`{x_ℓ = true}` (the P2-uniformity content — one action orients all `2^{n−2}` `v`-edges there), BOTH
+values of `v` are reachable in one step. `gatePair_of_gate_flip`: consecutive same-reader `v`-writes
+with no intervening `v`/`u`-write, the second actually moving the state, force the task to CONTAIN a
+gate pair (via `M8Collision.gate_pair_of_same_reader`). This is the bridge between the same-reader
+lemma and the subcube-uniformity resource that `LITERATURE-C4.md` §4 says any proof must use.
+
+**(2) The `GateFreeOn` hypothesis of `M8Collision.wcnt_le_single_reader` is NECESSARY — verified
+independently.** T4 (`n = 4`, init `0⁴`, goal `{0=T,1=F,2=T,3=F}`, six `NoSelf` actions): my own BFS
+gives `minLen = 6` exactly, `wcnt var0 = 3` **forced** in every shortest plan (`lo = hi = 3`),
+`wcnt var1 = 0`, and all writers of 0 read var 1 — so `wcnt v ≤ wcnt u + 1` would give `3 ≤ 1`.
+`T4.gateFree_hypothesis_necessary` / `single_reader_law_fails` machine-check it. T7 (`n = 7`,
+`minLen = 12`): `wcnt = 4` with the reader cold, so `no_three_bound` kills every `c ≤ 3`. T4 also
+attains the density `2·wcnt v = |π|` and the dependent law is tight there (`3 = 1 + 2`,
+`dep_law_tight`).
+
+**(3) The frontier this pins (m7's analysis, recorded).** Reader-side payment cannot give `4n`: a
+counterexample must be longer than every certified instance (minLen maxima 29, 39, 49, 59, 65, 80
+at `n = 5..10` vs the `8n+1` threshold from `M4Rung`) and write-dense above 1/2 in one variable
+(`n = 10` champion: `L = 80`, `M = 27 = 4n−13`). Extremality needs hot readers — the cold-single-
+reader subclass caps at 3–4 for `n = 4..12` (heuristic, labelled).
+
+**State.** Gate **7896**, 1 of 8 accepted in `smwd9ibe0`, 5 running. P4n-∀-NoSelf unproved and
+unrefuted; `PolyPlans` open.

@@ -155,6 +155,7 @@ import Strips11.M6Boundary
 import Strips11.M6Rig
 import Strips11.M6SelfFree
 import Strips11.M7Cert
+import Strips11.M7Gate
 import Strips11.M7Mult
 import Strips11.M7Order
 import Strips11.M8Cert

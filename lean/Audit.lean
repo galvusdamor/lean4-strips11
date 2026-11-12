@@ -4294,6 +4294,58 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7Cert.T_oneClass
 #print axioms Strips11.M7Cert.runBound_at
 
+-- M7Gate.lean
+#print axioms Strips11.M7Gate.lit_eq_of_var_val
+#print axioms Strips11.M7Gate.action_eq_of_pre_eff
+#print axioms Strips11.M7Gate.gatePair_control
+#print axioms Strips11.M7Gate.gatePair_of_gate_flip
+#print axioms Strips11.M7Gate.T4.encv_lt
+#print axioms Strips11.M7Gate.T4.rho_init
+#print axioms Strips11.M7Gate.T4.rho_goal
+#print axioms Strips11.M7Gate.T4.rho_step
+#print axioms Strips11.M7Gate.T4.length_lower_aux
+#print axioms Strips11.M7Gate.T4.plan_len
+#print axioms Strips11.M7Gate.T4.plan_valid
+#print axioms Strips11.M7Gate.T4.plan_goal
+#print axioms Strips11.M7Gate.T4.plan_solves
+#print axioms Strips11.M7Gate.T4.T_solvable
+#print axioms Strips11.M7Gate.T4.T_minLen_le
+#print axioms Strips11.M7Gate.T4.T_minLen_ge
+#print axioms Strips11.M7Gate.T4.T_minLen
+#print axioms Strips11.M7Gate.T4.noSelf_T4
+#print axioms Strips11.M7Gate.T4.singleReader_T4
+#print axioms Strips11.M7Gate.T4.gatePair_T4
+#print axioms Strips11.M7Gate.T4.not_gateFree_T4
+#print axioms Strips11.M7Gate.T4.plan_wcnt_zero
+#print axioms Strips11.M7Gate.T4.plan_wcnt_one
+#print axioms Strips11.M7Gate.T4.plan_wcnt_two
+#print axioms Strips11.M7Gate.T4.plan_wcnt_three
+#print axioms Strips11.M7Gate.T4.single_reader_law_fails
+#print axioms Strips11.M7Gate.T4.gateFree_hypothesis_necessary
+#print axioms Strips11.M7Gate.T4.density_attained
+#print axioms Strips11.M7Gate.T4.gate_free_necessary
+#print axioms Strips11.M7Gate.T4.plan_v_writes_same_literal
+#print axioms Strips11.M7Gate.T4.dep_law_tight
+#print axioms Strips11.M7Gate.T7.encv_lt
+#print axioms Strips11.M7Gate.T7.rho_init
+#print axioms Strips11.M7Gate.T7.rho_goal
+#print axioms Strips11.M7Gate.T7.rho_step
+#print axioms Strips11.M7Gate.T7.length_lower_aux
+#print axioms Strips11.M7Gate.T7.plan_len
+#print axioms Strips11.M7Gate.T7.plan_valid
+#print axioms Strips11.M7Gate.T7.plan_goal
+#print axioms Strips11.M7Gate.T7.plan_solves
+#print axioms Strips11.M7Gate.T7.T_solvable
+#print axioms Strips11.M7Gate.T7.T_minLen_le
+#print axioms Strips11.M7Gate.T7.T_minLen_ge
+#print axioms Strips11.M7Gate.T7.T_minLen
+#print axioms Strips11.M7Gate.T7.noSelf_T7
+#print axioms Strips11.M7Gate.T7.singleReader_T7
+#print axioms Strips11.M7Gate.T7.gatePair_T7
+#print axioms Strips11.M7Gate.T7.plan_wcnt_zero
+#print axioms Strips11.M7Gate.T7.plan_wcnt_one
+#print axioms Strips11.M7Gate.T7.no_three_bound
+
 -- M7Mult.lean
 #print axioms Strips11.M7Mult.plan_uses_a3_five
 #print axioms Strips11.M7Mult.exists_shortest_plan_action_mult_five
@@ -9690,6 +9742,20 @@ import Lean.Util.FoldConsts
 #check @Strips11.M7Cert.edge_0_1
 #check @Strips11.M7Cert.T_oneClass
 #check @Strips11.M7Cert.runBound_at
+
+-- M7Gate.lean
+#check @Strips11.M7Gate.gatePair_control
+#check @Strips11.M7Gate.gatePair_of_gate_flip
+#check @Strips11.M7Gate.T4.T_minLen
+#check @Strips11.M7Gate.T4.noSelf_T4
+#check @Strips11.M7Gate.T4.single_reader_law_fails
+#check @Strips11.M7Gate.T4.gateFree_hypothesis_necessary
+#check @Strips11.M7Gate.T4.density_attained
+#check @Strips11.M7Gate.T4.gate_free_necessary
+#check @Strips11.M7Gate.T4.plan_v_writes_same_literal
+#check @Strips11.M7Gate.T4.dep_law_tight
+#check @Strips11.M7Gate.T7.T_minLen
+#check @Strips11.M7Gate.T7.no_three_bound
 
 -- M7Mult.lean
 #check @Strips11.M7Mult.exists_shortest_plan_action_mult_five
