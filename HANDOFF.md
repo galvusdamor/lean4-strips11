@@ -19647,3 +19647,56 @@ argument can exclude it.
 
 **State.** Gate **7935**, 3 of 8 accepted in `smwd9ibe0` (m7, m4, m2), 3 running. P4n-∀-NoSelf
 unproved and unrefuted; `PolyPlans` open.
+
+### §48 addendum 320: swarm `smwd9ibe0` closes — 4 accepted, ~25M+ evaluations with 0 counterexamples, and the exact shape of a P4n counterexample now fully mapped (gate **7942**)
+
+Swarm `smwd9ibe0` (attack on P4n-∀-NoSelf building on the M8Gate provenance method) ended **solved
+with 4 accepted**: d6 `M7Gate` (m7), d1 `Prov` (m4), d4 `M2Last` (m2), d2 `M1Hunt` (m1). Gate
+7846 → **7942**, standard axioms, no sorryAx. Four directions abandoned on budget with findings
+recorded below.
+
+**(1) Accepted modules.**
+* `M7Gate` (addendum 318): `GatePair`/`gatePair_control`/`gatePair_of_gate_flip` — the P2
+  subcube-uniformity made usable; `GateFreeOn` proved necessary for the single-reader law (T4/T7,
+  independently BFS-verified by me).
+* `Prov` (addendum 319): value-refined payment `wcntV π v b ≤ rcntV π v b + 1`;
+  `exists_read_literal_two_mul` (a counterexample forces one literal of `v` read `≥ 2n` times);
+  `wcntV_le_sum_payment`; `local_laws_admit_counterexample_shape` (local laws cannot close P4n —
+  the work is global).
+* `M2Last` (addendum 319): `exists_shorter_of_agree` (splicing/PrefInj), `write_justified`,
+  `cex_rcnt_ge`, `cex_offending_read`. Negative: peel-a-variable has no `n`-descent (one-precondition
+  constraint).
+* `M1Hunt` (this addendum): `counterexample_needs_long_plan : 4n < wcnt π v → 8n ≤ minLen T` (any
+  task, shortest plan); `boundary_noSelf : NoSelf EngCert10.T`; `boundary_minLen : minLen = 80 =
+  8·10` exactly; `boundary_wcnt : wcnt plan 4 = 27 = 4n−13`; `boundary_hypothesis_false` — the
+  certified `n = 10` engine sits ON the `8n` boundary, is `NoSelf`, and still has `wcnt < 4n`, so
+  **no total-length route (`minLen ≤ 8n−1`) can prove P4n** — killed with a certificate.
+
+**(2) The search, all computation with exact counts (m1, results.md).** ~25M exact evaluations, **0
+counterexamples**. At `n = 8, 9`: all 3 359 232 designs of the 5-variable record-hub family
+(512 wirings × all `3ⁿ` cell-writer sets) — max `4n−13`, attained by exactly 8 designs, all
+isomorphic to the engine; 0 exceed `4n`; extra cell writers never help. 4-variable hubs max at
+`2n−3`; 3/4-offer variants collapse to constants 7, 2, 5 — **hub size 5 is needed for the constant
+4**. All `3ⁿ` partial goals on the engine at `n = 9, 10, 11`: exactly `4n−13` (record had `n ≤ 8`).
+21.0M (design, goal) pairs at `n = 6, 7, 8` over all goals: 0 hits. Dead end recorded: the engine's
+per-level doubling law is not a class inequality (counterexamples at `n = 6..8`).
+
+**(3) Abandoned-direction findings.** d8 corridor route: dead, now *certified* by `boundary_hypothesis_false`.
+d10 thread decomposition: three of four items already in-tree. d5: `M4Rung`'s `n ≤ 5` is not a case
+analysis — `n = 6` needs a genuine new argument. d3: `#doubled` currency already dominated (297).
+d7 shuffle decomposition: abandoned. **d11 (m6) completed its computation**: exact BFS + geodesic-DAG DP
+on `PnAll.P` confirms `minLen(P_n) = (n²+5n)/2 − 3` (even) / `− 7` (odd) at ALL `n = 6..16`,
+including the new points `n = 15: 143`, `n = 16: 165` — the record's `P_n` closed form now agrees with
+independent computation at eleven consecutive values, matching the literature table (addendum 304).
+
+**(4) The exact shape of a P4n counterexample, every piece machine-checked.** `n ≥ 6`; `minLen ≥ 8n`
+(`counterexample_needs_long_plan`); some `v` with `wcnt π v > 4n`; hence `rcnt π v ≥ 4n`
+(`cex_rcnt_ge`) and one literal `(v,b)` read `≥ 2n` times (`exists_read_literal_two_mul`); `v` read by
+the task (`cex_offending_read`). The local payment laws all permit it
+(`local_laws_admit_counterexample_shape`); the extremal design is exhaustive-optimal over its whole
+family at `n = 8, 9` and locally optimal under 1-, 2-, and annealed moves. Only a global argument can
+exclude it.
+
+**State.** Gate **7942**, branch `strips11-lean-answer`. P4n-∀-NoSelf unproved and unrefuted;
+`PolyPlans` open. The single missing proposition remains `P4nRoute.polyPlans_of_noSelf_forall`'s
+hypothesis.

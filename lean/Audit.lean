@@ -3397,6 +3397,15 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Hub.walk_lower
 #print axioms Strips11.M1Hub.hub_lower
 
+-- M1Hunt.lean
+#print axioms Strips11.M1Hunt.counterexample_needs_long_plan
+#print axioms Strips11.M1Hunt.boundary_noSelf
+#print axioms Strips11.M1Hunt.boundary_minLen
+#print axioms Strips11.M1Hunt.boundary_hypothesis_false
+#print axioms Strips11.M1Hunt.boundary_plan_shortest
+#print axioms Strips11.M1Hunt.boundary_wcnt
+#print axioms Strips11.M1Hunt.boundary_wcnt_le
+
 -- M1Plan.lean
 #print axioms Strips11.M1Plan.costA_append
 #print axioms Strips11.M1Plan.costA_W0
@@ -9499,6 +9508,10 @@ import Lean.Util.FoldConsts
 
 -- M1Hub.lean
 #check @Strips11.M1Hub.hub_lower
+
+-- M1Hunt.lean
+#check @Strips11.M1Hunt.counterexample_needs_long_plan
+#check @Strips11.M1Hunt.boundary_wcnt
 
 -- M1Plan.lean
 #check @Strips11.M1Plan.plan_cost
