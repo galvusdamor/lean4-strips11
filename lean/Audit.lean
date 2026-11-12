@@ -4455,6 +4455,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7Order.tri_le_minLen_of_counts
 #print axioms Strips11.M7Order.minLen_eq_tri_of_counts
 
+-- M8Active.lean
+#print axioms Strips11.M8Active.wrSet_nil
+#print axioms Strips11.M8Active.wrSet_cons
+#print axioms Strips11.M8Active.eff_mem_wrSet
+#print axioms Strips11.M8Active.mem_wrSet_of_wcnt_pos
+#print axioms Strips11.M8Active.exists_take_of_mem_projKeys
+#print axioms Strips11.M8Active.key_congr_of_restrict
+#print axioms Strips11.M8Active.run_take_eq_of_not_mem
+#print axioms Strips11.M8Active.restrict_injOn
+#print axioms Strips11.M8Active.card_projKeys_le_two_pow
+#print axioms Strips11.M8Active.wcnt_le_two_pow_active
+#print axioms Strips11.M8Active.wcnt_le_two_pow_active_of_shortest
+#print axioms Strips11.M8Active.length_le_two_pow_active
+#print axioms Strips11.M8Active.two_pow_active_of_big
+#print axioms Strips11.M8Active.all_written_of_big
+#print axioms Strips11.M8Active.six_all_written
+#print axioms Strips11.M8Active.wcnt_append'
+#print axioms Strips11.M8Active.run_take_append
+#print axioms Strips11.M8Active.prefInj_append_right
+#print axioms Strips11.M8Active.wrSet_subset
+#print axioms Strips11.M8Active.segment_wcnt_le
+
 -- M8Cert.lean
 #print axioms Strips11.M8Cert.encv_lt
 #print axioms Strips11.M8Cert.rho_init
@@ -9922,6 +9944,15 @@ import Lean.Util.FoldConsts
 #check @Strips11.M7Order.count_total
 #check @Strips11.M7Order.tri_le_minLen_of_counts
 #check @Strips11.M7Order.minLen_eq_tri_of_counts
+
+-- M8Active.lean
+#check @Strips11.M8Active.restrict_injOn
+#check @Strips11.M8Active.card_projKeys_le_two_pow
+#check @Strips11.M8Active.wcnt_le_two_pow_active
+#check @Strips11.M8Active.length_le_two_pow_active
+#check @Strips11.M8Active.all_written_of_big
+#check @Strips11.M8Active.six_all_written
+#check @Strips11.M8Active.segment_wcnt_le
 
 -- M8Cert.lean
 #check @Strips11.M8Cert.T_minLen

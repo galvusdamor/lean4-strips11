@@ -166,6 +166,7 @@ import Strips11.M7Chain
 import Strips11.M7Gate
 import Strips11.M7Mult
 import Strips11.M7Order
+import Strips11.M8Active
 import Strips11.M8Cert
 import Strips11.M8Collision
 import Strips11.M8Concentration

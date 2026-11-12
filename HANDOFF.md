@@ -19804,3 +19804,31 @@ geodesy.
 splice, d4 lifetime-injection, d5 refutation hunt, d9 blow-up algebra), 1 abandoned (d3, recorded
 dead end). The single missing proposition is now maximally localized: **a constant bound on
 justification-chain laps for NoSelf shortest plans**. `PolyPlans` open.
+
+### §48 addendum 324: `M8Active` — the profile ceiling now counts only WRITTEN variables, and a big `wcnt` forces ALL variables written (gate **8010**)
+
+`Strips11.M8Active` (swarm `smwdk3nah` m8, d9, accepted; gate 7990 → **8010**). 19 declarations,
+standard axioms, no sorryAx/decide. Verified by rebuild before integration.
+
+**(1) The active ceiling.** `M8Active.wcnt_le_two_pow_active : PrefInj s π → wcnt π v ≤ 2 ^ #(wrSet π \ {v})`
+— the profile ceiling counts only variables the plan actually WRITES, strictly improving
+`FlipProfile.wcnt_le_two_pow_sub_one` (charges all `n`). Mechanism: visited v-projections inject into
+`(wrSet \ {v}) → Bool` (`restrict_injOn`, `card_projKeys_le_two_pow`), composed with
+`M3Rep.wcnt_le_card_projKeys`. Task form: `wcnt_le_two_pow_active_of_shortest`. Also
+`length_le_two_pow_active` (`|π|+1 ≤ 2^#wrSet`) and `segment_wcnt_le` (concatenation cannot amplify).
+
+**(2) The refutation-side reduction.** `all_written_of_big : 2 ≤ n → PrefInj → 2^(n−2) ≤ c·n < wcnt π v →
+∀ u, u ∈ wrSet π` — a counterexample forces EVERY variable to be written; `six_all_written` is the
+`n = 6`, `c = 4` instance. Combined with `M4Rung` (P4n for `n ≤ 5`, none below `n = 6`), this is exactly
+the shape a first counterexample must take.
+
+**(3) Recorded conclusion.** Serialising on the same variables cannot amplify the profile, so a
+doubling gadget must pay a fresh variable per copy — profile/n invariant, consistent with the
+engine's `4n−13` being extremal. The exhausted channels are recorded: the `M3Rep` sandwich caps at
+`2^(n−1)`, the dependents payment is a cyclic system. The live channel is the lap bound (addendum
+323, `M7Chain.wcnt_le_mul_of_laps`).
+
+**State.** Gate **8010**, 5 of 8 accepted in `smwdk3nah` (m6, m3, m7, m2, m8), 3 running (d1, d4, d5),
+1 abandoned. The single missing proposition is now: **a constant bound on justification-chain laps
+for `NoSelf` shortest plans** (`laps π i ≤ D` ⟹ `wcnt π v ≤ n(D+1)` ⟹ `PolyPlans` via
+`P4nRoute.polyPlans_of_noSelf_forall_const`). `PolyPlans` open.
