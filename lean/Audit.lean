@@ -3366,6 +3366,31 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Gate.hasAlt_of_drop
 #print axioms Strips11.M1Gate.hasAlt_le_zrun
 
+-- M1Geo.lean
+#print axioms Strips11.M1Geo.no_single_step_shortcut
+#print axioms Strips11.M1Geo.no_single_step_shortcut'
+#print axioms Strips11.M1Geo.run_const_of_nowrite
+#print axioms Strips11.M1Geo.take_const
+#print axioms Strips11.M1Geo.one_subcube_holds_all
+#print axioms Strips11.M1Geo.sum_wcnt_eq_length
+#print axioms Strips11.M1Geo.sum_blocks_eq_length_add
+#print axioms Strips11.M1Geo.eng10pre_prefix
+#print axioms Strips11.M1Geo.eng10pre_length
+#print axioms Strips11.M1Geo.eng10pre_nowrite
+#print axioms Strips11.M1Geo.engine10_wcnt_nine
+#print axioms Strips11.M1Geo.eng10pre_wcnt_four
+#print axioms Strips11.M1Geo.engine10_route_obstruction
+#print axioms Strips11.M1Geo.engine10_noSelf
+#print axioms Strips11.M1Geo.engine10_plan_shortest
+#print axioms Strips11.M1Geo.payment_lp_unbounded
+#print axioms Strips11.M1Geo.engine10_wcnt_four
+#print axioms Strips11.M1Geo.engine10_profile
+#print axioms Strips11.M1Geo.engine10_depSet_four
+#print axioms Strips11.M1Geo.engine10_payment_tight
+#print axioms Strips11.M1Geo.engine10_track_profile
+#print axioms Strips11.M1Geo.engine10_depSet_five
+#print axioms Strips11.M1Geo.engine10_track_tight
+
 -- M1Hub.lean
 #print axioms Strips11.M1Hub.Psi_free
 #print axioms Strips11.M1Hub.Psi_g0
@@ -4160,6 +4185,19 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M5Refeed.T4_every_plan_two
 #print axioms Strips11.M5Refeed.T4_cold_all
 #print axioms Strips11.M5Refeed.rankStep_false_every
+
+-- M5Stay.lean
+#print axioms Strips11.M5Stay.noIdle_alternates
+#print axioms Strips11.M5Stay.wcntV_balanced
+#print axioms Strips11.M5Stay.wcntV_balanced_of_shortest
+#print axioms Strips11.M5Stay.cex_both_written
+#print axioms Strips11.M5Stay.cex_both_read
+#print axioms Strips11.M5Stay.both_written_half
+#print axioms Strips11.M5Stay.both_read_half
+#print axioms Strips11.M5Stay.proj_visit_two
+#print axioms Strips11.M5Stay.proj_write_inj
+#print axioms Strips11.M5Stay.exists_ne_of_two_writes
+#print axioms Strips11.M5Stay.polyPlans_of_any_const
 
 -- M6Audit.lean
 #print axioms Strips11.M6Audit.hot_of_top
@@ -9601,6 +9639,16 @@ import Lean.Util.FoldConsts
 -- M1Gate.lean
 #check @Strips11.M1Gate.gfold_clears
 
+-- M1Geo.lean
+#check @Strips11.M1Geo.no_single_step_shortcut
+#check @Strips11.M1Geo.run_const_of_nowrite
+#check @Strips11.M1Geo.one_subcube_holds_all
+#check @Strips11.M1Geo.sum_wcnt_eq_length
+#check @Strips11.M1Geo.sum_blocks_eq_length_add
+#check @Strips11.M1Geo.engine10_route_obstruction
+#check @Strips11.M1Geo.payment_lp_unbounded
+#check @Strips11.M1Geo.engine10_payment_tight
+
 -- M1Hub.lean
 #check @Strips11.M1Hub.hub_lower
 
@@ -9882,6 +9930,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.M5Refeed.wcnt_ge_of_weighted_potential
 #check @Strips11.M5Refeed.T4_every_plan_two
 #check @Strips11.M5Refeed.rankStep_false_every
+
+-- M5Stay.lean
+#check @Strips11.M5Stay.noIdle_alternates
+#check @Strips11.M5Stay.wcntV_balanced
+#check @Strips11.M5Stay.wcntV_balanced_of_shortest
+#check @Strips11.M5Stay.cex_both_written
+#check @Strips11.M5Stay.cex_both_read
+#check @Strips11.M5Stay.both_written_half
+#check @Strips11.M5Stay.both_read_half
+#check @Strips11.M5Stay.proj_visit_two
+#check @Strips11.M5Stay.proj_write_inj
+#check @Strips11.M5Stay.exists_ne_of_two_writes
 
 -- M6Audit.lean
 #check @Strips11.M6Audit.hot_of_top

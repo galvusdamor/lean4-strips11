@@ -19864,3 +19864,48 @@ the `c = 2(h−3)` pattern** — recorded so nobody treats the h=n/2 quadratic m
 **State.** Gate **8025**, 6 of 8 accepted in `smwdk3nah` (m6, m3, m7, m2, m8, m4), 1 running (d5
 refutation hunt), 1 abandoned. Missing proposition unchanged: constant bound on
 justification-chain laps for `NoSelf` shortest plans. `PolyPlans` open.
+
+### §48 addendum 326: swarm `smwdk3nah` closes solved — 6 accepted of 8; the ∃c target is reduced to a constant lap bound on justification chains; counterexample shape sharpened to TWO linear loads (gate **8059**)
+
+Swarm `smwdk3nah` ended **solved, 6 accepted**: m6 (`M6Geo`+`M6Audit2`, 321), m3 (`M3Splice`+`M3Audit2`,
+322), m7 (`M7Chain`, 323), m2 (`M2Swap`, 323), m8 (`M8Active`, 324), m4 (`M4Freeze`, 325). Two abandoned
+with findings harvested here: m1 (`M1Geo`) and m5 (`M5Stay`), both integrated after I rebuilt them
+(one stale reference `Witness.inNP_of_polyPlans` → `Witness.inNP_of_polyPlans` fixed). Gate **8010 →
+8059**, standard axioms, no sorryAx.
+
+**(1) The reduction (addendum 323, the round's core).** `M7Chain.wcnt_le_mul_of_laps`: if every
+justification chain of a plan has ≤ `D` laps then `wcnt π v ≤ n·(D+1)`; with justification on
+shortest plans this gives **∃c ⟸ constant lap bound on chains**, and `c = 1` for acyclic `D'`
+(`wcnt_le_n_of_acyclicD'`). The engine's `4n−13` is exactly `D = 3`. **The single missing
+proposition is now: `laps π i ≤ D` (constant) for justification chains of `NoSelf` shortest plans.**
+
+**(2) The counterexample shape sharpened to two loads (M5Stay).** `cex_both_written : 4n < wcnt π v →
+2n ≤ wcntV π v true ∧ 2n ≤ wcntV π v false` and `cex_both_read` (BOTH literals read `≥ 2n` — strictly
+stronger than `Prov.exists_read_literal_two_mul`), generalised at arbitrary `k`
+(`both_written_half`/`both_read_half`). `proj_visit_two`/`proj_write_inj`: two `v`-writes at distance
+≥ 2 have different off-`v` projections. So a counterexample pays **two** linear loads on the same
+variable — any counting argument must explain both.
+
+**(3) Payment law is an exact equality where the constant lives (M1Geo).**
+`engine10_payment_tight`: on the certified `n = 10` engine, `wcnt π 4 = 27 = 1 + wcnt π 1 + wcnt π 2`
+— the dependents law is an EXACT EQUALITY at the profile-carrying variable, tight at `v = 4..9`,
+loose by 27 on the hub rim `v = 0..3`: **the gap the constant must come from is exactly the hub rim.**
+`no_single_step_shortcut`: in a shortest plan, no state is one task step from a state ≥ 2 steps later
+(the replacement form of geodesy — the tree had deletion and agree forms). `payment_lp_unbounded`:
+the LP relaxation of the payment law is unbounded.
+
+**(4) Search negatives (m5, exact).** All-goal sweep: engine profile `− 4n = −13` at EVERY `n = 7..13`
+(extends the record to all `2ⁿ` full goals at `n = 12, 13`); extra inert hub cells subtract 4 each
+from the constant (rate stays 4); all 144 one-action and 10 296 two-action moves at `h = 6` leave the
+rate unchanged; 20 000 random 6-cell wirings never reach `minLen ≥ 8n`. A refutation needs a DESIGNED
+hub; the flagged `c = 2(h−3)` extrapolation is refuted by data (325(3)) — do not pursue it.
+
+**(5) Standing infrastructure added this round.** `M6Geo` (segment geodesy: every subpath shortest,
+pair bound per segment), `M3Splice` (splicing strengthened: goal vars the suffix writes need not
+agree), `M2Swap` (swap calculus + `exists_wcnt_le_cntPairs`), `M8Active` (active-variable ceiling
+`wcnt ≤ 2^#(wrSet\{v})`, `all_written_of_big`), `M4Freeze` (generic-`S` window bound + segment-local
+`window_support_ge`).
+
+**State.** Gate **8059**, branch `strips11-lean-answer`. `PolyPlans` open; the missing proposition is
+the constant lap bound above, with the counterexample shape (two linear loads, all variables written,
+`minLen ≥ 8n`, `n ≥ 6`) mapped and ~25M+ evaluations negative.

@@ -124,6 +124,7 @@ import Strips11.M10Tent
 import Strips11.M11Ring
 import Strips11.M1Class
 import Strips11.M1Gate
+import Strips11.M1Geo
 import Strips11.M1Hub
 import Strips11.M1Hunt
 import Strips11.M1Plan
@@ -156,6 +157,7 @@ import Strips11.M5Exact
 import Strips11.M5Mult
 import Strips11.M5Pad
 import Strips11.M5Refeed
+import Strips11.M5Stay
 import Strips11.M6Audit
 import Strips11.M6Audit2
 import Strips11.M6Boundary
