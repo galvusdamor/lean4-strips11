@@ -3512,6 +3512,21 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Norm.classBound_of_normal_form
 #print axioms Strips11.M2Norm.normal_goal_card
 
+-- M2Swap.lean
+#print axioms Strips11.M2Swap.run_swap_adj
+#print axioms Strips11.M2Swap.run_swap_prefix
+#print axioms Strips11.M2Swap.valid_swap_adj
+#print axioms Strips11.M2Swap.solves_swap_prefix
+#print axioms Strips11.M2Swap.wsumFrom_swap_lt
+#print axioms Strips11.M2Swap.wsum_swap_lt
+#print axioms Strips11.M2Swap.exists_noImp
+#print axioms Strips11.M2Swap.prefInj_tail
+#print axioms Strips11.M2Swap.adjDiff_of_prefInj
+#print axioms Strips11.M2Swap.pairOk_of_noImp
+#print axioms Strips11.M2Swap.head_ind_le
+#print axioms Strips11.M2Swap.wcnt_le_cntPairs_aux
+#print axioms Strips11.M2Swap.exists_wcnt_le_cntPairs
+
 -- M2TwoGoal.lean
 #print axioms Strips11.M2TwoGoal.mem_trueLits
 #print axioms Strips11.M2TwoGoal.trueLits_card
@@ -4336,6 +4351,29 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7Cert.reach_from_root
 #print axioms Strips11.M7Cert.T_oneClass
 #print axioms Strips11.M7Cert.runBound_at
+
+-- M7Chain.lean
+#print axioms Strips11.M7Chain.countP_eq_sum_fin
+#print axioms Strips11.M7Chain.wcnt_eq_card
+#print axioms Strips11.M7Chain.count_le_one_add_len_sub_dedup
+#print axioms Strips11.M7Chain.Option.get_eq
+#print axioms Strips11.M7Chain.lev_rIter
+#print axioms Strips11.M7Chain.termOf_spec
+#print axioms Strips11.M7Chain.termOf_isTerm
+#print axioms Strips11.M7Chain.ancestor_of_le
+#print axioms Strips11.M7Chain.ancestor_comparable
+#print axioms Strips11.M7Chain.count_chainVars_le_laps
+#print axioms Strips11.M7Chain.eq_of_same_term
+#print axioms Strips11.M7Chain.wcnt_le_terms_of_nodup
+#print axioms Strips11.M7Chain.wcnt_le_n_of_acyclicD'
+#print axioms Strips11.M7Chain.exists_shortest_profile_of_acyclicD'
+#print axioms Strips11.M7Chain.dep'_iff_of_noSelf
+#print axioms Strips11.M7Chain.count_ofFn_eq_card
+#print axioms Strips11.M7Chain.eq_of_same_term_lev
+#print axioms Strips11.M7Chain.rIter_self_of_le
+#print axioms Strips11.M7Chain.fiber_card_le
+#print axioms Strips11.M7Chain.wcnt_le_terms_mul_succ_laps
+#print axioms Strips11.M7Chain.wcnt_le_mul_of_laps
 
 -- M7Gate.lean
 #print axioms Strips11.M7Gate.lit_eq_of_var_val
@@ -9582,6 +9620,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M2Norm.exists_normal_form
 #check @Strips11.M2Norm.classBound_of_normal_form
 
+-- M2Swap.lean
+#check @Strips11.M2Swap.solves_swap_prefix
+#check @Strips11.M2Swap.wsumFrom_swap_lt
+#check @Strips11.M2Swap.exists_noImp
+#check @Strips11.M2Swap.wcnt_le_cntPairs_aux
+#check @Strips11.M2Swap.exists_wcnt_le_cntPairs
+
 -- M2TwoGoal.lean
 #check @Strips11.M2TwoGoal.trueLits_injective
 #check @Strips11.M2TwoGoal.card_cfg_le_finset
@@ -9848,6 +9893,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M7Cert.edge_0_1
 #check @Strips11.M7Cert.T_oneClass
 #check @Strips11.M7Cert.runBound_at
+
+-- M7Chain.lean
+#check @Strips11.M7Chain.wcnt_le_n_of_acyclicD'
+#check @Strips11.M7Chain.exists_shortest_profile_of_acyclicD'
+#check @Strips11.M7Chain.wcnt_le_terms_mul_succ_laps
+#check @Strips11.M7Chain.wcnt_le_mul_of_laps
 
 -- M7Gate.lean
 #check @Strips11.M7Gate.gatePair_control

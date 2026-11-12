@@ -131,6 +131,7 @@ import Strips11.M2Delta
 import Strips11.M2Half
 import Strips11.M2Last
 import Strips11.M2Norm
+import Strips11.M2Swap
 import Strips11.M2TwoGoal
 import Strips11.M3Audit
 import Strips11.M3Audit2
@@ -161,6 +162,7 @@ import Strips11.M6Geo
 import Strips11.M6Rig
 import Strips11.M6SelfFree
 import Strips11.M7Cert
+import Strips11.M7Chain
 import Strips11.M7Gate
 import Strips11.M7Mult
 import Strips11.M7Order

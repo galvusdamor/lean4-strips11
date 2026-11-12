@@ -19764,3 +19764,43 @@ regime.
 
 **State.** Gate **7956**, 2 of 8 accepted in `smwdk3nah`, 4 running. The ∃c profile bound for NoSelf
 shortest plans is still the single missing proposition; `PolyPlans` open.
+
+### §48 addendum 323: **the ∃c target REDUCED to a per-chain lap bound** (`M7Chain.wcnt_le_mul_of_laps`), acyclic case closed at `c = 1`; new swap/counting route (`M2Swap`) (gate **7990**)
+
+`Strips11.M7Chain` (swarm `smwdk3nah` m7, d2) and `Strips11.M2Swap` (m2, d7), both accepted after I
+rebuilt them (gate 7956 → **7990**, standard axioms, no sorryAx).
+
+**(1) The reduction — the most important structural result of the round.**
+
+```
+M7Chain.wcnt_le_mul_of_laps : (∀ i, laps π i ≤ D) → (justified) → wcnt π v ≤ n * (D + 1)
+```
+
+via `wcnt_le_terms_mul_succ_laps` and `fiber_card_le` (each `(v, terminal)` class of writes has
+`≤ D + 1` elements when chains have `≤ D` laps) plus `card_terms_le_written` and `card_written_le`
+(≤ `n` terminals). So:
+
+> **∃c profile bound for NoSelf shortest plans ⟸ every justification chain of a NoSelf shortest
+> plan has a constant number of laps.**
+
+The target is now: prove `laps π i ≤ D` (constant `D`) for justification chains of NoSelf shortest
+plans — or exhibit a plan with unbounded laps, which is exactly the counterexample shape. And the
+acyclic case is **closed at the best constant**: `wcnt_le_n_of_acyclicD'` +
+`exists_shortest_profile_of_acyclicD'` give `wcnt π v ≤ n` (c = 1) when `D'` is acyclic, with
+`dep'_iff_of_noSelf` bridging `D'` to plain `D` under `NoSelf`. So laps are a genuinely cyclic
+phenomenon — consistent with the record's condensation picture.
+
+**(2) The swap/counting route (M2Swap).** `solves_swap_prefix` under cross conditions only (weaker
+than `M13Core.Indep`), `wsum_swap_lt` / `exists_noImp` (no-improvement), `pairOk_of_noImp`,
+`adjDiff_of_prefInj`, `prefInj_tail`, and **`exists_wcnt_le_cntPairs`**: `wcnt π v ≤` the number of
+adjacent pairs of a chosen kind. A new local counting route that interacts well with `M6Geo`
+geodesy.
+
+**(3) Earlier in the round:** `M6Geo` (segment geodesy + per-segment pair bound, addendum 321) and
+`M3Splice` (splicing strictly strengthened, addendum 322, incl. the read-load tightness datum
+`rcnt 4 = 4n−14`, `rcntV(4,b) = 2n−7` forced on the champion).
+
+**State.** Gate **7990**, 4 of 8 accepted in `smwdk3nah` (m6, m3, m7, m2), 4 running (d1 geodesy+P2
+splice, d4 lifetime-injection, d5 refutation hunt, d9 blow-up algebra), 1 abandoned (d3, recorded
+dead end). The single missing proposition is now maximally localized: **a constant bound on
+justification-chain laps for NoSelf shortest plans**. `PolyPlans` open.
