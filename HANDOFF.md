@@ -20067,3 +20067,26 @@ min-gap bound exhaustive over 5 380 830 words on 3 variables.
 hub+track class, d8 audit), ~1400 min left. `PolyPlans` open; standing targets: `DepthBound 4` and
 `wcnt ≤ c·n`; counterexample variable must lie on a `Dep'`-cycle; counterexample gaps are short
 (`≤ n+1`).
+
+### §48 addendum 332: lap refutation complete from n = 4 to n = 12 (thirteenth way); `P4nFinal` integrated — every shortest plan is justified, and the self-free transfer works in the ∃-form direction (gate **8473**)
+
+`Strips11.M16Lap` + `Strips11.P4nFinal` (swarm `smwdmdh36` m16, d12, accepted; gate 8418 → **8473**).
+
+**(1) The refutation is now complete on the size range.** m16's `LapCex`: the n = 6 engine `T6`
+(`minLen = 16` certified by a 64-state potential) has a shortest plan whose chain through step 0 is
+`0→1→4→6→9→11→14` with `chainVars = [4,1,4,2,4,1,4]`, so `laps_exact : laps plan i0 = 4` and
+`not_forall_laps_le_three` — **D = 3 fails at the smallest engine size n = 6**, complementing the
+upper refutations (D ≤ 31 false at n = 9..12, laps = 4n−16). With `Closed14` (n=4, laps 5) at the
+bottom, the constant-lap bound is dead at every size 4..12, thirteen independent machine-checked ways.
+
+**(2) Interface theorems now permanent in `P4nFinal`.**
+* `P4nFinal.justified_of_shortest`: EVERY shortest plan is justified (`∀ i, nxt π i < |π| → justR π i ≠ none`) — so `M7Chain.wcnt_le_mul_of_laps` applies to an arbitrary shortest plan with no carried hypothesis.
+* `P4nFinal.shortest_transfer`: a shortest plan of `sfTask hn T` transfers back to a shortest plan of `T` with the same effect list — the ∃-form direction the tree lacked.
+* `polyPlans_of_noSelf_exists_const`, `polyPlans_of_laps`, `polyPlans_of_exists_laps` — the packagings.
+
+**(3) m16's FiberSharp** (`fiber_card_le_laps`, `wcnt_le_terms_add_sum_laps`, `polyPlans_of_sum_laps`)
+recorded member-verified (overlaps `M7Chain`).
+
+**State.** Gate **8473**, branch `strips11-lean-answer`. `smwdmdh36`: 14 accepted, 2 running (d9
+hub+track class, d8 audit), ~1400 min left. `PolyPlans` open; standing targets: `DepthBound 4` /
+linear `lev`, and `wcnt ≤ c·n`; counterexample variable on a `Dep'`-cycle, gaps ≤ n+1.

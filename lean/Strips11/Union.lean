@@ -124,6 +124,7 @@ import Strips11.M10Cycle
 import Strips11.M10Tent
 import Strips11.M11Ring
 import Strips11.M14Lap
+import Strips11.M16Lap
 import Strips11.M1Class
 import Strips11.M1Gate
 import Strips11.M1Geo
@@ -194,6 +195,7 @@ import Strips11.Normalize
 import Strips11.Occ
 import Strips11.OneClassTwoGoal
 import Strips11.P2nRefute
+import Strips11.P4nFinal
 import Strips11.P4nRoute
 import Strips11.ParityFloor
 import Strips11.ParityWaste

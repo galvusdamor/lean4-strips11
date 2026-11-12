@@ -3518,6 +3518,58 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M14Lap.chain_length_eq_profile
 #print axioms Strips11.M14Lap.reduction_is_sound_and_uninstantiable
 
+-- M16Lap.lean
+#print axioms Strips11.M16Lap.T6_noSelf
+#print axioms Strips11.M16Lap.plan_solves
+#print axioms Strips11.M16Lap.plan_len
+#print axioms Strips11.M16Lap.encv_lt
+#print axioms Strips11.M16Lap.rho_init
+#print axioms Strips11.M16Lap.rho_goal
+#print axioms Strips11.M16Lap.rho_step
+#print axioms Strips11.M16Lap.length_lower_aux
+#print axioms Strips11.M16Lap.minLen_ge
+#print axioms Strips11.M16Lap.minLen_le
+#print axioms Strips11.M16Lap.minLen_eq
+#print axioms Strips11.M16Lap.plan_shortest
+#print axioms Strips11.M16Lap.nxt_eq_of
+#print axioms Strips11.M16Lap.nxt_eq_length_of
+#print axioms Strips11.M16Lap.justR_eq_some_of
+#print axioms Strips11.M16Lap.justR_eq_none_of
+#print axioms Strips11.M16Lap.nxt_0
+#print axioms Strips11.M16Lap.nxt_1
+#print axioms Strips11.M16Lap.nxt_4
+#print axioms Strips11.M16Lap.nxt_6
+#print axioms Strips11.M16Lap.nxt_9
+#print axioms Strips11.M16Lap.nxt_11
+#print axioms Strips11.M16Lap.nxt_14
+#print axioms Strips11.M16Lap.justR_0
+#print axioms Strips11.M16Lap.justR_1
+#print axioms Strips11.M16Lap.justR_4
+#print axioms Strips11.M16Lap.justR_6
+#print axioms Strips11.M16Lap.justR_9
+#print axioms Strips11.M16Lap.justR_11
+#print axioms Strips11.M16Lap.justR_14
+#print axioms Strips11.M16Lap.lev_eq_one_of
+#print axioms Strips11.M16Lap.lev_14
+#print axioms Strips11.M16Lap.lev_11
+#print axioms Strips11.M16Lap.lev_9
+#print axioms Strips11.M16Lap.lev_6
+#print axioms Strips11.M16Lap.lev_4
+#print axioms Strips11.M16Lap.lev_1
+#print axioms Strips11.M16Lap.lev_0
+#print axioms Strips11.M16Lap.rIter_0
+#print axioms Strips11.M16Lap.rIter_1
+#print axioms Strips11.M16Lap.rIter_2
+#print axioms Strips11.M16Lap.rIter_3
+#print axioms Strips11.M16Lap.rIter_4
+#print axioms Strips11.M16Lap.rIter_5
+#print axioms Strips11.M16Lap.rIter_6
+#print axioms Strips11.M16Lap.rIter_7
+#print axioms Strips11.M16Lap.chainVars_plan
+#print axioms Strips11.M16Lap.laps_exact
+#print axioms Strips11.M16Lap.lap_four
+#print axioms Strips11.M16Lap.not_forall_laps_le_three
+
 -- M1Class.lean
 #print axioms Strips11.M1Class.hAct_eff
 #print axioms Strips11.M1Class.hAct_pre
@@ -5524,6 +5576,13 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Rec6.plan_wcnt_hot
 #print axioms Strips11.Rec6.plan_wcnt_vector
 #print axioms Strips11.Rec6.ten_lt_wcnt
+
+-- P4nFinal.lean
+#print axioms Strips11.P4nFinal.justified_of_shortest
+#print axioms Strips11.P4nFinal.shortest_transfer
+#print axioms Strips11.P4nFinal.polyPlans_of_noSelf_exists_const
+#print axioms Strips11.P4nFinal.polyPlans_of_laps
+#print axioms Strips11.P4nFinal.polyPlans_of_exists_laps
 
 -- P4nRoute.lean
 #print axioms Strips11.P4nRoute.exists_shortest_profile_of_noSelf_forall
@@ -10033,6 +10092,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.M14Lap.exists_shortest_plan_with_28_laps
 #check @Strips11.M14Lap.chain_length_eq_profile
 
+-- M16Lap.lean
+#check @Strips11.M16Lap.minLen_eq
+#check @Strips11.M16Lap.chainVars_plan
+#check @Strips11.M16Lap.laps_exact
+#check @Strips11.M16Lap.lap_four
+#check @Strips11.M16Lap.not_forall_laps_le_three
+
 -- M1Gate.lean
 #check @Strips11.M1Gate.gfold_clears
 
@@ -10630,6 +10696,13 @@ import Lean.Util.FoldConsts
 #check @Strips11.P2nRefute.every_shortest_plan_gt
 #check @Strips11.P2nRefute.p2n_false
 #check @Strips11.Rec6.T_minLen
+
+-- P4nFinal.lean
+#check @Strips11.P4nFinal.justified_of_shortest
+#check @Strips11.P4nFinal.shortest_transfer
+#check @Strips11.P4nFinal.polyPlans_of_noSelf_exists_const
+#check @Strips11.P4nFinal.polyPlans_of_laps
+#check @Strips11.P4nFinal.polyPlans_of_exists_laps
 
 -- P4nRoute.lean
 #check @Strips11.P4nRoute.exists_shortest_profile_of_noSelf_forall
