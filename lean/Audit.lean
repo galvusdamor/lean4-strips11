@@ -5027,6 +5027,7 @@ import Lean.Util.FoldConsts
 -- P4nRoute.lean
 #print axioms Strips11.P4nRoute.exists_shortest_profile_of_noSelf_forall
 #print axioms Strips11.P4nRoute.polyPlans_of_noSelf_forall
+#print axioms Strips11.P4nRoute.polyPlans_of_noSelf_forall_const
 
 -- ParityFloor.lean
 #print axioms Strips11.M3Floor.wcnt_eq_wcv
@@ -9994,6 +9995,7 @@ import Lean.Util.FoldConsts
 -- P4nRoute.lean
 #check @Strips11.P4nRoute.exists_shortest_profile_of_noSelf_forall
 #check @Strips11.P4nRoute.polyPlans_of_noSelf_forall
+#check @Strips11.P4nRoute.polyPlans_of_noSelf_forall_const
 
 -- ParityFloor.lean
 #check @Strips11.M3Floor.length_ge_four_n_sub

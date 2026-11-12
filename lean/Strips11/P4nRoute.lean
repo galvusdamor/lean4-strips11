@@ -81,5 +81,35 @@ theorem polyPlans_of_noSelf_forall
 #print axioms Strips11.P4nRoute.exists_shortest_profile_of_noSelf_forall
 #print axioms Strips11.P4nRoute.polyPlans_of_noSelf_forall
 
+/-- **THE ROUTE, ANY CONSTANT.**  `polyPlans_of_noSelf_forall` is stated at `4n` only because 4 is the
+sharp constant (the engine attains `4n−13`).  For closing `PolyPlans` ANY constant works: if every
+self-free task has all shortest plans writing each variable at most `c·n` times (`c ≥ 1`, `n ≥ 2`),
+then `PolyPlans` holds via `p n = c·n + 2`.  So the research target is: **∃ c, a linear profile
+bound for `NoSelf` shortest plans** — not necessarily `c = 4`. -/
+theorem polyPlans_of_noSelf_forall_const (c : ℕ) (hc : 1 ≤ c)
+    (h : ∀ n : ℕ, 2 ≤ n → ∀ T : Task (Fin n), M2Delta.NoSelf T →
+      ∀ π : List (Action (Fin n)), T.Solves π → π.length = Witness.minLen T →
+      ∀ v : Fin n, M2Delta.wcnt π v ≤ c * n) :
+    Witness.PolyPlans := by
+  rw [FlipProfile.polyPlans_iff_profile]
+  refine ⟨fun n => c * n + 2, ⟨c + 2, 1, fun m => by simp only [pow_one]; nlinarith⟩, ?_⟩
+  intro n T hsol
+  by_cases hn : 2 ≤ n
+  · obtain ⟨π, hπ, hlen, hw⟩ :=
+      exists_shortest_profile_of_noSelf_forall hn (fun n => c * n)
+        (fun T hT π hπ' hlen' v => h n hn T hT π hπ' hlen' v) T hsol
+    exact ⟨π, hπ, hlen, fun v => le_trans (hw v) (by show c * n ≤ c * n + 2; omega)⟩
+  · obtain ⟨π, hπ, hlen⟩ := Witness.minLen_spec hsol
+    have hb := ClassMax.minLen_le_two_pow_sub_one T hsol
+    refine ⟨π, hπ, hlen, fun v => ?_⟩
+    have hw : M2Delta.wcnt π v ≤ π.length :=
+      List.length_filter_le (fun a : Action (Fin n) => a.eff.var = v) π
+    have hn1 : n ≤ 1 := by omega
+    have h2 : 2 ^ n ≤ 2 := Nat.pow_le_pow_right (by omega) hn1
+    show M2Delta.wcnt π v ≤ c * n + 2
+    omega
+
+#print axioms Strips11.P4nRoute.polyPlans_of_noSelf_forall_const
+
 end P4nRoute
 end Strips11
