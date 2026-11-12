@@ -19609,3 +19609,41 @@ reader subclass caps at 3–4 for `n = 4..12` (heuristic, labelled).
 
 **State.** Gate **7896**, 1 of 8 accepted in `smwd9ibe0`, 5 running. P4n-∀-NoSelf unproved and
 unrefuted; `PolyPlans` open.
+
+### §48 addendum 319: `Prov` + `M2Last` — the value-refined payment laws, and the exact SHAPE of a P4n counterexample (gate **7935**)
+
+Two submissions from `smwd9ibe0`, both accepted after I rebuilt them (gate 7896 → **7935**, standard
+axioms, no sorryAx): `Strips11.Prov` (m4) and `Strips11.M2Last` (m2).
+
+**(1) `Prov` — the payment calculus refined to literals** (m4). `wcntV π v b` / `rcntV π v b` count
+writes/reads of the literal `(v,b)`. Headlines:
+
+* `Prov.wcntV_le_rcntV_of_minLen : NoSelf T → Solves π → |π| = minLen T → wcntV π v b ≤ rcntV π v b + 1` —
+  the value-refined payment law; the unrefined `wcnt ≤ rcnt + 1` could not see which literal carries
+  the load.
+* **`Prov.exists_read_literal_two_mul : … → 4n < wcnt π v → ∃ b, 2n ≤ rcntV π v b`** — the sharpest
+  counterexample consequence in the tree: a P4n counterexample forces ONE guard literal of `v` to be
+  read `≥ 2n` times.
+* `wcntV_le_sum_payment` — the full identity: writes of `(v,b)` are paid by reads of `(v,b)`, each read
+  charged `1 + wcntV` of its effect variable's opposite value.
+* `local_laws_admit_counterexample_shape` — **the honest negative, kept prominently**: the shape
+  `k = 4n+1, r = 4n+1, m = 8n+2` satisfies every local law, so the local payment calculus cannot close
+  P4n. **The remaining work is global.**
+
+**(2) `M2Last` — splicing and counterexample-side facts** (m2).
+* `exists_shorter_of_agree`: if prefix states at `i < j` agree on all variables read by the suffix and
+  on all goal variables, the plan splices shorter — a hypothesis-light PrefInj.
+* `write_justified` / `write_read_after_of_not_goal` / `wcnt_le_one_of_unread`: every non-goal write on
+  a shortest plan is read afterwards.
+* `cex_rcnt_ge : NoSelf → shortest → 4n < wcnt π v → 4n ≤ rcnt π v`; `cex_offending_read`: the
+  offending variable is read by the task.
+
+**(3) The exact shape of a P4n-∀-NoSelf counterexample**, now machine-checked piece by piece: `n ≥ 6`
+(`M4Rung`), `minLen ≥ 8n+1` (`M4Rung`), some `v` with `wcnt π v > 4n`, hence `rcnt π v ≥ 4n`
+(`cex_rcnt_ge`) and some literal `(v,b)` read `≥ 2n` times (`exists_read_literal_two_mul`), with `v`
+read by the task (`cex_offending_read`). Long, one variable over-written, one guard literal carrying
+a linear load. The local laws all permit it (`local_laws_admit_counterexample_shape`); only a global
+argument can exclude it.
+
+**State.** Gate **7935**, 3 of 8 accepted in `smwd9ibe0` (m7, m4, m2), 3 running. P4n-∀-NoSelf
+unproved and unrefuted; `PolyPlans` open.

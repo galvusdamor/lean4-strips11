@@ -3459,6 +3459,23 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Half.minLen_ge_three_halves
 #print axioms Strips11.M2Half.minLen_two
 
+-- M2Last.lean
+#print axioms Strips11.M2Last.run_apply_of_not_writes
+#print axioms Strips11.M2Last.run_apply_eq_of_writes
+#print axioms Strips11.M2Last.valid_of_agree_on_reads
+#print axioms Strips11.M2Last.run_take_succ
+#print axioms Strips11.M2Last.exists_shorter_of_agree
+#print axioms Strips11.M2Last.not_shortest_of_eq_states
+#print axioms Strips11.M2Last.exists_shorter_of_write_unread_after
+#print axioms Strips11.M2Last.write_justified
+#print axioms Strips11.M2Last.write_read_after_of_not_goal
+#print axioms Strips11.M2Last.last_step_writes_goal
+#print axioms Strips11.M2Last.write_not_read_after_is_goal
+#print axioms Strips11.M2Last.wcnt_le_one_of_unread
+#print axioms Strips11.M2Last.last_step_not_nonGoal
+#print axioms Strips11.M2Last.cex_rcnt_ge
+#print axioms Strips11.M2Last.cex_offending_read
+
 -- M2Norm.lean
 #print axioms Strips11.M2Norm.xorS_invol
 #print axioms Strips11.M2Norm.xorS_self
@@ -5647,6 +5664,32 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M9Gen.length_ge_of_profile_floor
 #print axioms Strips11.M9Gen.wcnt_le_one_add_sum
 #print axioms Strips11.M9Gen.no_length_bound_from_balance
+
+-- Prov.lean
+#print axioms Strips11.Prov.wcntV_cons
+#print axioms Strips11.Prov.rcntV_cons
+#print axioms Strips11.Prov.acnt_cons
+#print axioms Strips11.Prov.wcntV_nil
+#print axioms Strips11.Prov.rcntV_nil
+#print axioms Strips11.Prov.wcntV_add
+#print axioms Strips11.Prov.rcntV_add
+#print axioms Strips11.Prov.wcntV_le_wcnt
+#print axioms Strips11.Prov.rcntV_le_rcnt
+#print axioms Strips11.Prov.run_write_val
+#print axioms Strips11.Prov.gap_read_val
+#print axioms Strips11.Prov.gap_read_val_ne
+#print axioms Strips11.Prov.count_le_wcntV
+#print axioms Strips11.Prov.count_le_one_of_no_write
+#print axioms Strips11.Prov.wcntV_le_rcntV_aux
+#print axioms Strips11.Prov.wcntV_le_rcntV
+#print axioms Strips11.Prov.wcntV_le_rcntV_of_minLen
+#print axioms Strips11.Prov.wcntV_le_one_of_no_read
+#print axioms Strips11.Prov.exists_read_literal_two_mul
+#print axioms Strips11.Prov.acnt_filter_le
+#print axioms Strips11.Prov.filter_length_eq_sum_acnt
+#print axioms Strips11.Prov.rcntV_le_sum_payment
+#print axioms Strips11.Prov.wcntV_le_sum_payment
+#print axioms Strips11.Prov.local_laws_admit_counterexample_shape
 
 -- Provenance.lean
 #print axioms Strips11.M3P.shaped_up
@@ -9484,6 +9527,21 @@ import Lean.Util.FoldConsts
 #check @Strips11.M2Half.inv_aux
 #check @Strips11.M2Half.minLen_ge_double
 
+-- M2Last.lean
+#check @Strips11.M2Last.run_apply_of_not_writes
+#check @Strips11.M2Last.run_apply_eq_of_writes
+#check @Strips11.M2Last.valid_of_agree_on_reads
+#check @Strips11.M2Last.exists_shorter_of_agree
+#check @Strips11.M2Last.not_shortest_of_eq_states
+#check @Strips11.M2Last.exists_shorter_of_write_unread_after
+#check @Strips11.M2Last.write_justified
+#check @Strips11.M2Last.write_read_after_of_not_goal
+#check @Strips11.M2Last.last_step_writes_goal
+#check @Strips11.M2Last.wcnt_le_one_of_unread
+#check @Strips11.M2Last.last_step_not_nonGoal
+#check @Strips11.M2Last.cex_rcnt_ge
+#check @Strips11.M2Last.cex_offending_read
+
 -- M2Norm.lean
 #check @Strips11.M2Norm.sat_xlit
 #check @Strips11.M2Norm.step_xact
@@ -10054,6 +10112,21 @@ import Lean.Util.FoldConsts
 #check @Strips11.M9Gen.effMap_singleSCC_orbit
 #check @Strips11.M9Gen.exists_wcnt_mul_le_length
 #check @Strips11.M9Gen.no_length_bound_from_balance
+
+-- Prov.lean
+#check @Strips11.Prov.run_write_val
+#check @Strips11.Prov.gap_read_val
+#check @Strips11.Prov.gap_read_val_ne
+#check @Strips11.Prov.count_le_wcntV
+#check @Strips11.Prov.count_le_one_of_no_write
+#check @Strips11.Prov.wcntV_le_rcntV_aux
+#check @Strips11.Prov.wcntV_le_rcntV_of_minLen
+#check @Strips11.Prov.wcntV_le_one_of_no_read
+#check @Strips11.Prov.exists_read_literal_two_mul
+#check @Strips11.Prov.filter_length_eq_sum_acnt
+#check @Strips11.Prov.rcntV_le_sum_payment
+#check @Strips11.Prov.wcntV_le_sum_payment
+#check @Strips11.Prov.local_laws_admit_counterexample_shape
 
 -- Pump.lean
 #check @Strips11.M11Pump.repCount_add_card

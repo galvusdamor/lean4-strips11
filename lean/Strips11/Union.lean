@@ -128,6 +128,7 @@ import Strips11.M1Hub
 import Strips11.M1Plan
 import Strips11.M2Delta
 import Strips11.M2Half
+import Strips11.M2Last
 import Strips11.M2Norm
 import Strips11.M2TwoGoal
 import Strips11.M3Audit
@@ -199,6 +200,7 @@ import Strips11.PnOneClass
 import Strips11.PolyClass
 import Strips11.ProfBound
 import Strips11.ProfileGen
+import Strips11.Prov
 import Strips11.Provenance
 import Strips11.Pump
 import Strips11.QuadAll
