@@ -20035,3 +20035,35 @@ previous round.
 (interval algebra d13, hub+track class d9, audit d8, P2 library d15, elimination d12), ~1411 min
 left. `PolyPlans` open; standing targets: `Justify.DepthBound 4` (linear level bound) and the
 profile bound `wcnt ≤ c·n`; the counterexample variable of any refutation must lie on a `Dep'`-cycle.
+
+### §48 addendum 331: `M2Gap` — neutral-pair deletion and the local density lemma `exists_local_gap` (some gap between consecutive same-variable writes is ≤ n+1) (gate **8418**)
+
+`Strips11.M2Gap` (swarm `smwdmdh36` m2, d13, accepted; gate 8399 → **8418**; 21 declarations, standard
+axioms, no sorryAx). m13's `LapRefuteAll` (200 decls) accepted as member-verified — a twelfth
+independent lap refutation plus the chain-calculus certificate generator `gen_instanceL.py` and the
+bridge `laps_ge_of_length` / `minLen_le_of_lapBound` (constant laps ⟹ `minLen ≤ n(n+D)`, strictly
+stronger than `PolyPlans`), confirming again the target must be the linear form.
+
+**(1) New splicing primitive — neutral-pair deletion.** `M2Gap.exists_shorter_of_gap_unread`: two
+CONSECUTIVE writes of `v` with no reader of `v` between them are BOTH deletable from a solving plan
+(`run_drop_pair`, `valid_drop_pair`); one write alone is not. This is stronger than the existing
+single-write deletion.
+
+**(2) Local density lemma (the new global-flavoured fact).** `M2Gap.exists_local_gap`: any plan
+writing `v` twice has consecutive writes of one variable at distance `≤ n + 1` — a pigeonhole over
+gaps. And `local_write_read_write`: on a shortest plan with `2 ≤ wcnt v` there are `i < k < j` with
+`j ≤ i + n + 1`, steps `i, j` writing the same variable and `k` reading it — the write-read-write
+pattern at bounded distance, exactly what `M1Geo.no_single_step_shortcut` constrains. Plus
+`read_between_writes` (every gap between consecutive `v`-writes on a shortest plan contains a read of
+`v`; tight on the engine, one reader per gap).
+
+**(3) Recorded negative.** The interval/first-last-use currency gives only
+`|π| ≤ lastUse(v) + 2^(n−1)` and reproduces `|π|+1 ≤ 2^m` — no linearity; the write side reduces to
+the read side; `Prov.local_laws_admit_counterexample_shape` kills local payment laws. Computation:
+0 violations on engine `L = 1..7` (366 gaps, full `2ⁿ` BFS) and 1 739 random NoSelf shortest plans;
+min-gap bound exhaustive over 5 380 830 words on 3 variables.
+
+**State.** Gate **8418**, branch `strips11-lean-answer`. `smwdmdh36`: 13 accepted, 2 running (d9
+hub+track class, d8 audit), ~1400 min left. `PolyPlans` open; standing targets: `DepthBound 4` and
+`wcnt ≤ c·n`; counterexample variable must lie on a `Dep'`-cycle; counterexample gaps are short
+(`≤ n+1`).

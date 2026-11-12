@@ -3783,6 +3783,27 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Delta.exists_cycle_iterate
 #print axioms Strips11.M2Delta.minLen_le_sq_add_cycle_writes
 
+-- M2Gap.lean
+#print axioms Strips11.M2Gap.step_off_self
+#print axioms Strips11.M2Gap.step_on_self
+#print axioms Strips11.M2Gap.step_off
+#print axioms Strips11.M2Gap.step_on
+#print axioms Strips11.M2Gap.step_congr_off
+#print axioms Strips11.M2Gap.run_congr_off
+#print axioms Strips11.M2Gap.valid_of_agree_off
+#print axioms Strips11.M2Gap.step_pair_eq
+#print axioms Strips11.M2Gap.run_drop_pair
+#print axioms Strips11.M2Gap.valid_drop_pair
+#print axioms Strips11.M2Gap.exists_shorter_of_gap_unread
+#print axioms Strips11.M2Gap.read_between_writes
+#print axioms Strips11.M2Gap.interior_mem
+#print axioms Strips11.M2Gap.interior_card_lower
+#print axioms Strips11.M2Gap.short_gap_of_gap
+#print axioms Strips11.M2Gap.exists_local_gap
+#print axioms Strips11.M2Gap.list_decomp_two
+#print axioms Strips11.M2Gap.decomp_of_gap
+#print axioms Strips11.M2Gap.local_write_read_write
+
 -- M2Half.lean
 #print axioms Strips11.M2Half.zeros_nil
 #print axioms Strips11.M2Half.zeros_append
@@ -10072,6 +10093,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.M2Delta.minLen_le_mul_add_of_cycle_writes
 #check @Strips11.M2Delta.exists_cycle_iterate
 #check @Strips11.M2Delta.minLen_le_sq_add_cycle_writes
+
+-- M2Gap.lean
+#check @Strips11.M2Gap.valid_of_agree_off
+#check @Strips11.M2Gap.step_pair_eq
+#check @Strips11.M2Gap.run_drop_pair
+#check @Strips11.M2Gap.valid_drop_pair
+#check @Strips11.M2Gap.exists_shorter_of_gap_unread
+#check @Strips11.M2Gap.read_between_writes
+#check @Strips11.M2Gap.short_gap_of_gap
+#check @Strips11.M2Gap.exists_local_gap
+#check @Strips11.M2Gap.decomp_of_gap
+#check @Strips11.M2Gap.local_write_read_write
 
 -- M2Half.lean
 #check @Strips11.M2Half.inv_aux

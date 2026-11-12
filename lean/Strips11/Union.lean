@@ -132,6 +132,7 @@ import Strips11.M1Hunt
 import Strips11.M1Lap
 import Strips11.M1Plan
 import Strips11.M2Delta
+import Strips11.M2Gap
 import Strips11.M2Half
 import Strips11.M2Last
 import Strips11.M2Norm
