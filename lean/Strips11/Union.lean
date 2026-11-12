@@ -153,7 +153,9 @@ import Strips11.M5Mult
 import Strips11.M5Pad
 import Strips11.M5Refeed
 import Strips11.M6Audit
+import Strips11.M6Audit2
 import Strips11.M6Boundary
+import Strips11.M6Geo
 import Strips11.M6Rig
 import Strips11.M6SelfFree
 import Strips11.M7Cert

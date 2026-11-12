@@ -4174,6 +4174,14 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Boundary.reflTransGen_eq_of_no_arc
 #print axioms Strips11.M6Boundary.exTask_boundary
 
+-- M6Geo.lean
+#print axioms Strips11.M6Geo.valid_drop
+#print axioms Strips11.M6Geo.run_take_drop
+#print axioms Strips11.M6Geo.minLen_le_of_segment
+#print axioms Strips11.M6Geo.segment_length_le
+#print axioms Strips11.M6Geo.prefInj_segment
+#print axioms Strips11.M6Geo.segment_two_mul_wcnt_le
+
 -- M6Rig.lean
 #print axioms Strips11.M6Rig.cshaped_up
 #print axioms Strips11.M6Rig.cshaped_dn
@@ -9776,6 +9784,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.M6Boundary.boundary_count
 #check @Strips11.M6Boundary.length_le_of_acyclic_literal
 #check @Strips11.M6Boundary.exTask_boundary
+
+-- M6Geo.lean
+#check @Strips11.M6Geo.valid_drop
+#check @Strips11.M6Geo.run_take_drop
+#check @Strips11.M6Geo.minLen_le_of_segment
+#check @Strips11.M6Geo.segment_length_le
+#check @Strips11.M6Geo.prefInj_segment
+#check @Strips11.M6Geo.segment_two_mul_wcnt_le
 
 -- M6Rig.lean
 #check @Strips11.M6Rig.pref_step

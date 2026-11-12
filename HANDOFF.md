@@ -19700,3 +19700,34 @@ exclude it.
 **State.** Gate **7942**, branch `strips11-lean-answer`. P4n-∀-NoSelf unproved and unrefuted;
 `PolyPlans` open. The single missing proposition remains `P4nRoute.polyPlans_of_noSelf_forall`'s
 hypothesis.
+
+### §48 addendum 321: `M6Geo` — geodesic-segment machinery (every subpath of a shortest plan is shortest; pair bound per segment) + route audit (gate **7949**)
+
+`Strips11.M6Geo` + `Strips11.M6Audit2` (swarm `smwdk3nah` m6, direction d8, accepted; gate 7943 →
+**7949**). Verified by me: both rebuild clean, 0 sorryAx, standard axioms.
+
+**(1) The new global tools** (the tree previously had only one-step / same-state geodesy):
+
+```
+M6Geo.minLen_le_of_segment : π solving → σ valid from s_i to s_j (i ≤ j ≤ |π|) →
+    minLen T ≤ i + |σ| + (|π| − j)
+M6Geo.segment_length_le : π shortest → j − i ≤ |σ|     -- every subpath is itself shortest
+M6Geo.prefInj_segment   : PrefInj restricts to any segment
+M6Geo.segment_two_mul_wcnt_le : on a shortest plan, per segment: 2·wcnt v ≤ len + 1
+```
+
+`segment_two_mul_wcnt_le` is the notable one: the pair bound now holds **per segment**, which is what
+a concentration argument needs (whole-plan form was already in `FlipProfile.two_mul_wcnt_le`).
+
+**(2) The audit** (`M6Audit2`, 20 `#check` + 16 `#print axioms`): the route
+`polyPlans_of_noSelf_forall_const → PolyPlans → Witness.inNP_of_polyPlans` is gap-free and no
+hypothesis is vacuous.
+
+**(3) Recomputation, zero discrepancies** (own BFS + geodesic-DAG DP): `engTask` `minLen = blen L`
+at `L = 1..11`, `W = 7+8⌊L/2⌋` attained — so `M8Gate.eng_writes_ge` is TIGHT, not just a bound;
+profile forced over all shortest plans; `EngCert10` is `NoSelf` with length `80 = 8n` and
+`wcnt 4 = 27`. Negative: naive 6-cell hub extensions are not stiff (max_v wcnt drops to a constant
+7).
+
+**State.** Gate **7949**, 1 of 8 accepted in `smwdk3nah`, 7 running. The ∃c profile bound for
+`NoSelf` shortest plans remains the single missing proposition; `PolyPlans` open.
