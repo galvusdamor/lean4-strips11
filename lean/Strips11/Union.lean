@@ -176,6 +176,7 @@ import Strips11.M8Concentration
 import Strips11.M8Gate
 import Strips11.M8RelocRefute
 import Strips11.M9Cert
+import Strips11.M9Laps
 import Strips11.Main
 import Strips11.Marginal
 import Strips11.Mono

@@ -19909,3 +19909,41 @@ agree), `M2Swap` (swap calculus + `exists_wcnt_le_cntPairs`), `M8Active` (active
 **State.** Gate **8059**, branch `strips11-lean-answer`. `PolyPlans` open; the missing proposition is
 the constant lap bound above, with the counterexample shape (two linear loads, all variables written,
 `minLen ≥ 8n`, `n ≥ 6`) mapped and ~25M+ evaluations negative.
+
+### §48 addendum 327: **CORRECTION — the constant-lap localization of 323/326 was WRONG; the champion has laps = 24 (Θ(n)), and the correct target is the LINEAR level bound `DepthBound 4` / `lev ≤ C·n`** (gate **8103**)
+
+`Strips11.M9Laps` (swarm `smwdmdh36` m9, d2, accepted; gate 8059 → **8103**; 71 declarations, standard
+axioms, no sorryAx). I verified the key numbers independently in Python from `Justify`'s definitions:
+on `EngCert10.plan` (the `n = 10` NoSelf champion, `minLen = 80`, profile `wcnt 4 = 27 = 4n−13`),
+**max `lev` = 27 at `p0 = ⟨0⟩` and max `laps` = 24 at `p0`** — exactly the member's numbers (my
+`lev` differed by the `rIter` off-by-one, reconciled).
+
+**(1) The refutation, machine-checked.** `M9Laps.Champion.champion_laps : 17 ≤ Justify.laps
+EngCert10.plan p0` (via 27 explicit proved `justR` links + `lev_p0 : 27 ≤ lev p0` +
+`Justify.lev_le_n_add_laps`), hence `champion_not_constant_three : ¬ ∀ i, laps plan i ≤ 3`. So the
+reading of addenda 323/326 — "the engine's `4n−13` is exactly `D = 3` laps, so prove a constant lap
+bound" — **conflated profile with lap count and is refuted**: laps on the champion are `Θ(n)`, not
+`O(1)`. The constant-lap target is withdrawn.
+
+**(2) The corrected target, already sufficient.** `M9Laps.polyPlans_of_laps_linear (C)`: a **linear**
+lap bound `∀ i, laps π i ≤ C·n` on `NoSelf` shortest plans implies `PolyPlans` (via
+`Justify.depth_le_n_add`, `minLen_le_n_mul_justDepth`, polynomial `p m = (m+1)((C+1)(m+1)+2)`);
+`polyPlans_of_lev_linear` is the same in level currency; `depthBound_four_suffices :
+Justify.DepthBound 4 → Witness.PolyPlans` (the tree already had `Justify.polyPlans_of_depthBound`
+for any `C` — so the linear form was always sufficient, and the champion shows `C = 4` sharp:
+`depth = 27 = 4·10 − 13`). **The standing target is therefore: `Justify.DepthBound 4`, i.e.
+`justDepth T ≤ 4(n+1)` for every solvable task — equivalently a linear bound on justification-chain
+levels — on `NoSelf` tasks.**
+
+**(3) Currency data (computation).** Engine family max `lev` = `7+8⌊L/2⌋` at `n = 6..16` (rate → 4n);
+`P_n` max lev = `2n+3` at `n = 6..13`; certified `N6Attains`/`Path6`/`SCC8`/`Pn9`/`EngCert10` give
+`lev/n = 2.00–2.83`. So level and profile are the same order on the extremal families.
+
+**(4) Consequence for the swarm's other directions.** Anything aimed at a CONSTANT lap bound should
+retarget to the linear level bound (`lev π i ≤ C·n` / `DepthBound 4`). `M7Chain.wcnt_le_mul_of_laps`
+remains valid as stated (it needs constant `D`; with linear laps it gives `wcnt ≤ n(Cn+1)`, a
+polynomial profile bound — still enough for `PolyPlans` via `polyPlans_iff_profile`).
+
+**State.** Gate **8103**, branch `strips11-lean-answer`. `PolyPlans` open; the missing proposition is
+now correctly stated as `Justify.DepthBound 4` (equivalently `lev π i ≤ 4(n+1)` on `NoSelf` shortest
+plans), with the constant pinned by the champion at exactly 4.

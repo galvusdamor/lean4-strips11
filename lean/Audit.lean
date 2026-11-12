@@ -4823,6 +4823,52 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M9Cert.T_oneClass
 #print axioms Strips11.M9Cert.runBound_at
 
+-- M9Laps.lean
+#print axioms Strips11.M9Laps.nxt_eq_of
+#print axioms Strips11.M9Laps.lt_nxt_of
+#print axioms Strips11.M9Laps.justR_eq_of
+#print axioms Strips11.M9Laps.Champion.jr0
+#print axioms Strips11.M9Laps.Champion.jr1
+#print axioms Strips11.M9Laps.Champion.jr2
+#print axioms Strips11.M9Laps.Champion.jr3
+#print axioms Strips11.M9Laps.Champion.jr4
+#print axioms Strips11.M9Laps.Champion.jr5
+#print axioms Strips11.M9Laps.Champion.jr6
+#print axioms Strips11.M9Laps.Champion.jr7
+#print axioms Strips11.M9Laps.Champion.jr8
+#print axioms Strips11.M9Laps.Champion.jr9
+#print axioms Strips11.M9Laps.Champion.jr10
+#print axioms Strips11.M9Laps.Champion.jr11
+#print axioms Strips11.M9Laps.Champion.jr12
+#print axioms Strips11.M9Laps.Champion.jr13
+#print axioms Strips11.M9Laps.Champion.jr14
+#print axioms Strips11.M9Laps.Champion.jr15
+#print axioms Strips11.M9Laps.Champion.jr16
+#print axioms Strips11.M9Laps.Champion.jr17
+#print axioms Strips11.M9Laps.Champion.jr18
+#print axioms Strips11.M9Laps.Champion.jr19
+#print axioms Strips11.M9Laps.Champion.jr20
+#print axioms Strips11.M9Laps.Champion.jr21
+#print axioms Strips11.M9Laps.Champion.jr22
+#print axioms Strips11.M9Laps.Champion.jr23
+#print axioms Strips11.M9Laps.Champion.jr24
+#print axioms Strips11.M9Laps.Champion.jr25
+#print axioms Strips11.M9Laps.Champion.lev_chain
+#print axioms Strips11.M9Laps.Champion.lev_p0
+#print axioms Strips11.M9Laps.Champion.champion_NoSelf
+#print axioms Strips11.M9Laps.Champion.champion_plan_shortest
+#print axioms Strips11.M9Laps.Champion.champion_laps
+#print axioms Strips11.M9Laps.Champion.champion_not_constant_three
+#print axioms Strips11.M9Laps.Champion.champion_summary
+#print axioms Strips11.M9Laps.polyPlans_of_laps_linear
+#print axioms Strips11.M9Laps.polyPlans_of_laps_linear'
+#print axioms Strips11.M9Laps.laps_le_lev
+#print axioms Strips11.M9Laps.lev_le_n_add_laps'
+#print axioms Strips11.M9Laps.polyPlans_of_lev_linear
+#print axioms Strips11.M9Laps.champion_laps_linear_scale
+#print axioms Strips11.M9Laps.depthBound_four_suffices
+#print axioms Strips11.M9Laps.depthBound_four_iff
+
 -- Main.lean
 #print axioms Strips11.Witness.trichotomy
 #print axioms Strips11.Witness.not_polyPlans_of_not_inNP
@@ -10097,6 +10143,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M9Cert.edge_0_4
 #check @Strips11.M9Cert.T_oneClass
 #check @Strips11.M9Cert.runBound_at
+
+-- M9Laps.lean
+#check @Strips11.M9Laps.Champion.champion_laps
+#check @Strips11.M9Laps.polyPlans_of_laps_linear
+#check @Strips11.M9Laps.polyPlans_of_lev_linear
+#check @Strips11.M9Laps.depthBound_four_suffices
 
 -- Marginal.lean
 #check @Strips11.Increment.minLen_le_of_GRpoly
