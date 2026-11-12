@@ -19988,3 +19988,25 @@ the LINEAR level bound `Justify.DepthBound 4` (`justDepth T ≤ 4(n+1)`), equiva
 
 **State.** Gate **8391**, branch `strips11-lean-answer`. 5 of 16 accepted in `smwdmdh36` so far, 7
 running. `PolyPlans` open; missing proposition = `Justify.DepthBound 4`.
+
+### §48 addendum 329: the constant-lap refutation is now confirmed EIGHT ways (addenda 327–328); swarm `smwdmdh36` at 9 accepted, 5 running; standing target unchanged: `DepthBound 4`
+
+Four more members of `smwdmdh36` (m7, m8, m15, m12) independently rebuilt and proved the same
+refutation of the constant lap bound — (member-verified `not_lapBound_of_lt : D < 32 → ¬ LapBound D` in `M7LapRefute.lean`)
+(laps 12/20/24/28/32 at n = 7..12), m8's from `Closed14.T` upward, m15's instance table, m12's
+255-axiom ladder file — all accepted after I rebuilt each (exit 0, standard axioms, 0 sorryAx).
+Together with m9, m14, m1, m6, m4 and my own Python computation (laps = 24 at n = 10), the constant
+lap bound is refuted **eight independent ways**, for every `D < 32`, with the exact law
+`laps = 4n − 16` on the certified engine family. No further copies integrated — `M14Lap` and `M1Lap`
+carry the strongest forms (`lapBound_false : D ≤ 31 → ¬ LapBound D`, `exists_shortest_plan_with_32_laps`,
+`laps_eq_24`); the rest are recorded as member-verified.
+
+**Standing target, unchanged (addenda 327–328):** the LINEAR level bound `Justify.DepthBound 4`
+(`justDepth T ≤ 4(n+1)` for every solvable task), equivalently `lev π i ≤ C·n` on `NoSelf` shortest
+plans, with `C ≥ 4` forced by `depth = 4n−13` and `laps = 4n−16`. Profile route (b) (`wcnt ≤ c·n`,
+`c = 4` sharp via `M8Gate.eng_writes_ge`) is untouched and also still open. A counterexample to
+either closes the question negatively.
+
+**State.** Gate **8391**, branch `strips11-lean-answer` at `62304d6`. `smwdmdh36`: 9 accepted, 5
+running (interval algebra d13, hub+track class d9, audit d8, support assembly d7, lap certification
+d6, P2 library d15, elimination induction d12), ~1415 min left. `PolyPlans` open.
