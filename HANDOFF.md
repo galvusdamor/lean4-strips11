@@ -19947,3 +19947,44 @@ polynomial profile bound — still enough for `PolyPlans` via `polyPlans_iff_pro
 **State.** Gate **8103**, branch `strips11-lean-answer`. `PolyPlans` open; the missing proposition is
 now correctly stated as `Justify.DepthBound 4` (equivalently `lev π i ≤ 4(n+1)` on `NoSelf` shortest
 plans), with the constant pinned by the champion at exactly 4.
+
+### §48 addendum 328: FOUR independent machine-checked refutations of the constant lap bound — `laps = 4n−16` on the certified engine family, D ≤ 31 all false; the linear level bound `DepthBound 4` confirmed as the standing target (gate **8391**)
+
+Four members of `smwdmdh36` independently refuted the constant lap bound and confirmed the linear
+repair, all accepted after I rebuilt their files (gate 8103 → **8391**; `M14Lap` and `M1Lap`
+integrated; m4's and m6's `LapRefute.lean` overlap and are recorded as member-verified):
+
+* **m14 (`M14Lap`, strongest):** on the certified NoSelf shortest plans `EngCert9/10/11/12`
+  (`minLen` 65/80/96/113, each machine-checked optimal in the tree), the justification chain through
+  step 0 writes only cells `{1,2,4}` with 23/27/31/35 links, so `laps_P0 = 20/24/28/32 = 4n−16`
+  exactly; `lapBound_false : D ≤ 31 → ¬ LapBound D` and `exists_shortest_plan_with_32_laps`.
+  Reusable tools: `laps_ge_lev_sub_card`, `exists_chain_laps_ge` (some chain has
+  `laps ≥ wcnt π v / n − 1`), `chain_length_eq_profile` (lev = wcnt π 4 = 4n−13 on the champion),
+  `reduction_is_sound_and_uninstantiable` — a constant lap bound is STRICTLY stronger than the
+  profile bound and can fail while `PolyPlans` stays open.
+* **m1 (`M1Lap`, 83 theorems):** `laps_eq_24` exact at `n = 10` (matches m14 and my own Python, which
+  gave laps = 24 at `i = 0`); refutation for every `D ≤ 23` at `n = 10` alone; engine-family max laps
+  `= 4n−20` (even) / `4n−16` (odd) at `n = 6..15`; repair `polyPlans_of_lapBound_linear`; decidable
+  window tools `justR_eq_some_of`/`justR_eq_none_of`/`lt_nxt_of`.
+* **m6:** `lapBound_false_at_seven/ten/twelve` (laps 12/24/32 on `M3Eng7`/`EngCert10`/`EngCert12`),
+  `lapBound_false_at_D : D ≤ 31 → ¬ …`; maxlaps = 4n−16 at `n = 6..13`, maximum in EVERY shortest plan
+  (exhaustive n=6: 320 plans, n=7: 140 800); `fiber_card_le` forces `D ≥ 2n−7`, so
+  `M7Chain.wcnt_le_mul_of_laps` cannot yield any `c·n` bound from constant laps.
+* **m4:** `not_lapsBound : D ≤ 22 → ¬ LapsBound D` on `EngCert9/11/12`; plus the datum that the published
+  `P_n` family (Table 1 of arXiv:2602.08708 reproduced exactly, `l_P` = 30..165 at `n = 6..16`) has
+  `max_v wcnt = n+1` but **laps = n+1** — unbounded laps at profile ratio 1.
+
+**(1) The settled fact.** The constant lap bound is FALSE for every `D ≤ 31`, machine-checked at
+four sizes by four members and by my own computation. Laps on the extremal engine family are
+`4n−16`, i.e. `Θ(n)` with rate 4 — the same rate as the profile. **"D = 3" was the n = 4 closed-track
+value, a small-n artefact.** Addendum 327's correction is thereby completed: the standing target is
+the LINEAR level bound `Justify.DepthBound 4` (`justDepth T ≤ 4(n+1)`), equivalently
+`lev π i ≤ C·n` on `NoSelf` shortest plans, with `C ≥ 4` forced by `laps = 4n−16` and
+`depth = 4n−13`.
+
+**(2) Consistency note.** `M7Chain.wcnt_le_mul_of_laps` remains valid as stated (it needs constant
+`D`); with linear laps it gives `wcnt ≤ n(Cn+1)`, a polynomial profile bound — still enough for
+`PolyPlans` via `FlipProfile.polyPlans_iff_profile`. No conflict with `M9Laps`.
+
+**State.** Gate **8391**, branch `strips11-lean-answer`. 5 of 16 accepted in `smwdmdh36` so far, 7
+running. `PolyPlans` open; missing proposition = `Justify.DepthBound 4`.

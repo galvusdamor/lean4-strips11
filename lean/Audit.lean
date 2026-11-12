@@ -3301,6 +3301,213 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Ring.ring4_solvable
 #print axioms Strips11.M11Ring.ring4_minLen
 
+-- M14Lap.lean
+#print axioms Strips11.M14Lap.laps_ge_lev_sub_card
+#print axioms Strips11.M14Lap.exists_chain_laps_ge
+#print axioms Strips11.M14Lap.Eng9R.noSelfT
+#print axioms Strips11.M14Lap.Eng9R.plan_solves
+#print axioms Strips11.M14Lap.Eng9R.plan_shortest
+#print axioms Strips11.M14Lap.Eng9R.wcnt_four
+#print axioms Strips11.M14Lap.Eng9R.cp_lt
+#print axioms Strips11.M14Lap.Eng9R.mono
+#print axioms Strips11.M14Lap.Eng9R.preAt_P
+#print axioms Strips11.M14Lap.Eng9R.j0
+#print axioms Strips11.M14Lap.Eng9R.j1
+#print axioms Strips11.M14Lap.Eng9R.j2
+#print axioms Strips11.M14Lap.Eng9R.j3
+#print axioms Strips11.M14Lap.Eng9R.j4
+#print axioms Strips11.M14Lap.Eng9R.j5
+#print axioms Strips11.M14Lap.Eng9R.j6
+#print axioms Strips11.M14Lap.Eng9R.j7
+#print axioms Strips11.M14Lap.Eng9R.j8
+#print axioms Strips11.M14Lap.Eng9R.j9
+#print axioms Strips11.M14Lap.Eng9R.j10
+#print axioms Strips11.M14Lap.Eng9R.j11
+#print axioms Strips11.M14Lap.Eng9R.j12
+#print axioms Strips11.M14Lap.Eng9R.j13
+#print axioms Strips11.M14Lap.Eng9R.j14
+#print axioms Strips11.M14Lap.Eng9R.j15
+#print axioms Strips11.M14Lap.Eng9R.j16
+#print axioms Strips11.M14Lap.Eng9R.j17
+#print axioms Strips11.M14Lap.Eng9R.j18
+#print axioms Strips11.M14Lap.Eng9R.j19
+#print axioms Strips11.M14Lap.Eng9R.j20
+#print axioms Strips11.M14Lap.Eng9R.j21
+#print axioms Strips11.M14Lap.Eng9R.jstep
+#print axioms Strips11.M14Lap.Eng9R.jlast
+#print axioms Strips11.M14Lap.Eng9R.rIter_gen
+#print axioms Strips11.M14Lap.Eng9R.rIt_none
+#print axioms Strips11.M14Lap.Eng9R.lev_P0
+#print axioms Strips11.M14Lap.Eng9R.wvar_mem
+#print axioms Strips11.M14Lap.Eng9R.chainAt_val
+#print axioms Strips11.M14Lap.Eng9R.chainVars_sub
+#print axioms Strips11.M14Lap.Eng9R.mem_1
+#print axioms Strips11.M14Lap.Eng9R.mem_2
+#print axioms Strips11.M14Lap.Eng9R.mem_4
+#print axioms Strips11.M14Lap.Eng9R.dedup_ge
+#print axioms Strips11.M14Lap.Eng9R.laps_P0
+#print axioms Strips11.M14Lap.Eng9R.laps_eq_wcnt_sub
+#print axioms Strips11.M14Lap.Eng10R.noSelfT
+#print axioms Strips11.M14Lap.Eng10R.plan_solves
+#print axioms Strips11.M14Lap.Eng10R.plan_shortest
+#print axioms Strips11.M14Lap.Eng10R.wcnt_four
+#print axioms Strips11.M14Lap.Eng10R.cp_lt
+#print axioms Strips11.M14Lap.Eng10R.mono
+#print axioms Strips11.M14Lap.Eng10R.preAt_P
+#print axioms Strips11.M14Lap.Eng10R.j0
+#print axioms Strips11.M14Lap.Eng10R.j1
+#print axioms Strips11.M14Lap.Eng10R.j2
+#print axioms Strips11.M14Lap.Eng10R.j3
+#print axioms Strips11.M14Lap.Eng10R.j4
+#print axioms Strips11.M14Lap.Eng10R.j5
+#print axioms Strips11.M14Lap.Eng10R.j6
+#print axioms Strips11.M14Lap.Eng10R.j7
+#print axioms Strips11.M14Lap.Eng10R.j8
+#print axioms Strips11.M14Lap.Eng10R.j9
+#print axioms Strips11.M14Lap.Eng10R.j10
+#print axioms Strips11.M14Lap.Eng10R.j11
+#print axioms Strips11.M14Lap.Eng10R.j12
+#print axioms Strips11.M14Lap.Eng10R.j13
+#print axioms Strips11.M14Lap.Eng10R.j14
+#print axioms Strips11.M14Lap.Eng10R.j15
+#print axioms Strips11.M14Lap.Eng10R.j16
+#print axioms Strips11.M14Lap.Eng10R.j17
+#print axioms Strips11.M14Lap.Eng10R.j18
+#print axioms Strips11.M14Lap.Eng10R.j19
+#print axioms Strips11.M14Lap.Eng10R.j20
+#print axioms Strips11.M14Lap.Eng10R.j21
+#print axioms Strips11.M14Lap.Eng10R.j22
+#print axioms Strips11.M14Lap.Eng10R.j23
+#print axioms Strips11.M14Lap.Eng10R.j24
+#print axioms Strips11.M14Lap.Eng10R.j25
+#print axioms Strips11.M14Lap.Eng10R.jstep
+#print axioms Strips11.M14Lap.Eng10R.jlast
+#print axioms Strips11.M14Lap.Eng10R.rIter_gen
+#print axioms Strips11.M14Lap.Eng10R.rIt_none
+#print axioms Strips11.M14Lap.Eng10R.lev_P0
+#print axioms Strips11.M14Lap.Eng10R.wvar_mem
+#print axioms Strips11.M14Lap.Eng10R.chainAt_val
+#print axioms Strips11.M14Lap.Eng10R.chainVars_sub
+#print axioms Strips11.M14Lap.Eng10R.mem_1
+#print axioms Strips11.M14Lap.Eng10R.mem_2
+#print axioms Strips11.M14Lap.Eng10R.mem_4
+#print axioms Strips11.M14Lap.Eng10R.dedup_ge
+#print axioms Strips11.M14Lap.Eng10R.laps_P0
+#print axioms Strips11.M14Lap.Eng10R.laps_eq_wcnt_sub
+#print axioms Strips11.M14Lap.Eng11R.noSelfT
+#print axioms Strips11.M14Lap.Eng11R.plan_solves
+#print axioms Strips11.M14Lap.Eng11R.plan_shortest
+#print axioms Strips11.M14Lap.Eng11R.wcnt_four
+#print axioms Strips11.M14Lap.Eng11R.cp_lt
+#print axioms Strips11.M14Lap.Eng11R.mono
+#print axioms Strips11.M14Lap.Eng11R.preAt_P
+#print axioms Strips11.M14Lap.Eng11R.j0
+#print axioms Strips11.M14Lap.Eng11R.j1
+#print axioms Strips11.M14Lap.Eng11R.j2
+#print axioms Strips11.M14Lap.Eng11R.j3
+#print axioms Strips11.M14Lap.Eng11R.j4
+#print axioms Strips11.M14Lap.Eng11R.j5
+#print axioms Strips11.M14Lap.Eng11R.j6
+#print axioms Strips11.M14Lap.Eng11R.j7
+#print axioms Strips11.M14Lap.Eng11R.j8
+#print axioms Strips11.M14Lap.Eng11R.j9
+#print axioms Strips11.M14Lap.Eng11R.j10
+#print axioms Strips11.M14Lap.Eng11R.j11
+#print axioms Strips11.M14Lap.Eng11R.j12
+#print axioms Strips11.M14Lap.Eng11R.j13
+#print axioms Strips11.M14Lap.Eng11R.j14
+#print axioms Strips11.M14Lap.Eng11R.j15
+#print axioms Strips11.M14Lap.Eng11R.j16
+#print axioms Strips11.M14Lap.Eng11R.j17
+#print axioms Strips11.M14Lap.Eng11R.j18
+#print axioms Strips11.M14Lap.Eng11R.j19
+#print axioms Strips11.M14Lap.Eng11R.j20
+#print axioms Strips11.M14Lap.Eng11R.j21
+#print axioms Strips11.M14Lap.Eng11R.j22
+#print axioms Strips11.M14Lap.Eng11R.j23
+#print axioms Strips11.M14Lap.Eng11R.j24
+#print axioms Strips11.M14Lap.Eng11R.j25
+#print axioms Strips11.M14Lap.Eng11R.j26
+#print axioms Strips11.M14Lap.Eng11R.j27
+#print axioms Strips11.M14Lap.Eng11R.j28
+#print axioms Strips11.M14Lap.Eng11R.j29
+#print axioms Strips11.M14Lap.Eng11R.jstep
+#print axioms Strips11.M14Lap.Eng11R.jlast
+#print axioms Strips11.M14Lap.Eng11R.rIter_gen
+#print axioms Strips11.M14Lap.Eng11R.rIt_none
+#print axioms Strips11.M14Lap.Eng11R.lev_P0
+#print axioms Strips11.M14Lap.Eng11R.wvar_mem
+#print axioms Strips11.M14Lap.Eng11R.chainAt_val
+#print axioms Strips11.M14Lap.Eng11R.chainVars_sub
+#print axioms Strips11.M14Lap.Eng11R.mem_1
+#print axioms Strips11.M14Lap.Eng11R.mem_2
+#print axioms Strips11.M14Lap.Eng11R.mem_4
+#print axioms Strips11.M14Lap.Eng11R.dedup_ge
+#print axioms Strips11.M14Lap.Eng11R.laps_P0
+#print axioms Strips11.M14Lap.Eng11R.laps_eq_wcnt_sub
+#print axioms Strips11.M14Lap.Eng12R.noSelfT
+#print axioms Strips11.M14Lap.Eng12R.plan_solves
+#print axioms Strips11.M14Lap.Eng12R.plan_shortest
+#print axioms Strips11.M14Lap.Eng12R.wcnt_four
+#print axioms Strips11.M14Lap.Eng12R.cp_lt
+#print axioms Strips11.M14Lap.Eng12R.mono
+#print axioms Strips11.M14Lap.Eng12R.preAt_P
+#print axioms Strips11.M14Lap.Eng12R.j0
+#print axioms Strips11.M14Lap.Eng12R.j1
+#print axioms Strips11.M14Lap.Eng12R.j2
+#print axioms Strips11.M14Lap.Eng12R.j3
+#print axioms Strips11.M14Lap.Eng12R.j4
+#print axioms Strips11.M14Lap.Eng12R.j5
+#print axioms Strips11.M14Lap.Eng12R.j6
+#print axioms Strips11.M14Lap.Eng12R.j7
+#print axioms Strips11.M14Lap.Eng12R.j8
+#print axioms Strips11.M14Lap.Eng12R.j9
+#print axioms Strips11.M14Lap.Eng12R.j10
+#print axioms Strips11.M14Lap.Eng12R.j11
+#print axioms Strips11.M14Lap.Eng12R.j12
+#print axioms Strips11.M14Lap.Eng12R.j13
+#print axioms Strips11.M14Lap.Eng12R.j14
+#print axioms Strips11.M14Lap.Eng12R.j15
+#print axioms Strips11.M14Lap.Eng12R.j16
+#print axioms Strips11.M14Lap.Eng12R.j17
+#print axioms Strips11.M14Lap.Eng12R.j18
+#print axioms Strips11.M14Lap.Eng12R.j19
+#print axioms Strips11.M14Lap.Eng12R.j20
+#print axioms Strips11.M14Lap.Eng12R.j21
+#print axioms Strips11.M14Lap.Eng12R.j22
+#print axioms Strips11.M14Lap.Eng12R.j23
+#print axioms Strips11.M14Lap.Eng12R.j24
+#print axioms Strips11.M14Lap.Eng12R.j25
+#print axioms Strips11.M14Lap.Eng12R.j26
+#print axioms Strips11.M14Lap.Eng12R.j27
+#print axioms Strips11.M14Lap.Eng12R.j28
+#print axioms Strips11.M14Lap.Eng12R.j29
+#print axioms Strips11.M14Lap.Eng12R.j30
+#print axioms Strips11.M14Lap.Eng12R.j31
+#print axioms Strips11.M14Lap.Eng12R.j32
+#print axioms Strips11.M14Lap.Eng12R.j33
+#print axioms Strips11.M14Lap.Eng12R.jstep
+#print axioms Strips11.M14Lap.Eng12R.jlast
+#print axioms Strips11.M14Lap.Eng12R.rIter_gen
+#print axioms Strips11.M14Lap.Eng12R.rIt_none
+#print axioms Strips11.M14Lap.Eng12R.lev_P0
+#print axioms Strips11.M14Lap.Eng12R.wvar_mem
+#print axioms Strips11.M14Lap.Eng12R.chainAt_val
+#print axioms Strips11.M14Lap.Eng12R.chainVars_sub
+#print axioms Strips11.M14Lap.Eng12R.mem_1
+#print axioms Strips11.M14Lap.Eng12R.mem_2
+#print axioms Strips11.M14Lap.Eng12R.mem_4
+#print axioms Strips11.M14Lap.Eng12R.dedup_ge
+#print axioms Strips11.M14Lap.Eng12R.laps_P0
+#print axioms Strips11.M14Lap.Eng12R.laps_eq_wcnt_sub
+#print axioms Strips11.M14Lap.lapBound_false
+#print axioms Strips11.M14Lap.lapBound_false_eleven
+#print axioms Strips11.M14Lap.lapBound_false_nine
+#print axioms Strips11.M14Lap.exists_shortest_plan_with_28_laps
+#print axioms Strips11.M14Lap.exists_shortest_plan_with_32_laps
+#print axioms Strips11.M14Lap.chain_length_eq_profile
+#print axioms Strips11.M14Lap.reduction_is_sound_and_uninstantiable
+
 -- M1Class.lean
 #print axioms Strips11.M1Class.hAct_eff
 #print axioms Strips11.M1Class.hAct_pre
@@ -3430,6 +3637,91 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Hunt.boundary_plan_shortest
 #print axioms Strips11.M1Hunt.boundary_wcnt
 #print axioms Strips11.M1Hunt.boundary_wcnt_le
+
+-- M1Lap.lean
+#print axioms Strips11.M1Lap.lt_nxt_of
+#print axioms Strips11.M1Lap.justR_eq_some_of
+#print axioms Strips11.M1Lap.justR_eq_none_of
+#print axioms Strips11.M1Lap.le_lev_of_rIter
+#print axioms Strips11.M1Lap.le_laps_of_lev_ge
+#print axioms Strips11.M1Lap.not_laps_le_of_lev
+#print axioms Strips11.M1Lap.cIdx_length
+#print axioms Strips11.M1Lap.cVar_length
+#print axioms Strips11.M1Lap.wvar_c
+#print axioms Strips11.M1Lap.cv_mem
+#print axioms Strips11.M1Lap.hs_0
+#print axioms Strips11.M1Lap.hs_1
+#print axioms Strips11.M1Lap.hs_2
+#print axioms Strips11.M1Lap.hs_3
+#print axioms Strips11.M1Lap.hs_4
+#print axioms Strips11.M1Lap.hs_5
+#print axioms Strips11.M1Lap.hs_6
+#print axioms Strips11.M1Lap.hs_7
+#print axioms Strips11.M1Lap.hs_8
+#print axioms Strips11.M1Lap.hs_9
+#print axioms Strips11.M1Lap.hs_10
+#print axioms Strips11.M1Lap.hs_11
+#print axioms Strips11.M1Lap.hs_12
+#print axioms Strips11.M1Lap.hs_13
+#print axioms Strips11.M1Lap.hs_14
+#print axioms Strips11.M1Lap.hs_15
+#print axioms Strips11.M1Lap.hs_16
+#print axioms Strips11.M1Lap.hs_17
+#print axioms Strips11.M1Lap.hs_18
+#print axioms Strips11.M1Lap.hs_19
+#print axioms Strips11.M1Lap.hs_20
+#print axioms Strips11.M1Lap.hs_21
+#print axioms Strips11.M1Lap.hs_22
+#print axioms Strips11.M1Lap.hs_23
+#print axioms Strips11.M1Lap.hs_24
+#print axioms Strips11.M1Lap.hs_25
+#print axioms Strips11.M1Lap.hs_last
+#print axioms Strips11.M1Lap.hs_all
+#print axioms Strips11.M1Lap.r_0
+#print axioms Strips11.M1Lap.r_1
+#print axioms Strips11.M1Lap.r_2
+#print axioms Strips11.M1Lap.r_3
+#print axioms Strips11.M1Lap.r_4
+#print axioms Strips11.M1Lap.r_5
+#print axioms Strips11.M1Lap.r_6
+#print axioms Strips11.M1Lap.r_7
+#print axioms Strips11.M1Lap.r_8
+#print axioms Strips11.M1Lap.r_9
+#print axioms Strips11.M1Lap.r_10
+#print axioms Strips11.M1Lap.r_11
+#print axioms Strips11.M1Lap.r_12
+#print axioms Strips11.M1Lap.r_13
+#print axioms Strips11.M1Lap.r_14
+#print axioms Strips11.M1Lap.r_15
+#print axioms Strips11.M1Lap.r_16
+#print axioms Strips11.M1Lap.r_17
+#print axioms Strips11.M1Lap.r_18
+#print axioms Strips11.M1Lap.r_19
+#print axioms Strips11.M1Lap.r_20
+#print axioms Strips11.M1Lap.r_21
+#print axioms Strips11.M1Lap.r_22
+#print axioms Strips11.M1Lap.r_23
+#print axioms Strips11.M1Lap.r_24
+#print axioms Strips11.M1Lap.r_25
+#print axioms Strips11.M1Lap.r_26
+#print axioms Strips11.M1Lap.iter
+#print axioms Strips11.M1Lap.lev_ge
+#print axioms Strips11.M1Lap.rIter_27
+#print axioms Strips11.M1Lap.lev_eq
+#print axioms Strips11.M1Lap.chainVars_get
+#print axioms Strips11.M1Lap.chainVars_mem_iff
+#print axioms Strips11.M1Lap.chainVars_toFinset
+#print axioms Strips11.M1Lap.dedup_length
+#print axioms Strips11.M1Lap.laps_eq_24
+#print axioms Strips11.M1Lap.lap_bound_refuted_at_10
+#print axioms Strips11.M1Lap.lap_counterexample
+#print axioms Strips11.M1Lap.wcnt_eq_depth_at_engine
+#print axioms Strips11.M1Lap.lap_route_vacuous_at_10
+#print axioms Strips11.M1Lap.polyPlans_of_depthBound_route
+#print axioms Strips11.M1Lap.polyPlans_of_lapBound_linear
+#print axioms Strips11.M1Lap.laps_le_of_depth_le
+#print axioms Strips11.M1Lap.polyDepth_of_polyPlans
+#print axioms Strips11.M1Lap.polyPlans_of_lapBound
 
 -- M1Plan.lean
 #print axioms Strips11.M1Plan.costA_append
@@ -9682,6 +9974,25 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Ring.every_var_on_cycle
 #check @Strips11.M11Ring.ring4_minLen
 
+-- M14Lap.lean
+#check @Strips11.M14Lap.laps_ge_lev_sub_card
+#check @Strips11.M14Lap.exists_chain_laps_ge
+#check @Strips11.M14Lap.Eng9R.lev_P0
+#check @Strips11.M14Lap.Eng9R.chainVars_sub
+#check @Strips11.M14Lap.Eng9R.laps_P0
+#check @Strips11.M14Lap.Eng10R.lev_P0
+#check @Strips11.M14Lap.Eng10R.chainVars_sub
+#check @Strips11.M14Lap.Eng10R.laps_P0
+#check @Strips11.M14Lap.Eng11R.lev_P0
+#check @Strips11.M14Lap.Eng11R.chainVars_sub
+#check @Strips11.M14Lap.Eng11R.laps_P0
+#check @Strips11.M14Lap.Eng12R.lev_P0
+#check @Strips11.M14Lap.Eng12R.chainVars_sub
+#check @Strips11.M14Lap.Eng12R.laps_P0
+#check @Strips11.M14Lap.lapBound_false
+#check @Strips11.M14Lap.exists_shortest_plan_with_28_laps
+#check @Strips11.M14Lap.chain_length_eq_profile
+
 -- M1Gate.lean
 #check @Strips11.M1Gate.gfold_clears
 
@@ -9701,6 +10012,24 @@ import Lean.Util.FoldConsts
 -- M1Hunt.lean
 #check @Strips11.M1Hunt.counterexample_needs_long_plan
 #check @Strips11.M1Hunt.boundary_wcnt
+
+-- M1Lap.lean
+#check @Strips11.M1Lap.lt_nxt_of
+#check @Strips11.M1Lap.justR_eq_some_of
+#check @Strips11.M1Lap.justR_eq_none_of
+#check @Strips11.M1Lap.le_lev_of_rIter
+#check @Strips11.M1Lap.le_laps_of_lev_ge
+#check @Strips11.M1Lap.iter
+#check @Strips11.M1Lap.lev_eq
+#check @Strips11.M1Lap.chainVars_mem_iff
+#check @Strips11.M1Lap.laps_eq_24
+#check @Strips11.M1Lap.lap_bound_refuted_at_10
+#check @Strips11.M1Lap.lap_counterexample
+#check @Strips11.M1Lap.wcnt_eq_depth_at_engine
+#check @Strips11.M1Lap.polyPlans_of_depthBound_route
+#check @Strips11.M1Lap.polyPlans_of_lapBound_linear
+#check @Strips11.M1Lap.polyDepth_of_polyPlans
+#check @Strips11.M1Lap.polyPlans_of_lapBound
 
 -- M1Plan.lean
 #check @Strips11.M1Plan.plan_cost
