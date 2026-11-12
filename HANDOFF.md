@@ -19879,8 +19879,8 @@ shortest plans this gives **∃c ⟸ constant lap bound on chains**, and `c = 1`
 proposition is now: `laps π i ≤ D` (constant) for justification chains of `NoSelf` shortest plans.**
 
 **(2) The counterexample shape sharpened to two loads (M5Stay).** `cex_both_written : 4n < wcnt π v →
-2n ≤ wcntV π v true ∧ 2n ≤ wcntV π v false` and `cex_both_read` (BOTH literals read `≥ 2n` — strictly
-stronger than `Prov.exists_read_literal_two_mul`), generalised at arbitrary `k`
+2n ≤ wcntV π v true ∧ 2n ≤ wcntV π v false` and `cex_both_read` (BOTH literals read `≥ 2n − 1` — strictly
+stronger than `Prov.exists_read_literal_two_mul`; CORRECTION from m5's audit in `smwdmdh36`, the +1 in the payment law makes it `2n−1`, not `2n`), generalised at arbitrary `k`
 (`both_written_half`/`both_read_half`). `proj_visit_two`/`proj_write_inj`: two `v`-writes at distance
 ≥ 2 have different off-`v` projections. So a counterexample pays **two** linear loads on the same
 variable — any counting argument must explain both.
@@ -20111,3 +20111,37 @@ plausible and `c = 4` may be sharp. This is a strictly weaker requirement than a
 accepted, 2 running. `PolyPlans` open. Standing targets, in order of promise: (i)
 `M16Fiber.polyPlans_of_sum_laps` hypothesis (sum of deepest-chain laps ≤ c·n); (ii) `DepthBound 4`;
 (iii) profile `wcnt ≤ c·n`.
+
+### §48 addendum 334: swarm `smwdmdh36` (16 members) closes solved — ALL 16 accepted; the constant-lap target refuted fifteen independent ways at every size 4..12; the correct targets are the sum-of-laps bound, `DepthBound 4`, and the profile bound (gate **8477**)
+
+The 16-member swarm ended **solved with all 16 directions accepted** (each rebuilt and verified by me
+before accepting). Net effect on the record:
+
+* **The constant-lap localization (addenda 323/326) is dead, fifteen machine-checked ways.** Laps on
+  the certified engine family are `4n−16` (rate 4) at n = 6..12, on `gateT` exactly `n` (rate 1), on
+  `Closed14` 5 at n=4 — refuting every constant `D ≤ 31`, from below (`n=6` gives 4) and above
+  (`n=12` gives 32). Members m9, m1, m14, m6, m4, m7, m8, m15, m12, m10, m11, m13, m16, m5, m3 each
+  produced an independent clean file; the strongest are integrated (`M9Laps`, `M14Lap`, `M1Lap`,
+  `M16Lap`), the rest recorded member-verified. I confirmed `laps = 24` at `n = 10` in my own Python.
+  The ∃-form is dead too: min over all 140 800 shortest plans at n=7 of max-laps = 12.
+* **Correct targets, all packaged and sufficient** (each alone closes `PolyPlans`):
+  1. `M16Fiber.polyPlans_of_sum_laps (c)`: sum of laps over the deepest profile-carrying chains
+     `≤ c·n` ⟹ `PolyPlans` at `c+1` — on the engine that sum is ≤ 6n (addendum 333; best target).
+  2. `Justify.DepthBound 4` (`M9Laps.depthBound_four_suffices`) — linear level bound, sharp C = 4
+     from `depth = 4n−13`.
+  3. Profile `wcnt ≤ c·n` (`P4nRoute.polyPlans_of_noSelf_forall_const`), sharp c = 4 from
+     `M8Gate.eng_writes_ge`.
+* **New permanent infrastructure:** `P4nFinal.justified_of_shortest` (every shortest plan is
+  justified — no carried hypothesis anywhere), `P4nFinal.shortest_transfer` (∃-form direction),
+  `M10Cycle.wcnt_le_n_of_noCycle` (no `Dep'`-cycle through `v` ⟹ `wcnt ≤ n`, c = 1; so a
+  counterexample variable must lie on a `Dep'`-cycle), `M2Gap` (neutral-pair deletion;
+  `exists_local_gap`: some same-variable gap ≤ n+1; `local_write_read_write`), `M6Geo`, `M3Splice`,
+  `M2Swap`, `M8Active`, `M4Freeze`, `M5Stay`, `M1Hunt`, `M1Geo`.
+* **Audit corrections applied:** addendum 326(2) overstated `M5Stay.cex_both_read` — the true bound
+  is `rcntV ≥ 2n − 1` (m5's audit). 16 infra files re-verified clean; ro/ scripts reproduce.
+
+**State.** Gate **8477**, branch `strips11-lean-answer`. `PolyPlans` **remains open** — no polynomial
+plan bound, no counterexample — but the missing proposition is now one of three packaged,
+machine-checked-sharp statements above, and the counterexample shape is fully mapped (n ≥ 6,
+`minLen ≥ 8n`, one variable `> 4n` written with both literals loaded, all variables written, offending
+variable on a `Dep'`-cycle, short gaps ≤ n+1), with ~25M+ evaluations negative.
