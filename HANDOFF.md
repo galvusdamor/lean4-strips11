@@ -20090,3 +20090,24 @@ recorded member-verified (overlaps `M7Chain`).
 **State.** Gate **8473**, branch `strips11-lean-answer`. `smwdmdh36`: 14 accepted, 2 running (d9
 hub+track class, d8 audit), ~1400 min left. `PolyPlans` open; standing targets: `DepthBound 4` /
 linear `lev`, and `wcnt ≤ c·n`; counterexample variable on a `Dep'`-cycle, gaps ≤ n+1.
+
+### §48 addendum 333: NEW TARGET VARIANT — `polyPlans_of_sum_laps`: a bound on the SUM of laps over the deepest profile-carrying chains (≤ c·n) closes `PolyPlans` at c+1; on the engine that sum is ≤ 6n (gate **8477**)
+
+`Strips11.M16Fiber` (m16's `FiberSharp.lean`, accepted this turn; gate 8473 → **8477**). The max-lap
+bound is dead (thirteen ways, addenda 327–332), but the fiber technology only needs a SUM bound:
+
+```
+M16Fiber.wcnt_le_terms_add_sum_laps : wcnt π v ≤ #terminals + Σ_{i ∈ G} laps π i
+M16Fiber.polyPlans_of_sum_laps (c) (hc : 1 ≤ c) :
+  (∀ n≥2 ∀ NoSelf T ∀ shortest π ∀ v, ∃ G of deepest (v,terminal) chains, Σ_{i∈G} laps π i ≤ c·n) →
+  Witness.PolyPlans          -- via P4nRoute.polyPlans_of_noSelf_forall_const (c+1)
+```
+
+Engine data: that sum is 5, 17, 17, 29, 29, 41, 41, 53 at `n = 6..13` — **≤ 6n**, so `c = 6` is
+plausible and `c = 4` may be sharp. This is a strictly weaker requirement than a max-lap bound
+(which is `4n−16` on the same family), so it is the better attack target.
+
+**State.** Gate **8477**, branch `strips11-lean-answer` at `2f44e16` + this commit. `smwdmdh36`: 14
+accepted, 2 running. `PolyPlans` open. Standing targets, in order of promise: (i)
+`M16Fiber.polyPlans_of_sum_laps` hypothesis (sum of deepest-chain laps ≤ c·n); (ii) `DepthBound 4`;
+(iii) profile `wcnt ≤ c·n`.

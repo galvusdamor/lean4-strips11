@@ -3518,6 +3518,12 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M14Lap.chain_length_eq_profile
 #print axioms Strips11.M14Lap.reduction_is_sound_and_uninstantiable
 
+-- M16Fiber.lean
+#print axioms Strips11.M16Fiber.fiber_card_le_laps
+#print axioms Strips11.M16Fiber.wcnt_le_terms_add_sum_laps
+#print axioms Strips11.M16Fiber.justified_of_shortest
+#print axioms Strips11.M16Fiber.polyPlans_of_sum_laps
+
 -- M16Lap.lean
 #print axioms Strips11.M16Lap.T6_noSelf
 #print axioms Strips11.M16Lap.plan_solves
@@ -10091,6 +10097,12 @@ import Lean.Util.FoldConsts
 #check @Strips11.M14Lap.lapBound_false
 #check @Strips11.M14Lap.exists_shortest_plan_with_28_laps
 #check @Strips11.M14Lap.chain_length_eq_profile
+
+-- M16Fiber.lean
+#check @Strips11.M16Fiber.fiber_card_le_laps
+#check @Strips11.M16Fiber.wcnt_le_terms_add_sum_laps
+#check @Strips11.M16Fiber.justified_of_shortest
+#check @Strips11.M16Fiber.polyPlans_of_sum_laps
 
 -- M16Lap.lean
 #check @Strips11.M16Lap.minLen_eq
