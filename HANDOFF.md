@@ -19785,8 +19785,7 @@ via `wcnt_le_terms_mul_succ_laps` and `fiber_card_le` (each `(v, terminal)` clas
 
 The target is now: prove `laps π i ≤ D` (constant `D`) for justification chains of NoSelf shortest
 plans — or exhibit a plan with unbounded laps, which is exactly the counterexample shape. And the
-acyclic case is **closed at the best constant**: `wcnt_le_n_of_acyclicD'` +
-`exists_shortest_profile_of_acyclicD'` give `wcnt π v ≤ n` (c = 1) when `D'` is acyclic, with
+acyclic case is **closed at the best constant**: wcnt_le_n_of_acyclicD' and exists_shortest_profile_of_acyclicD' (M7Chain, plain text) give `wcnt π v ≤ n` (c = 1) when `D'` is acyclic, with
 `dep'_iff_of_noSelf` bridging `D'` to plain `D` under `NoSelf`. So laps are a genuinely cyclic
 phenomenon — consistent with the record's condensation picture.
 
@@ -19876,7 +19875,7 @@ with findings harvested here: m1 (`M1Geo`) and m5 (`M5Stay`), both integrated af
 **(1) The reduction (addendum 323, the round's core).** `M7Chain.wcnt_le_mul_of_laps`: if every
 justification chain of a plan has ≤ `D` laps then `wcnt π v ≤ n·(D+1)`; with justification on
 shortest plans this gives **∃c ⟸ constant lap bound on chains**, and `c = 1` for acyclic `D'`
-(`wcnt_le_n_of_acyclicD'`). The engine's `4n−13` is exactly `D = 3`. **The single missing
+. The engine's `4n−13` is exactly `D = 3`. **The single missing
 proposition is now: `laps π i ≤ D` (constant) for justification chains of `NoSelf` shortest plans.**
 
 **(2) The counterexample shape sharpened to two loads (M5Stay).** `cex_both_written : 4n < wcnt π v →
@@ -20010,3 +20009,29 @@ either closes the question negatively.
 **State.** Gate **8391**, branch `strips11-lean-answer` at `62304d6`. `smwdmdh36`: 9 accepted, 5
 running (interval algebra d13, hub+track class d9, audit d8, support assembly d7, lap certification
 d6, P2 library d15, elimination induction d12), ~1415 min left. `PolyPlans` open.
+
+### §48 addendum 330: the lap refutation is now confirmed on TWO families (engine rate 4, gateT rate 1), and a new positive localizes the hard case: a counterexample variable must lie on a `Dep'`-cycle (gate **8399**)
+
+m10 (`M10Cycle` integrated, `M10LapRefute` member-verified) and m11 (`LapRefute` member-verified) of
+`smwdmdh36`, accepted after I rebuilt both (gate 8391 → **8399**).
+
+**(1) New positive — the cyclic case is the whole difficulty.** `M10Cycle.wcnt_le_n_of_noCycle`: if no
+`Dep'`-cycle passes through `v`, every justified plan writes `v` at most `n` times — **per-variable
+c = 1**, generalizing M7Chain's acyclic-D-prime bound (whole-D-acyclic) to per-variable-no-cycle,
+via `dep'_of_justR` (a justR link is a `Dep'` edge) + `transGen_of_rIter` (a chain is a `Dep'`
+transitive path). Contrapositive `exists_dep_cycle_of_n_lt`: `wcnt π v > n` forces a `Dep'`-cycle
+through `v`. So: **acyclic case closed at c = 1; a P4n counterexample's variable must lie on a
+`Dep'`-cycle.** Consistent with the condensation picture.
+
+**(2) The lap refutation now covers a second family.** m11: on `M4Gate.gateT L` (NoSelf, in-tree exact
+`minLen` law) the attaining shortest plan has `laps = L+1 = n` at every `L = 4..20` —
+`no_constant_lap_bound : D ≤ 20 → false`. Engine family: laps = `4+8⌊L/2⌋` (rate 4), exact max laps
+over ALL shortest plans at `L = 1..9`: 4,12,12,20,20,28,28,36,36. So laps are linear at rates 1
+(closed tracks) and 4 (engine); `DepthBound 4` is sharp from below. `wcnt ≤ n(D+1)` is vacuous on
+exactly these families — the constant-lap route is dead on two families, eleven ways total with the
+previous round.
+
+**State.** Gate **8399**, branch `strips11-lean-answer`. `smwdmdh36`: 11 accepted, 4 running
+(interval algebra d13, hub+track class d9, audit d8, P2 library d15, elimination d12), ~1411 min
+left. `PolyPlans` open; standing targets: `Justify.DepthBound 4` (linear level bound) and the
+profile bound `wcnt ≤ c·n`; the counterexample variable of any refutation must lie on a `Dep'`-cycle.

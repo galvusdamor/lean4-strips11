@@ -120,6 +120,7 @@ import Strips11.LexPot
 import Strips11.LitPotential
 import Strips11.Locks
 import Strips11.M10Cert
+import Strips11.M10Cycle
 import Strips11.M10Tent
 import Strips11.M11Ring
 import Strips11.M14Lap

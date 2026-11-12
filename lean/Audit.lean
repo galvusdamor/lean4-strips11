@@ -3240,6 +3240,16 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M10Cert.T_oneClass
 #print axioms Strips11.M10Cert.runBound_at
 
+-- M10Cycle.lean
+#print axioms Strips11.M10Cycle.acts_of_valid
+#print axioms Strips11.M10Cycle.dep'_of_justR
+#print axioms Strips11.M10Cycle.transGen_of_rIter
+#print axioms Strips11.M10Cycle.eq_of_same_term_of_noCycle
+#print axioms Strips11.M10Cycle.wcnt_le_n_of_noCycle
+#print axioms Strips11.M10Cycle.exists_dep_cycle_of_n_lt
+#print axioms Strips11.M10Cycle.wcnt_le_n_of_acyclicD'_recovered
+#print axioms Strips11.M10Cycle.exists_shortest_profile_at_of_noCycle
+
 -- M10Tent.lean
 #print axioms Strips11.M10Tent.bw_sum
 #print axioms Strips11.M10Tent.tent_sum_two_mul
@@ -9954,6 +9964,15 @@ import Lean.Util.FoldConsts
 #check @Strips11.M10Cert.edge_0_7
 #check @Strips11.M10Cert.T_oneClass
 #check @Strips11.M10Cert.runBound_at
+
+-- M10Cycle.lean
+#check @Strips11.M10Cycle.dep'_of_justR
+#check @Strips11.M10Cycle.transGen_of_rIter
+#check @Strips11.M10Cycle.eq_of_same_term_of_noCycle
+#check @Strips11.M10Cycle.wcnt_le_n_of_noCycle
+#check @Strips11.M10Cycle.exists_dep_cycle_of_n_lt
+#check @Strips11.M10Cycle.wcnt_le_n_of_acyclicD'_recovered
+#check @Strips11.M10Cycle.exists_shortest_profile_at_of_noCycle
 
 -- M10Tent.lean
 #check @Strips11.M10Tent.tail_ge_of_tent
