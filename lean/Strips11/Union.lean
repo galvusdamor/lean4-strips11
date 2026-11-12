@@ -133,6 +133,7 @@ import Strips11.M2Last
 import Strips11.M2Norm
 import Strips11.M2TwoGoal
 import Strips11.M3Audit
+import Strips11.M3Audit2
 import Strips11.M3Eng7
 import Strips11.M3Gate9
 import Strips11.M3Hunt
@@ -140,6 +141,7 @@ import Strips11.M3P2nFalse
 import Strips11.M3Rank
 import Strips11.M3Rec9
 import Strips11.M3Rep
+import Strips11.M3Splice
 import Strips11.M3Zero
 import Strips11.M4AuditFindings
 import Strips11.M4Boundary

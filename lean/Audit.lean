@@ -3775,6 +3775,15 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M3Rep.engine7_repeat_attained
 #print axioms Strips11.M3Rep.Record52_repeat_attained
 
+-- M3Splice.lean
+#print axioms Strips11.M3Splice.exists_shorter_of_agree_of_unwritten
+#print axioms Strips11.M3Splice.exists_shorter_of_agree_recovered
+#print axioms Strips11.M3Splice.exists_separator_of_shortest
+#print axioms Strips11.M3Splice.proj_pair_needs_read_or_goal
+#print axioms Strips11.M3Splice.not_written_of_not_read
+#print axioms Strips11.M3Splice.exists_read_after_of_proj_agree
+#print axioms Strips11.M3Splice.write_read_after_of_later_write
+
 -- M3Zero.lean
 #print axioms Strips11.M3Z.jump_key
 #print axioms Strips11.M3Z.last_key
@@ -9648,6 +9657,15 @@ import Lean.Util.FoldConsts
 #check @Strips11.M3Rep.engine7_repeats_ge
 #check @Strips11.M3Rep.engine7_repeat_attained
 #check @Strips11.M3Rep.Record52_repeat_attained
+
+-- M3Splice.lean
+#check @Strips11.M3Splice.exists_shorter_of_agree_of_unwritten
+#check @Strips11.M3Splice.exists_shorter_of_agree_recovered
+#check @Strips11.M3Splice.exists_separator_of_shortest
+#check @Strips11.M3Splice.proj_pair_needs_read_or_goal
+#check @Strips11.M3Splice.not_written_of_not_read
+#check @Strips11.M3Splice.exists_read_after_of_proj_agree
+#check @Strips11.M3Splice.write_read_after_of_later_write
 
 -- M3Zero.lean
 #check @Strips11.M3Z.zero_parent

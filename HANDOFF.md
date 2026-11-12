@@ -19731,3 +19731,36 @@ profile forced over all shortest plans; `EngCert10` is `NoSelf` with length `80 
 
 **State.** Gate **7949**, 1 of 8 accepted in `smwdk3nah`, 7 running. The ∃c profile bound for
 `NoSelf` shortest plans remains the single missing proposition; `PolyPlans` open.
+
+### §48 addendum 322: `M3Splice` — the splicing lemma strictly strengthened (goal vars the suffix writes need not agree); read-load tightness on the champion (gate **7956**)
+
+`Strips11.M3Splice` + `Strips11.M3Audit2` (swarm `smwdk3nah` m3, direction d6, accepted; gate 7949 →
+**7956**). Both rebuild clean, 0 sorryAx, standard axioms. The audit file declares nothing (only
+`#check` lines) and was integrated under the name `M3Audit2` to avoid confusion with the generated
+`lean/Audit.lean` and the existing `Strips11.M3Audit` namespace.
+
+**(1) The sharpened splicing toolkit.** `M3Splice.exists_shorter_of_agree_of_unwritten` strengthens
+`M2Last.exists_shorter_of_agree`: the goal-agreement side condition is now only needed for goal
+variables the suffix does **not** write — a strictly weaker hypothesis
+(`exists_shorter_of_agree_recovered` shows the old form follows). Plus `exists_separator_of_shortest`
+(sharpened PrefInj), `proj_pair_needs_read_or_goal`, `exists_read_after_of_proj_agree`,
+`write_read_after_of_later_write`, `not_written_of_not_read`. This is the sharpest shortcut/separator
+toolkit in the tree — the right instrument for any geodesy-based contradiction.
+
+**(2) Audit fixes recorded.** All 30 headline declarations of the brief exist at HEAD with standard
+axioms. Citations corrected: `Witness.inNP_of_polyPlans` (module Cost), `FlipProfile.polyPlans_iff_profile`.
+`M6SelfFree.profile_selfFree` is an **iff**, so `NoSelf` is not a restriction of the target — it is an
+equivalent form.
+
+**(3) Tightness datum (computation, exact, DP over all shortest plans).** On the extremal engine
+family the read load is FORCED at `rcnt 4 = 4n − 14` and `rcntV(4,b) = 2n − 7` for `n = 6..12` — so
+`Prov.wcntV_le_rcntV_of_minLen` (`wcntV ≤ rcntV + 1`) is **exactly tight** on the champion, and the
+champion's per-literal load sits exactly **7 below** `exists_read_literal_two_mul`'s `2n` threshold at
+every `n`. The threshold is sharp, not slack.
+
+**(4) Dead end recorded.** No multi-reader generalization of `M8Collision.wcnt_le_single_reader` can
+exist (vacuous for ≥ 2 readers); the extremal family has 4 readers and is gate-free, sitting in that
+regime.
+
+**State.** Gate **7956**, 2 of 8 accepted in `smwdk3nah`, 4 running. The ∃c profile bound for NoSelf
+shortest plans is still the single missing proposition; `PolyPlans` open.
