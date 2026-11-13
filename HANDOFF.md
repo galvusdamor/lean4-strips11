@@ -20268,3 +20268,32 @@ minLen = (n²+11n−50)/2 throughout; no counterexample to T1/T2/T3; two structu
 **State.** Gate **8750**, branch `strips11-lean-answer`. `smwf8s5kq`: 12 accepted, 1 rejected
 (technicality), 3 running. Sharpest primitive targets: T4/cycPos cyclic-writes poly bound →
 `polyPlans_of_sum_min` → T1 lap-sum poly → T2 `DepthBound poly` → T3 profile poly. `PolyPlans` open.
+
+### §48 addendum 339: `smwf8s5kq` closes solved — 14 accepted of 16; lap currency proven COMPLETE (`PolyPlans ⟺ ∃ poly q, lap-sum ≤ q(n)`); hole sharpening of the payment law (gate **8793**)
+
+`Strips11.M11Sum` (m11, resubmitted with the file present) and `Strips11.M6Hole` (m6) accepted after
+rebuild (gate 8750 → **8793**). Swarm `smwf8s5kq` ended **solved, 14 accepted** (2 abandoned with
+findings recorded: literature-driven and task-algebra, both pre-empted in-tree).
+
+**(1) The lap currency is COMPLETE (M11Sum).** `laps_succ` (laps i = laps(justR i) + [wvar i recurs] —
+laps IS the chain's repeat count), `transGen_of_chain_repeat`, `wcnt_le_card_add_sum_laps`
+(sharper than M16Fiber), and **`polyPlans_of_sumLapsPoly q` + `exists_sumLapsPoly_of_polyPlans`:
+`PolyPlans ⟺ ∃ poly q, Σ_G laps ≤ q(n)`** — the lap currency is unweakenable; T1's linear form is
+stronger than needed. Computation: worst-case SumLaps = 7n−30/7n−37, so c = 4, 5, 6 all FALSE,
+c ≥ 7 needed (matches m7).
+
+**(2) Hole sharpening of the payment law (M6Hole).** `wcntV_le_rcntV_of_not_goal`: NoSelf + shortest
++ literal ∉ goal ⟹ `wcntV ≤ rcntV` — the +1 survives only at goal literals; an unread write of a
+goal-free variable is deletable (`solves_drop_hole_write`). Sharp by computation (goal literal w=r+1,
+all others w=r). Evidence FOR T3: engine var 4 costs exactly 4 per round; hub-scaling never exceeds 4.
+
+**(3) Earlier this round (338).** `M10Girth`: cycle-length charging dead all-n (every Dep'-cycle
+vertex is a hub vertex); new weaker target `polyPlans_of_sum_min (c)` (SumMin = 4n−15 on the engine,
+ratio → 4). `M13`: polynomial relaxations — lap-sum ≤ c·n², per-action multiplicity ≤ C·n, avg
+multiplicity, all suffice for `PolyPlans`. Hunt negative to n=22 (~2.9M evaluations, engine maximal
+everywhere, two structural obstructions: relay/bus can't force repeated loads; all-slaved rings trivial).
+
+**State.** Gate **8793**, branch `strips11-lean-answer`. `PolyPlans` open. Primitive targets, all
+packaged and polynomial-relaxed: T4/cycPos cyclic-writes poly bound; `polyPlans_of_sum_min`; lap-sum
+poly (`PolyPlans ⟺ ∃ poly q`); `DepthBound` poly; profile poly; hole-sharpened payment laws.
+Counterexample shape fully mapped; ~28M evaluations negative.

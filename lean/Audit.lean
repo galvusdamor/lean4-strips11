@@ -3357,6 +3357,29 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Ring.ring4_solvable
 #print axioms Strips11.M11Ring.ring4_minLen
 
+-- M11Sum.lean
+#print axioms Strips11.M11Sum.exists_rIter_of_lt
+#print axioms Strips11.M11Sum.cvar_eq
+#print axioms Strips11.M11Sum.chainVars_eq_ofFn
+#print axioms Strips11.M11Sum.rIter_succ_shift
+#print axioms Strips11.M11Sum.chainVars_succ
+#print axioms Strips11.M11Sum.dedup_cons_length
+#print axioms Strips11.M11Sum.laps_succ
+#print axioms Strips11.M11Sum.laps_antitone
+#print axioms Strips11.M11Sum.laps_le_lev
+#print axioms Strips11.M11Sum.laps_eq_zero_iff
+#print axioms Strips11.M11Sum.transGen_of_chain_repeat
+#print axioms Strips11.M11Sum.wcnt_le_card_add_sum_laps
+#print axioms Strips11.M11Sum.card_le_terms
+#print axioms Strips11.M11Sum.wcnt_le_terms_add_sum_laps_recovered
+#print axioms Strips11.M11Sum.polyPlans_of_sum_laps_chain_count
+#print axioms Strips11.M11Sum.polyPlans_of_sum_laps_recovered
+#print axioms Strips11.M11Sum.polyPlans_of_sumLapsPoly
+#print axioms Strips11.M11Sum.exists_deepest
+#print axioms Strips11.M11Sum.exists_deepest_set
+#print axioms Strips11.M11Sum.sumlaps_le_card_mul_length
+#print axioms Strips11.M11Sum.exists_sumLapsPoly_of_polyPlans
+
 -- M13.lean
 #print axioms Strips11.M13.step_ne_self_of_prefInj
 #print axioms Strips11.M13.eff_val_eq_not
@@ -4899,6 +4922,30 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M6Geo.segment_length_le
 #print axioms Strips11.M6Geo.prefInj_segment
 #print axioms Strips11.M6Geo.segment_two_mul_wcnt_le
+
+-- M6Hole.lean
+#print axioms Strips11.M6Hole.wcnt_append
+#print axioms Strips11.M6Hole.rcnt_append
+#print axioms Strips11.M6Hole.rcnt_pos_of_mem
+#print axioms Strips11.M6Hole.solves_drop_hole_write
+#print axioms Strips11.M6Hole.exists_shorter_of_unread_hole_write
+#print axioms Strips11.M6Hole.exists_read_after_write
+#print axioms Strips11.M6Hole.exists_split_first_write
+#print axioms Strips11.M6Hole.wcnt_le_rcnt_aux
+#print axioms Strips11.M6Hole.rcnt_eq_zero_of_no_read
+#print axioms Strips11.M6Hole.wcnt_le_rcnt_of_hole
+#print axioms Strips11.M6Hole.wcnt_eq_zero_of_hole_of_no_read
+#print axioms Strips11.M6Hole.wcnt_le_rcnt_add_indicator
+#print axioms Strips11.M6Hole.read_val_in_block
+#print axioms Strips11.M6Hole.wcntV_eq_zero_of_no_write
+#print axioms Strips11.M6Hole.wcntV_append
+#print axioms Strips11.M6Hole.rcntV_append
+#print axioms Strips11.M6Hole.rcntV_pos_of_mem
+#print axioms Strips11.M6Hole.wcntV_le_rcntV_core
+#print axioms Strips11.M6Hole.tailReadV_of_hole
+#print axioms Strips11.M6Hole.tailReadV_of_goal_other
+#print axioms Strips11.M6Hole.wcntV_le_rcntV_of_not_goal
+#print axioms Strips11.M6Hole.wcntV_le_rcntV_of_hole
 
 -- M6Rig.lean
 #print axioms Strips11.M6Rig.cshaped_up
@@ -10407,6 +10454,22 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Ring.every_var_on_cycle
 #check @Strips11.M11Ring.ring4_minLen
 
+-- M11Sum.lean
+#check @Strips11.M11Sum.rIter_succ_shift
+#check @Strips11.M11Sum.chainVars_succ
+#check @Strips11.M11Sum.laps_succ
+#check @Strips11.M11Sum.laps_antitone
+#check @Strips11.M11Sum.laps_eq_zero_iff
+#check @Strips11.M11Sum.transGen_of_chain_repeat
+#check @Strips11.M11Sum.wcnt_le_card_add_sum_laps
+#check @Strips11.M11Sum.card_le_terms
+#check @Strips11.M11Sum.polyPlans_of_sum_laps_chain_count
+#check @Strips11.M11Sum.polyPlans_of_sumLapsPoly
+#check @Strips11.M11Sum.exists_deepest
+#check @Strips11.M11Sum.exists_deepest_set
+#check @Strips11.M11Sum.sumlaps_le_card_mul_length
+#check @Strips11.M11Sum.exists_sumLapsPoly_of_polyPlans
+
 -- M13.lean
 #check @Strips11.M13.step_ne_self_of_prefInj
 #check @Strips11.M13.eff_val_eq_not
@@ -10931,6 +10994,20 @@ import Lean.Util.FoldConsts
 #check @Strips11.M6Geo.segment_length_le
 #check @Strips11.M6Geo.prefInj_segment
 #check @Strips11.M6Geo.segment_two_mul_wcnt_le
+
+-- M6Hole.lean
+#check @Strips11.M6Hole.solves_drop_hole_write
+#check @Strips11.M6Hole.exists_shorter_of_unread_hole_write
+#check @Strips11.M6Hole.exists_read_after_write
+#check @Strips11.M6Hole.wcnt_le_rcnt_aux
+#check @Strips11.M6Hole.rcnt_eq_zero_of_no_read
+#check @Strips11.M6Hole.wcnt_le_rcnt_of_hole
+#check @Strips11.M6Hole.wcnt_eq_zero_of_hole_of_no_read
+#check @Strips11.M6Hole.wcnt_le_rcnt_add_indicator
+#check @Strips11.M6Hole.read_val_in_block
+#check @Strips11.M6Hole.tailReadV_of_goal_other
+#check @Strips11.M6Hole.wcntV_le_rcntV_of_not_goal
+#check @Strips11.M6Hole.wcntV_le_rcntV_of_hole
 
 -- M6Rig.lean
 #check @Strips11.M6Rig.pref_step

@@ -125,6 +125,7 @@ import Strips11.M10Cycle
 import Strips11.M10Girth
 import Strips11.M10Tent
 import Strips11.M11Ring
+import Strips11.M11Sum
 import Strips11.M13
 import Strips11.M14Lap
 import Strips11.M14Split
@@ -177,6 +178,7 @@ import Strips11.M6Audit
 import Strips11.M6Audit2
 import Strips11.M6Boundary
 import Strips11.M6Geo
+import Strips11.M6Hole
 import Strips11.M6Rig
 import Strips11.M6SelfFree
 import Strips11.M7Cert
