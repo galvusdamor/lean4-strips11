@@ -1988,6 +1988,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M13.split_only_no_excess
 #print axioms Strips11.M13.polyExc_iff_repeat
 
+-- Final2.lean
+#print axioms Strips11.Final2.chainPos_spec
+#print axioms Strips11.Final2.chainVars_eq_map
+#print axioms Strips11.Final2.chainPos_inj
+#print axioms Strips11.Final2.dep_cycle_of_repeat
+#print axioms Strips11.Final2.mem_cyclicSet
+#print axioms Strips11.Final2.cycPos_add_acycPos
+#print axioms Strips11.Final2.lev_le_n_add_cycPos
+#print axioms Strips11.Final2.laps_le_cycPos
+#print axioms Strips11.Final2.lev_le_n_add_cycWrites
+#print axioms Strips11.Final2.lev_le_n_of_acyclicD'
+#print axioms Strips11.Final2.isPoly_form
+#print axioms Strips11.Final2.wcnt_le_small
+#print axioms Strips11.Final2.polyPlans_of_cyclic_bound
+#print axioms Strips11.Final2.polyPlans_of_sum_laps_poly
+#print axioms Strips11.Final2.isPoly_form_add
+#print axioms Strips11.Final2.justDepth_le_minLen
+#print axioms Strips11.Final2.minLen_le_one
+#print axioms Strips11.Final2.minLen_le_n_of_le_one
+#print axioms Strips11.Final2.polyPlans_of_laps_poly
+#print axioms Strips11.Final2.polyPlans_of_cycWrites_bound
+
 -- FlipOC.lean
 #print axioms Strips11.FlipOC.oneClass_flipT
 
@@ -3667,6 +3689,42 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M1Class.hAct_track
 #print axioms Strips11.M1Class.emitP_track
 
+-- M1Cyclic.lean
+#print axioms Strips11.M1Cyclic.sum_count_eq_length
+#print axioms Strips11.M1Cyclic.card_count_pos_eq_dedup
+#print axioms Strips11.M1Cyclic.laps_eq_sum_count_sub
+#print axioms Strips11.M1Cyclic.chainVars_eq
+#print axioms Strips11.M1Cyclic.chainStep_spec
+#print axioms Strips11.M1Cyclic.chainStep_zero
+#print axioms Strips11.M1Cyclic.termOf_rIter
+#print axioms Strips11.M1Cyclic.dep_cycle_of_count_two
+#print axioms Strips11.M1Cyclic.sum_count_le_wcnt
+#print axioms Strips11.M1Cyclic.sum_cyclic_wcnt_eq_card
+#print axioms Strips11.M1Cyclic.sum_laps_le_cyclic_steps
+#print axioms Strips11.M1Cyclic.exists_max_lev
+#print axioms Strips11.M1Cyclic.exists_deepest_cover
+#print axioms Strips11.M1Cyclic.wcnt_le_terms_add_cyclic_steps
+#print axioms Strips11.M1Cyclic.polyPlans_of_cyclic_steps_bound
+#print axioms Strips11.M1Cyclic.cyclicSteps_implies_sumLaps
+#print axioms Strips11.M1Cyclic.sumLaps_implies_profile
+#print axioms Strips11.M1Cyclic.sumLaps_implies_polyPlans
+#print axioms Strips11.M1Cyclic.profile_implies_polyPlans
+#print axioms Strips11.M1Cyclic.cyclicSteps_implies_polyPlans
+#print axioms Strips11.M1Cyclic.polyPlans_of_cyclic_wcnt_bound
+#print axioms Strips11.M1Cyclic.depthBound_implies_polyPlans
+#print axioms Strips11.M1Cyclic.laps_le_cyclic_steps
+#print axioms Strips11.M1Cyclic.sum_laps_eq_sum_cyclic_excess
+#print axioms Strips11.M1Cyclic.sum_laps_add_incidences_le_cyclic_wcnt
+#print axioms Strips11.M1Cyclic.lev_le_n_add_cyclic_steps
+#print axioms Strips11.M1Cyclic.depth_le_n_add_cyclic_steps
+#print axioms Strips11.M1Cyclic.cyclic_steps_eq_zero_of_noCycle
+#print axioms Strips11.M1Cyclic.sum_laps_eq_zero_of_noCycle
+#print axioms Strips11.M1Cyclic.sumLapsProp_of_acyclicD'
+#print axioms Strips11.M1Cyclic.polyPlans_of_poly_wcnt
+#print axioms Strips11.M1Cyclic.polyPlans_of_poly_wcnt_noSelf
+#print axioms Strips11.M1Cyclic.polyPlans_of_constructed_profile
+#print axioms Strips11.M1Cyclic.sum_count_le_card_add_cyclic_wcnt
+
 -- M1Gate.lean
 #print axioms Strips11.M1Gate.hseq_nil
 #print axioms Strips11.M1Gate.hseq_cons
@@ -4519,6 +4577,35 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Table.plan_good
 #print axioms Strips11.M4Table.T_unipolar_last
 
+-- M5Assembly.lean
+#print axioms Strips11.M5Assembly.polyPlans_of_depthBound_four
+#print axioms Strips11.M5Assembly.polyPlans_of_depthBound_any
+#print axioms Strips11.M5Assembly.polyPlans_of_profile
+#print axioms Strips11.M5Assembly.polyPlans_of_sum_laps_route
+#print axioms Strips11.M5Assembly.polyPlans_of_sum_laps_cyclic
+#print axioms Strips11.M5Assembly.wcnt_le_terms_add_fiber_budget
+#print axioms Strips11.M5Assembly.polyPlans_of_fiber_budget
+#print axioms Strips11.M5Assembly.rIter_get_eq
+#print axioms Strips11.M5Assembly.chainVal_spec
+#print axioms Strips11.M5Assembly.chainVars_nodup_of_acyclicD'
+#print axioms Strips11.M5Assembly.laps_eq_zero_of_acyclicD'
+#print axioms Strips11.M5Assembly.sum_laps_eq_zero_of_acyclicD'
+#print axioms Strips11.M5Assembly.fiber_card_le_one_of_noCycle
+#print axioms Strips11.M5Assembly.fiber_budget_zero_of_acyclicD'
+#print axioms Strips11.M5Assembly.wcnt_le_terms_of_acyclicD'
+#print axioms Strips11.M5Assembly.chainVars_eq_ofFn
+#print axioms Strips11.M5Assembly.chainVar_inj_of_noCycle
+#print axioms Strips11.M5Assembly.count_chainVars_le_one_of_noCycle
+#print axioms Strips11.M5Assembly.laps_le_cycPos
+#print axioms Strips11.M5Assembly.sum_laps_le_cycPos
+#print axioms Strips11.M5Assembly.chainVar_eq_wvar_chainStep
+#print axioms Strips11.M5Assembly.lev_le_card_acts_of_injective
+#print axioms Strips11.M5Assembly.champion_chain_labels_repeat
+#print axioms Strips11.M5Assembly.lev_le_n_add_cycPos
+#print axioms Strips11.M5Assembly.depth_le_n_add_sup_cycPos
+#print axioms Strips11.M5Assembly.polyPlans_of_cycPos_linear
+#print axioms Strips11.M5Assembly.polyPlans_of_budget_cyclic
+
 -- M5Cert.lean
 #print axioms Strips11.M5Cert.encv_lt
 #print axioms Strips11.M5Cert.rho_init
@@ -5011,6 +5098,21 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M7Order.one_write_guard_even
 #print axioms Strips11.M7Order.tri_le_minLen_of_counts
 #print axioms Strips11.M7Order.minLen_eq_tri_of_counts
+
+-- M7SumLaps.lean
+#print axioms Strips11.M7SumLaps.fiber_card_le_count
+#print axioms Strips11.M7SumLaps.wcnt_le_sum_counts
+#print axioms Strips11.M7SumLaps.polyPlans_of_sum_counts
+#print axioms Strips11.M7SumLaps.termOf_eq_of_common_chain
+#print axioms Strips11.M7SumLaps.sum_counts_le_wcnt
+#print axioms Strips11.M7SumLaps.wcnt_eq_sum_counts
+#print axioms Strips11.M7SumLaps.wcnt_le_terms_add_sum_laps''
+#print axioms Strips11.M7SumLaps.sum_lev_le_length
+#print axioms Strips11.M7SumLaps.wcnt_le_sum_lev
+#print axioms Strips11.M7SumLaps.count_le_succ_laps
+#print axioms Strips11.M7SumLaps.sum_counts_le_card_add_sum_laps
+#print axioms Strips11.M7SumLaps.card_le_of_justified
+#print axioms Strips11.M7SumLaps.polyPlans_of_sum_laps'
 
 -- M8Active.lean
 #print axioms Strips11.M8Active.wrSet_nil
@@ -7729,6 +7831,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Runs.minLen_le_of_no_run
 #print axioms Strips11.Runs.length_le_of_feedback_vertex
 
+-- S8Chain.lean
+#print axioms Strips11.S8Chain.sat_at_index
+#print axioms Strips11.S8Chain.run_take_eq_eff_val
+#print axioms Strips11.S8Chain.pre_eq_eff_of_justR
+#print axioms Strips11.S8Chain.chainStep_spec
+#print axioms Strips11.S8Chain.chainVars_eq_ofFn
+#print axioms Strips11.S8Chain.rIter_index_ge
+#print axioms Strips11.S8Chain.chainStep_strictMono
+#print axioms Strips11.S8Chain.chainStep_inj
+#print axioms Strips11.S8Chain.fiber_chain_le_wcnt
+#print axioms Strips11.S8Chain.lev_le_sum_wcnt
+#print axioms Strips11.S8Chain.one_le_wcnt_of_mem_dedup
+#print axioms Strips11.S8Chain.laps_le_sum_wcnt
+#print axioms Strips11.S8Chain.eff_eq_iff
+#print axioms Strips11.S8Chain.wcntV_eq_card
+#print axioms Strips11.S8Chain.fiber_lit_le_wcntV
+#print axioms Strips11.S8Chain.chain_lit_multiplicity
+#print axioms Strips11.S8Chain.chainStep_succ_justR
+#print axioms Strips11.S8Chain.chain_lit_walk
+#print axioms Strips11.S8Chain.laps_add_card_le_sum_wcnt
+#print axioms Strips11.S8Chain.polyPlans_of_chain_wcnt
+
 -- SCC8.lean
 #print axioms Strips11.SCC8.scc_closure
 #print axioms Strips11.SCC8.cyc_pre
@@ -9708,6 +9832,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M13.excess_le_moves
 #check @Strips11.M13.polyExc_iff_repeat
 
+-- Final2.lean
+#check @Strips11.Final2.chainPos_inj
+#check @Strips11.Final2.dep_cycle_of_repeat
+#check @Strips11.Final2.lev_le_n_add_cycPos
+#check @Strips11.Final2.laps_le_cycPos
+#check @Strips11.Final2.lev_le_n_add_cycWrites
+#check @Strips11.Final2.lev_le_n_of_acyclicD'
+#check @Strips11.Final2.isPoly_form
+#check @Strips11.Final2.polyPlans_of_cyclic_bound
+#check @Strips11.Final2.polyPlans_of_sum_laps_poly
+#check @Strips11.Final2.polyPlans_of_laps_poly
+#check @Strips11.Final2.polyPlans_of_cycWrites_bound
+
 -- FlipProfile.lean
 #check @Strips11.FlipProfile.prefInj_of_shortest
 #check @Strips11.FlipProfile.cancel_of_step_ne
@@ -10275,6 +10412,30 @@ import Lean.Util.FoldConsts
 #check @Strips11.M16P2.face_corner_two
 #check @Strips11.M16P2.polyPlans_of_waste
 
+-- M1Cyclic.lean
+#check @Strips11.M1Cyclic.sum_laps_le_cyclic_steps
+#check @Strips11.M1Cyclic.exists_max_lev
+#check @Strips11.M1Cyclic.exists_deepest_cover
+#check @Strips11.M1Cyclic.wcnt_le_terms_add_cyclic_steps
+#check @Strips11.M1Cyclic.polyPlans_of_cyclic_steps_bound
+#check @Strips11.M1Cyclic.cyclicSteps_implies_sumLaps
+#check @Strips11.M1Cyclic.sumLaps_implies_profile
+#check @Strips11.M1Cyclic.sumLaps_implies_polyPlans
+#check @Strips11.M1Cyclic.profile_implies_polyPlans
+#check @Strips11.M1Cyclic.cyclicSteps_implies_polyPlans
+#check @Strips11.M1Cyclic.polyPlans_of_cyclic_wcnt_bound
+#check @Strips11.M1Cyclic.depthBound_implies_polyPlans
+#check @Strips11.M1Cyclic.laps_le_cyclic_steps
+#check @Strips11.M1Cyclic.sum_laps_eq_sum_cyclic_excess
+#check @Strips11.M1Cyclic.sum_laps_add_incidences_le_cyclic_wcnt
+#check @Strips11.M1Cyclic.lev_le_n_add_cyclic_steps
+#check @Strips11.M1Cyclic.depth_le_n_add_cyclic_steps
+#check @Strips11.M1Cyclic.sumLapsProp_of_acyclicD'
+#check @Strips11.M1Cyclic.polyPlans_of_poly_wcnt
+#check @Strips11.M1Cyclic.polyPlans_of_poly_wcnt_noSelf
+#check @Strips11.M1Cyclic.polyPlans_of_constructed_profile
+#check @Strips11.M1Cyclic.sum_count_le_card_add_cyclic_wcnt
+
 -- M1Gate.lean
 #check @Strips11.M1Gate.gfold_clears
 
@@ -10584,6 +10745,24 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Table.plan_good
 #check @Strips11.M4Table.T_unipolar_last
 
+-- M5Assembly.lean
+#check @Strips11.M5Assembly.polyPlans_of_sum_laps_cyclic
+#check @Strips11.M5Assembly.wcnt_le_terms_add_fiber_budget
+#check @Strips11.M5Assembly.polyPlans_of_fiber_budget
+#check @Strips11.M5Assembly.chainVars_nodup_of_acyclicD'
+#check @Strips11.M5Assembly.laps_eq_zero_of_acyclicD'
+#check @Strips11.M5Assembly.sum_laps_eq_zero_of_acyclicD'
+#check @Strips11.M5Assembly.fiber_card_le_one_of_noCycle
+#check @Strips11.M5Assembly.fiber_budget_zero_of_acyclicD'
+#check @Strips11.M5Assembly.wcnt_le_terms_of_acyclicD'
+#check @Strips11.M5Assembly.chainVar_inj_of_noCycle
+#check @Strips11.M5Assembly.laps_le_cycPos
+#check @Strips11.M5Assembly.sum_laps_le_cycPos
+#check @Strips11.M5Assembly.lev_le_card_acts_of_injective
+#check @Strips11.M5Assembly.champion_chain_labels_repeat
+#check @Strips11.M5Assembly.polyPlans_of_cycPos_linear
+#check @Strips11.M5Assembly.polyPlans_of_budget_cyclic
+
 -- M5Cert.lean
 #check @Strips11.M5Cert.T_minLen
 #check @Strips11.M5Cert.edge_0_1
@@ -10728,6 +10907,19 @@ import Lean.Util.FoldConsts
 #check @Strips11.M7Order.count_total
 #check @Strips11.M7Order.tri_le_minLen_of_counts
 #check @Strips11.M7Order.minLen_eq_tri_of_counts
+
+-- M7SumLaps.lean
+#check @Strips11.M7SumLaps.fiber_card_le_count
+#check @Strips11.M7SumLaps.wcnt_le_sum_counts
+#check @Strips11.M7SumLaps.polyPlans_of_sum_counts
+#check @Strips11.M7SumLaps.termOf_eq_of_common_chain
+#check @Strips11.M7SumLaps.sum_counts_le_wcnt
+#check @Strips11.M7SumLaps.wcnt_eq_sum_counts
+#check @Strips11.M7SumLaps.wcnt_le_terms_add_sum_laps''
+#check @Strips11.M7SumLaps.sum_lev_le_length
+#check @Strips11.M7SumLaps.wcnt_le_sum_lev
+#check @Strips11.M7SumLaps.sum_counts_le_card_add_sum_laps
+#check @Strips11.M7SumLaps.polyPlans_of_sum_laps'
 
 -- M8Active.lean
 #check @Strips11.M8Active.restrict_injOn
@@ -11413,6 +11605,18 @@ import Lean.Util.FoldConsts
 #check @Strips11.Runs.minLen_le_of_one_run
 #check @Strips11.Runs.minLen_le_of_no_run
 #check @Strips11.Runs.length_le_of_feedback_vertex
+
+-- S8Chain.lean
+#check @Strips11.S8Chain.pre_eq_eff_of_justR
+#check @Strips11.S8Chain.chainStep_strictMono
+#check @Strips11.S8Chain.chainStep_inj
+#check @Strips11.S8Chain.lev_le_sum_wcnt
+#check @Strips11.S8Chain.laps_le_sum_wcnt
+#check @Strips11.S8Chain.wcntV_eq_card
+#check @Strips11.S8Chain.chain_lit_multiplicity
+#check @Strips11.S8Chain.chain_lit_walk
+#check @Strips11.S8Chain.laps_add_card_le_sum_wcnt
+#check @Strips11.S8Chain.polyPlans_of_chain_wcnt
 
 -- SCC8.lean
 #check @Strips11.SCC8.scc_closure

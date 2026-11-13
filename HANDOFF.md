@@ -20198,3 +20198,42 @@ Three submissions from `smwf8s5kq`, all accepted after I rebuilt them (gate 8509
 **State.** Gate **8590**, branch `strips11-lean-answer`. `smwf8s5kq`: 4 accepted, 8 running, 2 abandoned
 with findings recorded. Target hierarchy: T1′ chain-occurrence sum (window 3<c≤4) → T1 lap sum (c=6) →
 T2 `DepthBound 4` → T3 profile `wcnt ≤ c·n` (c=4). `PolyPlans` open.
+
+### §48 addendum 337: target collapse and new primitive — T1′ IS T3 (exact identity); T1 needs c ≥ 7; laps are cycle traffic; the sharpest primitive target is now the CYC-writes / cycPos bound (gate **8704**)
+
+Five submissions from `smwf8s5kq` accepted after I rebuilt each (gate 8590 → **8704**):
+`M1Cyclic` (m1), `M7SumLaps` (m7), `Final2` (m12), `S8Chain` (m8), `M5Assembly` (m5).
+
+**(1) TARGET COLLAPSE (m7, machine-checked).** `wcnt π v = Σ_{g∈G} (chainVars π g).count v` EXACTLY
+(`wcnt_le_sum_counts` + `sum_counts_le_wcnt`, 0 mismatches in 123 000 pairs) — so the T1′
+chain-occurrence sum of addendum 335 **is the profile bound T3**, repackaged; only the packaging
+constants differ. And T1 (lap sum) needs **c ≥ 7, not 6**, in the ∀-plan form (exact engine S =
+7n−37/7n−30 at n=8..21; c=6 fails at n≈31). Also `sum_lev_le_length` with Σlev = |π| exactly —
+chain lengths are Θ(n²) and sum to the plan length, so no lev-sum target exists.
+
+**(2) LAPS ARE CYCLE TRAFFIC (m1).** `M1Cyclic.sum_laps_le_cyclic_steps`: Σ_{g∈G} laps ≤ #{steps
+whose written variable lies on a Dep'-cycle}; hence **T4 — a bound on cyclic-variable writes
+(≤ c·n) — closes PolyPlans** (`polyPlans_of_cyclic_steps_bound`, `polyPlans_of_cyclic_wcnt_bound`),
+with T4 ⟹ T1 ⟹ T3(c+1) ⟹ PolyPlans. Also `polyPlans_of_poly_wcnt`: ANY polynomial profile bound
+suffices (no shortness/NoSelf/constant needed). Engine n=9..18: cyclic writes 10n−35, Σlaps 6n−25,
+max wcnt 4n−13.
+
+**(3) LAP LOCALISATION (m12, m5 — agree).** `laps_le_cycPos`: laps ≤ #chain positions at
+Dep'-cyclic variables (non-cyclic positions inject into distinct variables); `lev_le_n_add_cycPos`;
+and the unified **`polyPlans_of_cycPos_linear c`** (m5) / `polyPlans_of_cyclic_bound c k` (m12) —
+cycPos or cyclic-writes ≤ poly ⟹ PolyPlans, with **ANY polynomial rate sufficient** (n³ would do;
+off-cycle variables free at c=1 via `M10Cycle`). m5's scope reduction: T1 needed only on Dep'-cyclic v.
+
+**(4) LITERAL-LEVEL CHAIN (m8, m4 already in).** `S8Chain.polyPlans_of_chain_wcnt (C)`: every
+chain's visited variables written ≤ C·n in total ⟹ PolyPlans; `chain_lit_multiplicity` tight on
+EngCert10 (14 = 1+13). Obstruction recorded: chain-action distinctness would give depth ≤ #acts ≤
+4n² but fails on the champion (lev ≥ 27 vs 22 actions).
+
+**(5) Data corrections recorded.** Certified engine's goal is parity-dependent (hub 01101 at even n)
+— consistent with 305/313. Path6/Path7 max_v wcnt = 10 in EVERY shortest plan: constant 4 forced
+only by the engine. Read side closed (M2ReadCur). cex_both_read = 2n−1 confirmed (audit).
+
+**State.** Gate **8704**, branch `strips11-lean-answer`. `smwf8s5kq`: 9 accepted, 3 running, 4
+abandoned with findings recorded. **Sharpest primitive target: T4/cycPos — a poly bound on writes of
+Dep'-cyclic variables on NoSelf shortest plans** (any polynomial rate closes `PolyPlans`; linear
+with c=4 is sharp). `PolyPlans` open.

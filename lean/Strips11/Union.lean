@@ -76,6 +76,7 @@ import Strips11.ExcDecomp
 import Strips11.ExcLower
 import Strips11.Excess8
 import Strips11.ExcessLocal
+import Strips11.Final2
 import Strips11.FlipOC
 import Strips11.FlipProfile
 import Strips11.FlipRank
@@ -129,6 +130,7 @@ import Strips11.M16Fiber
 import Strips11.M16Lap
 import Strips11.M16P2
 import Strips11.M1Class
+import Strips11.M1Cyclic
 import Strips11.M1Gate
 import Strips11.M1Geo
 import Strips11.M1Hub
@@ -162,6 +164,7 @@ import Strips11.M4Lit
 import Strips11.M4Profile
 import Strips11.M4Rung
 import Strips11.M4Table
+import Strips11.M5Assembly
 import Strips11.M5Cert
 import Strips11.M5Exact
 import Strips11.M5Mult
@@ -179,6 +182,7 @@ import Strips11.M7Chain
 import Strips11.M7Gate
 import Strips11.M7Mult
 import Strips11.M7Order
+import Strips11.M7SumLaps
 import Strips11.M8Active
 import Strips11.M8Cert
 import Strips11.M8Collision
@@ -264,6 +268,7 @@ import Strips11.RunBound4
 import Strips11.RunParam
 import Strips11.RunParamGround
 import Strips11.Runs
+import Strips11.S8Chain
 import Strips11.SCC8
 import Strips11.SCCReduction
 import Strips11.Sandwich
