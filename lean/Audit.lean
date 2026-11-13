@@ -3518,6 +3518,40 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M14Lap.chain_length_eq_profile
 #print axioms Strips11.M14Lap.reduction_is_sound_and_uninstantiable
 
+-- M14Split.lean
+#print axioms Strips11.M14Split.step_self
+#print axioms Strips11.M14Split.run_off
+#print axioms Strips11.M14Split.stepAt_val
+#print axioms Strips11.M14Split.chainVars_eq_ofFn
+#print axioms Strips11.M14Split.stepAt_inj
+#print axioms Strips11.M14Split.stepAt_justR
+#print axioms Strips11.M14Split.stepAt_pre
+#print axioms Strips11.M14Split.shift_eq
+#print axioms Strips11.M14Split.succSet_card_le_rcnt
+#print axioms Strips11.M14Split.count_chainVars_le_rcnt
+#print axioms Strips11.M14Split.sum_count_chainVars
+#print axioms Strips11.M14Split.laps_le_sum_rcnt
+#print axioms Strips11.M14Split.lev_le_add_sum_rcnt
+#print axioms Strips11.M14Split.depth_le_of_read_bound
+#print axioms Strips11.M14Split.minLen_le_of_read_bound
+#print axioms Strips11.M14Split.polyPlans_of_readBound
+#print axioms Strips11.M14Split.laps_le_mul_of_read_bound
+#print axioms Strips11.M14Split.wcnt_le_n_add_sum_rcnt
+#print axioms Strips11.M14Split.wcnt_le_n_add_sum_laps
+#print axioms Strips11.M14Split.sum_rcnt_eq_length
+#print axioms Strips11.M14Split.rcnt_le_length
+#print axioms Strips11.M14Split.engine10_rcnt_four
+#print axioms Strips11.M14Split.engine10_rcnt_four_eq
+#print axioms Strips11.M14Split.rIter_stepAt
+#print axioms Strips11.M14Split.chain_repeat_on_dep_cycle
+#print axioms Strips11.M14Split.laps_eq_zero_of_forall_noCycle
+#print axioms Strips11.M14Split.engine_read_load_family
+#print axioms Strips11.M14Split.engine_write_load_family
+#print axioms Strips11.M14Split.fiber_card_le_count
+#print axioms Strips11.M14Split.wcnt_le_sum_chaincount
+#print axioms Strips11.M14Split.polyPlans_of_sum_chaincount
+#print axioms Strips11.M14Split.sum_chaincount_le_succ_of_sum_laps
+
 -- M16Fiber.lean
 #print axioms Strips11.M16Fiber.fiber_card_le_laps
 #print axioms Strips11.M16Fiber.wcnt_le_terms_add_sum_laps
@@ -10097,6 +10131,26 @@ import Lean.Util.FoldConsts
 #check @Strips11.M14Lap.lapBound_false
 #check @Strips11.M14Lap.exists_shortest_plan_with_28_laps
 #check @Strips11.M14Lap.chain_length_eq_profile
+
+-- M14Split.lean
+#check @Strips11.M14Split.stepAt_pre
+#check @Strips11.M14Split.succSet_card_le_rcnt
+#check @Strips11.M14Split.count_chainVars_le_rcnt
+#check @Strips11.M14Split.laps_le_sum_rcnt
+#check @Strips11.M14Split.lev_le_add_sum_rcnt
+#check @Strips11.M14Split.depth_le_of_read_bound
+#check @Strips11.M14Split.minLen_le_of_read_bound
+#check @Strips11.M14Split.polyPlans_of_readBound
+#check @Strips11.M14Split.wcnt_le_n_add_sum_rcnt
+#check @Strips11.M14Split.wcnt_le_n_add_sum_laps
+#check @Strips11.M14Split.sum_rcnt_eq_length
+#check @Strips11.M14Split.engine10_rcnt_four
+#check @Strips11.M14Split.chain_repeat_on_dep_cycle
+#check @Strips11.M14Split.engine_read_load_family
+#check @Strips11.M14Split.fiber_card_le_count
+#check @Strips11.M14Split.wcnt_le_sum_chaincount
+#check @Strips11.M14Split.polyPlans_of_sum_chaincount
+#check @Strips11.M14Split.sum_chaincount_le_succ_of_sum_laps
 
 -- M16Fiber.lean
 #check @Strips11.M16Fiber.fiber_card_le_laps

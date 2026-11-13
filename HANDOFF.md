@@ -20145,3 +20145,34 @@ plan bound, no counterexample — but the missing proposition is now one of thre
 machine-checked-sharp statements above, and the counterexample shape is fully mapped (n ≥ 6,
 `minLen ≥ 8n`, one variable `> 4n` written with both literals loaded, all variables written, offending
 variable on a `Dep'`-cycle, short gaps ≤ n+1), with ~25M+ evaluations negative.
+
+### §48 addendum 335: `M14Split` — the target repaired again: the CHAIN-OCCURRENCE sum `Σ (chainVars π i).count v ≤ c·n` closes `PolyPlans` at the SAME c (no loss), live window 3 < c ≤ 4; laps are paid by reads (gate **8509**)
+
+`Strips11.M14Split` (swarm `smwf8s5kq` m14, d6, accepted; gate 8477 → **8509**; 32 declarations,
+standard axioms, no sorryAx; the only `decide`s are on the concrete `EngCert9..12` lists).
+
+**(1) The sharpest Σ-form target, T1′.** `fiber_card_le_count` (fibre ≤ `(chainVars i₀).count v`,
+sharper than `1 + laps`), `wcnt_le_sum_chaincount`, and
+
+```
+M14Split.polyPlans_of_sum_chaincount (c) (hc : 1 ≤ c) :
+  (∀ n≥2 ∀ NoSelf T ∀ shortest π ∀ v, ∃ deepest-chain set G, Σ_{i∈G} (chainVars π i).count v ≤ c·n) →
+  Witness.PolyPlans          -- at the SAME c, via P4nRoute.polyPlans_of_noSelf_forall_const
+```
+
+`sum_chaincount_le_succ_of_sum_laps` orders the targets: T1 (lap sum) at c ⟹ T1′ at c+1 ⟹ T3 (profile)
+at c+1, with T3 giving nothing back — so **T1′ lies strictly between T1 and T3** and loses no constant.
+On the certified engines n=9..12 the sum equals `wcnt v = 4n−13` exactly, so the live window is
+**3 < c ≤ 4** (vs c=6 for the lap form).
+
+**(2) Laps are paid by reads.** `laps_le_sum_rcnt : laps π i ≤ Σ_{w ∈ distinct chainVars} rcnt π w`,
+`lev_le_add_sum_rcnt`, `depth_le_of_read_bound`, `polyPlans_of_readBound` — a full read-currency
+packaging. Engine data (decide): `rcnt 4 = 26 = 4n−14` vs `wcnt 4 = 27 = 4n−13`, so reads are not
+cheaper than writes on the champion.
+
+**(3) Cycle tie-in.** `chain_repeat_on_dep_cycle`, `laps_eq_zero_of_forall_noCycle` — no Dep'-cycle
+⟹ zero laps, consistent with `M10Cycle.wcnt_le_n_of_noCycle` (c=1 acyclic).
+
+**State.** Gate **8509**, branch `strips11-lean-answer`. `smwf8s5kq`: 1 accepted, 13 running.
+Target hierarchy: **T1′** (chain-occurrence sum, window 3<c≤4) → T1 (lap sum, c=6) → T2
+(`DepthBound 4`) → T3 (profile `wcnt ≤ c·n`, c=4). `PolyPlans` open.

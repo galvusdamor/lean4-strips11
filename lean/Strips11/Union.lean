@@ -124,6 +124,7 @@ import Strips11.M10Cycle
 import Strips11.M10Tent
 import Strips11.M11Ring
 import Strips11.M14Lap
+import Strips11.M14Split
 import Strips11.M16Fiber
 import Strips11.M16Lap
 import Strips11.M1Class
