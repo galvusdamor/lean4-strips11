@@ -3272,6 +3272,30 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M10Cycle.wcnt_le_n_of_acyclicD'_recovered
 #print axioms Strips11.M10Cycle.exists_shortest_profile_at_of_noCycle
 
+-- M10Girth.lean
+#print axioms Strips11.M10Girth.wvar_rIter_succ_ne
+#print axioms Strips11.M10Girth.card_le_half_of_no_adjacent
+#print axioms Strips11.M10Girth.count_chainVars_le_half
+#print axioms Strips11.M10Girth.alt_length
+#print axioms Strips11.M10Girth.alt_count
+#print axioms Strips11.M10Girth.fiber_card_le_half_lev
+#print axioms Strips11.M10Girth.wcnt_le_terms_add_sum_min
+#print axioms Strips11.M10Girth.polyPlans_of_sum_min
+#print axioms Strips11.M10Girth.sum_min_le_sum_laps
+#print axioms Strips11.M10Girth.half_bound_sharp
+#print axioms Strips11.M10Girth.depV_iff_dep'
+#print axioms Strips11.M10Girth.acts_cases
+#print axioms Strips11.M10Girth.acts_pre_track
+#print axioms Strips11.M10Girth.depV_hub_hub_iff
+#print axioms Strips11.M10Girth.depV_track_to_hub_false
+#print axioms Strips11.M10Girth.transGen_track
+#print axioms Strips11.M10Girth.cycle_vertex_is_hub
+#print axioms Strips11.M10Girth.cycle_vertex_card_le_five
+#print axioms Strips11.M10Girth.depV_two_cycle
+#print axioms Strips11.M10Girth.min_cycle_length_is_two
+#print axioms Strips11.M10Girth.no_constant_cycle_length_profile_bound
+#print axioms Strips11.M10Girth.no_constant_scc_size_profile_bound
+
 -- M10Tent.lean
 #print axioms Strips11.M10Tent.bw_sum
 #print axioms Strips11.M10Tent.tent_sum_two_mul
@@ -3332,6 +3356,32 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M11Ring.plan9_solves
 #print axioms Strips11.M11Ring.ring4_solvable
 #print axioms Strips11.M11Ring.ring4_minLen
+
+-- M13.lean
+#print axioms Strips11.M13.step_ne_self_of_prefInj
+#print axioms Strips11.M13.eff_val_eq_not
+#print axioms Strips11.M13.noIdle_of_prefInj
+#print axioms Strips11.M13.run_eq_parity
+#print axioms Strips11.M13.run_eq_self_of_forall_even
+#print axioms Strips11.M13.no_even_window
+#print axioms Strips11.M13.mem_acts_of_valid
+#print axioms Strips11.M13.sum_acnt_eq_length
+#print axioms Strips11.M13.acts_card_le
+#print axioms Strips11.M13.polyPlans_of_noSelf_mult_const
+#print axioms Strips11.M13.acnt_le_wcnt
+#print axioms Strips11.M13.mult_bound_of_wcnt_bound
+#print axioms Strips11.M13.polyPlans_of_multBound
+#print axioms Strips11.M13.MultBound_of_wcnt
+#print axioms Strips11.M13.MultBound_of_wcntV
+#print axioms Strips11.M13.MultBound_of_length
+#print axioms Strips11.M13.minLen_le_of_multBound
+#print axioms Strips11.M13.mult_bound_single_goal
+#print axioms Strips11.M13.mult_bound_of_le_five
+#print axioms Strips11.M13.polyPlans_of_sum_laps_quadratic
+#print axioms Strips11.M13.AvgMultBound_of_multBound
+#print axioms Strips11.M13.polyPlans_of_avgMultBound
+#print axioms Strips11.M13.mult_bound_of_noCycle
+#print axioms Strips11.M13.polyPlans_of_sum_laps_poly
 
 -- M14Lap.lean
 #print axioms Strips11.M14Lap.laps_ge_lev_sub_card
@@ -10318,6 +10368,26 @@ import Lean.Util.FoldConsts
 #check @Strips11.M10Cycle.wcnt_le_n_of_acyclicD'_recovered
 #check @Strips11.M10Cycle.exists_shortest_profile_at_of_noCycle
 
+-- M10Girth.lean
+#check @Strips11.M10Girth.wvar_rIter_succ_ne
+#check @Strips11.M10Girth.card_le_half_of_no_adjacent
+#check @Strips11.M10Girth.count_chainVars_le_half
+#check @Strips11.M10Girth.alt_count
+#check @Strips11.M10Girth.fiber_card_le_half_lev
+#check @Strips11.M10Girth.wcnt_le_terms_add_sum_min
+#check @Strips11.M10Girth.polyPlans_of_sum_min
+#check @Strips11.M10Girth.half_bound_sharp
+#check @Strips11.M10Girth.acts_cases
+#check @Strips11.M10Girth.acts_pre_track
+#check @Strips11.M10Girth.depV_hub_hub_iff
+#check @Strips11.M10Girth.depV_track_to_hub_false
+#check @Strips11.M10Girth.transGen_track
+#check @Strips11.M10Girth.cycle_vertex_is_hub
+#check @Strips11.M10Girth.cycle_vertex_card_le_five
+#check @Strips11.M10Girth.depV_two_cycle
+#check @Strips11.M10Girth.no_constant_cycle_length_profile_bound
+#check @Strips11.M10Girth.no_constant_scc_size_profile_bound
+
 -- M10Tent.lean
 #check @Strips11.M10Tent.tail_ge_of_tent
 #check @Strips11.M10Tent.minLen_T_eq_tri_of_tent
@@ -10336,6 +10406,27 @@ import Lean.Util.FoldConsts
 #check @Strips11.M11Ring.ring_no_linear_bound
 #check @Strips11.M11Ring.every_var_on_cycle
 #check @Strips11.M11Ring.ring4_minLen
+
+-- M13.lean
+#check @Strips11.M13.step_ne_self_of_prefInj
+#check @Strips11.M13.eff_val_eq_not
+#check @Strips11.M13.noIdle_of_prefInj
+#check @Strips11.M13.run_eq_parity
+#check @Strips11.M13.run_eq_self_of_forall_even
+#check @Strips11.M13.no_even_window
+#check @Strips11.M13.acts_card_le
+#check @Strips11.M13.polyPlans_of_noSelf_mult_const
+#check @Strips11.M13.mult_bound_of_wcnt_bound
+#check @Strips11.M13.polyPlans_of_multBound
+#check @Strips11.M13.MultBound_of_wcntV
+#check @Strips11.M13.MultBound_of_length
+#check @Strips11.M13.minLen_le_of_multBound
+#check @Strips11.M13.mult_bound_single_goal
+#check @Strips11.M13.mult_bound_of_le_five
+#check @Strips11.M13.polyPlans_of_sum_laps_quadratic
+#check @Strips11.M13.polyPlans_of_avgMultBound
+#check @Strips11.M13.mult_bound_of_noCycle
+#check @Strips11.M13.polyPlans_of_sum_laps_poly
 
 -- M14Lap.lean
 #check @Strips11.M14Lap.laps_ge_lev_sub_card

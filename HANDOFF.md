@@ -20237,3 +20237,34 @@ only by the engine. Read side closed (M2ReadCur). cex_both_read = 2n−1 confirm
 abandoned with findings recorded. **Sharpest primitive target: T4/cycPos — a poly bound on writes of
 Dep'-cyclic variables on NoSelf shortest plans** (any polynomial rate closes `PolyPlans`; linear
 with c=4 is sharp). `PolyPlans` open.
+
+### §48 addendum 338: `M10Girth` (cycle-length charging dead all-n; new weaker target `polyPlans_of_sum_min`), `M13` (ANY polynomial rate on lap-sum / multiplicity suffices); refutation hunt negative to n=22 (gate **8750**)
+
+`Strips11.M10Girth` (m10) and `Strips11.M13` (m13) accepted after rebuild (gate 8704 → **8750**).
+m9's hunt negative (exact evaluator to n=22, no counterexample) and m11's M11Sum rejected on a
+technicality (file absent on disk — nothing to rebuild; resubmit).
+
+**(1) NEGATIVE, all-n (M10Girth).** On `engTask L` every Dep'-cycle vertex is a hub vertex
+(`cycle_vertex_is_hub`, `cycle_vertex_card_le_five`, `min_cycle_length_is_two`), so
+`no_constant_cycle_length_profile_bound` / `no_constant_scc_size_profile_bound`: bounding writes by
+Dep'-cycle length or SCC size gives only a CONSTANT on the extremal family (profile 4n−13) — the
+cycle-length charging route is dead for all n.
+
+**(2) POSITIVE, strict improvement (M10Girth).** `count_chainVars_le_half` (a variable occurs ≤ half
+the chain length), `fiber_card_le_half_lev`, `wcnt_le_terms_add_sum_min`, and
+**`polyPlans_of_sum_min (c)`**: Σ over deepest chains of min(count v, lev − count v) ≤ c·n closes
+`PolyPlans` — strictly weaker than the lap sum (`sum_min_le_sum_laps`).
+
+**(3) POLYNOMIAL RELAXATIONS (M13).** `polyPlans_of_sum_laps_quadratic (c)` (lap sum ≤ c·n² suffices),
+`polyPlans_of_sum_laps_poly q` (any IsPoly rate), `polyPlans_of_noSelf_mult_const (C)` (every
+action used ≤ C·n times suffices, p = 4C·n³+2), `polyPlans_of_multBound`, `polyPlans_of_avgMultBound`.
+So every target has a polynomial-strength version: **some polynomial bound on lap-sum / cyclic writes
+/ per-action multiplicity / profile closes `PolyPlans`.**
+
+**(4) Hunt negative (m9).** Exact evaluator (max_v wcnt over ALL shortest plans, validated against
+20k samples and the record at n=6..22) extends the certified engine to n=22 with
+minLen = (n²+11n−50)/2 throughout; no counterexample to T1/T2/T3; two structural obstructions recorded.
+
+**State.** Gate **8750**, branch `strips11-lean-answer`. `smwf8s5kq`: 12 accepted, 1 rejected
+(technicality), 3 running. Sharpest primitive targets: T4/cycPos cyclic-writes poly bound →
+`polyPlans_of_sum_min` → T1 lap-sum poly → T2 `DepthBound poly` → T3 profile poly. `PolyPlans` open.
