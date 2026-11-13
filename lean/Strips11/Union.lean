@@ -127,6 +127,7 @@ import Strips11.M14Lap
 import Strips11.M14Split
 import Strips11.M16Fiber
 import Strips11.M16Lap
+import Strips11.M16P2
 import Strips11.M1Class
 import Strips11.M1Gate
 import Strips11.M1Geo
@@ -139,6 +140,7 @@ import Strips11.M2Gap
 import Strips11.M2Half
 import Strips11.M2Last
 import Strips11.M2Norm
+import Strips11.M2ReadCur
 import Strips11.M2Swap
 import Strips11.M2TwoGoal
 import Strips11.M3Audit
@@ -156,6 +158,7 @@ import Strips11.M4AuditFindings
 import Strips11.M4Boundary
 import Strips11.M4Freeze
 import Strips11.M4Lip
+import Strips11.M4Lit
 import Strips11.M4Profile
 import Strips11.M4Rung
 import Strips11.M4Table

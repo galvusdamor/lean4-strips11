@@ -3610,6 +3610,50 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M16Lap.lap_four
 #print axioms Strips11.M16Lap.not_forall_laps_le_three
 
+-- M16P2.lean
+#print axioms Strips11.M16P2.step_val
+#print axioms Strips11.M16P2.step_other
+#print axioms Strips11.M16P2.step_congr_off
+#print axioms Strips11.M16P2.step_subcube
+#print axioms Strips11.M16P2.step_idem
+#print axioms Strips11.M16P2.step_ne_iff
+#print axioms Strips11.M16P2.enabled_congr
+#print axioms Strips11.M16P2.step_eq_set
+#print axioms Strips11.M16P2.step_collapse
+#print axioms Strips11.M16P2.crossState_pre_a
+#print axioms Strips11.M16P2.crossState_pre_b
+#print axioms Strips11.M16P2.crossState_eff
+#print axioms Strips11.M16P2.crossing_guards_two_cycle
+#print axioms Strips11.M16P2.crossing_guards_not_acyclic
+#print axioms Strips11.M16P2.take_cons_drop
+#print axioms Strips11.M16P2.guard_at
+#print axioms Strips11.M16P2.effect_at
+#print axioms Strips11.M16P2.value_const
+#print axioms Strips11.M16P2.sat_const
+#print axioms Strips11.M16P2.eq_not_of_ne
+#print axioms Strips11.M16P2.value_succ
+#print axioms Strips11.M16P2.value_succ_off
+#print axioms Strips11.M16P2.occur_sep_eff
+#print axioms Strips11.M16P2.occur_sep_off
+#print axioms Strips11.M16P2.ham_symm
+#print axioms Strips11.M16P2.ham_triangle
+#print axioms Strips11.M16P2.ham_step_le
+#print axioms Strips11.M16P2.ham_le_length
+#print axioms Strips11.M16P2.noOpFree_tail
+#print axioms Strips11.M16P2.noOpFree_head
+#print axioms Strips11.M16P2.eq_iff_not_eq_of_ne
+#print axioms Strips11.M16P2.mod_two_succ_eq_zero
+#print axioms Strips11.M16P2.wcnt_mod_two
+#print axioms Strips11.M16P2.ham_eq_sum_mod
+#print axioms Strips11.M16P2.length_eq_ham_add_two_waste
+#print axioms Strips11.M16P2.wcnt_le_others_add_one
+#print axioms Strips11.M16P2.two_mul_wcnt_le_ham_waste
+#print axioms Strips11.M16P2.two_mul_wcnt_le_ham_waste_of_shortest
+#print axioms Strips11.M16P2.ham_le_segment
+#print axioms Strips11.M16P2.window_two_var
+#print axioms Strips11.M16P2.face_corner_two
+#print axioms Strips11.M16P2.polyPlans_of_waste
+
 -- M1Class.lean
 #print axioms Strips11.M1Class.hAct_eff
 #print axioms Strips11.M1Class.hAct_pre
@@ -3951,6 +3995,23 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Norm.exists_normal_form
 #print axioms Strips11.M2Norm.classBound_of_normal_form
 #print axioms Strips11.M2Norm.normal_goal_card
+
+-- M2ReadCur.lean
+#print axioms Strips11.M2ReadCur.sideOther_cons
+#print axioms Strips11.M2ReadCur.sideOther_add_wcnt_le
+#print axioms Strips11.M2ReadCur.sideOther_add_sideOther_add_wcnt
+#print axioms Strips11.M2ReadCur.rcntV_le_sideOther
+#print axioms Strips11.M2ReadCur.rcntV_add_wcnt_le_length
+#print axioms Strips11.M2ReadCur.rcntV_le_length_sub_wcnt
+#print axioms Strips11.M2ReadCur.rcnt_add_wcnt_le_length
+#print axioms Strips11.M2ReadCur.valid_acts
+#print axioms Strips11.M2ReadCur.noSelf_actions
+#print axioms Strips11.M2ReadCur.rcnt_eq_rcntV_add
+#print axioms Strips11.M2ReadCur.three_mul_wcnt_le_two_mul_length
+#print axioms Strips11.M2ReadCur.two_mul_wcnt_le_via_reads
+#print axioms Strips11.M2ReadCur.read_currency_dominated
+#print axioms Strips11.M2ReadCur.sum_rcntV_eq_length
+#print axioms Strips11.M2ReadCur.six_mul_le_length_of_wcnt
 
 -- M2Swap.lean
 #print axioms Strips11.M2Swap.run_swap_adj
@@ -4329,6 +4390,32 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Lip.tn5_srcAt_census
 #print axioms Strips11.M4Lip.tn5_last_edge_ok
 #print axioms Strips11.M4Lip.tn_family_gap
+
+-- M4Lit.lean
+#print axioms Strips11.M4Lit.lit_eq_of
+#print axioms Strips11.M4Lit.action_eq_of
+#print axioms Strips11.M4Lit.wlit_var
+#print axioms Strips11.M4Lit.rlit_var
+#print axioms Strips11.M4Lit.action_det
+#print axioms Strips11.M4Lit.pre_eq_eff_of_justR
+#print axioms Strips11.M4Lit.litDep_of_justR
+#print axioms Strips11.M4Lit.dep'_of_litDep
+#print axioms Strips11.M4Lit.chainStep_spec
+#print axioms Strips11.M4Lit.chainLits_length
+#print axioms Strips11.M4Lit.chainLits_map_var
+#print axioms Strips11.M4Lit.chainLitAt_succ_dep
+#print axioms Strips11.M4Lit.chainLitAt_succ_var_ne
+#print axioms Strips11.M4Lit.chainLitAt_succ_ne
+#print axioms Strips11.M4Lit.nxt_wlit_twin
+#print axioms Strips11.M4Lit.twin_written_between
+#print axioms Strips11.M4Lit.twin_written_between_of_shortest
+#print axioms Strips11.M4Lit.chainLitAt_inj_of_noTwin
+#print axioms Strips11.M4Lit.effAt_chainStep
+#print axioms Strips11.M4Lit.chainStep_lt
+#print axioms Strips11.M4Lit.card_occ_le_twin
+#print axioms Strips11.M4Lit.lit_eq_or_twin
+#print axioms Strips11.M4Lit.occ_le_twin_of_singlePolarity
+#print axioms Strips11.M4Lit.occ_le_offchain_twin
 
 -- M4Profile.lean
 #print axioms Strips11.M4Profile.key_self
@@ -10165,6 +10252,29 @@ import Lean.Util.FoldConsts
 #check @Strips11.M16Lap.lap_four
 #check @Strips11.M16Lap.not_forall_laps_le_three
 
+-- M16P2.lean
+#check @Strips11.M16P2.step_congr_off
+#check @Strips11.M16P2.step_subcube
+#check @Strips11.M16P2.enabled_congr
+#check @Strips11.M16P2.crossing_guards_two_cycle
+#check @Strips11.M16P2.crossing_guards_not_acyclic
+#check @Strips11.M16P2.guard_at
+#check @Strips11.M16P2.effect_at
+#check @Strips11.M16P2.value_const
+#check @Strips11.M16P2.sat_const
+#check @Strips11.M16P2.occur_sep_eff
+#check @Strips11.M16P2.occur_sep_off
+#check @Strips11.M16P2.ham_le_length
+#check @Strips11.M16P2.wcnt_mod_two
+#check @Strips11.M16P2.ham_eq_sum_mod
+#check @Strips11.M16P2.length_eq_ham_add_two_waste
+#check @Strips11.M16P2.wcnt_le_others_add_one
+#check @Strips11.M16P2.two_mul_wcnt_le_ham_waste
+#check @Strips11.M16P2.ham_le_segment
+#check @Strips11.M16P2.window_two_var
+#check @Strips11.M16P2.face_corner_two
+#check @Strips11.M16P2.polyPlans_of_waste
+
 -- M1Gate.lean
 #check @Strips11.M1Gate.gfold_clears
 
@@ -10265,6 +10375,17 @@ import Lean.Util.FoldConsts
 #check @Strips11.M2Norm.exists_total_goal
 #check @Strips11.M2Norm.exists_normal_form
 #check @Strips11.M2Norm.classBound_of_normal_form
+
+-- M2ReadCur.lean
+#check @Strips11.M2ReadCur.sideOther_add_wcnt_le
+#check @Strips11.M2ReadCur.sideOther_add_sideOther_add_wcnt
+#check @Strips11.M2ReadCur.rcntV_le_sideOther
+#check @Strips11.M2ReadCur.rcntV_add_wcnt_le_length
+#check @Strips11.M2ReadCur.three_mul_wcnt_le_two_mul_length
+#check @Strips11.M2ReadCur.two_mul_wcnt_le_via_reads
+#check @Strips11.M2ReadCur.read_currency_dominated
+#check @Strips11.M2ReadCur.sum_rcntV_eq_length
+#check @Strips11.M2ReadCur.six_mul_le_length_of_wcnt
 
 -- M2Swap.lean
 #check @Strips11.M2Swap.solves_swap_prefix
@@ -10405,6 +10526,20 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Lip.length_le_of_srcMap_arc
 #check @Strips11.M4Lip.sharp6_funSrc_needed
 #check @Strips11.M4Lip.tn5_srcAt_needed
+
+-- M4Lit.lean
+#check @Strips11.M4Lit.action_det
+#check @Strips11.M4Lit.pre_eq_eff_of_justR
+#check @Strips11.M4Lit.litDep_of_justR
+#check @Strips11.M4Lit.dep'_of_litDep
+#check @Strips11.M4Lit.chainLitAt_succ_dep
+#check @Strips11.M4Lit.chainLitAt_succ_var_ne
+#check @Strips11.M4Lit.nxt_wlit_twin
+#check @Strips11.M4Lit.twin_written_between
+#check @Strips11.M4Lit.chainLitAt_inj_of_noTwin
+#check @Strips11.M4Lit.card_occ_le_twin
+#check @Strips11.M4Lit.occ_le_twin_of_singlePolarity
+#check @Strips11.M4Lit.occ_le_offchain_twin
 
 -- M4Profile.lean
 #check @Strips11.M4Profile.key_step_self

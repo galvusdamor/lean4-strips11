@@ -20176,3 +20176,25 @@ cheaper than writes on the champion.
 **State.** Gate **8509**, branch `strips11-lean-answer`. `smwf8s5kq`: 1 accepted, 13 running.
 Target hierarchy: **T1′** (chain-occurrence sum, window 3<c≤4) → T1 (lap sum, c=6) → T2
 (`DepthBound 4`) → T3 (profile `wcnt ≤ c·n`, c=4). `PolyPlans` open.
+
+### §48 addendum 336: `M16P2` (the P2 subcube-uniformity library every proof must use), `M2ReadCur` (read currency = write currency, pair bound is its exact optimum — read-side route CLOSED), `M4Lit` (chain sharpened to literals, twin-write lemma) (gate **8590**)
+
+Three submissions from `smwf8s5kq`, all accepted after I rebuilt them (gate 8509 → **8590**):
+
+* **`M16P2`** (m16): the P2 library — `step_subcube`/`enabled_congr` (one action orients all
+  `2^{n−2}` direction-v edges of its guard subcube identically), `step_idem`,
+  `crossing_guards_two_cycle`/`crossing_guards_not_acyclic`, `value_const`/`sat_const`,
+  `occur_sep_eff`/`occur_sep_off`, `ham_symm`. This is the resource `LITERATURE-C4.md` §4 said every
+  proof must use; now machine-checked and reusable.
+* **`M2ReadCur`** (m2): the read-side route is CLOSED machine-checked — `two_mul_wcnt_le_via_reads`
+  derives the pair bound through the read currency, `read_currency_dominated` proves the read bound is
+  implied by the pair bound, and `sum_rcntV_eq_length` (= `sum_wcnt` = |π|) shows reads and writes are
+  one circulation, so no global bookkeeping creates slack. Read-side ceiling = 1/2, exactly the pair
+  bound. Also `six_mul_le_length_of_wcnt`.
+* **`M4Lit`** (m4): the chain sharpened from variables to LITERALS — `pre_eq_eff_of_justR`,
+  `chainLits_*`, `twin_written_between(_of_shortest)`, `chainLitAt_inj_of_noTwin`, `card_occ_le_twin`.
+  Composes with T1′ (`M14Split`). Also recorded: elimination-induction refuted in-tree by `Elim.lean`.
+
+**State.** Gate **8590**, branch `strips11-lean-answer`. `smwf8s5kq`: 4 accepted, 8 running, 2 abandoned
+with findings recorded. Target hierarchy: T1′ chain-occurrence sum (window 3<c≤4) → T1 lap sum (c=6) →
+T2 `DepthBound 4` → T3 profile `wcnt ≤ c·n` (c=4). `PolyPlans` open.
