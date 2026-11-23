@@ -2664,6 +2664,20 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.HubCert.hub_forced_attained
 #print axioms Strips11.HubCert.track_le_ten
 
+-- IdealDelete.lean
+#print axioms Strips11.IdealDelete.ideal_below
+#print axioms Strips11.IdealDelete.ideal_compl_above
+#print axioms Strips11.IdealDelete.below_sub_compl_above
+#print axioms Strips11.IdealDelete.rcnt_zero
+#print axioms Strips11.IdealDelete.rcnt_succ_of_not
+#print axioms Strips11.IdealDelete.rcnt_succ_of_yes
+#print axioms Strips11.IdealDelete.rcnt_len_eq
+#print axioms Strips11.IdealDelete.rcnt_even_of_kept
+#print axioms Strips11.IdealDelete.step_kept
+#print axioms Strips11.IdealDelete.step_del
+#print axioms Strips11.IdealDelete.ideal_delete_valid
+#print axioms Strips11.IdealDelete.ideal_odd
+
 -- Interface.lean
 #print axioms Strips11.Interface.agree_refl
 #print axioms Strips11.Interface.Agree.symm
@@ -10317,6 +10331,10 @@ import Lean.Util.FoldConsts
 
 -- HubCert.lean
 #check @Strips11.HubCert.hub_forced
+
+-- IdealDelete.lean
+#check @Strips11.IdealDelete.ideal_delete_valid
+#check @Strips11.IdealDelete.ideal_odd
 
 -- Interface.lean
 #check @Strips11.Interface.minLen_le_add_of_plans
