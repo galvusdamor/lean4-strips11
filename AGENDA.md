@@ -129,6 +129,24 @@ exactly one heavy token (walk `4n`) paid by `n` light ones (walk `O(1)` through 
 research core becomes: **a heavy token's laps are paid by light tokens, and heavy tokens cannot
 pay each other** (the gear/stacking question, now with a quantitative target).
 
+### Third decision (2026-11-23): reduction to pair alternation (PAB)
+
+Facts (token semantics; to be formalised):
+1. **Same-literal return needs another writer.**  If token `z` re-enters the literal `x` of `v` it held
+   at its previous visit, some other token wrote `v` in between (otherwise the re-entry is idle).
+2. **Unforced double flips are deletable.**  If `z` goes `x → … → ¬x → … → x` on `v`, no other token
+   writes `v` in between and `z` makes no split in between, deleting `z`'s steps in that window keeps a
+   valid plan (every read of a literal held by `z` is `z`'s move or `z`'s split).
+3. **Counting.**  With `g(z,w,v)` = number of gaps between consecutive visits of `z` to `v` containing a
+   write of `v` by `w`: `visits(z,v) ≤ 2(1 + splits(z) + Σ_w g(z,w,v))`, so if all `g ≤ C` then every
+   walk is `O(n(1 + splits(z) + C k))`, and with `#splits ≤ n`, `k ≤ n` and the formal bridge,
+   `minLen = O(C n³)`.  A polynomial `C` suffices.
+
+**PAB_∃ (pair alternation bound).**  Every solvable `NoSelf` task has SOME shortest plan in which any
+two tokens alternate on any variable at most `C` times.  Data (`ro/sec53`): min over shortest plans is
+2 on the engine (n = 6..12), 1 on `P_n`, 2/3/1 on Path6/7/8; the ∀-plan version fails (engine ~ n/2).
+PAB_∃ is the current open hypothesis: local (two tokens, one variable), existential (a normal form).
+
 ## 4. Plan of work (in order; each step ends with Lean + commit)
 
 **A. Merge infrastructure** (no research).
