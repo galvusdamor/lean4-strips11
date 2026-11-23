@@ -20357,3 +20357,12 @@ Counterexample shape fully mapped; ~28M evaluations negative.
   this project died on it; incommensurable ratios over many tokens are the only remaining source of
   super-polynomial length.  Next formal step: a PERIOD-DELETION lemma (nested ideals I ⊊ J of the trace
   with equal states ⟹ J \ I deletable; `delete_valid` is the special case), then the principle.
+* **Convergence (2026-11-23).**  `Strips11.IdealDelete.ideal_odd` (formal): in a shortest plan every
+  nonempty difference J \ I of dependency ideals has an odd-parity variable (trace no-repeat; `hsub`
+  unnecessary).  Consequence for gears: a locked system with rational ratio repeats after one global
+  period, which is then deletable; a deep window (FL failure) needs an unfinished period, i.e. a CHAIN OF
+  DOUBLING GEARS (2^k : 1).  So walks, pair alternation, FL_c and the gear-ratio principle all reduce to
+  the §47 stacking question: single 2:1 gears exist (`MXGear.sg_forced`), stacking is excluded for
+  full-cycle gears, periodic switch/hub gears, bare hub stacks and fan-in; the one surviving pattern is
+  the split-teeth stack (UB-43/44).  Deciding it (certify a 2-level stack, or prove the hold closes)
+  decides FL_3 / quadratic plans vs super-polynomial plans.
