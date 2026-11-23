@@ -93,6 +93,40 @@ repeat (`charge_cases`), re-made choices are charged by `remade_gain`, repeats b
 data shape to be explained: on the engine `Σlaps ≤ 7n − 30`, cyclic writes `10n − 35`,
 `max wcnt = 4n − 13` — all *linear*, i.e. the conjectured truth is `Σlaps = O(n)`.
 
+### Second decision (data, `ro/sec51/`, 2026-11-23): the token-walk hypothesis
+
+Strips11's justification chains follow the **first** reader of a write, so they run into spawned
+tokens and can be `Θ(n²)` long.  The token-game token instead continues at the **last** reader of
+its literal (earlier readers are splits).  Measured on all shortest plans examined:
+
+| family | tokens k | max token walk | max visits of one token to one variable |
+|---|---|---|---|
+| certified engine n = 6..12 | n | **4n − 14** | 2n − 7 |
+| `P_n`, n = 6..12 | n | **n + 2** | 2 |
+| Path6 / Path7 / Path8 | 5–8 | 15 / 15 / 18 | 6 / 5 / 4 |
+
+Revisits of one token to one variable are *not* bounded (engine: `2n − 7`, paid by other tokens
+occupying the twin), and they are not paid by the token's own splits.  But every token's **whole
+walk is linear**.
+
+**Hypothesis H_tok (the merged target).**  There is a constant `c` such that every solvable
+`NoSelf` task has a shortest plan in which every token walk (chain of *last* readers) has at most
+`c·n` steps.  Data: `c = 4` on every family.
+
+**Bridge (elementary, to be formalised).**  In a plan without dead writes (every write is read
+later or is a final goal write — true for shortest plans, `M6Hole.solves_drop_hole_write`), the
+number of chain heads is `≤ 2n`: a non-last reader raises the number of *live* variables (whose
+current value will still be read) by one and nothing lowers it below 0 or raises it above `n`;
+last readers of initial values are at most `n`.  Hence `|π| ≤ 2n · (max token walk)`, and
+**`H_tok ⟹ minLen ≤ 2c·n² ⟹ H`**.  This is the right size: every known family is `≈ n²/2`.
+
+**Why it merges the two lines.**  Token walks are the MX objects (in MX the walk of a token is its
+run); Strips11's per-variable counts are the lock side.  The MX charging lemmas bound walks of one
+token by the twin traffic of others (`remade_gain`, `rep_card`, `group_moves_card`); the engine is
+exactly one heavy token (walk `4n`) paid by `n` light ones (walk `O(1)` through the hub).  The
+research core becomes: **a heavy token's laps are paid by light tokens, and heavy tokens cannot
+pay each other** (the gear/stacking question, now with a quantitative target).
+
 ## 4. Plan of work (in order; each step ends with Lean + commit)
 
 **A. Merge infrastructure** (no research).
