@@ -1,0 +1,131 @@
+# AGENDA: closing the STRIPS-1-1 gap (merged plan, 2026-11-23)
+
+Two independent lines of work exist in this repository:
+
+* **Strips11** (`lean/`, branch `strips11-lean-answer`, HANDOFF §48–§49): plan-level, per-variable
+  write/read counting, justification chains and laps, extremal families, ~313 modules.
+* **MX** (`lean-mx/`, HANDOFF §1–§47, copied from the former `lean4-strips/` at commit `1863d2a`):
+  token-level, the private-track token model MX, exchange/rescheduling arguments, ~160 modules.
+
+Neither line knew the other's Lean (§48 opens by noting the MX sources were missing).  This file
+states the one open hypothesis, translates between the two vocabularies, and fixes the order of work.
+
+---
+
+## 1. The open hypothesis
+
+**Complexity status.**  STRIPS-1-1 plan existence is NP-hard (Bylander 1994) and in PSPACE.
+Nothing better is known (arXiv:2602.08708 says so explicitly).
+
+**Hypothesis H (= `Witness.PolyPlans`, `lean/Strips11/Cost.lean`).**  There is a polynomial `p`
+such that every solvable STRIPS-1-1 task with `n` variables has a plan of length `≤ p(n)`.
+
+* `H ⟹ STRIPS-1-1 ∈ NP`, hence NP-complete (`Witness.inNP_of_polyPlans`, machine-checked).
+* `¬H` would not by itself decide the complexity (another certificate could exist), but all
+  evidence points to `H`: every known family is quadratic (best: the engine, `(n²+11n−50)/2`;
+  literature maxima 29/39/≥50 at n = 5/6/7), 28M+ search evaluations found nothing larger, and
+  every exponential *deletion-free* candidate (Ch_K, §34 necklaces) collapses for *shortest* plans.
+  The two hardness routes that were analysed are closed in Lean: holds have no fan-out
+  (`MX.HardProbe.coupling`), and no zero-player (forced) run is long (`MX.Parallel.zp_dist_general`).
+
+**So the work is to prove H.**  H is equivalent to many packaged forms in Strips11; the sharpest
+*primitive* sufficient condition there is
+
+* **T4** (`polyPlans_of_cyclic_steps_bound`, `polyPlans_of_cycPos_linear`): on shortest plans of
+  `NoSelf` tasks, the number of steps writing a variable that lies on a cycle of the dependency
+  graph `Dep'` (read-variable → write-variable) is `≤ poly(n)` (any polynomial suffices).
+
+From the MX line we add a second, finer currency (see §3): **consumer switches**.
+
+---
+
+## 2. Dictionary
+
+| Strips11 (plan level) | MX / token game (run level) |
+|---|---|
+| step `i` writes `v`; `justR i` = first later read of `v` before `v` is rewritten (the *consumer*) | token on literal `l` moves out of `l` by the consumer action |
+| justification chain `chainVars π i` (iterate `justR`) | the forward trajectory of one token (Theorem A) |
+| `lev`, `laps` (repeats of a variable along a chain) | walk length, revisits/laps of a token |
+| `wcnt v` (writes of `v`), `rcnt v` (reads) | entries into the two literals of `v` (the "lock" `{s, twin s}`) |
+| payment law `wcnt ≤ rcnt` (+1 at goal literals, `M6Hole`) | lock alternation (`lock_exact`, `reent_card`, `rep_card`) |
+| `Dep'`-cycle / hub variables | cycle tokens, routers, choice tokens |
+| `NoSelf` normal form | no self-flips |
+| fixed `|G|`: `minLen ≤ (2n+1)^c` | Theorem C′: ≤1 goal per component = MX |
+
+One important difference: **MX is the special case "≤ 1 goal literal per weak component"** of the
+token game (Theorem C′).  In MX every variable is shared by at most two tokens (a twin *matching*);
+in the general token game one variable may be used by many tokens and a component may carry many
+tokens.  MX lemmas that use the unique twin owner do not transfer verbatim.
+
+---
+
+## 3. The merged currency: consumer switches
+
+For a plan `π` and a literal `l`, list the steps that write `l` in order, and for each the action
+of its consumer (`justR`, if any).  A **consumer switch** is a consecutive pair whose consumer
+actions differ.  `Sw(π)` = total number of consumer switches.  (In MX this is exactly the number of
+*re-made choices* `R`: a token leaves a state towards a different target than at its previous
+departure.)
+
+* Trivially `Sw ≤ |π|`, so `H ⟹ (Sw poly on some shortest plan)`.
+* MX (Lean): `remade_reduce`: every cheapest MX run has `≤ (R+1)·m(2k+3)` moves; `fun_shortest`:
+  `R = 0` gives `≤ m(2k+3)`; `zp_dist_general`: forced runs are `≤ (k+1)(k+2)^5(m+1)^6`.
+* `Sw ≤ laps` (a switch needs a revisit), so **Sw is a weaker target than T1/T4**: periodic,
+  choice-free traffic (which makes laps `Θ(n)` on the engine) costs nothing in `Sw`.
+
+**Hypothesis H_sw.**  Every solvable `NoSelf` task has a shortest plan with `Sw ≤ poly(n)`.
+**Bridge B.**  `Sw(π) ≤ S` for a shortest plan `π` ⟹ `|π| ≤ (S+1)·poly(n)`.
+`H_sw ∧ B ⟹ H`.  B is proved for MX; it is open for the general token game.
+
+---
+
+## 4. Plan of work (in order; each step ends with Lean + commit)
+
+**A. Merge infrastructure** (no research).
+1. `lean-mx/` builds as its own Lake project (`lean-toolchain` v4.35.0, its own Mathlib); record the
+   build command; integrate `MXGear`, `MXHoldGraph` (currently not imported; their full build was
+   killed for memory — build them one at a time).
+2. A Strips11 module `Switch.lean` defining `Sw` on plans (via `justR`), with `sw_le_length` and
+   `sw_le_sum_laps`.  Trivial Lean; may be delegated (Sonnet).
+
+**B. Data: choose the currency** (Sonnet subagent, data analysis only).
+On the stored extremal tasks (certified engine n = 6..14, `P_n`, Path6/Path7, `engTask`, the
+refutation instances) and on exhaustive small `n`: compute `|π|`, `max wcnt`, Σlaps, cyclic writes
+and `Sw` over shortest plans.  Decision: if `Sw` is `O(1)` or `O(n)` where laps are `Θ(n)`, `Sw` is
+the currency and steps C–D target it; if `Sw` tracks laps, fall back to T4 directly.  Also test B
+empirically (is `|π| ≤ (Sw+1)·c·n²` on all shortest plans?).
+
+**C. Bridge B for the general token game** (Lean).
+Transfer lap deletion (`fun_threshold`, `fun_shortest`, `lap_shortest`) from twin locks to
+variables with several users.  The only MX-specific ingredient is the *final partner* (owner of
+the twin of a final state); its general replacement is "the last token to enter `var(l)` during the
+window", with lock alternation replaced by the payment law `wcnt ≤ rcnt + [goal]` (`M6Hole`).
+Splits are at most `n` (`#spawns ≤ |G|`), so they cut the run into `≤ n+1` pure-move phases and cost
+only a factor `n+1`.
+
+**D. Bound the switches** (the research core).
+Known mechanics (MX, Lean): a re-made choice needs traffic of the twin owner inside its loop
+(`remade_witness`, `remade_charge`); `R(z,p) ≤ 1 + R(w,p') + Rep(w,p')` (`remade_gain`); repeats are
+paid by visits of the next partner (`rep_card`); counts transfer 1:1 through a lock
+(`lock_exact`).  Multiplicative growth therefore needs a *gear*: a token forced through two laps per
+upper event, which requires a joint hold (`eight_holds`).  Excluded in Lean: full-cycle gears
+(`pair_delete`), periodic switch/hub gears (`mutual_once`, `hub_pin_once`), bare hub stacks
+(`cover`).  The one surviving pattern is *split teeth* (HANDOFF §47 round 21, UB-43/44).
+1. **D1 (no-stacking lemma).**  In a shortest run, a gear level's doubling must be paid by an
+   upper token lapping twice through its downward tooth; show that pin types of successive
+   levels close a mutual hold (`exc_off` + `mutual_once`), so each level has factor 1 except
+   `O(1)` mutual configurations per pair.  Result: `Sw ≤ poly(k, m)` in MX.
+2. **D2 (lift to general).**  Redo D1 with the dictionary of §2: holds become "a token sits on
+   `var(l)`"; the twin owner becomes the set of tokens using `v`, bounded per window by the
+   payment law.  Strips11's extremal data (max writes 4n−13, hole sharpening) are the test cases.
+3. **D3 (assemble).**  `H_sw` (D2) + B (C) ⟹ `H` ⟹ NP-complete, all in Lean.
+
+**E. Exit criteria.**
+* If B fails on data (step B), the currency is laps/T4 and D is redone against `laps` with the
+  same charging (Strips11 already has `laps_le_cycPos`, `sum_laps_le_cyclic_steps`).
+* If D1 fails, the failure is a concrete split-teeth gear; certify it with `decide +kernel`
+  (pattern `sgI`, `frI` in `MXGear`, `MXRepeat`) at two levels.  A certified 2-level stack with
+  factor 2 is the first real evidence against H and moves the effort to the hardness side.
+
+**Rules** (user): no new subagents except Sonnet at medium effort for data analysis and
+implementation / trivial Lean; theory before experiments otherwise; every result in Lean.

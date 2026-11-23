@@ -1,0 +1,24 @@
+name = "strips"
+version = "0.1.0"
+keywords = ["automated planning", "planning", "strips"]
+defaultTargets = ["Strips"]
+lintDriver = "batteries/runLinter"
+
+[[require]]
+name = "Parser"
+git = "https://github.com/AmosNico/lean4-parser"
+rev = "v4.35.0"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Strips"
+
+[[lean_exe]]
+name = "test-parser"
+root = "Test"
+[[lean_lib]]
+name = "StripsOneOne"
