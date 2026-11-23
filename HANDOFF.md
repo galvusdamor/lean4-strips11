@@ -20329,3 +20329,14 @@ Counterexample shape fully mapped; ~28M evaluations negative.
 * **Honest assessment:** PAB_∃ is equivalent in difficulty to bounding the flips of one variable
   (wcnt) — every lap charge so far ends in the circular "gear needs drivers" recursion (MX §47
   rounds 17–21, sec52 mutual payment).  A proof needs a global (not per-pair) invariant.
+* **Correction (sec55):** linear token walks are FALSE — two-goal tasks have ≤ 2 tokens and `TwoGoalAll`
+  has `minLen = n(n+1)/2` (BFS-confirmed n = 4..14 with the exact action set, `ro/sec57/tgfam.py`), so a
+  walk is ≥ n(n+1)/4; pair alternation grows there (2,3,3,4 at n = 8..10).  Polynomial bridges added:
+  `polyPlans_of_tokWalk_poly`, `polyPlans_of_pairAlt_poly`.  Live target: PAB_∃ with a polynomial bound.
+* **Goal-size scaling (sec56):** annealing gives c = 3 maxima 34/42/54/64 at n = 6..9 (~0.8n², above the
+  c = 2 law n²/2 but inside the known quadratic envelope: engine 65 at n = 9, Cert8b 59 at n = 8).
+* **Why nesting fails (paper):** mid-run demands are single literals (one precondition), and a single
+  literal costs ≤ n from any state; a gadget's quadratic cost (a conjunction) can only be demanded by the
+  final goal.  Long runs come from keeping all other tokens' literals while one token moves — the joint
+  obstruction structure — not from recursive sub-goals.  The open core is a global statement about that
+  structure; every local charging (pairs, payers, gears) is circular.
