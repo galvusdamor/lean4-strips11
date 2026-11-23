@@ -79,6 +79,20 @@ departure.)
 
 ---
 
+### Decision after step B (data, `ro/sec50/`, 2026-11-23)
+
+Consumer switches are **not** a smaller currency on the extremal families: on the certified engine
+`Sw = 7n − 30` on every shortest plan sampled (n = 7..14), equal to the maximal lap sum; on `P_n`,
+Path6/7/8 it is about `n`.  Bridge B is consistent with all data (even `|π| ≤ 0.83·(Sw+1)·n`), but
+since `Sw = Θ(laps)` there is nothing to gain from it, and the laps/T4 route needs **no bridge**
+(`polyPlans_of_sum_laps_poly`, `polyPlans_of_cyclic_steps_bound` already close `H`).
+
+**Therefore: step C is dropped; the target is T1/T4 (laps, cyclic writes), and D is redone against
+laps.**  The MX charging lemmas transfer directly: a lap of a chain is either a re-made choice or a
+repeat (`charge_cases`), re-made choices are charged by `remade_gain`, repeats by `rep_card`.  The
+data shape to be explained: on the engine `Σlaps ≤ 7n − 30`, cyclic writes `10n − 35`,
+`max wcnt = 4n − 13` — all *linear*, i.e. the conjectured truth is `Σlaps = O(n)`.
+
 ## 4. Plan of work (in order; each step ends with Lean + commit)
 
 **A. Merge infrastructure** (no research).
