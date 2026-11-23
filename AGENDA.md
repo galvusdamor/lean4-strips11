@@ -113,7 +113,9 @@ walk is linear**.
 `NoSelf` task has a shortest plan in which every token walk (chain of *last* readers) has at most
 `c·n` steps.  Data: `c = 4` on every family.
 
-**Bridge (elementary, to be formalised).**  In a plan without dead writes (every write is read
+**Bridge — FORMAL** (`Strips11.TokWalk.polyPlans_of_tokWalk`, commit e0189b6: token walks `≤ c·n` on
+all shortest `NoSelf` plans ⟹ `minLen ≤ c·n²` ⟹ `PolyPlans`; heads `≤ n` because chains are injective
+and, without dead writes, tails inject into variables).  Original sketch:  In a plan without dead writes (every write is read
 later or is a final goal write — true for shortest plans, `M6Hole.solves_drop_hole_write`), the
 number of chain heads is `≤ 2n`: a non-last reader raises the number of *live* variables (whose
 current value will still be read) by one and nothing lowers it below 0 or raises it above `n`;
