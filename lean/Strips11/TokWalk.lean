@@ -626,6 +626,44 @@ theorem polyPlans_of_tokWalk (c : ℕ)
       show π.length ≤ c * n * n + 2
       omega
 
+/-- **Polynomial version.**  Token walks bounded by any polynomial `q n` on some shortest plan of
+every solvable `NoSelf` task give `PolyPlans` (`minLen ≤ n · q n`).  The linear form
+`polyPlans_of_tokWalk` has a false hypothesis: two-goal tasks with `minLen = n(n+1)/2` (`TwoGoalAll`,
+`TwoGoal10`) have at most two tokens, so some walk is quadratic. -/
+theorem polyPlans_of_tokWalk_poly (q : ℕ → ℕ) (hq : IsPoly q)
+    (h : ∀ n : ℕ, 2 ≤ n → ∀ T : Task (Fin n), M2Delta.NoSelf T → T.Solvable →
+      ∃ π : List (Action (Fin n)), T.Solves π ∧ π.length = minLen T ∧
+        ∀ i : Fin π.length, tlev π i ≤ q n) :
+    PolyPlans := by
+  obtain ⟨A, k, hA⟩ := hq
+  refine ⟨fun n => n * q n + 2, ⟨A + 2, k + 1, fun m => ?_⟩, fun n T hT => ?_⟩
+  · show m * q m + 2 ≤ (A + 2) * (m + 1) ^ (k + 1)
+    have hm : q m ≤ A * (m + 1) ^ k := hA m
+    have hk : 1 ≤ (m + 1) ^ k := Nat.one_le_pow _ _ (by omega)
+    have e : (m + 1) ^ (k + 1) = (m + 1) ^ k * (m + 1) := by ring
+    have h1 : m * q m ≤ (m + 1) * (A * (m + 1) ^ k) := Nat.mul_le_mul (by omega) hm
+    have h2 : 2 ≤ 2 * (m + 1) ^ (k + 1) := by rw [e]; nlinarith
+    calc m * q m + 2 ≤ A * (m + 1) ^ (k + 1) + 2 * (m + 1) ^ (k + 1) := by
+          have : (m + 1) * (A * (m + 1) ^ k) = A * (m + 1) ^ (k + 1) := by rw [e]; ring
+          omega
+      _ = (A + 2) * (m + 1) ^ (k + 1) := by ring
+  · obtain ⟨π, hπ, hlen⟩ := minLen_spec hT
+    refine ⟨π, hπ, ?_⟩
+    by_cases hn : 2 ≤ n
+    · have key : ∀ T : Task (Fin n), M2Delta.NoSelf T → T.Solvable → minLen T ≤ n * q n := by
+        intro T' hNS hT'
+        obtain ⟨π', hπ', hlen', hb⟩ := h n hn T' hNS hT'
+        rw [← hlen']
+        exact length_le_n_mul_of_tlev π' (noDeadWrite_of_shortest hNS hπ' hlen') (q n) hb
+      have hmin : minLen T ≤ n * q n := (M6SelfFree.classMax_selfFree hn (n * q n)).mpr key T hT
+      show π.length ≤ n * q n + 2
+      omega
+    · have hb := ClassMax.minLen_le_two_pow_sub_one T hT
+      have hn1 : n ≤ 1 := by omega
+      have h2 : 2 ^ n ≤ 2 := Nat.pow_le_pow_right (by omega) hn1
+      show π.length ≤ n * q n + 2
+      omega
+
 end TokWalk
 
 end Strips11

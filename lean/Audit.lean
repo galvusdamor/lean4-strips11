@@ -8495,6 +8495,7 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.TokWalk.solves_drop_overwritten_write
 #print axioms Strips11.TokWalk.noDeadWrite_of_shortest
 #print axioms Strips11.TokWalk.polyPlans_of_tokWalk
+#print axioms Strips11.TokWalk.polyPlans_of_tokWalk_poly
 
 -- TotalGoal.lean
 #print axioms Strips11.Witness.padTask_goal
@@ -12053,6 +12054,7 @@ import Lean.Util.FoldConsts
 #check @Strips11.TokWalk.solves_drop_overwritten_write
 #check @Strips11.TokWalk.noDeadWrite_of_shortest
 #check @Strips11.TokWalk.polyPlans_of_tokWalk
+#check @Strips11.TokWalk.polyPlans_of_tokWalk_poly
 
 -- TotalGoal.lean
 #check @Strips11.Witness.exists_totalGoal_minLen_eq

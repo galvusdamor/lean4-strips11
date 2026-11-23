@@ -129,6 +129,16 @@ exactly one heavy token (walk `4n`) paid by `n` light ones (walk `O(1)` through 
 research core becomes: **a heavy token's laps are paid by light tokens, and heavy tokens cannot
 pay each other** (the gear/stacking question, now with a quantitative target).
 
+### Correction (2026-11-23, `ro/sec55`): linear walks are FALSE; the targets are polynomial
+
+Two-goal tasks have at most two tokens (tokens never disappear; the run ends with `|G| = 2` of them),
+and `TwoGoalAll` / `TwoGoal10` have shortest plans of length `n(n+1)/2` (TwoGoal10: unique shortest
+plan, walks 33 + 22).  So some token walk is `≥ n(n+1)/4`: **H_tok with `c·n` is false**, and pair
+alternation grows on that family (2, 3, 3, 4 at n = 8, 8b, 9, 10).  Both bridges have polynomial forms
+(`polyPlans_of_tokWalk_poly`, `polyPlans_of_pairAlt_poly`), so the live target is **PAB_∃ with a
+polynomial bound** (expected: pair alternation `O(n)`, walks `O(n²)`, plans `O(n⁴)` by the counting).
+Adversarial search (n ≤ 8) found nothing above 2; stored instances max out at 4 (TwoGoal10).
+
 ### Third decision (2026-11-23): reduction to pair alternation (PAB)
 
 Facts (token semantics; **formal**: `Strips11.PairAlt`, `f1_val_ne`, `f2_false`, `card_vis_le`, `polyPlans_of_pairAlt`):
