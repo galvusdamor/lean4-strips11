@@ -323,3 +323,4 @@ import Strips11.VCRed
 import Strips11.ValueWide
 import Strips11.Waste
 import Strips11.WindowBound
+import Strips11.WindowParity

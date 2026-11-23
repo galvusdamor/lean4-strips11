@@ -9504,6 +9504,31 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Window.minLen_le_card_mul_two_pow
 #print axioms Strips11.Window.minLen_le_card_mul_two_pow_fin
 
+-- WindowParity.lean
+#print axioms Strips11.WindowParity.Below.le
+#print axioms Strips11.WindowParity.Above.ge
+#print axioms Strips11.WindowParity.inC_b
+#print axioms Strips11.WindowParity.not_inC_d
+#print axioms Strips11.WindowParity.inC_write_x
+#print axioms Strips11.WindowParity.cnt_zero
+#print axioms Strips11.WindowParity.cnt_succ_of_not
+#print axioms Strips11.WindowParity.cnt_succ_of_yes
+#print axioms Strips11.WindowParity.cnt_even_of_kept
+#print axioms Strips11.WindowParity.not_dev_read
+#print axioms Strips11.WindowParity.not_dev_write
+#print axioms Strips11.WindowParity.dev_succ_kept
+#print axioms Strips11.WindowParity.dev_succ_del
+#print axioms Strips11.WindowParity.dev_flip_del
+#print axioms Strips11.WindowParity.bool_flip
+#print axioms Strips11.WindowParity.step_at_eff
+#print axioms Strips11.WindowParity.step_other
+#print axioms Strips11.WindowParity.run_take_succ
+#print axioms Strips11.WindowParity.step_kept
+#print axioms Strips11.WindowParity.step_del
+#print axioms Strips11.WindowParity.delete_valid
+#print axioms Strips11.WindowParity.cnt_len_eq
+#print axioms Strips11.WindowParity.window_parity
+
 /-! ### Part 2: exact statements of the headline theorems -/
 
 
@@ -12301,6 +12326,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.Window.window_shorten
 #check @Strips11.Window.minLen_le_card_mul_two_pow
 #check @Strips11.Window.minLen_le_card_mul_two_pow_fin
+
+-- WindowParity.lean
+#check @Strips11.WindowParity.delete_valid
+#check @Strips11.WindowParity.window_parity
 
 /-! ### Part 3: the vocabulary of the question -/
 
