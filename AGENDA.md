@@ -142,6 +142,12 @@ adversarial annealing (n = 5..9) found nothing above 3 (weak search).  Random pl
 (engine up to n−3): FL is a property of a well-chosen plan.  The carousel obstruction of §18 (c = 1)
 is absorbed because carousels must start and end, which shows up within c = 3 of an end.
 **Open: prove ∃ shortest plan with FL_3** (or any constant / polynomial c).
+**Trace refinement (`ro/sec59`):** FL depends on the plan only through its linearisation: the dependency
+partial order (shared variable written by one of the two steps) fixes the windows and all ranks.  On all
+data, EVERY shortest plan has a re-linearisation with FL_3 (Trace-FL_3), and every window has a
+schedulable rank-≤3 witness (PW_3).  Proof architecture: (1) PW from shortness (exchange/deletion on one
+window), (2) a scheduling lemma giving one linearisation with distinct witnesses for disjoint windows
+(Hall-type on intervals of concurrent windows), (3) `polyPlans_of_firstLast`.
 
 ### Correction (2026-11-23, `ro/sec55`): linear walks are FALSE; the targets are polynomial
 
