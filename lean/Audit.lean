@@ -8432,6 +8432,40 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.TentProfile.tent_attained
 #print axioms Strips11.TentProfile.tent_sharp
 
+-- TokWalk.lean
+#print axioms Strips11.TokWalk.justL_eq_none_iff
+#print axioms Strips11.TokWalk.justL_eq_none_iff_justR
+#print axioms Strips11.TokWalk.justL_spec
+#print axioms Strips11.TokWalk.justL_inj
+#print axioms Strips11.TokWalk.tIter_zero
+#print axioms Strips11.TokWalk.tIter_succ
+#print axioms Strips11.TokWalk.tIter_one
+#print axioms Strips11.TokWalk.tIter_add
+#print axioms Strips11.TokWalk.tIter_add_one
+#print axioms Strips11.TokWalk.tIter_le
+#print axioms Strips11.TokWalk.exists_tIter_none
+#print axioms Strips11.TokWalk.tlev_spec
+#print axioms Strips11.TokWalk.tlev_min
+#print axioms Strips11.TokWalk.tlev_pos
+#print axioms Strips11.TokWalk.tlev_succ
+#print axioms Strips11.TokWalk.exists_term_iter
+#print axioms Strips11.TokWalk.tIter_inj
+#print axioms Strips11.TokWalk.tlev_le_succ_none
+#print axioms Strips11.TokWalk.lt_tlev_of_tIter
+#print axioms Strips11.TokWalk.mem_heads
+#print axioms Strips11.TokWalk.tIter_head_unique
+#print axioms Strips11.TokWalk.sum_tlev_heads
+#print axioms Strips11.TokWalk.length_le_heads_mul
+#print axioms Strips11.TokWalk.card_heads_eq_card_tails
+#print axioms Strips11.TokWalk.heads_card_le
+#print axioms Strips11.TokWalk.length_le_n_mul_of_tlev
+#print axioms Strips11.TokWalk.step_congr_off'
+#print axioms Strips11.TokWalk.run_congr_off'
+#print axioms Strips11.TokWalk.valid_of_agree_off'
+#print axioms Strips11.TokWalk.solves_drop_overwritten_write
+#print axioms Strips11.TokWalk.noDeadWrite_of_shortest
+#print axioms Strips11.TokWalk.polyPlans_of_tokWalk
+
 -- TotalGoal.lean
 #print axioms Strips11.Witness.padTask_goal
 #print axioms Strips11.Witness.card_padTask
@@ -11967,6 +12001,19 @@ import Lean.Util.FoldConsts
 -- TentProfile.lean
 #check @Strips11.TentProfile.tent_attained
 #check @Strips11.TentProfile.tent_sharp
+
+-- TokWalk.lean
+#check @Strips11.TokWalk.justL_inj
+#check @Strips11.TokWalk.tlev_succ
+#check @Strips11.TokWalk.exists_term_iter
+#check @Strips11.TokWalk.sum_tlev_heads
+#check @Strips11.TokWalk.length_le_heads_mul
+#check @Strips11.TokWalk.card_heads_eq_card_tails
+#check @Strips11.TokWalk.heads_card_le
+#check @Strips11.TokWalk.length_le_n_mul_of_tlev
+#check @Strips11.TokWalk.solves_drop_overwritten_write
+#check @Strips11.TokWalk.noDeadWrite_of_shortest
+#check @Strips11.TokWalk.polyPlans_of_tokWalk
 
 -- TotalGoal.lean
 #check @Strips11.Witness.exists_totalGoal_minLen_eq
