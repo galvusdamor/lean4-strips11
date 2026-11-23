@@ -20377,3 +20377,11 @@ Counterexample shape fully mapped; ~28M evaluations negative.
   of several lower configurations; `group_visit_card` bounds the per-level gain only by the number of
   exposed configurations of a gadget (a constant, possibly ≥ 2), so doubling is not yet excluded.
   Rank-free variant of PW is false (two-goal family; `ro/sec59/rare.py`): first/last RANK is essential.
+* **Stacking experiments (2026-11-23, `ro/sec60`–`ro/sec62`).**  Random stacked STRIPS templates (r ≤ 6,
+  K ≤ 7): only linear growth in K.  Exact MX solver with DP over all shortest runs (`ro/sec62/mx2.py`):
+  ~100k random upper gadgets over the sgI lower level, ~5,500 hand placements of teeth on an sgI copy,
+  and the derived two-exposure design: never more than ONE level of 2:1.  Observed mechanism ("driver–pin
+  conflict"): the token that a level's gear forces to traverse twice is held still at that level's
+  pins; making it carry the lower teeth lets it lap freely and the upper gear collapses to one traversal.
+  Candidate lemma: a token cannot be both a pinned partner of a gear and the tooth carrier of the gear
+  below — formalising it would kill gear stacks in MX and is the next proof target on this line.
