@@ -1,0 +1,8 @@
+best r=3 score=-400000 L=1 1 1 1 1 1 
+best r=3 score=7 L=2 3 4 5 6 7 
+best r=3 score=8 L=3 4 5 6 7 8 
+best r=3 score=12 L=2 4 6 8 10 12 
+best r=3 score=13 L=3 5 7 9 11 13 
+best r=3 score=14 L=4 6 8 10 12 14 
+best r=3 score=18 L=3 6 9 12 15 18 
+best r=3 score=19 L=4 7 10 13 16 19 
