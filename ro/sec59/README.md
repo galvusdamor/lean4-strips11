@@ -26,3 +26,8 @@ Hall-type condition on intervals), simultaneously for all variables.  PW alone i
   The odd-parity variables always have a write in C of rank <= 4 (4 on Cert8b, M7Cert, VCP9; else <= 3).
   Trace view: states after two nested downward-closed step sets I ⊊ J of a shortest plan differ
   (else J \ I is deletable); the window version requires a difference outside x.
+* `fut.py`: causal-future version (D = steps after b and not after d in the dependency order): an
+  odd-parity variable always exists there too (0 failures), and the regions D are pairwise disjoint for
+  disjoint windows of x — but the witness rank inside D reaches 9 (worst over all instances).  So the
+  low-rank witnesses of PW_3 / FL_3 are CONCURRENT steps, not causal consequences of the window: the
+  rank bound has to come from scheduling freedom, not from the window's own causality.
