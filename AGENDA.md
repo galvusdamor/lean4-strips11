@@ -129,6 +129,20 @@ exactly one heavy token (walk `4n`) paid by `n` light ones (walk `O(1)` through 
 research core becomes: **a heavy token's laps are paid by light tokens, and heavy tokens cannot
 pay each other** (the gear/stacking question, now with a quantitative target).
 
+### Current target (2026-11-23): the generalised first/last property FL_c
+
+**FL_c(π)**: between any two consecutive same-value returns of a variable `x` (writes `w_k, w_{k+2}` of
+`x`), some other variable makes one of its first `c` or last `c` writes.  **Formal:**
+`Strips11.FirstLast.wcnt_le_of_FL : FL π c → wcnt π x ≤ 4cn + 2` (no shortness needed) and
+`polyPlans_of_firstLast : (every solvable NoSelf task has a shortest plan with FL c) → PolyPlans`
+(`minLen ≤ n(4cn+2)`: quadratic, the size of every known family).
+**Data** (`ro/sec58`): `C* = min over shortest plans of the needed c` is ≤ 3 on all 69 saved instances
+(0:2, 1:25, 2:28, 3:14), engine (n ≤ 14) 2, `P_n` (n ≤ 16) 2–3, two-goal family (n ≤ 14) 1;
+adversarial annealing (n = 5..9) found nothing above 3 (weak search).  Random plans need much more
+(engine up to n−3): FL is a property of a well-chosen plan.  The carousel obstruction of §18 (c = 1)
+is absorbed because carousels must start and end, which shows up within c = 3 of an end.
+**Open: prove ∃ shortest plan with FL_3** (or any constant / polynomial c).
+
 ### Correction (2026-11-23, `ro/sec55`): linear walks are FALSE; the targets are polynomial
 
 Two-goal tasks have at most two tokens (tokens never disappear; the run ends with `|G| = 2` of them),
