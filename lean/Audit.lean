@@ -5943,6 +5943,7 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.PairAlt.tlev_eq_sum_vis
 #print axioms Strips11.PairAlt.tlev_le_of_pairAlt
 #print axioms Strips11.PairAlt.polyPlans_of_pairAlt
+#print axioms Strips11.PairAlt.polyPlans_of_pairAlt_poly
 
 -- ParityFloor.lean
 #print axioms Strips11.M3Floor.wcnt_eq_wcv
@@ -11340,6 +11341,7 @@ import Lean.Util.FoldConsts
 #check @Strips11.PairAlt.card_vis_le
 #check @Strips11.PairAlt.tlev_le_of_pairAlt
 #check @Strips11.PairAlt.polyPlans_of_pairAlt
+#check @Strips11.PairAlt.polyPlans_of_pairAlt_poly
 
 -- ParityFloor.lean
 #check @Strips11.M3Floor.length_ge_four_n_sub

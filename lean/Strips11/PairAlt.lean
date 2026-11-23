@@ -872,6 +872,54 @@ theorem polyPlans_of_pairAlt (C : ℕ)
       show π.length ≤ n * (n * (2 * (1 + n + n + n * C))) + 2
       omega
 
+/-- **Polynomial version.**  A pair alternation bound that grows polynomially in `n` (instead of a
+constant) on some shortest plan of every solvable `NoSelf` task still gives `PolyPlans`. -/
+theorem polyPlans_of_pairAlt_poly (C : ℕ → ℕ) (hC : IsPoly C)
+    (hyp : ∀ n : ℕ, 2 ≤ n → ∀ T : Task (Fin n), M2Delta.NoSelf T → T.Solvable →
+      ∃ π : List (Action (Fin n)), T.Solves π ∧ π.length = minLen T ∧
+        ∀ a b : Fin π.length, a ≠ b → ∀ v, pairAlt π a b v ≤ C n) :
+    PolyPlans := by
+  obtain ⟨A, k, hA⟩ := hC
+  refine ⟨fun n => n * (n * (2 * (1 + n + n + n * C n))) + 2, ⟨8 + 2 * A, k + 3, fun m => ?_⟩,
+    fun n T hT => ?_⟩
+  · show m * (m * (2 * (1 + m + m + m * C m))) + 2 ≤ (8 + 2 * A) * (m + 1) ^ (k + 3)
+    have hm : C m ≤ A * (m + 1) ^ k := hA m
+    have e : (m + 1) ^ (k + 3) = (m + 1) ^ k * (m + 1) ^ 3 := by ring
+    have e3 : (m + 1) ^ 3 = m * m * m + 3 * (m * m) + 3 * m + 1 := by ring
+    have hk : 1 ≤ (m + 1) ^ k := Nat.one_le_pow _ _ (by omega)
+    have h1 : m * m ≤ (m + 1) ^ 3 := by rw [e3]; nlinarith [Nat.zero_le (m * m * m)]
+    have h2 : m * m * m ≤ (m + 1) ^ 3 := by rw [e3]; nlinarith [Nat.zero_le (m * m)]
+    have h3 : 1 ≤ (m + 1) ^ 3 := Nat.one_le_pow _ _ (by omega)
+    have hP : (m + 1) ^ 3 ≤ (m + 1) ^ (k + 3) := by rw [e]; nlinarith
+    have hCm : m * m * m * C m ≤ A * (m + 1) ^ (k + 3) := by
+      calc m * m * m * C m ≤ (m + 1) ^ 3 * (A * (m + 1) ^ k) := Nat.mul_le_mul h2 hm
+        _ = A * (m + 1) ^ (k + 3) := by rw [e]; ring
+    calc m * (m * (2 * (1 + m + m + m * C m))) + 2
+        = 2 * (m * m) + 4 * (m * m * m) + 2 * (m * m * m * C m) + 2 := by ring
+      _ ≤ 2 * (m + 1) ^ (k + 3) + 4 * (m + 1) ^ (k + 3) + 2 * (A * (m + 1) ^ (k + 3))
+            + 2 * (m + 1) ^ (k + 3) := by omega
+      _ = (8 + 2 * A) * (m + 1) ^ (k + 3) := by ring
+  · obtain ⟨π, hπ, hlen⟩ := minLen_spec hT
+    refine ⟨π, hπ, ?_⟩
+    by_cases hn : 2 ≤ n
+    · have key : ∀ T : Task (Fin n), M2Delta.NoSelf T → T.Solvable →
+          minLen T ≤ n * (n * (2 * (1 + n + n + n * C n))) := by
+        intro T' hNS hT'
+        obtain ⟨π', hπ', hlen', hpa⟩ := hyp n hn T' hNS hT'
+        rw [← hlen']
+        exact length_le_n_mul_of_tlev π' (noDeadWrite_of_shortest hNS hπ' hlen')
+          (n * (2 * (1 + n + n + n * C n)))
+          (tlev_le_of_pairAlt hNS hπ' hlen' (C n) hpa)
+      have hmin : minLen T ≤ n * (n * (2 * (1 + n + n + n * C n))) :=
+        (M6SelfFree.classMax_selfFree hn _).mpr key T hT
+      show π.length ≤ n * (n * (2 * (1 + n + n + n * C n))) + 2
+      omega
+    · have hb := ClassMax.minLen_le_two_pow_sub_one T hT
+      have hn1 : n ≤ 1 := by omega
+      have h2 : 2 ^ n ≤ 2 := Nat.pow_le_pow_right (by omega) hn1
+      show π.length ≤ n * (n * (2 * (1 + n + n + n * C n))) + 2
+      omega
+
 end PairAlt
 
 end Strips11
