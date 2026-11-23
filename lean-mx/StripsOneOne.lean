@@ -152,4 +152,5 @@ import StripsOneOne.MXLapSwap
 import StripsOneOne.MXJointResched
 import StripsOneOne.MXSwitchGear
 import StripsOneOne.MXRetime
+import StripsOneOne.MXHoldGraph
 import StripsOneOne.PrivateTwoChoice
