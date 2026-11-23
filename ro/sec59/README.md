@@ -19,3 +19,10 @@ variable's write inside (rank 1 = first or last write of its variable).  FL_c(π
 Structure: windows of x form a chain; a write t can serve exactly the contiguous interval of x-windows
 concurrent with it; FL needs a single linearisation giving distinct witnesses to disjoint windows (a
 Hall-type condition on intervals), simultaneously for all variables.  PW alone is not sufficient.
+
+* `parity.py`: PARITY LEMMA check.  For a window (a,b,d) of x and C = steps neither <= a nor >= d in
+  the dependency order, deleting C keeps the plan valid if every variable y != x has an even number of
+  writes in C — so in a shortest plan some y != x is odd.  0 counter-instances (as the proof predicts).
+  The odd-parity variables always have a write in C of rank <= 4 (4 on Cert8b, M7Cert, VCP9; else <= 3).
+  Trace view: states after two nested downward-closed step sets I ⊊ J of a shortest plan differ
+  (else J \ I is deletable); the window version requires a difference outside x.
