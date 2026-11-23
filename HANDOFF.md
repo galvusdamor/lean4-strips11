@@ -20340,3 +20340,20 @@ Counterexample shape fully mapped; ~28M evaluations negative.
   final goal.  Long runs come from keeping all other tokens' literals while one token moves — the joint
   obstruction structure — not from recursive sub-goals.  The open core is a global statement about that
   structure; every local charging (pairs, payers, gears) is circular.
+* **FL_c route (2026-11-23).**  Formal: `Strips11.FirstLast.polyPlans_of_firstLast` (FL_c on some
+  shortest plan ⟹ `minLen ≤ n(4cn+2)`), `wcnt_le_of_FL`; `Strips11.WindowParity.window_parity` (for a
+  window a<b<d of x and C = steps neither ≤ a nor ≥ d in the dependency order, some y ≠ x has an odd
+  number of writes in C; `delete_valid`: even parity ⟹ C deletable).  Data (`ro/sec58`, `ro/sec59`):
+  C* ≤ 3 on all instances; EVERY shortest plan re-linearises to FL_3; each window has a concurrent
+  rank-≤3 witness; the causal-future witness can have rank 9, so witnesses are concurrent steps.
+* **Reduction of FL to a gear-ratio principle (paper).**  A deep window (all writes in C have ≥ c writes of
+  their variable before and after) is a steady rotation.  Even-parity rotations are deletable (parity
+  lemma): plain and twisted carousels give even parity over a window of x.  Odd parity needs a locked
+  variable rotating at a different rate (e.g. 3 flips of y per 2 of x).  A globally periodic regime is
+  deletable over one full period (every variable returns).  So a deep window requires locked gears whose
+  global period exceeds ~c rounds: non-unit gear ratios.  **Gear-ratio principle (open):** in shortest
+  plans, locked rotating tokens turn in lockstep, so the state of any concurrent region repeats within
+  O(1) rounds.  Proved for two cycle tokens (MX 2D-walls lemma, §13); every counter/doubling attempt in
+  this project died on it; incommensurable ratios over many tokens are the only remaining source of
+  super-polynomial length.  Next formal step: a PERIOD-DELETION lemma (nested ideals I ⊊ J of the trace
+  with equal states ⟹ J \ I deletable; `delete_valid` is the special case), then the principle.
