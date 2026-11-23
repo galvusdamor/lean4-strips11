@@ -1,0 +1,18 @@
+R52 max g 2 max walk 34 tokens 12 splits 10
+  z=1 (start (2, 0), 34 moves) w=2 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=3 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=4 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=5 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=6 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=7 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=8 var=4 g=2
+  #pairs g=1: 25
+R2 max g 2 max walk 34 tokens 12 splits 10
+  z=1 (start (2, 0), 34 moves) w=2 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=3 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=4 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=5 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=6 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=7 var=4 g=2
+  z=1 (start (2, 0), 34 moves) w=8 var=4 g=2
+  #pairs g=1: 25

@@ -1,0 +1,4 @@
+engine_cert_n6 320 min 2 hist [(2, 320)]
+engine_cert_n7 140800 min 2 hist [(2, 70400), (3, 70400)]
+Path6 486 min 2 hist [(2, 162), (3, 324)]
+Path7 29760 min 3 hist [(3, 29760)]
