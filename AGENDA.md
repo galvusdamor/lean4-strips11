@@ -131,7 +131,7 @@ pay each other** (the gear/stacking question, now with a quantitative target).
 
 ### Third decision (2026-11-23): reduction to pair alternation (PAB)
 
-Facts (token semantics; to be formalised):
+Facts (token semantics; **formal**: `Strips11.PairAlt`, `f1_val_ne`, `f2_false`, `card_vis_le`, `polyPlans_of_pairAlt`):
 1. **Same-literal return needs another writer.**  If token `z` re-enters the literal `x` of `v` it held
    at its previous visit, some other token wrote `v` in between (otherwise the re-entry is idle).
 2. **Unforced double flips are deletable.**  If `z` goes `x → … → ¬x → … → x` on `v`, no other token
@@ -146,6 +146,10 @@ Facts (token semantics; to be formalised):
 two tokens alternate on any variable at most `C` times.  Data (`ro/sec53`): min over shortest plans is
 2 on the engine (n = 6..12), 1 on `P_n`, 2/3/1 on Path6/7/8; the ∀-plan version fails (engine ~ n/2).
 PAB_∃ is the current open hypothesis: local (two tokens, one variable), existential (a normal form).
+**`PAB_∃(C) ⟹ PolyPlans` is machine-checked** (`polyPlans_of_pairAlt`: `minLen ≤ n²·2(1+2n+nC)`; a third
+excused class of gaps — chain steps that are final writes of their variable — is counted like splits, `≤ n`).
+Normal-form lead (`ro/sec54`): the schedule "prefer the action whose effect variable was written least
+recently, then whose precondition variable was written least recently" attains the minimum on all data.
 
 ## 4. Plan of work (in order; each step ends with Lean + commit)
 

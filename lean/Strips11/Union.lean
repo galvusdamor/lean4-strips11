@@ -210,6 +210,7 @@ import Strips11.OneClassTwoGoal
 import Strips11.P2nRefute
 import Strips11.P4nFinal
 import Strips11.P4nRoute
+import Strips11.PairAlt
 import Strips11.ParityFloor
 import Strips11.ParityWaste
 import Strips11.Path6

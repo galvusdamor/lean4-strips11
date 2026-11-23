@@ -5915,6 +5915,35 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.P4nRoute.polyPlans_of_noSelf_forall
 #print axioms Strips11.P4nRoute.polyPlans_of_noSelf_forall_const
 
+-- PairAlt.lean
+#print axioms Strips11.PairAlt.inTok_self
+#print axioms Strips11.PairAlt.inTok_justL
+#print axioms Strips11.PairAlt.chain_succ_le
+#print axioms Strips11.PairAlt.exists_head_inTok
+#print axioms Strips11.PairAlt.card_inTok_eq_tlev
+#print axioms Strips11.PairAlt.delIdx_length_lt
+#print axioms Strips11.PairAlt.valid_delIdx
+#print axioms Strips11.PairAlt.nxt_eq_of_gap
+#print axioms Strips11.PairAlt.f1_val_ne
+#print axioms Strips11.PairAlt.not_dirty_read
+#print axioms Strips11.PairAlt.f2_false
+#print axioms Strips11.PairAlt.mem_Vis
+#print axioms Strips11.PairAlt.gap_left_unique
+#print axioms Strips11.PairAlt.gap_right_unique
+#print axioms Strips11.PairAlt.gap_disjoint
+#print axioms Strips11.PairAlt.exists_gap_of_lt
+#print axioms Strips11.PairAlt.card_gapStarts_le
+#print axioms Strips11.PairAlt.card_vis_le
+#print axioms Strips11.PairAlt.reader_unique
+#print axioms Strips11.PairAlt.split_isHead
+#print axioms Strips11.PairAlt.splitSet_subset_heads
+#print axioms Strips11.PairAlt.card_splitSet_le
+#print axioms Strips11.PairAlt.sum_card_splitSet_le
+#print axioms Strips11.PairAlt.card_finalSet_le
+#print axioms Strips11.PairAlt.tlev_eq_sum_vis
+#print axioms Strips11.PairAlt.tlev_le_of_pairAlt
+#print axioms Strips11.PairAlt.polyPlans_of_pairAlt
+
 -- ParityFloor.lean
 #print axioms Strips11.M3Floor.wcnt_eq_wcv
 #print axioms Strips11.M3Floor.displaced_le
@@ -11303,6 +11332,14 @@ import Lean.Util.FoldConsts
 #check @Strips11.P4nRoute.exists_shortest_profile_of_noSelf_forall
 #check @Strips11.P4nRoute.polyPlans_of_noSelf_forall
 #check @Strips11.P4nRoute.polyPlans_of_noSelf_forall_const
+
+-- PairAlt.lean
+#check @Strips11.PairAlt.valid_delIdx
+#check @Strips11.PairAlt.f1_val_ne
+#check @Strips11.PairAlt.f2_false
+#check @Strips11.PairAlt.card_vis_le
+#check @Strips11.PairAlt.tlev_le_of_pairAlt
+#check @Strips11.PairAlt.polyPlans_of_pairAlt
 
 -- ParityFloor.lean
 #check @Strips11.M3Floor.length_ge_four_n_sub
