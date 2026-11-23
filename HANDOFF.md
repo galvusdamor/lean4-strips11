@@ -20385,3 +20385,12 @@ Counterexample shape fully mapped; ~28M evaluations negative.
   pins; making it carry the lower teeth lets it lap freely and the upper gear collapses to one traversal.
   Candidate lemma: a token cannot be both a pinned partner of a gear and the tooth carrier of the gear
   below — formalising it would kill gear stacks in MX and is the next proof target on this line.
+* **Minimal FL counterexamples are thin (paper, 2026-11-23).**  A shortest violating window (a,d) of x
+  (over all variables) has every other variable written ≤ 2 times inside (a third write would give a
+  shorter violating window), and by parity some variable exactly once — the engine's bad "4→1→4→2→4".
+  Such windows DO occur in shortest plans (bad linearisations), so FL needs (A) a scheduling/repair
+  lemma: commute a concurrent low-rank write into a thin window without creating a new violation (a
+  potential over violating windows), given (B) PW: every window's concurrent region contains a low-rank
+  write; (B) fails only if the whole concurrent region is deep, which needs non-unit gear ratios (the
+  stacking question; driver–pin conflict above).  (A) is a pure trace-scheduling statement and the most
+  tractable remaining formal target; (B) is the research core.
