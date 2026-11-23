@@ -20316,3 +20316,16 @@ Counterexample shape fully mapped; ~28M evaluations negative.
 * **Merged hypothesis H_tok**: some shortest plan has every token walk ≤ c·n (data: c = 4).  Bridge
   `H_tok ⇒ minLen ≤ 2c n²` via a head count ≤ 2n (live-variable counting); being formalised as
   `Strips11/TokWalk.lean`.
+* **Formal reductions (2026-11-23):** `Strips11.TokWalk.polyPlans_of_tokWalk` (token walks ≤ c·n on all
+  shortest NoSelf plans ⟹ PolyPlans), `Strips11.PairAlt.polyPlans_of_pairAlt` /
+  `polyPlans_of_pairAlt_poly` (some shortest plan with pair alternation ≤ C, or ≤ poly(n) ⟹
+  PolyPlans; facts F1 `f1_val_ne`, F2 `f2_false` (deletion of unforced double flips), F3
+  `card_vis_le`).  Open: PAB_∃.
+* **Data (sec53–54):** min over shortest plans of max pair alternation: engine 2 (n=6..14), P_n 1,
+  Path6/7/8 2/3/1; the ∀-plan version grows (engine ~n/2).  The schedule rule R52 (least recently
+  written effect variable, then precondition variable) attains the minimum everywhere.  Path7's forced
+  3 is two tokens chasing around the ring 5-6-1-3-0 on opposite literals (1:1 gear), driven by others;
+  the plain twisted ring has pair alternation 0 and walks n.
+* **Honest assessment:** PAB_∃ is equivalent in difficulty to bounding the flips of one variable
+  (wcnt) — every lap charge so far ends in the circular "gear needs drivers" recursion (MX §47
+  rounds 17–21, sec52 mutual payment).  A proof needs a global (not per-pair) invariant.
