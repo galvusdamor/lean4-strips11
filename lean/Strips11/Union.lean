@@ -77,6 +77,7 @@ import Strips11.ExcLower
 import Strips11.Excess8
 import Strips11.ExcessLocal
 import Strips11.Final2
+import Strips11.FirstLast
 import Strips11.FlipOC
 import Strips11.FlipProfile
 import Strips11.FlipRank

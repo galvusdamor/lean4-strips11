@@ -2010,6 +2010,18 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.Final2.polyPlans_of_laps_poly
 #print axioms Strips11.Final2.polyPlans_of_cycWrites_bound
 
+-- FirstLast.lean
+#print axioms Strips11.FirstLast.wbelow_lt
+#print axioms Strips11.FirstLast.wabove_lt
+#print axioms Strips11.FirstLast.card_lowrank
+#print axioms Strips11.FirstLast.card_rank_lt
+#print axioms Strips11.FirstLast.countP_eq_card_fin
+#print axioms Strips11.FirstLast.wcnt_eq_card
+#print axioms Strips11.FirstLast.length_eq_sum_wcnt
+#print axioms Strips11.FirstLast.wcnt_le_of_FL
+#print axioms Strips11.FirstLast.length_le_of_FL
+#print axioms Strips11.FirstLast.polyPlans_of_firstLast
+
 -- FlipOC.lean
 #print axioms Strips11.FlipOC.oneClass_flipT
 
@@ -10006,6 +10018,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.Final2.polyPlans_of_sum_laps_poly
 #check @Strips11.Final2.polyPlans_of_laps_poly
 #check @Strips11.Final2.polyPlans_of_cycWrites_bound
+
+-- FirstLast.lean
+#check @Strips11.FirstLast.wcnt_le_of_FL
+#check @Strips11.FirstLast.polyPlans_of_firstLast
 
 -- FlipProfile.lean
 #check @Strips11.FlipProfile.prefInj_of_shortest
