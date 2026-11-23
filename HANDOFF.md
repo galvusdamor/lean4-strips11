@@ -20297,3 +20297,22 @@ everywhere, two structural obstructions: relay/bus can't force repeated loads; a
 packaged and polynomial-relaxed: T4/cycPos cyclic-writes poly bound; `polyPlans_of_sum_min`; lap-sum
 poly (`PolyPlans ⟺ ∃ poly q`); `DepthBound` poly; profile poly; hole-sharpened payment laws.
 Counterexample shape fully mapped; ~28M evaluations negative.
+
+## §50 Merging the MX line and the Strips11 line (2026-11-23)
+
+* `lean-mx/` now holds the MX Lean sources (§1–§47; built in the local `lean4-strips/`, commit
+  37250eb with `MXHoldGraph` integrated; `MXGear` is too heavy for this machine and stays out of
+  the import graph).  `AGENDA.md` is the merged plan; read it first.
+* **Data (`ro/sec50`–`ro/sec52`, Sonnet subagents):**
+  * consumer switches (= MX re-made choices) grow like laps on the engine (`Sw = 7n − 30`), so they
+    are not a smaller currency (sec50);
+  * **token walks** (chains of LAST readers — the token-game tokens; Strips11's chains follow FIRST
+    readers and run into spawned tokens) are linear on every family: engine `4n − 14`, `P_n`
+    `n + 2`, Path6/7/8 ≤ 18; one token can visit one variable `2n − 7` times (engine) (sec51);
+  * laps paid by twin occupancy: the earliest-payer charge is injective (alternation), but the
+    payer's visit index is unbounded (engine `2n − 10`), mutual payment is common (every engine
+    and Path6/7 plan), and the longest payment path is ≤ 4 on all data (sec52).  So "laps are
+    paid by first visits of light tokens" is FALSE; bounded payment depth is the observed shape.
+* **Merged hypothesis H_tok**: some shortest plan has every token walk ≤ c·n (data: c = 4).  Bridge
+  `H_tok ⇒ minLen ≤ 2c n²` via a head count ≤ 2n (live-variable counting); being formalised as
+  `Strips11/TokWalk.lean`.
