@@ -20366,3 +20366,14 @@ Counterexample shape fully mapped; ~28M evaluations negative.
   full-cycle gears, periodic switch/hub gears, bare hub stacks and fan-in; the one surviving pattern is
   the split-teeth stack (UB-43/44).  Deciding it (certify a 2-level stack, or prove the hold closes)
   decides FL_3 / quadratic plans vs super-polynomial plans.
+* **Split-teeth stack, paper (2026-11-23).**  With the lower teeth D1, D2 on the doubled token's lap
+  (`w_i: P' → x → D1 → D2 → P'`) and split 2-state relays `u1: Q1 ↔ Y1`, `u2: Q2 ↔ Y2` (`Q̂_j = D_j`): at a
+  recurring lower y2-end pin, w_i on D1 (holds u1 on Y1), u1 holds z_{i−1} off y1, z_{i−1} on y2 is
+  held by u2 resting on Q2, u2 is held by w_i (D2 on its lap); with w_{i−1} on P' and the holder on X
+  the set {w_i, u1, u2, z_{i−1}, w_{i−1}, v_{i−1}} is CLOSED under the partner map (owner of the twin of
+  the current state), and its configuration repeats at every recurring pin — impossible in a cheapest
+  run (`closed_no_repeat`).  So this design pins at most once per configuration.  What remains: lower
+  configurations exposed through states whose twins are shared, so that one upper entry pays recurrences
+  of several lower configurations; `group_visit_card` bounds the per-level gain only by the number of
+  exposed configurations of a gadget (a constant, possibly ≥ 2), so doubling is not yet excluded.
+  Rank-free variant of PW is false (two-goal family; `ro/sec59/rare.py`): first/last RANK is essential.

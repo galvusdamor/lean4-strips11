@@ -31,3 +31,6 @@ Hall-type condition on intervals), simultaneously for all variables.  PW alone i
   disjoint windows of x — but the witness rank inside D reaches 9 (worst over all instances).  So the
   low-rank witnesses of PW_3 / FL_3 are CONCURRENT steps, not causal consequences of the window: the
   rank bound has to come from scheduling freedom, not from the window's own causality.
+* `rare.py`: rank-free variant (every window concurrent with a write of a rarely written variable) is
+  FALSE: two-goal family has every concurrent write on variables written 8 times (n = 10).  The rank
+  (first/last writes) is essential.
