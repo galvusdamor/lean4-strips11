@@ -252,10 +252,22 @@ both values), i.e. negative demands.  Targets, in order:
 1. **M1 (demand identity, Lean, Sonnet-delegable).**  In a shortest NoSelf plan, `wcnt π x` = 1 + number
    of value alternations in the sequence of reads of `x` (+ goal), from `noDeadWrite_of_shortest`.
    (One demand costs ≤ 1 write: the binary half of the dichotomy, formal.)
-2. **M2 (merge lemma on configurations, theory → Lean).**  Using `IdealOpt` (configurations / ideals are
-   shortest): two readers `y, z` of `x` whose events are not linked by a dependency chain avoiding `x`
-   can be re-linearised so their demands on `x` merge (`1 + max`).  Statement on the trace, no cycle
-   assumption.  Acyclic `2n²` should reappear as a corollary.
+2. **M2 (forced-alternation lemma; paper proof 2026-11-24, Lean next).**  Let `π` be shortest (NoSelf),
+   `w_1 < … < w_k` the writes of `x`, `R_j` the reads of `x` strictly between `w_j` and `w_{j+1}`
+   (all read `v_j`; `v_j` alternates).  Let `Dep'` be `Dep` restricted to steps in the window
+   `(w_{i+1}, w_{i+3})` with (a) the edges `w_j → r` (r reads x) removed and (b) `w_{i+2}` removed.
+   **Claim.**  If `i + 3 ≤ k`, then some step of `R_{i+1} ∪ {w_{i+1}}` lies in the `Dep'`-past of `R_{i+2}`.
+   *Proof.*  Otherwise let `A` = `Dep'`-past of `R_{i+2}` inside the window (so `A ∩ R_{i+1} = ∅`,
+   `w_{i+1}` not below `A`).  Build `π'`: move `A` (in order) to just before `w_{i+1}`, delete `w_{i+2}`
+   and `w_{i+3}`.  Every moved step commutes with the steps it jumps over (any `Dep` edge into `A` from
+   the jumped steps is either inside `A` by closure, or an x-value edge — and the moved reads of `x` now
+   read `v_i = v_{i+2}` from `w_i`), `R_{i+1}` and `R_{i+3}` still read `¬v` from `w_{i+1}` (x stays `¬v`
+   until `w_{i+4}`), no other step reads `x` in the window, the deleted writes are only read through
+   `x`, and `x`'s final value is unchanged (two writes deleted).  `π'` solves `T` with `|π'| = |π| − 2`. ∎
+   *Meaning.*  Every alternation of `x` (beyond the last two) is FORCED by a dependency chain, avoiding
+   `x`'s own write→read edges, from the previous opposite-value slot into the current one: readers of `x`
+   cannot be merged across slots unless such a chain exists.  This is the 1-dependent merge principle
+   in trace form; the gear question becomes how often one chain can be reused (M3).
 3. **M3 (where merging fails).**  Characterise the dependency chains `r_i ⇝ r_{i+1}` avoiding `x` that
    force an alternation of `x`; show each is paid by a twin-exclusion event (a forced write of some
    other variable), and bound the payments — this is FL_3 / PAB with the merge as the organising lemma.
