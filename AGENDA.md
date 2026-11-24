@@ -303,3 +303,32 @@ both values), i.e. negative demands.  Targets, in order:
   (merging = choice), with M2 as the exchange lemma.  The FL_3 witnesses being concurrent with the
   chains favours (ii): the scheduling/Hall step of the trace-FL architecture (§3) is where the
   witness is placed.
+
+## 6. Both M3 routes (2026-11-24)
+
+**(i) Global potential.**  The quadratic two-goal family (`ro/sec57`, unique shortest plan, n = 10, L = 55)
+is a shrinking sweep: round `r` fills and erases an interval of length `n − r` and freezes ONE more variable
+(its last write) at the end of the interval.  The only potential that decreases is lexicographic:
+`(#variables not yet finished, position in the current sweep)` — range `n²`.  So the global potential
+for cyclic instances is "finished variables first", which is exactly the progress measure counted by
+FL_c (between two same-value returns some variable makes a first/last write).  Route (i) and route
+(ii) meet in the PHASE LEMMA:
+
+> **Phase lemma (target, ⇔ FL_c).**  Cut a shortest plan at the first/last `c` writes of every variable
+> (≤ 2cn cut points).  In some shortest plan, inside each phase no variable returns to a value
+> (≤ 2 writes per variable per phase).  Then `wcnt ≤ 2(2cn+1)` and `minLen = O(c n²)`.
+
+**(ii) Charging inside a phase, using M2.**  A return of `x` (triple `b, c, d`) inside a phase has a
+forcing chain (M2) of one of two kinds:
+* *pulled from below* (WW start, `s ∈ R1`, `s' ∈ R2` consecutive writes of a reader `y`): the image is
+  `y`'s triple `(y_prev, s, s')`, which ENDS EARLIER (`s' < d`).  By 1-dependence `s, s'` both read `x`,
+  so the pair `(s, s')` is charged by at most one triple of `x`: **the downward charge is injective.**
+  Iterating it gives disjoint charge paths of strictly earlier-ending returns; a path leaves the phase
+  only through a return that straddles the phase start (≤ 2 per variable), so the number of paths per
+  phase is O(n) once all charges are downward.
+* *pushed from above* (start `b`, RW: `b`'s precondition variable `p` flips inside the window): the image
+  is `p`'s pair around `b`; one flip of `p` can push several readers (branching) — this is where the
+  Brafman–Domshlak sum (and any gear) lives.
+What remains: (1) path LENGTH (paths can ping-pong between two variables on a cycle), (2) the
+pushed-from-above branching.  Data question for a well-chosen plan (`ro/sec65`): can the pushed charges
+be avoided or are their branchings bounded; are charge paths short?
