@@ -231,3 +231,31 @@ upper event, which requires a joint hold (`eight_holds`).  Excluded in Lean: ful
 
 **Rules** (user): no new subagents except Sonnet at medium effort for data analysis and
 implementation / trivial Lean; theory before experiments otherwise; every result in Lean.
+
+## 5. Plan after the literature rounds (2026-11-24; LITERATURE-ANALOGUES A–C)
+
+**What the literature settles.**  Brafman–Domshlak (JAIR 18, 2003) bound value changes by the recursion
+`MaxReq(v) ≤ 1 + Σ_{u ∈ succ(v)} MaxReq(u)` (Eq. 1; Lemma 3: paths count, exponential in general for
+multi-prevail operators).  For **1-dependent** binary operators the sum becomes a **max**: two readers'
+alternating demand sequences on `v` merge with `1 + max` alternations (interleave them), so
+`MaxReq(v) ≤ 1 + max_{u ∈ succ(v)} MaxReq(u) ≤ depth + 1` — this is our acyclic `2n²` class.
+The domain-3 exponential (Domshlak–Dinitz) breaks the other half: one demand costs two moves.
+`ro/sec63`: in binary, one demand costs ≤ 1 write, and no gadget (m ≤ 5 per level) recreates a 2:1 gear.
+Petri / automata-network view (Process Hitting, IO nets, Chatain–Paulevé): same class, open there too.
+
+**Consequence: the whole problem is the MERGE step on cycles.**  In the acyclic case readers of `v` can
+be interleaved freely because their demand histories do not depend on `v`.  On a cycle a reader's
+demand sequence depends on `v`'s own history, so the interleaving is constrained; the only constraint
+mechanism available in binary single-precondition systems is **twin exclusion** (a variable cannot hold
+both values), i.e. negative demands.  Targets, in order:
+
+1. **M1 (demand identity, Lean, Sonnet-delegable).**  In a shortest NoSelf plan, `wcnt π x` = 1 + number
+   of value alternations in the sequence of reads of `x` (+ goal), from `noDeadWrite_of_shortest`.
+   (One demand costs ≤ 1 write: the binary half of the dichotomy, formal.)
+2. **M2 (merge lemma on configurations, theory → Lean).**  Using `IdealOpt` (configurations / ideals are
+   shortest): two readers `y, z` of `x` whose events are not linked by a dependency chain avoiding `x`
+   can be re-linearised so their demands on `x` merge (`1 + max`).  Statement on the trace, no cycle
+   assumption.  Acyclic `2n²` should reappear as a corollary.
+3. **M3 (where merging fails).**  Characterise the dependency chains `r_i ⇝ r_{i+1}` avoiding `x` that
+   force an alternation of `x`; show each is paid by a twin-exclusion event (a forced write of some
+   other variable), and bound the payments — this is FL_3 / PAB with the merge as the organising lemma.
