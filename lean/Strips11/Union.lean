@@ -84,6 +84,7 @@ import Strips11.FlipProfile
 import Strips11.FlipRank
 import Strips11.FlipTrack
 import Strips11.FloorSharp
+import Strips11.ForcedAlt
 import Strips11.FormDict
 import Strips11.GRneAlias
 import Strips11.Gap

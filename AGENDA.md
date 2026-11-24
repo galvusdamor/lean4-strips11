@@ -252,7 +252,7 @@ both values), i.e. negative demands.  Targets, in order:
 1. **M1 (demand identity) — DONE, `Strips11.DemandAlt.wcnt_le_alt_reads`: `wcnt π x ≤ alt (rdSeq π x) + 2`.**  In a shortest NoSelf plan, `wcnt π x` = 1 + number
    of value alternations in the sequence of reads of `x` (+ goal), from `noDeadWrite_of_shortest`.
    (One demand costs ≤ 1 write: the binary half of the dichotomy, formal.)
-2. **M2 (forced-alternation lemma; paper proof 2026-11-24, Lean next).**  Let `π` be shortest (NoSelf),
+2. **M2 (forced-alternation lemma) — DONE in Lean, `Strips11.ForcedAlt.forced_alt`** (three consecutive writes `b<c<d` of `x`; `Dep'` drops only the *reason* "i writes x, j reads x", not the whole edge — an edge `b → r` can also be a genuine anti-dependency through `b`'s precondition).  Paper version:
    `w_1 < … < w_k` the writes of `x`, `R_j` the reads of `x` strictly between `w_j` and `w_{j+1}`
    (all read `v_j`; `v_j` alternates).  Let `Dep'` be `Dep` restricted to steps in the window
    `(w_{i+1}, w_{i+3})` with (a) the edges `w_j → r` (r reads x) removed and (b) `w_{i+2}` removed.

@@ -2119,6 +2119,28 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M2Sharp.plan_wcnt_explicit
 #print axioms Strips11.M2Sharp.sharp_not_shortest
 
+-- ForcedAlt.lean
+#print axioms Strips11.ForcedAlt.bool3
+#print axioms Strips11.ForcedAlt.run_take_x
+#print axioms Strips11.ForcedAlt.run_take_x'
+#print axioms Strips11.ForcedAlt.noop_at
+#print axioms Strips11.ForcedAlt.xfacts
+#print axioms Strips11.ForcedAlt.mem_Al
+#print axioms Strips11.ForcedAlt.Al_succ_of_not
+#print axioms Strips11.ForcedAlt.Al_succ_of_A
+#print axioms Strips11.ForcedAlt.Al_end
+#print axioms Strips11.ForcedAlt.wx_A
+#print axioms Strips11.ForcedAlt.indep
+#print axioms Strips11.ForcedAlt.Al_indep
+#print axioms Strips11.ForcedAlt.Al_nox
+#print axioms Strips11.ForcedAlt.wx_cases
+#print axioms Strips11.ForcedAlt.pass1
+#print axioms Strips11.ForcedAlt.pass2
+#print axioms Strips11.ForcedAlt.len_le
+#print axioms Strips11.ForcedAlt.len_lt
+#print axioms Strips11.ForcedAlt.exists_shorter
+#print axioms Strips11.ForcedAlt.forced_alt
+
 -- FormDict.lean
 #print axioms Strips11.Witness.polyReloc_of_relocGoalBound
 #print axioms Strips11.Witness.holeBound_one_of_relocGoalBound
@@ -10132,6 +10154,9 @@ import Lean.Util.FoldConsts
 -- FloorSharp.lean
 #check @Strips11.M2Sharp.floor_sharp
 #check @Strips11.M2Sharp.no_uniform_slack
+
+-- ForcedAlt.lean
+#check @Strips11.ForcedAlt.forced_alt
 
 -- FormDict.lean
 #check @Strips11.Witness.polyReloc_of_relocGoalBound
