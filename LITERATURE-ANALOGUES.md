@@ -219,6 +219,22 @@ reachability NP-complete, general accessibility non-primitive-recursive; one-rul
 systems have derivations `≤ n²/4` (`ba → ab`).  Our actions are letter-to-letter rewrites whose context
 is at an arbitrary, fixed position — non-local, so these results do not apply.  Noted for completeness.
 
+## B11. Boolean automata cycles and double cycles (Demongeot–Noual–Sené; Melliti–Noual–Regnault–Sené–Sobieraj arXiv:1310.5747; Alcolei–Perrot–Sené arXiv:1510.05452)
+
+An automaton of in-degree one updates as `x_i := x_{i−1}` or `x_i := ¬x_{i−1}`; in STRIPS-1-1 this is
+the pair of actions `x_{i−1}=b → x_i := b` (resp. `¬b`) — both directions of `x_i` guarded by the
+same variable.  For (intersecting) cycles of such automata the asynchronous attractors and transients
+are fully characterised; asynchronous transients are short, and complexity arises only when two
+cycles intersect (double cycles, flowers, chains of cycles).
+* **Idea.** These are exactly our "rotor" gadgets (a token running round a literal cycle), and the
+  intersection classification (positive/negative cycles sharing one automaton) is the catalogue of how
+  two rotors can be coupled with single-literal preconditions — the first case to check for a 2:1 gear.
+  In the papers, two intersecting cycles never produce more than linear transients in the asynchronous
+  semantics; a gear would need a coupling *outside* this catalogue, i.e. variables whose two directions
+  are guarded by *different* variables (allowed in STRIPS-1-1, impossible in a Boolean automata network
+  of in-degree one).  That is a sharp structural pointer: **any gear must use split guards.**
+* **Limit.** They study attractors (all runs), not shortest paths.
+
 ## B10. Contextual summary of round 2
 
 Across seven far-away fields, every superpolynomial length comes from one of three sources:
