@@ -60,6 +60,7 @@ import Strips11.CoreRank
 import Strips11.Cost
 import Strips11.CountA3
 import Strips11.DelFirst
+import Strips11.DemandAlt
 import Strips11.Dense
 import Strips11.Descent
 import Strips11.DetEffect

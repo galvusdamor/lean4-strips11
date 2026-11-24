@@ -249,7 +249,7 @@ demand sequence depends on `v`'s own history, so the interleaving is constrained
 mechanism available in binary single-precondition systems is **twin exclusion** (a variable cannot hold
 both values), i.e. negative demands.  Targets, in order:
 
-1. **M1 (demand identity, Lean, Sonnet-delegable).**  In a shortest NoSelf plan, `wcnt π x` = 1 + number
+1. **M1 (demand identity) — DONE, `Strips11.DemandAlt.wcnt_le_alt_reads`: `wcnt π x ≤ alt (rdSeq π x) + 2`.**  In a shortest NoSelf plan, `wcnt π x` = 1 + number
    of value alternations in the sequence of reads of `x` (+ goal), from `noDeadWrite_of_shortest`.
    (One demand costs ≤ 1 write: the binary half of the dichotomy, formal.)
 2. **M2 (forced-alternation lemma; paper proof 2026-11-24, Lean next).**  Let `π` be shortest (NoSelf),

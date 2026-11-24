@@ -1540,6 +1540,22 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.M4Del.run_eq_togRun
 #print axioms Strips11.M4Del.minLen_le_of_bij
 
+-- DemandAlt.lean
+#print axioms Strips11.DemandAlt.alt_cons_cons
+#print axioms Strips11.DemandAlt.alt_cons_le
+#print axioms Strips11.DemandAlt.alt_le_cons
+#print axioms Strips11.DemandAlt.alt_cons_le_ins
+#print axioms Strips11.DemandAlt.alt_sublist
+#print axioms Strips11.DemandAlt.rdSeq_cons
+#print axioms Strips11.DemandAlt.DW.tail
+#print axioms Strips11.DemandAlt.split_first_write
+#print axioms Strips11.DemandAlt.head_rdSeq
+#print axioms Strips11.DemandAlt.wcnt_cons
+#print axioms Strips11.DemandAlt.wcnt_le_alt_aux
+#print axioms Strips11.DemandAlt.noIdle_of_noop
+#print axioms Strips11.DemandAlt.dw_of_shortest
+#print axioms Strips11.DemandAlt.wcnt_le_alt_reads
+
 -- Dense.lean
 #print axioms Strips11.Dense.pi_len
 #print axioms Strips11.Dense.ix_val
@@ -9982,6 +9998,10 @@ import Lean.Util.FoldConsts
 #check @Strips11.M4Del.tog_all_two_short
 #check @Strips11.M4Del.tog_exists_kcount_le_one
 #check @Strips11.M4Del.minLen_le_of_bij
+
+-- DemandAlt.lean
+#check @Strips11.DemandAlt.alt_sublist
+#check @Strips11.DemandAlt.wcnt_le_alt_reads
 
 -- Dense.lean
 #check @Strips11.Dense.lev_zero
