@@ -105,3 +105,150 @@ neighbour has exponential plans through a 2:1 gear mechanism and whose acyclic b
 polynomial because binary variables cannot gear.  The same arity-2 vs ≥3 boundary separates
 polynomial from PSPACE-hard in IO Petri nets (A2).  The open question is therefore whether cycles of
 binary variables can emulate a 3-state rotor driven in reverse order — the gear-stacking question.
+
+# Round 2 (2026-11-24): far-away fields — connections and ideas
+
+Question asked of each area this time: not "does it solve STRIPS-1-1" but "does it give a usable
+idea, lemma template or calibration".  Each entry ends with **Idea** (what we can take) and/or
+**Limit** (why it does not transfer).
+
+## B1. Reversible pebbling (Bennett 1989; Li–Tromp–Vitányi; Královič; Buhrman–Tromp–Vitányi)
+
+Rule on a path `1 → 2 → … → n`: a pebble may be **placed on or removed from** vertex `i` iff vertex `i−1`
+carries a pebble.  That is literally a STRIPS-1-1 chain (`x_i := 1 if x_{i−1}=1`, `x_i := 0 if
+x_{i−1}=1`).  Known: with `k` pebbles, time `T(k) = 3T(k−1)+1`, i.e. `n^{log₂3}` at `k = log n` and
+exponential tradeoffs (`2^{Ω(n/k)}`-type) for small `k`; Královič: `Ω(n log n)` moves at optimal space.
+* **Limit.** All super-linear lengths come from the **global pebble budget**.  STRIPS-1-1 cannot express
+  a global cardinality bound (single-literal preconditions), and without budget the path costs `2n−1`.
+  In token-game terms tokens are never destroyed, so the Bennett lower-bound argument (re-pebbling
+  forced by a budget) has nothing to force.
+* **Idea.** Super-polynomial length in a single-predecessor rule system needs a *resource that must be
+  recycled*.  In STRIPS-1-1 the only recyclable resource is the binary variable itself (twin exclusion,
+  a budget of 1 per variable).  The gear question is: can twin exclusion on a cycle simulate a budget?
+
+## B2. East model / kinetically constrained models (Chung–Diaconis–Graham 2001; Faggionato–Martinelli–Roberto–Toninelli; Marêché; Hartarsky–Toninelli book 2024)
+
+East: site `i` may flip (either way) iff site `i−1` is empty — again the B1 rule.  CDG: with at most
+`n` simultaneous zeros one can reach distance `2^n − 1`; the minimal number of extra zeros needed to
+"kill" a zero at distance `ℓ` is `⌈log₂ ℓ⌉` (the **energy barrier**), and relaxation time is `(1/q)^{barrier}`.
+FA-1f (one facilitating neighbour, undirected) and the general-constraint combinatorics of Marêché.
+* **Idea (potential template).**  CDG's argument is a hierarchical *excitation count*: track the number
+  of simultaneously "excited" sites along an optimal path and prove the barrier is logarithmic,
+  hence configurations are recursively reconstructible.  For STRIPS-1-1 the analogue is the number of
+  variables simultaneously off both their initial and goal value (or: number of live tokens).  If a
+  shortest plan never needs more than `O(log n)` simultaneous excitations *per walk*, the CDG recursion
+  gives polynomial length.  Not yet tested on our data (theory-first: candidate invariant).
+* **Limit.** KCMs are homogeneous and undirected per site; our constraints are heterogeneous and
+  differ per flip direction.
+
+## B3. McMillan complete prefixes for contextual (read-arc) nets (McMillan 1992; Esparza–Römer–Vogler 2002; Vogler–Semenov–Yakovlev; Baldan–Corradini–König–Schwoon 2007/08; Rodríguez–Schwoon–Baldan CONCUR 2011)
+
+STRIPS-1-1 **is** a 1-safe contextual net: places `(x,0),(x,1)`, each action consumes its own
+variable's place, produces the twin, and **reads** one place.  Complete finite prefixes exist; given a
+complete prefix, reachability is NP-complete; contextual prefixes can be exponentially smaller than the
+prefix of the produce/consume ("PR") encoding, but for 1-safe nets the number of histories equals the
+PR-prefix size.
+* **Idea 1 (cut-off ≈ `ideal_odd`).**  The cut-off principle — an event whose local configuration `[e]`
+  repeats the marking of a smaller one is redundant — is the unfolding-theory form of our machine-checked
+  `ideal_odd` (dependency ideals of a shortest plan never repeat a state).  The literature's
+  *adequate orders* (ERV) are exactly the device that makes this cut-off sound for all reachable
+  markings simultaneously.
+* **Idea 2 (optimal substructure over ideals — a cheap new lemma).**  In a net, the suffix
+  `π \ I` of a dependency ideal `I` is executable from `Mark(I)` alone.  Hence: *every dependency ideal
+  of a shortest plan is itself a shortest plan to its own final state* (otherwise splice a shorter
+  plan in front of `π \ I`).  This "ideal optimality" lemma strengthens `ideal_odd` and is the natural
+  next Lean statement on top of `ideal_delete_valid` (it needs: the suffix is valid from the ideal's
+  final state).  It turns the open problem into a statement about *local configurations* `[e]` — the
+  causal past of one action occurrence — which is the object the gear analysis already looks at.
+* **Limit.** PolyPlans ⇔ "the size-ordered ERV prefix has polynomial-size configurations for every
+  marking" — a reformulation, not a proof; no general polynomial bound on prefixes of 1-safe nets exists
+  (they are PSPACE-complete).
+
+## B4. Max-plus algebra / timed event graphs — transience bounds (Hartmann–Arguelles 1999; Charron-Bost–Függer–Nowak 2015, arXiv:1405.3458; Merlet–Nowak–Sergeev)
+
+Marked graphs (every place one producer, one consumer) evolve as max-plus linear systems; the
+transient before periodicity is bounded polynomially in `n` and in the weight gap (girth/cyclicity
+bounds; Wielandt-type `O(n²)` for Boolean matrices).
+* **Idea.**  This is the published theory behind our proven *rotor / zero-player MX* case
+  (`zp_dist_general`, `fun_shortest`): when every literal has a unique consumer the system is a marked
+  graph and transience bounds apply.  Our proofs could cite this as the classical analogue; the open case
+  is exactly where a literal has **several readers with conflicting demands** (non-marked-graph).
+
+## B5. Local Max-Cut FLIP dynamics (Poljak 1995; Monien–Tscheuschner 2010; Michel–Scott)
+
+Every improving FLIP sequence is `O(n²)` on **cubic** graphs (Poljak); maximum degree **4** admits
+`Ω(2^n)` executions.  Same "arity 3 vs 4" style threshold as A1/A2.
+* **Idea.**  Poljak's proof bounds the number of flips of each vertex by charging them to its
+  neighbourhood; it is a local amortisation that only works because a degree-3 vertex has a
+  *majority* determined by one neighbour.  Analogue for us: a binary variable's flip is determined by
+  one literal — a charging argument "each flip of `x` is paid by a flip of its witness" is our token-walk
+  bridge (`TokWalk`).  The exponential degree-4 construction uses vertices whose decision depends on two
+  neighbours — the analogue of the 3-state rotor.
+* **Limit.** Universal-run theorem (every improving run), like L4; we need an existential bound.
+
+## B6. Towers of Hanoi variants (Sapir 2004 "The Tower of Hanoi with forbidden moves"; linear Hanoi `3^n − 1`)
+
+Each disk is a 3-valued variable; the linear (adjacent-pegs) variant needs `3^n − 1` moves and is
+precisely the A1 domain-3 gear (a disk going `0 → 2` must pass `1`, and the smaller tower must move
+twice in reverse order).  Sapir classifies all move digraphs on 3 pegs: exponential growth rates are
+determined by the digraph.
+* **Idea.** Calibration: every known exponential Hanoi variant needs ≥ 3 positions per disk *and*
+  multi-disk preconditions ("all smaller disks elsewhere").  Both are absent in STRIPS-1-1; Sapir's
+  classification by move digraph is the model for a classification "by literal digraph" of which
+  binary cycles can act as 3-position pegs.
+
+## B7. Token swapping and shortest token sliding (Bonnet–Miltzow–Rzążewski 2018; Kamiński et al.; shortest sliding on caterpillars/spiders/trees)
+
+Token swapping on trees: polynomial-length, NP-hard to optimise; shortest independent-set sliding is
+polynomial on paths/caterpillars/spiders.  Calibration only: when length is polynomial, hardness sits
+in *optimisation*, never in length — consistent with Bylander (L5): hardness and length are disjoint.
+
+## B8. Self-stabilising token rings (Dijkstra 1974; Fokkink–Hoepman–Pang 2005)
+
+Dijkstra's K-state ring needs `K ≥ n − 1` states per process; with 2 states per process the ring
+cannot stabilise and Dijkstra needs 3- and 4-state machines (the 4-state one is two bits per process).
+* **Idea.** Another instance of "binary agents cannot carry a rotor": circulating a token on a ring of
+  binary processes requires either more states or a distinguished process.  In STRIPS-1-1 a literal
+  cycle plays the role of the ring; the 4-state = 2 bits construction is a template for how *pairs* of
+  binary variables might emulate a 3/4-state rotor — the sec63 search target.
+
+## B9. String rewriting with context (leftist grammars; one-rule length-preserving systems)
+
+Leftist grammars (Motwani et al.; Jurdziński; Chambart–Schnoebelen arXiv:1001.5047): bounded
+reachability NP-complete, general accessibility non-primitive-recursive; one-rule length-preserving
+systems have derivations `≤ n²/4` (`ba → ab`).  Our actions are letter-to-letter rewrites whose context
+is at an arbitrary, fixed position — non-local, so these results do not apply.  Noted for completeness.
+
+## B10. Contextual summary of round 2
+
+Across seven far-away fields, every superpolynomial length comes from one of three sources:
+(i) **≥ 3 local states** that must be traversed in a forced order (Hanoi, C^3, IO heads, Dijkstra K);
+(ii) a **global resource budget** (reversible pebbling, CDG energy cap);
+(iii) **higher arity** of the local rule (degree-4 FLIP, multi-precondition planning).
+STRIPS-1-1 has none of them *explicitly*.  A proof of PolyPlans must show that binary cycles cannot
+synthesize (i) or (ii); a counterexample must build one of them out of binary cycles.  The two concrete
+theory items produced by this round are:
+1. **Ideal optimality** (B3, Idea 2): every dependency ideal of a shortest plan is shortest — next Lean lemma.
+2. **Excitation barrier** (B2): bound the number of simultaneously excited variables per walk, CDG-style.
+
+### Round-2 sources
+* Bennett, *Time/space trade-offs for reversible computation*, SIAM J. Comput. 1989; Li, Tromp, Vitányi,
+  *Reversible simulation of irreversible computation*, Physica D 1998; Buhrman, Tromp, Vitányi,
+  *Time and space bounds for reversible simulation*, ICALP 2001; Královič, *Time and space complexity of
+  reversible pebbling*, SOFSEM 2001.
+* Chung, Diaconis, Graham, *Combinatorics for the East model*, Adv. Appl. Math. 2001; survey
+  https://arxiv.org/abs/1205.1607; Marêché https://arxiv.org/abs/1707.06924; Hartarsky–Toninelli
+  https://arxiv.org/abs/2412.13634.
+* Baldan, Corradini, König, Schwoon, *McMillan's complete prefix for contextual nets*, ToPNoC 2008
+  (https://www.math.unipd.it/~baldan/Papers/Soft-copy-pdf/ToPNoC-ufo.pdf); Rodríguez, Schwoon, Baldan,
+  CONCUR 2011 (https://www.math.unipd.it/~baldan/Papers/Soft-copy-pdf/concur11.pdf); Esparza, Römer,
+  Vogler, FMSD 2002.
+* Charron-Bost, Függer, Nowak, transience bounds, https://arxiv.org/abs/1405.3458; Hartmann, Arguelles,
+  Math. Oper. Res. 1999.
+* Monien, Tscheuschner, *On the power of nodes of degree four in the local max-cut problem*, CIAC 2010;
+  Elsässer–Tscheuschner https://arxiv.org/abs/1004.5329; Poljak, SIAM J. Comput. 1995.
+* Sapir, *The Tower of Hanoi with forbidden moves*, Comput. J. 2004.
+* Bonnet, Miltzow, Rzążewski, *Complexity of token swapping and its variants*, Algorithmica 2018.
+* Fokkink, Hoepman, Pang, *A note on K-state self-stabilization in a ring with K = N*, NJC 2005
+  (https://satoss.uni.lu/jun/papers/NJC05.pdf).
+* Chambart, Schnoebelen, leftist grammars, https://arxiv.org/abs/1001.5047.
