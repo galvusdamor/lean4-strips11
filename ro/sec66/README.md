@@ -133,3 +133,21 @@ New columns:
   exactly "O(n) charge paths of length O(n)".
 * Engine: longest path 19..39 at n = 14 (about 1.4n..2.8n), roots ~2.6n, `other` 2n−8..2n−4 (min..max),
   `pterm` 3.
+
+## Counterexample to injectivity in general (`gadget.py`)
+
+The injectivity above is a property of the instance zoo, not a theorem.  Gadget with `k` readers
+(variables `p`, constant `K = 1`, and per reader `x, r, y, w`; init `y = 1`, `K = 1`, rest 0; goals
+`x = 1, w = 1, y = 1`):
+
+    e  : K=1 -> p:=1          (p's only write)
+    b  : p=0 -> x:=1          R1 : x=1 -> r:=1          c : K=1 -> x:=0
+    g  : p=1 -> y:=0          h  : y=0 -> w:=1          R2 : x=0 -> y:=1        d : r=1 -> x:=1
+
+`w` needs `y = 0`, which needs `p = 1` (irreversible); `y` must return to 1 via `R2` (needs `x = 0`);
+`x` must end at 1, and `d` needs `r = 1`, which needs an earlier `x = 1`, available only through `b`
+(needs `p = 0`, i.e. before `e`).  BFS: `L = 7k + 1` (k = 1, 2, 3: 8, 15, 22), every shortest plan
+has the k triples `(b, c, d)`, all b-only, all with the same `(p, e*) = (p, e)`: one flip pushes k
+readers.  Here `e` is p's first write, so these are terminals and the length stays linear; but the
+pushed in-degree of a write of `p` is bounded only by the number of readers of `p` (the
+Brafman–Domshlak sum, now in the "successor-pushed" direction).

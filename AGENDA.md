@@ -364,3 +364,12 @@ be avoided or are their branchings bounded; are charge paths short?
 * *Remaining work, sharpened.*  (P1') prove last-write pushed injectivity; (P2') bound collisions or
   re-route the pushed preimage of a collided target; (P3) path length; (P4) charge the `other`
   triples (neither WW-forced nor b-only; ~2n on the engine).
+* **P1' is FALSE in general** (`ro/sec66/gadget.py`, BFS-checked for k = 1, 2, 3): a single flip of `p`
+  pushes `k` readers with the same `e*` in every shortest plan (`L = 7k + 1`).  The zoo's injectivity is
+  an artifact.  What survives (data, all instances + gadget): PER-READER injectivity — for fixed `x`, at
+  most one b-only triple per `(p, e*)`.  With it, both charges give only the linear system
+  `#tri(x) ≤ Σ_{y reads x} #tri(y) + Σ_{p pre of x} #tri(p) + O(1)`, i.e. the Brafman–Domshlak SUM in both
+  directions, which bounds nothing on cyclic graphs.  **Conclusion: charging (route ii) cannot close
+  M3 by itself;** the missing ingredient is the B–D MERGE (sum → max), i.e. a re-linearisation that
+  groups the reads of `x` by different readers.  Next: formulate the merge as a statement about
+  `alt (rdSeq π x)` over the trace of a shortest plan (M1 bounds `wcnt` by it).
