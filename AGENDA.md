@@ -332,3 +332,17 @@ forcing chain (M2) of one of two kinds:
 What remains: (1) path LENGTH (paths can ping-pong between two variables on a cycle), (2) the
 pushed-from-above branching.  Data question for a well-chosen plan (`ro/sec65`): can the pushed charges
 be avoided or are their branchings bounded; are charge paths short?
+
+**Data `ro/sec65` (78 instances) and the resulting reduction (2026-11-24).**
+* Pushed-from-above triples cannot be avoided by plan choice (engine: ~half of all triples in every plan;
+  two-goal family: all triples).  So both charge types are needed.
+* Downward (WW) charge: injective on every plan (0 collisions; also immediate from 1-dependence).
+  Pushed charge `(p_prev, e)`: branching ≤ 2 everywhere (2 only on VCP9; 1 on engine and two-goal).
+* Both images END EARLIER (`e, s' ∈ (b, d)`), so the combined charge map is acyclic; WW charge paths have
+  length ~2n−4 on `P_n`, ~n−7 on the engine, 1 on two-goal; paths end at triples whose charge would use a
+  FIRST write of the image variable (no `y_prev` / `p_prev`) or have only long chains.
+* **Reduction (target).**  If the combined charge map has bounded branching `B` with paths of polynomial
+  length ℓ and O(n)-many terminal triples (charged to first writes), then #triples ≤ O(n)·ℓ·(branching
+  effect) and PolyPlans follows (M1).  With `B = 1` (injective): `Σ_x wcnt(x) ≤ 2n + O(n)·ℓ`.
+  Open pieces: (P1) injectivity / bounded branching of the pushed charge (why can one flip of `p` force
+  returns of at most one reader?), (P2) collisions between the two charge types, (P3) path length.
