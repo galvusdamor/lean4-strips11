@@ -270,3 +270,84 @@ theory items produced by this round are:
 * Fokkink, Hoepman, Pang, *A note on K-state self-stabilization in a ring with K = N*, NJC 2005
   (https://satoss.uni.lu/jun/papers/NJC05.pdf).
 * Chambart, Schnoebelen, leftist grammars, https://arxiv.org/abs/1001.5047.
+
+# Round 3 (2026-11-24): the Petri-net / automata-network neighbourhood
+
+## C1. Translation
+STRIPS-1-1 = 1-safe net with read arcs, places `(x,0),(x,1)` per variable (n two-place state-machine
+components), each transition moves the token of its own component and reads one place of another
+component = 1-safe **immediate-observation net with two-place agents** = **asynchronous automata network
+with Boolean automata, each local transition conditioned by at most one other local state**.
+
+## C2. Process Hitting (Paulevé–Magnin–Roux, MSCS 2012; Folschette et al. TCS 2015; tool Pint) — SAME CLASS, MULTIVALUED
+A Process Hitting is a set of *sorts* (automata) with *processes* (local states) and *actions*
+`a_i → b_j ↗ b_k`: process `a_i` hits `b_j`, which bounces to `b_k` (self-hits `a = b` allowed =
+unconditioned transitions).  That is precisely unary, 1-dependent planning with multivalued variables;
+**STRIPS-1-1 = Process Hitting with two processes per sort.**  The systems-biology community uses it
+for Boolean/multivalued gene networks.  What is known:
+* reachability for general automata networks / bounded nets is PSPACE-complete (cited in Paulevé,
+  arXiv:1608.05548, intro); for PH the authors give only **static approximations** (over- and
+  under-approximations via abstract interpretation), "of low theoretical complexity, in particular when
+  the number of processes per sort is limited" — polynomial in the number of sorts, exponential in the
+  sort size.  So for the Boolean case the approximations are polynomial, but they are incomplete.
+  No exact complexity result for two processes per sort was found (`arXiv:1804.07543` explicitly says no
+  proof of hardness/easiness is known for Boolean networks).
+* **Local causality** (Paulevé–Magnin–Roux; "Graph of Local Causality"; Paulevé arXiv:1608.05548
+  Def. 5–8, Prop. 1, Thm. 1): an *objective* `a_i ↝ a_j` is solved by an acyclic local path in automaton
+  `a`, each transition of which raises objectives `s(b) ↝ b_k` for its condition.  For Boolean automata a
+  local path is a single transition, so the GLC is exactly our **justification structure** (`justL`,
+  token walks).  Their under-approximation = sufficient conditions when the objective graph is
+  well-founded; their over-approximation = least fixed point of objectives (Prop. 1).  Thm. 1: every
+  *minimal* trace uses only transitions of the reduced set `tr(ℬ)`.
+* **Idea.** The Paulevé machinery fails to be complete precisely when objectives form cycles through
+  "re-required" local states — i.e. when a variable must be flipped back and forth.  That is the
+  gear/revisit phenomenon of HANDOFF §50 in their language; a completeness proof for their
+  under-approximation in the Boolean case would be a proof of a short-witness theorem.
+
+## C3. Goal-driven unfoldings (Chatain–Paulevé, CONCUR 2017, LIPIcs 18) — our minimality notion is theirs
+Def. 6 (verbatim): a firing sequence is *cycling* if it visits a marking twice; it is *minimal* if **no
+permutation** of it (feasible reordering, i.e. other linearisation of the same configuration) is cycling.
+Def. 7: minimal configurations.  Lemma 8: reachable ⇔ reachable by a minimal sequence (cut the cycle).
+They build a finite prefix preserving **all** minimal configurations to the goal (Thm. 11, 13), with at
+most one non-cutoff event per reachable marking; no size/depth bound (Alt(E) may be exponential).
+* **Connection.** "No linearisation of the configuration repeats a marking" is exactly our trace
+  no-repeat: every prefix of a linearisation is a dependency ideal, so Chatain–Paulevé minimality is the
+  ideal-level statement whose parity form we proved as `ideal_odd`, and every shortest plan is minimal in
+  their sense.  Our `IdealOpt.ideal_opt` (ideals of shortest plans are shortest) is strictly stronger
+  than their minimality and is the lemma their prefix construction implicitly relies on.
+* **Idea.** PolyPlans ⇔ the minimal configurations of Boolean IO nets have polynomial size.  Their
+  goal-driven prefix + model reduction is the computational form of the question; a *structural* bound
+  would need the extra fact that Boolean components cannot carry cycles in the objective graph more than
+  polynomially often — the gear question again, but now phrased on configurations (partial orders),
+  which removes all interleaving noise from the data analysis.
+
+## C4. General 1-safe-net complexity landscape (Cheng–Esparza–Palsberg TCS 1995; Esparza's lecture notes "Decidability and complexity of Petri net problems")
+1-safe reachability PSPACE-complete, also for free-choice 1-safe nets and for nets in which every
+transition has equally many input and output places (our case, counting read arcs as loops); acyclic
+nets NP-complete; conflict-free and marked graphs / S-systems polynomial.  None of the PSPACE-hardness
+constructions keeps components at two places with a single tested place per transition; the hardness
+gadgets need either multi-place components (IO nets, PH with ≥3 processes) or transitions synchronising
+two moving components.  Our class sits strictly between the polynomial classes and these gadgets.
+
+## C5. Round-3 verdict
+The exact class is known in systems biology as **Boolean Process Hitting / Boolean automata networks
+with single-condition transitions**, and in concurrency theory as **1-safe IO nets with 2-place agents**.
+In both communities the multivalued / larger-agent versions are PSPACE-hard and the Boolean
+single-condition corner is treated only by incomplete static analyses; **no exact complexity or
+short-witness theorem was found**.  The problem appears to be open there too.  Transferable tools: the
+local-causality objective graph (= our justification walks), and Chatain–Paulevé minimal configurations
+(= our trace no-repeat; strengthened by our `ideal_opt`).
+
+### Round-3 sources
+* Paulevé, Magnin, Roux, *Static analysis of biological regulatory networks dynamics using abstract
+  interpretation*, MSCS 22(4) 2012; Folschette, Paulevé, Magnin, Roux, *Sufficient conditions for
+  reachability in automata networks with priorities*, TCS 608 (2015).
+* Paulevé, *Goal-Oriented Reduction of Automata Networks*, CMSB 2016, https://arxiv.org/abs/1608.05548.
+* Chatain, Paulevé, *Goal-Driven Unfolding of Petri Nets*, CONCUR 2017, LIPIcs 85:18,
+  https://drops.dagstuhl.de/opus/volltexte/2017/7773/pdf/LIPIcs-CONCUR-2017-18.pdf.
+* Chai, Magnin, Roux et al., *A heuristic for reachability problem in asynchronous binary automata
+  networks*, https://arxiv.org/abs/1804.07543.
+* Cheng, Esparza, Palsberg, *Complexity results for 1-safe nets*, TCS 147 (1995); Esparza,
+  *Decidability and complexity of Petri net problems — an introduction*, LNCS 1491 (1998).
+* Esparza, Raskin, Weil-Kennedy, https://arxiv.org/abs/1902.03025; Raskin, Weil-Kennedy,
+  https://arxiv.org/abs/2001.09966.
