@@ -373,3 +373,9 @@ be avoided or are their branchings bounded; are charge paths short?
   M3 by itself;** the missing ingredient is the B–D MERGE (sum → max), i.e. a re-linearisation that
   groups the reads of `x` by different readers.  Next: formulate the merge as a statement about
   `alt (rdSeq π x)` over the trace of a shortest plan (M1 bounds `wcnt` by it).
+* **Additive merge is false too** (`ro/sec67`): `min over plans of max_x [alt(rdSeq x) − max_y alt_y(x)]`
+  grows linearly (engine 2n−7, two-goal n−2).  A per-variable "max + C" recursion therefore cannot be
+  the mechanism; the excess must be paid globally (it is consistent with O(n) excess per variable and
+  O(n²) total).  Remaining: route (i), a GLOBAL potential.  Concrete next target: bound
+  `Σ_x [alt(rdSeq x) − max_y alt_y(x)]` (the total merge loss) by O(n²) in some shortest plan, and
+  separately bound `max_y alt_y(x) ≤ wcnt(y)` chains by the phase structure.
