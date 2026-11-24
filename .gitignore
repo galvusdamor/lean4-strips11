@@ -11,3 +11,4 @@ a.out
 lean/.check/
 lean/*.olean
 lean/.stale.txt
+*.so
