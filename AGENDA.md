@@ -282,3 +282,24 @@ both values), i.e. negative demands.  Targets, in order:
      charge case (b) to `alt(y)` with gain 1, recovering `alt ≤ depth + 1` from M1 + M2.
    * Cyclic case: case-(b) charging can loop back to `x`; the loop must pass through a twin exclusion
      (the `ro/sec63` mechanism), which is what FL_3 / PAB measure.
+
+**M3 status after `ro/sec64` (data on 78 instances, 3.05M triples) and analysis (2026-11-24).**
+* M2 holds on every triple (0 failures; sanity of the Lean statement).  Forcing chains are SHORT
+  (79% length 2, max 7).  Starts: from `b` the first edge is always RW (an ancestor `p` flips —
+  "pushed from above"); from `R1` mostly WW (the reader's variable `y` writes again, reading `x` with the
+  opposite value — "pulled from below"), sometimes WR.
+* Charging to low-rank writes along the chain FAILS: the min rank over `Past ∪ {b}` grows with `n`
+  (engine 6..11 for n = 9..14, ∃ = ∀), i.e. it only tracks `wcnt`.  The FL_3 witnesses of sec58/59
+  are CONCURRENT with the chain, never on it.
+* Analysis: the length-2 WW charge maps an alternation of `x` injectively to a pair of consecutive
+  writes of a reader `y` whose reads of `x` differ; each `y`-pair is charged to ONE `x` (1-dependence).
+  Even on acyclic causal graphs this yields only `wcnt(x) ≤ 2 + Σ_{y reads x} wcnt(y)` —
+  Brafman–Domshlak's SUM recursion (path counts, exponential), not the max.  So chain charging ALONE
+  cannot give polynomial bounds even in the acyclic case; the known acyclic proof (`Acyclic.IsRank`,
+  token potential on literals) uses a global potential instead.
+* **Decision.**  M3 must combine M2 with a global potential, not with local charging: either (i) the
+  token-game potential (`Acyclic.pot`) with laps handled on literal cycles, where M2 says each lap of
+  a token on `x` is forced by a short chain; or (ii) a normal-form choice of the shortest plan
+  (merging = choice), with M2 as the exchange lemma.  The FL_3 witnesses being concurrent with the
+  chains favours (ii): the scheduling/Hall step of the trace-FL architecture (§3) is where the
+  witness is placed.
