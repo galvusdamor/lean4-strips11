@@ -268,6 +268,17 @@ both values), i.e. negative demands.  Targets, in order:
    `x`'s own write→read edges, from the previous opposite-value slot into the current one: readers of `x`
    cannot be merged across slots unless such a chain exists.  This is the 1-dependent merge principle
    in trace form; the gear question becomes how often one chain can be reused (M3).
-3. **M3 (where merging fails).**  Characterise the dependency chains `r_i ⇝ r_{i+1}` avoiding `x` that
-   force an alternation of `x`; show each is paid by a twin-exclusion event (a forced write of some
-   other variable), and bound the payments — this is FL_3 / PAB with the merge as the organising lemma.
+3. **M3 (where merging fails) — OPEN, framing after M1/M2.**
+   * M1 + M2 hold for EVERY shortest plan; the data (`ro/sec53`, `ro/sec58`) say the bounds we need hold
+     only for a WELL-CHOSEN shortest plan (∀-plan pair alternation ~ n/2 on the engine).  So M3 must
+     combine M2 with a length-preserving exchange that decreases a potential (normal form), as in
+     Brafman–Domshlak's plan *construction* (merging is a choice, not a property of all plans).
+   * Forced chains of M2 for alternations `i` and `i+2` live in disjoint windows, so each alternation
+     consumes at least one non-x event; that alone only gives `alt ≤ 2|π|`.  M3 needs the chain's
+     FIRST step to be charged: (a) the chain starts at `b` and goes through `b`'s precondition variable
+     (an ancestor flips inside the window: "pushed from above"), or (b) it starts at a reader `s ∈ R1`
+     writing `y` (a child's demand pattern: "pulled from below", the Brafman–Domshlak case).
+   * Acyclic sanity check (next): in a potential-minimal shortest plan, remove case (a) by an exchange and
+     charge case (b) to `alt(y)` with gain 1, recovering `alt ≤ depth + 1` from M1 + M2.
+   * Cyclic case: case-(b) charging can loop back to `x`; the loop must pass through a twin exclusion
+     (the `ro/sec63` mechanism), which is what FL_3 / PAB measure.
