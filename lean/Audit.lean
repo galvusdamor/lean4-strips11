@@ -2678,6 +2678,20 @@ import Lean.Util.FoldConsts
 #print axioms Strips11.IdealDelete.ideal_delete_valid
 #print axioms Strips11.IdealDelete.ideal_odd
 
+-- IdealOpt.lean
+#print axioms Strips11.IdealOpt.mem_delIdx
+#print axioms Strips11.IdealOpt.run_noWrite
+#print axioms Strips11.IdealOpt.step_comm
+#print axioms Strips11.IdealOpt.run_step_comm
+#print axioms Strips11.IdealOpt.indep
+#print axioms Strips11.IdealOpt.kept_indep
+#print axioms Strips11.IdealOpt.projI_valid
+#print axioms Strips11.IdealOpt.projR_valid
+#print axioms Strips11.IdealOpt.delIdx_length_add
+#print axioms Strips11.IdealOpt.projI_length_add
+#print axioms Strips11.IdealOpt.ideal_opt
+#print axioms Strips11.IdealOpt.ideal_opt_cor
+
 -- Interface.lean
 #print axioms Strips11.Interface.agree_refl
 #print axioms Strips11.Interface.Agree.symm
@@ -10335,6 +10349,11 @@ import Lean.Util.FoldConsts
 -- IdealDelete.lean
 #check @Strips11.IdealDelete.ideal_delete_valid
 #check @Strips11.IdealDelete.ideal_odd
+
+-- IdealOpt.lean
+#check @Strips11.IdealOpt.projI_valid
+#check @Strips11.IdealOpt.projR_valid
+#check @Strips11.IdealOpt.ideal_opt
 
 -- Interface.lean
 #check @Strips11.Interface.minLen_le_add_of_plans

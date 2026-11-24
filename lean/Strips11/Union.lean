@@ -105,6 +105,7 @@ import Strips11.Hole8
 import Strips11.HoleBound
 import Strips11.HubCert
 import Strips11.IdealDelete
+import Strips11.IdealOpt
 import Strips11.Interface
 import Strips11.Inv
 import Strips11.IvCross

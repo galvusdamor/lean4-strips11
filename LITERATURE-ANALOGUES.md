@@ -244,7 +244,9 @@ Across seven far-away fields, every superpolynomial length comes from one of thr
 STRIPS-1-1 has none of them *explicitly*.  A proof of PolyPlans must show that binary cycles cannot
 synthesize (i) or (ii); a counterexample must build one of them out of binary cycles.  The two concrete
 theory items produced by this round are:
-1. **Ideal optimality** (B3, Idea 2): every dependency ideal of a shortest plan is shortest — next Lean lemma.
+1. **Ideal optimality** (B3, Idea 2): every dependency ideal of a shortest plan is shortest — **formalised**
+   as `Strips11.IdealOpt.ideal_opt` (with `projI_valid`, `projR_valid`: an ideal's projection is a valid plan
+   and the rest of the plan runs from its end state to the same final state); standard axioms only.
 2. **Excitation barrier** (B2): bound the number of simultaneously excited variables per walk, CDG-style.
 
 ### Round-2 sources
