@@ -1,0 +1,284 @@
+{
+ "onehot/handshake/i0g1": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "onehot/handshake/i0g2": [
+  2,
+  4,
+  6,
+  8
+ ],
+ "onehot/handshake/i1g0": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "onehot/handshake/i1g2": [
+  2,
+  4,
+  6,
+  8
+ ],
+ "onehot/handshake/i2g0": [
+  2,
+  4,
+  6,
+  8
+ ],
+ "onehot/handshake/i2g1": [
+  2,
+  4,
+  6,
+  8
+ ],
+ "onehot/handshake_ownfirst/i0g1": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "onehot/handshake_ownfirst/i0g2": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "onehot/handshake_ownfirst/i1g0": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "onehot/handshake_ownfirst/i1g2": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "onehot/handshake_ownfirst/i2g0": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "onehot/handshake_ownfirst/i2g1": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "onehot/direct/i0g1": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "onehot/direct/i0g2": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "onehot/direct/i1g0": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "onehot/direct/i1g2": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "onehot/direct/i2g0": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "onehot/direct/i2g1": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "onehot/direct_reset_gated/i0g1": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "onehot/direct_reset_gated/i0g2": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "onehot/direct_reset_gated/i1g0": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "onehot/direct_reset_gated/i1g2": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "onehot/direct_reset_gated/i2g0": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "onehot/direct_reset_gated/i2g1": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "ring3/free/g1": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "ring3/free/g2": [
+  2,
+  2,
+  2,
+  2,
+  2,
+  2
+ ],
+ "ring3/gated_set/g1": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "ring3/gated_set/g2": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "ring3/gated_reset/g1": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "ring3/gated_reset/g2": [
+  2,
+  2,
+  2,
+  2,
+  2,
+  2
+ ],
+ "ring6/free/g1": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "ring6/free/g2": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "ring6/free/g3": [
+  3,
+  3,
+  3,
+  3
+ ],
+ "ring6/free/g4": [
+  4,
+  4,
+  4,
+  4
+ ],
+ "ring6/free/g5": [
+  5,
+  5,
+  5,
+  5
+ ],
+ "ring6/gated_set/g1": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "ring6/gated_set/g2": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "ring6/gated_set/g3": [
+  1,
+  2,
+  2,
+  2
+ ],
+ "ring6/gated_set/g4": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "ring6/gated_set/g5": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "ring6/gated_reset/g1": [
+  1,
+  1,
+  1,
+  1
+ ],
+ "ring6/gated_reset/g2": [
+  2,
+  2,
+  2,
+  2
+ ],
+ "ring6/gated_reset/g3": [
+  3,
+  3,
+  3,
+  3
+ ],
+ "ring6/gated_reset/g4": [
+  4,
+  4,
+  4,
+  4
+ ],
+ "ring6/gated_reset/g5": [
+  5,
+  5,
+  5,
+  5
+ ]
+}

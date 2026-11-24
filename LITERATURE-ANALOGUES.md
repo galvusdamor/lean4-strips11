@@ -338,6 +338,24 @@ short-witness theorem was found**.  The problem appears to be open there too.  T
 local-causality objective graph (= our justification walks), and Chatain–Paulevé minimal configurations
 (= our trace no-repeat; strengthened by our `ideal_opt`).
 
+## C6. Result of the A1 "concrete next step" (ro/sec63, Sonnet agent, checked)
+* Domain-3 sanity: exact BFS on `C^3_k` with reverse-order demands reproduces the exponential:
+  `L = 6, 12, 22, 40, 74, 140, 270, 528` (k = 1..8; `m_{i−1} = 2m_i − 2`) — re-run and confirmed.
+* Binary emulations (exact bitset BFS, n ≤ 25): one-hot with handshake helpers, one-hot with
+  arming / gated set / gated reset, rings of 3 and 6 variables, and annealed per-level templates
+  (m ≤ 5 variables per level, ≤ 16 actions, k ≤ 7): **all linear** (+1 or +2 per level; best sustained
+  ratio ≈ 1.4 and falling toward 1).
+* Failure mechanism, uniform across encodings: a rotor move needs "own = s" AND "prev = gate(s)" — two
+  preconditions.  Dropping the own check lets positive demands on different variables be satisfied
+  from a single visit (no exclusion between distinct variables); moving the gate to a helper bit makes
+  it a stale memory that is never forced to clear (all actions are voluntary).  Only a **negative demand
+  on a single binary variable** forces a rewrite, and it costs at most one write per demand — the
+  2-cycle bound, so gains are additive.
+* Candidate lemma (unproved): "forced rewrites come only from twin exclusion of a single variable".
+  This is the token-game statement that cross-token interaction is exclusion only, and it is the
+  lemma whose formal version would close the gear question.  Strong negative evidence, not a proof
+  (m ≥ 6 gadgets not searched).
+
 ### Round-3 sources
 * Paulevé, Magnin, Roux, *Static analysis of biological regulatory networks dynamics using abstract
   interpretation*, MSCS 22(4) 2012; Folschette, Paulevé, Magnin, Roux, *Sufficient conditions for
