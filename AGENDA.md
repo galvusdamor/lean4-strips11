@@ -346,3 +346,21 @@ be avoided or are their branchings bounded; are charge paths short?
   effect) and PolyPlans follows (M1).  With `B = 1` (injective): `Σ_x wcnt(x) ≤ 2n + O(n)·ℓ`.
   Open pieces: (P1) injectivity / bounded branching of the pushed charge (why can one flip of `p` force
   returns of at most one reader?), (P2) collisions between the two charge types, (P3) path length.
+
+**Correction and refinement (`ro/sec66`, 2026-11-24).**
+* *Correction.*  The pushed image must be a TRIPLE of `p`, not the pair `(p_prev, e)`, to iterate the map;
+  take the triple of `p` that ENDS at the chosen write.  Then both images end strictly before `d`.
+* *Interval lemma (elementary).*  For a b-only triple, `b`'s Dep'-successors in the window are exactly the
+  later p-writes (`b` writes `x`, so the WW and WR reasons are unavailable/excluded), and consecutive
+  p-writes are WW-dependent.  Hence `Past ∩ Wp = Wp ∩ (b, e*]` with `e* :=` the LAST p-write in Past.
+  sec65's key "first p-write in Past" was therefore just the p-phase of `b`, and the right key is `e*`.
+* *P1 refined (data: injective).*  With image := p's triple ending at `e*`, the pushed charge is
+  injective on all 78 instances, all plans (VCP9's branching 2 disappears: its two readers have
+  `e* = 43` and `e* = 49`).
+* *P2 is real.*  The combined map has collisions (one WW + one pushed preimage, in-degree ≤ 2), growing
+  ~n−5 on the engine; none on P_n / two-goal.
+* *Two-goal family explained.*  All triples are pushed; the combined map has n−2 paths of lengths
+  1, …, n−2 — the quadratic is exactly "O(n) paths of length O(n)".
+* *Remaining work, sharpened.*  (P1') prove last-write pushed injectivity; (P2') bound collisions or
+  re-route the pushed preimage of a collided target; (P3) path length; (P4) charge the `other`
+  triples (neither WW-forced nor b-only; ~2n on the engine).
