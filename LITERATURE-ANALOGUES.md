@@ -229,10 +229,10 @@ cycles intersect (double cycles, flowers, chains of cycles).
 * **Idea.** These are exactly our "rotor" gadgets (a token running round a literal cycle), and the
   intersection classification (positive/negative cycles sharing one automaton) is the catalogue of how
   two rotors can be coupled with single-literal preconditions — the first case to check for a 2:1 gear.
-  In the papers, two intersecting cycles never produce more than linear transients in the asynchronous
-  semantics; a gear would need a coupling *outside* this catalogue, i.e. variables whose two directions
-  are guarded by *different* variables (allowed in STRIPS-1-1, impossible in a Boolean automata network
-  of in-degree one).  That is a sharp structural pointer: **any gear must use split guards.**
+  (Not verified here: whether the papers' transient bounds are polynomial in all cases — to be checked
+  against arXiv:1310.5747 §4.)  Conjectural pointer: if in-degree-one couplings are gear-free, a gear
+  must use variables whose two directions are guarded by *different* variables (allowed in STRIPS-1-1,
+  impossible in a Boolean automata network of in-degree one): **gears need split guards**.
 * **Limit.** They study attractors (all runs), not shortest paths.
 
 ## B10. Contextual summary of round 2
