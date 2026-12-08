@@ -1,0 +1,10 @@
+import Strips11.RingT
+#check @Strips11.M7Ring.wave
+#check @Strips11.M7Ring.wave_len
+#check @Strips11.M7Ring.wave_run
+#check @Strips11.M7Ring.ringT
+#check @Strips11.M7Ring.lastV
+#check @Strips11.M7Ring.ringT_minLen
+#check @Strips11.Witness.minLen_le
+#check @Strips11.Bounds.valid_append
+#check @Strips11.Bounds.run_append

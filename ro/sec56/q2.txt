@@ -1,0 +1,9 @@
+./an 8 3 40 20000000 11 0.7 seed3_n8.txt > out/seeded_n8_c3.txt
+./an 9 3 40 15000000 12 0.7 seed3_n9.txt > out/seeded_n9_c3.txt
+./an 10 3 45 8000000 13 0.7 seed3_n10.txt > out/seeded_n10_c3.txt
+./an 8 3 40 30000000 4 1.5 > out/rand_n8_c3_s4.txt
+./an 8 3 40 30000000 5 1.5 > out/rand_n8_c3_s5.txt
+./an 8 3 40 30000000 6 1.5 > out/rand_n8_c3_s6.txt
+./an 9 3 40 20000000 4 1.5 > out/rand_n9_c3_s4.txt
+./an 9 3 40 20000000 5 1.5 > out/rand_n9_c3_s5.txt
+./an 8 2 40 30000000 4 1.5 > out/rand_n8_c2_s4.txt

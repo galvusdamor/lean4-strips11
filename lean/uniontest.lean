@@ -1,0 +1,22 @@
+-- Integration test: every module of the Strips11 development in one file.
+import Strips11.Negative
+import Strips11.Reloc
+import Strips11.RelocSum
+import Strips11.RelocNP
+import Strips11.Peel
+import Strips11.Bounds
+import Strips11.HoleBound
+import Strips11.LastStep
+import Strips11.FlipRank
+import Strips11.TotalGoal
+import Strips11.Normalize
+import Strips11.RelocPot
+import Strips11.Hole8
+import Strips11.DetEffect
+import Strips11.Cert
+import Strips11.Phi
+import Strips11.Sens
+import Strips11.Hamming
+import Strips11.Bellman
+import Strips11.Refute
+import Strips11.Main

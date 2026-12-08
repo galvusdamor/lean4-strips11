@@ -7,3 +7,8 @@ __pycache__/
 *.o
 a.out
 .claude/
+.scratch/
+lean/.check/
+lean/*.olean
+lean/.stale.txt
+*.so

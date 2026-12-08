@@ -1,0 +1,6 @@
+k 2 L 4 #shortest plans 1 actions per level [(0, 2), (1, 2)]
+   T = 1 -> L0.hbc := 1
+   L0.hbc = 1 -> L0.xc := 1
+   L0.xc = 1 -> L1.hbc := 1
+   L1.hbc = 1 -> L1.xc := 1
+k 3 L 6 #shortest plans 1 actions per level [(0, 2), (1, 2), (2, 2)]

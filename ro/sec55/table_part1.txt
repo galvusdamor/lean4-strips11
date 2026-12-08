@@ -1,0 +1,70 @@
+engine_cert_n6                     n= 6 L= 26 PA*<=2 (R52 2 R2 2 rnd 2) walk 10 walk/n 1.67 sec50
+engine_cert_n7                     n= 7 L= 38 PA*<=2 (R52 2 R2 2 rnd 2) walk 14 walk/n 2.00 sec50
+engine_cert_n8                     n= 8 L= 51 PA*<=2 (R52 2 R2 2 rnd 2) walk 18 walk/n 2.25 sec50
+engine_cert_n9                     n= 9 L= 65 PA*<=2 (R52 2 R2 2 rnd 2) walk 22 walk/n 2.44 sec50
+engine_cert_n10                    n=10 L= 80 PA*<=2 (R52 2 R2 2 rnd 2) walk 26 walk/n 2.60 sec50
+engine_cert_n11                    n=11 L= 96 PA*<=2 (R52 2 R2 2 rnd 2) walk 30 walk/n 2.73 sec50
+engine_cert_n12                    n=12 L=113 PA*<=2 (R52 2 R2 2 rnd 2) walk 34 walk/n 2.83 sec50
+P_6                                n= 6 L= 30 PA*<=1 (R52 1 R2 1 rnd 1) walk 8 walk/n 1.33 sec50
+P_7                                n= 7 L= 35 PA*<=1 (R52 1 R2 1 rnd 1) walk 9 walk/n 1.29 sec50
+P_8                                n= 8 L= 49 PA*<=1 (R52 1 R2 1 rnd 1) walk 10 walk/n 1.25 sec50
+P_9                                n= 9 L= 56 PA*<=1 (R52 1 R2 1 rnd 1) walk 11 walk/n 1.22 sec50
+P_10                               n=10 L= 72 PA*<=1 (R52 1 R2 1 rnd 1) walk 12 walk/n 1.20 sec50
+P_11                               n=11 L= 81 PA*<=1 (R52 1 R2 1 rnd 1) walk 13 walk/n 1.18 sec50
+P_12                               n=12 L= 99 PA*<=1 (R52 1 R2 1 rnd 1) walk 14 walk/n 1.17 sec50
+engTask_L1                         n= 6 L= 16 PA*<=1 (R52 1 R2 1 rnd 1) walk 6 walk/n 1.00 sec50
+engTask_L3                         n= 8 L= 41 PA*<=2 (R52 2 R2 2 rnd 2) walk 14 walk/n 1.75 sec50
+engTask_L5                         n=10 L= 70 PA*<=2 (R52 2 R2 2 rnd 2) walk 22 walk/n 2.20 sec50
+Path6                              n= 6 L= 39 PA*<=2 (R52 2 R2 3 rnd 2) walk 15 walk/n 2.50 sec50
+Path7                              n= 7 L= 49 PA*<=3 (R52 3 R2 3 rnd 3) walk 15 walk/n 2.14 sec50
+Path8                              n= 8 L= 52 PA*<=1 (R52 1 R2 1 rnd 1) walk 16 walk/n 2.00 sec50
+Refute5                            n= 5 L= 12 PA*<=1 (R52 1 R2 1 rnd 1) walk 6 walk/n 1.20 sec50
+A7Ladder.actL                      n= 3 L=  6 PA*<=0 (R52 0 R2 0 rnd 0) walk 3 walk/n 1.00 inline init all-0
+A7Ladder.actL                      n= 5 L= 24 PA*<=1 (R52 1 R2 1 rnd 1) walk 7 walk/n 1.40 inline init all-0
+A7Ladder.actL                      n= 6 L= 31 PA*<=1 (R52 1 R2 1 rnd 1) walk 9 walk/n 1.50 inline init all-0
+A7Ladder.actL                      n= 7 L= 41 PA*<=1 (R52 1 R2 1 rnd 1) walk 9 walk/n 1.29 inline init all-0
+C1Refute.actL                      n= 4 L= 14 PA*<=1 (R52 1 R2 1 rnd 1) walk 6 walk/n 1.50 init=0111
+Cert8Two.actL                      n= 8 L= 27 PA*<=2 (R52 2 R2 2 rnd 2) walk 16 walk/n 2.00 inline init all-0
+Cert8b.actL                        n= 8 L= 59 PA*<=3 (R52 3 R2 3 rnd 3) walk 19 walk/n 2.38 inline init all-0
+ClassMax.actL                      n= 2 L=  3 PA*<=0 (R52 0 R2 0 rnd 0) walk 2 walk/n 1.00 init=11
+ClassMax.actL                      n= 3 L=  7 PA*<=1 (R52 1 R2 1 rnd 1) walk 3 walk/n 1.00 init=000
+ClassMax.actL                      n= 4 L= 15 PA*<=1 (R52 1 R2 1 rnd 1) walk 7 walk/n 1.75 init=0000
+ClassMax.actL                      n= 5 L= 24 PA*<=1 (R52 1 R2 1 rnd 1) walk 7 walk/n 1.40 init=10001
+CloCert10.actL                     n=10 L= 29 PA*<=1 (R52 1 R2 1 rnd 1) walk 4 walk/n 0.40 inline init all-0
+Closed14.actL                      n= 4 L= 14 PA*<=1 (R52 1 R2 1 rnd 1) walk 6 walk/n 1.50 init=0010
+Copy6.actL                         n= 6 L= 22 PA*<=1 (R52 1 R2 1 rnd 1) walk 5 walk/n 0.83 init=001000
+EngCert9.actL                      n= 9 L= 65 PA*<=2 (R52 2 R2 2 rnd 2) walk 22 walk/n 2.44 inline init all-0
+Excess8.actL                       n= 8 L= 56 PA*<=3 (R52 3 R2 3 rnd 3) walk 22 walk/n 2.75 inline init all-0
+Grne2.actL                         n= 7 L= 30 PA*<=2 (R52 2 R2 2 rnd 2) walk 12 walk/n 1.71 inline init all-0
+M10Cert.actL                       n=10 L= 77 PA*<=1 (R52 1 R2 1 rnd 1) walk 20 walk/n 2.00 inline init all-0
+M3Rec9.actL                        n= 9 L= 54 PA*<=1 (R52 1 R2 1 rnd 1) walk 12 walk/n 1.33 inline init all-0
+M5Cert.actL                        n= 5 L= 29 PA*<=2 (R52 2 R2 2 rnd 2) walk 10 walk/n 2.00 inline init all-0
+M7Cert.actL                        n= 7 L= 49 PA*<=2 (R52 2 R2 3 rnd 2) walk 14 walk/n 2.00 inline init all-0
+M7Gate.actL                        n= 4 L=  6 PA*<=0 (R52 0 R2 0 rnd 0) walk 2 walk/n 0.50 init=0000
+M7Gate.actL                        n= 7 L= 12 PA*<=0 (R52 0 R2 0 rnd 0) walk 2 walk/n 0.29 init=0000000
+M8Cert.actL                        n= 8 L= 52 PA*<=1 (R52 1 R2 1 rnd 1) walk 16 walk/n 2.00 inline init all-0
+M9Cert.actL                        n= 9 L= 62 PA*<=1 (R52 1 R2 1 rnd 1) walk 11 walk/n 1.22 inline init all-0
+N6Attains.actL                     n= 6 L= 31 PA*<=1 (R52 2 R2 2 rnd 1) walk 8 walk/n 1.33 inline init all-0
+Record52.actL                      n= 8 L= 52 PA*<=2 (R52 2 R2 2 rnd 2) walk 19 walk/n 2.38 inline init all-0
+RingMax.actL                       n= 4 L= 12 PA*<=1 (R52 1 R2 1 rnd 1) walk 4 walk/n 1.00 init=1101
+RingMax.actL                       n= 5 L= 19 PA*<=1 (R52 1 R2 1 rnd 1) walk 7 walk/n 1.40 init=10011
+RingMax.actL                       n= 6 L= 27 PA*<=1 (R52 1 R2 1 rnd 1) walk 8 walk/n 1.33 init=111110
+RingMax.actL                       n= 7 L= 34 PA*<=1 (R52 1 R2 1 rnd 1) walk 8 walk/n 1.14 init=1001110
+RingMax.actL                       n= 8 L= 44 PA*<=1 (R52 1 R2 1 rnd 1) walk 10 walk/n 1.25 init=10110010
+SCC8.actL                          n= 8 L= 52 PA*<=1 (R52 1 R2 1 rnd 1) walk 16 walk/n 2.00 inline init all-0
+SingleSCC6.actL                    n= 6 L= 36 PA*<=2 (R52 2 R2 2 rnd 2) walk 10 walk/n 1.67 init=100000
+TwoGate.actL                       n= 6 L=  7 PA*<=0 (R52 0 R2 0 rnd 0) walk 2 walk/n 0.33 init?(assumed 0)
+TwoGoal10.actL                     n=10 L= 55 PA*<=4 (R52 4 R2 4 rnd 4) walk 33 walk/n 3.30 inline init all-0
+TwoGoal8.actL                      n= 8 L= 25 PA*<=2 (R52 2 R2 2 rnd 2) walk 14 walk/n 1.75 inline init all-0
+TwoGoal8b.actL                     n= 8 L= 36 PA*<=3 (R52 3 R2 3 rnd 3) walk 22 walk/n 2.75 inline init all-0
+TwoGoal9.actL                      n= 9 L= 45 PA*<=3 (R52 3 R2 3 rnd 3) walk 25 walk/n 2.78 inline init all-0
+VCP78.actL                         n= 7 L= 30 PA*<=1 (R52 2 R2 2 rnd 1) walk 10 walk/n 1.43 init=0100000
+VCP78.actL                         n= 8 L= 39 PA*<=1 (R52 1 R2 1 rnd 1) walk 7 walk/n 0.88 init=00100000
+VCP9.actL                          n= 9 L= 51 PA*<=1 (R52 2 R2 2 rnd 1) walk 11 walk/n 1.22 init=001000000
+VCPMonoNeg.actL                    n= 6 L= 13 PA*<=0 (R52 0 R2 0 rnd 0) walk 4 walk/n 0.67 init=010100
+sec25/adv/lc_10.txt#1              n=10 L= 33 PA*<=1 (R52 1 R2 1 rnd 1) walk 6 walk/n 0.60 init0,recomputed farthest goal (ecc 33)
+sec25/adv/lc_8.txt#1               n= 8 L= 39 PA*<=2 (R52 3 R2 4 rnd 2) walk 7 walk/n 0.88 init0,recomputed farthest goal (ecc 39)
+sec25/adv/ls_8.txt#1               n= 8 L= 21 PA*<=1 (R52 2 R2 2 rnd 1) walk 5 walk/n 0.62 init0,recomputed farthest goal (ecc 21)
+sec28/lcpF_e_n11.txt#1             n=11 L= 32 PA*<=1 (R52 1 R2 1 rnd 1) walk 5 walk/n 0.45 init0,recomputed farthest goal (ecc 32)
+sec28/lcpG_a_n12.txt#1             n=12 L= 31 PA*<=1 (R52 2 R2 2 rnd 1) walk 5 walk/n 0.42 init0,recomputed farthest goal (ecc 31)
+skipped 9 [('A7Ladder.actL', 'self-action'), ('A7Ladder.actL', 'self-action'), ('Cert6Two.actL', 'self-action'), ('sec25/adv/cm_11.txt#1', 'self-action'), ('sec25/adv/cm_7.txt#1', 'self-action'), ('sec25/adv/cm_9.txt#1', 'self-action'), ('sec25/adv/lc_12.txt#1', 'self-action'), ('sec25/adv/ls_10.txt#1', 'self-action'), ('sec25/adv/ls_12.txt#1', 'self-action')]

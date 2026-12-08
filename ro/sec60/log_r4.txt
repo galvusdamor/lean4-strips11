@@ -1,0 +1,15 @@
+best r=4 score=-400000 L=0 0 0 0 
+best r=4 score=7 L=0 3 5 7 
+best r=4 score=8 L=1 4 6 8 
+best r=4 score=9 L=0 3 6 9 
+best r=4 score=207 L=0 3 4 7 
+best r=4 score=211 L=5 9 9 11 
+best r=4 score=310 L=3 7 7 10 
+best r=4 score=408 L=2 4 4 8 
+best r=4 score=510 L=3 5 5 10 
+best r=4 score=511 L=2 6 6 11 
+best r=4 score=512 L=3 7 7 12 
+best r=4 score=513 L=4 8 8 13 
+best r=4 score=514 L=5 9 9 14 
+best r=4 score=614 L=4 8 8 14 
+best r=4 score=615 L=5 9 9 15 

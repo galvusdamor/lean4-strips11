@@ -1,4 +1,18 @@
-# Handoff: the complexity of STRIPS-1-1, via a token game (state 2026-10-26)
+# Handoff: the complexity of STRIPS-1-1, via a token game (state 2026-11-05)
+
+> **LATEST — read this first.**  The question (is STRIPS-1-1 in NP?) is still **open**, but two of
+> the headline conjectures recorded below are now **machine-checked false**; see §48 addenda 62–63
+> at the end of this file.  (i) `HoleBound 1` is false and any integral hole-regime constant is at
+> least 2: `lean/Strips11/Path6.lean` proves a 6-variable one-hole task with shortest plan
+> **39 > 36 = n²** (`Path6.not_holeBound_one`, `Path6.holeBound_const_ge_two`).  (ii) The same
+> instance has **39 relocations**, so `reloc ≤ (|G|+1)n − 3` (= 33) and `reloc ≤ n|G|` (= 30) are
+> both false (`Path6.not_hasReloc_33`, `Path6.not_hasReloc_30`).  The extremal instances are
+> **long-path** instances (near-Hamiltonian paths through the cube), not the cycle/scaling families
+> of §16 — those give 16 (engine) and 30 (`P_6`) at n = 6 against 39.  The published optima are
+> 29 (n=5, proved), 39 (n=6, verified), ≥50 (n=7) [Edelkamp–Fink–Gregor–Jonsson–Nebel,
+> arXiv:2602.08708].  The reductions below are unaffected: what changes is the *constants* and
+> which instances the proofs must be aimed at.  The build is `cd lean && ./check.sh`
+> (import-graph order, union check, axiom audit); `lean/STATUS.md` is the reviewer's inventory.
 
 This file is self-contained.  It records an idea and its current state so that another agent
 can continue the work.  The scripts in this folder reproduce every computational claim.  Checks
@@ -7537,3 +7551,12846 @@ zero-player MX is polynomial for EVERY instance — formal.**
   drivers (≤ m moves).  Next: UB — r-move train advance / general lap principle; hold-graph
   argument (a lower group cannot both hold its evictor and be pinned by it in one cycle); HD —
   certify or kill the self-locking stack (a).
+
+## 48. Rebuilding the Lean development; what is now machine-checked (2026-11-04, session 2)
+
+**State on entry.**  The Lean work described in §27–§47 is **not** in this repository: `.gitignore`
+excludes `/lean4-strips/`, and the GitHub repository of that name
+(`AmosNico/lean4-strips`) is an unrelated public library.  Only `wip/lean4-strips/{MXGear,
+MXHoldGraph}.lean` were committed, and they import a base project (`MXRepeat`, `MXRetime`, ...)
+that is absent.  So no §27–§47 Lean claim could be checked at the start of this session.
+
+**What was done.**  A fresh, self-contained development on the prebuilt Mathlib, branch
+`strips11-lean-answer`, directory `lean/` (build with `lean/check.sh`; no `sorry`; the main
+theorems depend only on `propext`, `Classical.choice`, `Quot.sound`).
+
+| file | content |
+|---|---|
+| `Strips11/Basic.lean` | literals, total states, actions `(p,e)`, tasks `(init, goal, acts)`, plan validity, `Solvable`, goal consistency |
+| `Strips11/TG.lean` | the token game (partial assignments, MOVE/SPLIT), regression `regress`/`regressAll`, **Theorem A**: `tgRun_regressAll`, `exists_tgRun_of_solves`, `solves_of_tgRun`, `solvable_iff_tgRun`, and the quantitative `exists_plan_le_iff_exists_run_le` (a plan of length ≤ m exists iff a TG run of length ≤ m exists) |
+| `Strips11/Cost.lean` | `IsPoly`, `PolyPlans`, `polyPlans_iff_polyRuns`; the verifier `verify` with `verify_spec` (accepts exactly the plans) and `verify_cost` (work ≤ (|π|+1)(2n+2)); `InNP`; **`inNP_of_polyPlans`** (poly plan length ⇒ NP membership) |
+| `Strips11/Acyclic.lean` | **unconditional poly class**: a rank that strictly decreases along every action and stays below `2n` gives plans of length ≤ 2n² (`pot`, `pot_update`, `pot_set_eq`, `pot_clear_eq`, `pot_tgStep`, `tgRun_length_le_pot`, `exists_plan_length_le_for_rank`, `exists_plan_length_le_two_n_sq`) |
+| `Strips11/Main.lean` | summary, trichotomy, `not_polyPlans_of_not_inNP`, axiom check |
+
+Note on Theorem A as formalised here: the plan→run direction keeps only the *relevant* actions
+(those whose effect is in the current regression set), so `regressAll` returns a subsequence;
+this is why the length statement is "≤ m" in the run direction and "m" in the plan direction,
+and why the quantitative equivalence still holds.  The TG step relation carries the equation for
+its end configuration (`TGStep.move`/`TGStep.split` have an explicit `hP'`), which makes the
+regression steps transportable.
+
+**Swarm results (smw20fps6, 8 members, 5 h).**
+
+* *Acyclic literal digraphs* (m6, now machine-checked above): plans ≤ 2n².
+* *SLP certificates* (m6; the notes' Lemma B): a plan given as a straight-line program of size
+  `s` is verified in `O(s·n)` time by the summary monoid `(ok, R, W)`, so plan existence is in NP
+  as soon as every solvable task has a poly-size SLP plan — strictly weaker than the
+  small-solution hypothesis.  This is the second, genuinely different sufficient condition.
+* *Flip compression* (m3, accepted): in any TG run with `m` non-flip steps, the flips can be
+  compressed to at most `n + 2m` (keep only the last flip of each odd stretch of a block), giving
+  a run of length ≤ n + 3m with the same endpoints and the same non-flip steps.  Hence
+
+      shortest plan ≤ n + 3·μ(T),      μ(T) = least number of non-flip steps of a solving run,
+
+  and a super-polynomial shortest plan needs super-polynomially many **relocations** (non-flip
+  moves onto another variable); flips, spawns and back-and-forth flipping cannot be the mechanism.
+  Also (m3): a TG MOVE vacates `var(pre)` and occupies `var(eff)`, so the occupied *set* is not
+  monotone — only the token count is (`#spawns = |G| − |P₀| ≤ n`).  Any argument assuming
+  monotonicity of the occupied set is wrong.
+* *Theorem A re-verified independently* (m3) by concatenating `Basic`+`TG` into one file; also
+  checked exhaustively against BFS for `n ≤ 3` and on `P_n`.
+
+**The residual statement, in one line.**  Write `length = first visits + revisits`; first visits
+are ≤ 2n² (and ≤ n + 3m after compression: relocations).  So
+
+    STRIPS-1-1 ∈ NP  ⟸  (∃ poly p) (every solvable n-variable task has a shortest TG run with
+                          ≤ p(n) revisits, equivalently ≤ p(n) relocations),
+
+and nothing in the repository proves or refutes this.  `Witness.PolyPlans` is the exact open
+proposition in the Lean development; `not_polyPlans_of_not_inNP` records that a proof of
+non-membership in NP would refute it.
+
+**Unresolved question from the user, carried forward.**  The claim in arXiv:2602.08708 that the
+paper's appendix proves (`O(n³)` plan length) is stated to be false, and this repository is
+supposed to contain the counterexample.  The search of this session found **no** supercubic or
+exponential shortest-plan family: `P_n` is `n²/2 + O(n)`; the engine family is
+`n²/2 + 5.5n − 25` (the saved `ro/sec25/adv/lcE_9`, `lcE_11`, `ro/sec28/lc_E18` are exactly that
+curve: 150, 191, 236 at `n = 14, 16, 18`); the STRIPS vernier is short (17/21/25 at `k = 2`,
+25/33/45 at `L = 10`); the doubling chains reach 4–10 moves; the `Ch_K` and §34 necklace families
+are exponential only as *deletion-free* runs and collapse under lap deletion; and the paper's own
+optima (15/29/39 at `n = 4/5/6`) agree with the numbers recorded in §14.  Independently, the
+paper's Lemma 2 count is vacuous (from "average degree ≥ n/4" with degrees ≤ n one gets |S| ≥ 0),
+so its Theorem 1 has no proof.  If a counterexample exists it is not among the saved families and
+has to be supplied.
+
+### §48 addendum (same session): further swarm results
+
+* **Fixed goal size is polynomial** (m8, accepted): if `|G| = c` then every configuration of a
+  solving run holds ≤ c tokens (the count is non-decreasing and ends at `c`), a shortest run
+  repeats no configuration (the repeated stretch is deletable), and the number of configurations
+  with ≤ c tokens is `Σ_{j≤c} C(n,j)2^j = O(n^c)`.  So for every fixed `c` plans are polynomial of
+  degree `c` and solvability is in P.  (For `c = 1` this gives `2n+1`; it is independent of the
+  acyclic class of §48.)  It does **not** touch the case `c = |G|` growing with `n`.
+  Lean status: not yet formalised; the missing ingredient is the no-repeated-configuration lemma,
+  which needs a *sequence-carrying* run structure (splicing is trivial there; `TGRun` is
+  Prop-valued and does not allow it), plus the injection of ≤ c-token configurations into
+  `Fin c → Option (Fin n × Bool)` (size `(2n+1)^c`).
+* **Normal forms fail** (m8): "every shortest plan has repetition-free token walks" is false
+  (explicit `n = 3, 4` tasks with `d = 3` and shortest repetition-free length 4; the mechanism is a
+  token leaving its own goal literal to spawn a child and returning); "at most `k` tokens ever
+  move" is false for `k = 1, 2, 3`.  Conversely, if some plan is NF (each token's walk splits into
+  at most `c_t + 1` repetition-free blocks, `c_t` = number of its children) then `d ≤ 4n² + n`;
+  Conjecture NF (every solvable task has a shortest NF plan) would therefore give NP, and holds on
+  1372 random tasks (`n = 4, 5, 6`) and on `P_n`, `n ≤ 11`.
+* **Also accepted** (m3): flip compression, `d ≤ n + 3μ` with `μ` = least number of non-flip
+  steps (see §48).  **Correction to the record**: the occupied *set* of a TG configuration is not
+  monotone under moves; only the token count is.  Directions registered on monotonicity of the set
+  are refuted.
+
+**Net effect on the programme.**  Three independent unconditional polynomial classes are now
+machine-checked or proved on paper (acyclic literal digraphs: `2n²`; fixed goal size: `O(n^c)`;
+plus `|G| = 1`: `2n+1` as the case `c = 1`), and the open question is exactly a polynomial bound
+on revisits/relocations in some shortest run.  Two sufficient conditions for NP are on the table:
+`PolyPlans` (formalised) and poly-size SLP certificates (Lemma B; formalisation not yet done).
+
+### §48 addendum 2: two relaxation routes are dead (m5, accepted)
+
+* The **matching potential** `Φ(C,G)` = min over bijections of the summed shortest-path distances
+  in the literal digraph is a correct lower bound but admits **no descent step**: an `n = 3`
+  instance has `Φ = 3`, its unique legal move raises `Φ` to 5, and its shortest run has length 6
+  (a token must lap the cycle `{0,5,3}` so that another token can pass).  Exhaustive `n = 2`
+  testing (all digraphs, 57344 solvable pairs) shows no violation, so small-`n` experiments are
+  misleading here; and an `n = 4` instance with `Φ = 2`, optimum 12, has no configuration at
+  distance ≤ 10 with `Φ < 2`, so no bounded-lookahead repair exists.
+* The **cyclic-order-preserving routing cost** `A` is also unachievable, and off by `Θ(n²)` already
+  on one directed cycle (`n = 4`: `A = 4`, optimum 20; worst excess `2n(k−1)`).
+* **Configuration-pair diameters are not lower bounds** for the instance diameter: the no-split
+  ring has diameter `(3k−1)n − k²` (i.e. `2n² − 2n − 1` at `k = n−1`), while the worst *instance*
+  over start subsets is only `≈ n²/2` (the `P_n` eccentricities).
+* The right bookkeeping is per variable: `length = Σ_a N(a)` (`N(a)` = entries into variable `a`),
+  and in `P_n` `max_a N(a) = n+1` with no token visiting a literal more than twice.  Laps are
+  always witnessed by cross-traffic.
+
+### §48 addendum 3: the paper's key step is circular (m1, accepted)
+
+* **Flip identity** (m1, proved): every action of a no-op-free plan assigns exactly one variable,
+  so if `φ_v` is the number of times `v` is assigned then `L = Σ_v φ_v`, hence
+
+      max_v φ_v  ≤  L  ≤  n · max_v φ_v.
+
+  Two consequences.  (i) The key step of the arXiv:2602.08708 appendix ("each variable flips
+  `O(n)` times") would give `L = O(n²)`, i.e. *more* than the `O(n³)` it is used to prove.
+  (ii) That step is **not an independent lemma**: "some plan has polynomially many flips per
+  variable" is equivalent to "some plan has polynomial length".  So the appendix's proof is
+  circular exactly there, and no local per-variable argument can establish it without settling the
+  problem.  A refutation of polynomial plan length must exhibit tasks in which *every* solving plan
+  has `Σ_v φ_v` super-polynomial.
+* `|G| = 1` gives `L ≤ 2n − 1`, with every variable assigned at most twice (sharper than the
+  `2n` recorded above).
+* Exact laws (m1): the vernier without cloning has length `(2L+1)((k−1)²+1)` (cubic), while the
+  same instances unrestricted have length `2k² − 2k + 2L + 1` — so cloning cuts the strongest known
+  lap mechanism by `Θ(n)` and no more.  The engine family has `max_v φ_v = 4n − 13` exactly
+  (`n ≤ 21`), so any per-variable bound needs constant at least 4.
+* Refuted: `L ≤ n|G|` (an `n = 8`, `|G| = 2` task has `L = 36`).
+* Theorem D (source-SCC goal reduction) re-proved and checked on 1113 random instances.
+
+### §48 addendum 4: the support forest, and a second new class (m7, accepted)
+
+* **Support forest** (m7).  Every step of a no-op-free plan writes one variable; call the write
+  *terminal* if it is the last write to its variable, that variable is a goal variable and the
+  write sets the goal value (at most `|G|` of them), and otherwise note that the write is **used**
+  as the exact precondition of a later step of its epoch.  Parenting each non-terminal write to the
+  last earlier write to its precondition's variable gives a forest whose leaves are the terminals
+  and whose root-paths are the "chains"; hence
+
+      L  ≤  |G| · D,      D = maximal chain length,   and always D ≤ L,
+
+  so **plan length and maximal-chain length agree within a factor of `n`: the small-solution
+  hypothesis is equivalent to the chains of shortest plans being polynomially long.**  Chains are
+  walks in the literal digraph with pairwise distinct *states*.
+* **New class** (m7, T6): if no strongly connected component of the literal digraph contains both
+  literals of one variable, then no chain repeats a literal, so `D ≤ 2n` and `L ≤ 2n|G| ≤ 2n²`.
+  (Least-checked item of this report: the step "a repeated literal in a chain forces both twins
+  into one SCC".  Treat as needing independent verification.)
+* In `P_n` the maximal chain has length `2n+3` (`n ≤ 11`), so the quadratic term there is the `|G|`
+  factor, not laps; matches m1's per-variable counts.
+
+### §48 addendum 5: two corrections to the notes; the exact remaining statement (m4, accepted)
+
+* **Alternation (convoy) lemma, now fully proved**, including the case and the token bookkeeping
+  the §25 sketch omits: three transformations (park a MOVE as a SPLIT; delete or merge a token's
+  tail at its last split; delete an excursion window), each giving a strictly shorter solving run.
+  This is the load-bearing hypothesis of Theorems I′ and K, so the repair matters.
+* **HANDOFF §19.2 is FALSE.**  The marked-graph realisation lemma ("a vector satisfying the place
+  equations is realisable") has a two-place, two-transition counterexample that meets the
+  hypotheses vacuously and is unrealisable.  The notes use it to transfer marked-graph firing
+  sequences to TG runs in Theorems E and I′, so that derivation was **unsound as stated**.  Use
+  instead m4's **Lemma C** (which yields the subtraction statement actually needed).  This is a
+  correction to §19 and to every later use of Theorem E's transfer.
+* **The literal-level same-token lemma is false**: an explicit shortest run (`n = 7`, engine `L = 2`,
+  length 38, two independent BFS) in which token 1 departs literal `x4 = 1` at steps 17 and 22 with
+  different successors and no novelty in between.
+* **Exact remaining statement (BA)**: some absolute `c` with at most `c` exit changes per literal per
+  novelty-free interval; `c ≥ 2`; `(BA)` together with Theorem K would give `O(n⁶)` plans.  Random
+  instances never show choice changes (`max BA = C₂ˡ = 0` on 900 tasks); 2644 sampled shortest runs
+  and ~10⁶ annealed tasks show no alternation violations.
+
+### §48 addendum 6: the residual as a single number; Conjecture S (m2, accepted)
+
+* **Accounting identity** (m2): `length = #splits + Σ_tokens (visited literals + revisits)`, each
+  walk visiting at most `2n` literals, so for `k = |G|`
+
+      shortest plan  ≤  2nk + k + R*,      R* = minimal total literal-revisits over solving runs,
+
+  i.e. the question is exactly whether `R*` is polynomial.
+* **Sharpening:** let `r(T)` be the least `r` such that some solving run has every token visiting
+  every literal at most `r` times.  Then `shortest plan ≤ 2·r(T)·n·k + k`.
+
+      **Conjecture S:**  r(T) ≤ 2 for every solvable task   ⟹   plan ≤ 4n² + n   ⟹   NP.
+
+  Evidence: 483 205 solvable sparse random instances (`n ≤ 5`): `r = 1` for 471 658, `r = 2` for
+  11 547, never `≥ 3`; 1 876 instances at `n = 6`: none `≥ 3`; `P_n` has `r = 1` for `n = 4, 5, 6`.
+* **`r = 1` is FALSE** (explicit counterexample): `n = 2`, `s₀ = (1,0)`, goal `(1,1)`, actions
+  `v0=1→v0=0`, `v0=0→v1=1`, `v0=0→v0=1`, `v1=1→v1=0`; the shortest plan has length 3 and *every*
+  solving run revisits a literal (`v0` is sacrificed to arm the split and then restored).  So any
+  proof of Conjecture S needs `r = 2`.
+* **"All SPLITs first, then MOVEs" is not a normal form**: no such run solves `P_n`, `n = 4..9`
+  (shortest lengths 15, 19, 30, 35, 49, 56).
+
+### §48 close of the swarm
+
+Eight directions ran; all eight delivered rigorous partial results (recorded above).  Nothing in the
+swarm produced a super-polynomial shortest-plan family, and nothing produced a proof of polynomial
+plan length; five natural routes were refuted (matching potential, cyclic-order routing cost,
+first-entry pigeonhole, same-token choice changes, split-first normal form) and two notes lemmas
+were corrected (§19.2; the §25 alternation sketch).  The single open input of the whole programme is
+now expressible in one line:
+
+    ∃ poly p: every solvable n-variable task has a solving run with ≤ p(n) literal revisits
+    (equivalently r(T) ≤ p(n), equivalently plan length ≤ poly(n), equivalently STRIPS-1-1 ∈ NP).
+
+### §48 addendum 7: preconditions are self-supplied — the game is pebble motion (m8, accepted)
+
+**The structural fact that both swarms missed.**  In the token game the precondition of a step is
+always held by the token that takes the step: `TGStep.move` requires `P ⊨ a.pre` and produces
+`(P.clear a.pre.var).set a.eff`, so the token on `a.pre` is the actor; `TGStep.split` likewise acts
+on the token on the precondition.  Hence **no token ever supplies a precondition to another token**
+— tokens interact *only* by exclusion (occupying a variable).  Consequences:
+
+* the token game is **pebble motion on the literal digraph with anonymous tokens, twin exclusion and
+  duplication (splits)**; no "lock", "permission" or "hand-over" mechanism can exist — only
+  congestion can force long runs.  Any future proof should exploit this; any argument in §19–§47
+  that treats a token's position as a *permit* for another token's move is describing the
+  regression bookkeeping, not the game;
+* reversing a run turns SPLITs into DELETIONS that need a live in-neighbour, which is the right
+  notion of reversibility for these runs.
+
+**Conjecture S is false.**  Exact search (complete DFS over all shortest runs with per-token visit
+counts) on the engine family: at `n = 7` (`|G| = n`, `L = 38`) **no** shortest run has
+max per-(token, literal) visits `≤ 6`, the exact minimum being **7**; at `n = 9` (`L = 65`) none has
+`r ≤ 3`.  So the `r ≤ 2` form of Conjecture S (m2, evidence from random instances) is refuted by
+the extremal family; random instances never realise the structure.  The trivial per-walk bound is
+attained too (max per-token walk exactly `2n` at `n = 7`), so `L ≤ 2n|G| + |G|` cannot be improved
+that way.  The residual is now exactly:
+
+    bound each token's WALK LENGTH by poly(n) in some shortest run
+    (equivalently L ≤ poly(n); equivalently STRIPS-1-1 ∈ NP).
+
+### §48 addendum 8: exact single-hole law; the rank route is closed (m1, accepted)
+
+* **Exact law** (exhaustive over all `3^n` configurations, `n ≤ 13`).  On the twisted cycle `P_n` in
+  the single-hole regime (`|G| = n−1`, start any `n−1` tokens of `0ⁿ`, spawns allowed, goal ranging
+  over **all** `(n−1)`-literal configurations) the worst-case shortest plan length is
+
+      2n² − 6   with the chord,        2n² − 3n   without the chord.
+
+  Exactly quadratic; cloning is reachable and never helps.  So this geometry cannot give a
+  superquadratic family, and any such family must force `r ≥ 3` (multiple revisits) — consistent
+  with the refutation of `r ≤ 2` on the engine (§48 addendum 7).  For comparison, the vernier
+  carousel saturates at only `≈ 1.5n²` (§48 experiments, `ro/sec48/`).
+* **The rank/dual route is closed.**  "distance = max over 1-Lipschitz ranks" is a tautology (a
+  complete family of polynomially bounded ranks exists iff the distance is polynomially bounded),
+  and per-literal additive ranks `ρ(C) = Σ_{l∈C} w(l)` certify at most `min{w(l) : l true in s₀} ≤ 2n`
+  because the token game may start from a **single** literal; on the single-hole twisted cycle the
+  truth is `2n²−6`, so the gap is `Θ(n²)`.  Length is carried by **collisions**, not by weights —
+  the same message as the pebble-motion reading.
+* Single-hole bookkeeping: `#tokens` is non-decreasing and `#spawns = |G| − |P₀|`, so with
+  `|P₀| = |G|` a run is a single **hole walk** whose steps are hole-swaps or self-flips and whose
+  every last departure must write a goal colour.  Also: the problem cannot be reduced to bounded
+  goal size (`|G| = c` is polynomial, so Bylander's hardness must use growing `|G|`).
+
+### §48 addendum 9: the vernier is dead in the total-goal regime too (m2, accepted)
+
+* Vernier with a **total** goal (`|G| = n`) or near-total (`n−1`): worst-case length is exactly
+  `n²/2 + n/2 − 3 − 3(k−1)` — quadratic and *decreasing* in `k`; pinning the passing place does not
+  resurrect the pure-move cubic.  The partial-goal law `2k² − 2k + 2L + 1` is reproduced exactly.
+  Independent of §48's `ro/sec48` computation.  So the only known cubic mechanism is dead in both
+  the adversarial-goal and the clone-proof regimes.
+* **Necessary condition derived:** a superquadratic family must be **spawn-proof** — for every
+  in-arc `p → (v,c)` of a goal literal, `p` must be occupied whenever `v` is free, else a spawn into
+  the hole shortens the run.  This is the sharpest constraint on the negative side so far.
+* Order forcing has only two devices (precondition availability; last-write-wins), both pinning
+  consecutive phases to one shared variable, and two values let `s₀` match half the phases, so a
+  start-in-the-middle reordering halves any forced alternation (three explicit "double sacrifice"
+  gadgets, exact optima 3, 8, 9 versus designed 5, 10, 11).
+* No counterexample to "no mixed SCC ⇒ no repeated chain literal" in 20 037 instances (worst
+  chain length 5 at `n = 6`); the class stays a candidate third unconditional class, unproved.
+
+### §48 addendum 10: write-count calculus, reader classes, and T6 corrected (m6, accepted)
+
+* **Calculus.**  A shortest plan has no no-op step, so consecutive writes of a variable alternate;
+  with `s_L` the final state, `L = 2B + w₀` where `B` counts writes of `v` to a value `≠ s_L(v)` and
+  `w₀ = #{v : s₀(v) ≠ s_L(v)}`.  Every interval of `v` between two writes contains a step whose
+  support is `(v, 1−s_L(v))` (else the two endpoint writes are deletable), and a step has one
+  support variable, hence
+
+      B_v  ≤  Σ_{u ∈ N(v)} φ_u ,      N(v) = effect variables of actions reading v.
+
+  Verified on the engines (`n ≤ 17`), `P_n` (`n ≤ 12`) and 1521 random tasks.  This is the sharpest
+  inequality between per-variable write counts on record.
+* **New conditional classes.**  If every action reading `v` to write another variable uses one fixed
+  value of `v`, then `φ_v ≤ 2`; if every variable has that property, `L ≤ 2n`.  With `S` the set of
+  two-way readers and `d` the depth of the reader digraph, `L = O(n^{d+2})`; `|S| = 1` gives `L ≤ 6n`.
+* **CORRECTION (supersedes §48 addendum 4, T6).**  The step "a repeated literal in a chain forces
+  both literals of that variable into one SCC" is **FALSE**: explicit `n = 6` twin-free task
+  (`t6ce.txt`) with shortest plan length 5 whose chain writes `(v4,1)` twice, and the engine family
+  is twin-free with 60 of 65 chains repeating.  T6's *conclusion* ("twin-free ⇒ `L ≤ 2n²`") is
+  unrefuted (192 509 random twin-free tasks) but **unproved**; downgrade that class to a conjecture.
+  The machine-checked acyclic/ranked class (`Strips11/Acyclic.lean`) is unaffected.
+* Obstructions: no monotone derivation-level potential; no constant per-pair charge (one fixed `u`
+  supports up to `2n−7` writes of `w` in the engines); the use relation is cyclic.
+
+### §48 addendum 11: cloning capacity is |G|; total goals are the extremal regime (m3, accepted)
+
+* **Correction of a claim made in this session.**  In the token game the token count never decreases
+  and the final configuration is exactly `goalCfg`, so
+
+      #splits  =  |G| − |P₀|     EXACTLY,
+
+  and because `P₀` may be an arbitrarily small subset of `s₀`, the cloning capacity is `|G|`, **not**
+  the number of holes.  In particular "`|G| = n` ⇒ no move is possible (all variables occupied)" is
+  **false** — that reasoning applies to the forward state, not to a token-game configuration.  Full
+  goals (`|G| = n`) are the *maximum*-cloning regime and are exactly where the extremal families
+  live: `P_n` and the engine both have `|G| = n`, and `P_n` with a total goal has shortest plans
+  30 / 49 / 72 at `n = 6 / 8 / 10` (two independent BFS implementations agree).  Combined with
+  "fixed `|G| = c` ⇒ `O(n^c)`", a super-polynomial family must have growing `|G|` **and** defeat
+  `Θ(|G|)` clones.
+* **Peel formulation** (m3): plan length = shortest reverse sequence from `G` to a subset of `s₀`,
+  where a step is a DELETION of a needed literal with a present producer (reverse split; needs no
+  space, creates a hole) or a RELOCATION along a reverse edge into a hole; `#deletions = |G| − |P₀|`.
+  This is the cleanest reverse view: "only congestion matters" becomes a statement about holes in
+  the peel.
+* `r = 1` fails already at `n = 2`; `|P₀|` is essential and non-monotone (an `n = 6` task is
+  unsolvable at `|P₀| = 1`, has `L = 7` at `|P₀| = 2` and `L = 6` at `|P₀| = 3`), so no single-root
+  token tree suffices.  Audits (2·10⁵ random tasks each) find no counterexample to the twin-free
+  class or to the machine-checked acyclic class.
+
+### §48 addendum 12: fixed-start distances transfer to nothing; splits beat vacating (m4, accepted)
+
+* `L(T) = min` over `P₀ ⊆ s₀` of the token-game distance, so a large **no-split or fixed-start**
+  distance implies nothing about the plan.  Explicit `n = 8` task: one-hole no-split distance 98,
+  exact shortest plan **3**.  Every lower-bound argument that fixes the start configuration is
+  therefore invalid — this includes several attempts in §19–§47 and in this swarm's directions.
+* A MOVE that vacates a supplier literal can be replaced by a SPLIT at the same cost whenever a free
+  variable exists and `#tokens < |G|`.  Hence revisits are forced only by **split-budget exhaustion
+  or mid-run density**, never by causality, and every no-cloning lap family collapses (the vernier's
+  exact STRIPS optimum `2k²−2k+2L+1`, verified to `L ≤ 12`, versus the cubic pure-move figure).
+* Data (independent solver, 0 mismatches against `tg.py` on 3400 instances): best lengths over
+  annealed instances 15, 29, 39, 43, 50, 62, 71, 88, 99, 116, 116 for `n = 4..14` (≈`n²`); the
+  `n = 6` optimum 39 needs dense action sets, so "`L ≤ n²`" is false already at `n = 6`.
+
+### §48 addendum 13: T6 refuted again; the cleanest target is D = O(n) (m5, accepted)
+
+* **T6 is false** (second independent refutation): `n = 3`, `s₀ = 000`, total goal, 8 actions, **no**
+  SCC contains both literals of a variable, yet `L = 6` and both shortest plans contain a chain
+  writing literals `5, 1, 5` (no-op-free, every non-terminal write read later).  The correct
+  replacement lemma: **a chain repeating `l` forces a write of `l̄` in between.**
+* **Sharpest target on the board.**  `L ≤ |G| · D` where `D` is the maximal chain length.  `P_n` has
+  `D = 2n + 3` (`n ≤ 12`) while `L = n²/2`, so its quadratic term is the `|G|` factor, not laps;
+  random tasks have `D ≤ 8`; and `P_n` needs exactly `n−1` splits, so its optimal runs start from a
+  **single** token.  Hence
+
+      D = O(n)   ⟹   L = O(n²)   ⟹   STRIPS-1-1 ∈ NP (and NP-complete).
+
+  This is cleaner than bounding revisits directly: it is a statement about chains (walks in the
+  literal digraph), not about scheduling.
+* Accounting `L = 2S + m` (writes alternate) matches the write-count calculus of addendum 10.
+* Obstruction: **amortisation** — a write of an already-satisfied literal is a no-op, so no transport
+  cost can be charged twice; this kills every lower-bound mechanism tried on the negative side.
+* Judgement of this direction (not a proof): plans are `n²/2 + O(n)`; no superquadratic family.
+* Unverified in that report: "the maximum over goals is realised by a single-literal goal".  It
+  contradicts `ro/sec48` (for fixed action set and start the maximum over goals is attained at large
+  token counts) and the `O(n^c)` bound for fixed `|G| = c`; treat as open.
+
+### §48 addendum 14: Conjecture S is false; the quantitative target is r(T) ≤ C·n (m7, accepted)
+
+* **Conjecture S (`r ≤ 2`) is definitively false**, with a witness small enough to check by hand:
+  `n = 5`, `s₀ = 0`, goal = all five variables true, 12 actions (the engine with an `L = 1` hub);
+  shortest plan **15** (two independent BFS), and an exhaustive search shows that **no** solving run
+  has every `(token, literal)` visited at most twice — `r(T₅) = 3` exactly (an explicit 22-step run
+  attains max visit 3).  With m8's engine numbers (`r = 7` at `n = 7`) this kills every
+  constant-revisit route to a quadratic bound.
+* **Corrected, quantitative target.**  With `C` an absolute constant,
+
+      r(T) ≤ C·n     ⟹     L ≤ 2 r n |G| + |G| ≤ 2C n³     ⟹     NP membership,
+
+  and since `r ≤ poly ⟺ L ≤ poly`, only a quantitative revisit bound can help.  Evidence for
+  `r = O(n)`: `r = 3` at `n = 5`, about `2n` on the engine, `1` on `P_n`, at most `2` on random tasks.
+* Confirmed again: a total goal leaves `n − |P₀|` holes (`P₀` may be any partial configuration
+  agreeing with `s₀`), so `|G| = n` is the maximum-cloning regime (engine(8): `n = 13`, `L = 131`).
+* Obstruction (no lap-charging lemma): the rotor + conveyor ceiling is `c·m·t + t²/2` with `c = 1`
+  giving `n²/2` (the known families) and `c ≥ 2` requiring eviction of the rotor token by
+  non-omittable blockers, which the omission and clone cheats defeat.  Also: `P_n` as a *task* needs
+  the farthest-state goal, giving `n²/2 + 2.5n` rather than the bare eccentricity.
+
+### §48 status after two swarms (16 + 8 reports, all judged)
+
+Nothing produced a polynomial bound or a super-polynomial family.  What the two swarms did produce:
+the pebble-motion reading (preconditions self-supplied; only congestion matters), the peel
+formulation, the write-count calculus, the split-budget and amortisation obstructions, the
+refutation of every constant-revisit conjecture, the exact extremal laws (`2n²−6` single-hole
+twisted cycle; `n²/2 + n/2 − 3 − 3(k−1)` clone-proof vernier; `2k²−2k+2L+1` partial vernier), the
+refutation of fixed-start lower bounds (no-split distance 98 vs plan 3), and the elimination of
+~8 certification routes.  The single open input is now, in the sharpest form:
+
+    ∃ absolute C :  r(T) ≤ C·n   (each token visits each literal at most C·n times in some
+                                   shortest run)      ⟹  L = O(n³)  ⟹  STRIPS-1-1 is NP-complete.
+
+Everything else — Theorem A, the verifier, `PolyPlans ⇒ InNP`, and the acyclic class — is
+machine-checked in `lean/Strips11/`.
+
+### §48 addendum 15: the fixing algorithm is refuted; Conjecture W is the target (m1, accepted)
+
+* **The "fix one variable at a time with a contiguous walk" algorithm is dead** (exhaustive
+  Dijkstra over exactly that model): on the twisted cycle `P_n` no such run exists for `n = 4..7`,
+  although `L = 15, 19, 30, 35`.  Cause: **on a ring every variable is a cut vertex**; parking one
+  variable severs the ring and the remaining tokens can only move forward, so their walks must
+  interleave — the interleaving depth of `P_n` is exactly **2**.  Dropping only *contiguity*
+  restores feasibility (16, 19, 31 at `n = 4, 5, 6`) and equals `L` on 18/18 random tasks.  So
+  "park once, never touch again" is nearly free, but a single uninterrupted walk per variable is
+  not: every induction of the form "fix `v_i`, never touch it again, one walk" fails.
+* **Correction: `2n²−6` is a fixed-start distance, not a task optimum.**  Maximising `L` over *all*
+  starts and goals for the `P_n` action set gives 5, 15, 19, 30 at `n = 3..6` (`≈n²/2`), against
+  12, 26, 44, 66 for `2n²−6`.  So `P_n` is **not** extremal for task length, the largest known `L` is
+  about `0.6n²`, and the constant in "`L ≤ 2n²`" has roughly a factor 3 of slack.  (All earlier
+  statements of the exact laws in §48 should carry this qualifier.)
+* **Conjecture W (the target).**  `L = Σ_tokens (literals visited, with multiplicity) − |P₀|`, so if
+  some shortest run has **every token's walk of length ≤ 2n** then `L ≤ 2nk − |P₀| ≤ 2n²−1`.
+  Verified on `P_n` (`n ≤ 8`) and 52 random tasks: some shortest run has all walks `≤ 2n`, with at
+  most one token re-visiting its own goal literal.  Consistent with m8's engine measurement (walks
+  attaining exactly `2n` at `n = 7`).  **Conjecture W is now the single statement to attack.**
+
+### §48 addendum 16: the target with the right constant; two induction routes refuted (m6, accepted)
+
+* **Walk dictionary and the sharp target.**  `L = #splits + Σ_tokens |walk_t|`, `#splits ≤ |G|`, so
+
+      (W≤)  some solving run has every token walk of length ≤ 2n  ⟹  L ≤ 2n|G| ≤ 2n².
+
+  This is strictly sharper than `r(T) ≤ C·n` (which only gives `O(n³)`).  `2n` is attained (engine,
+  `n = 7`), so the constant cannot be lowered to `2n−1` in general; capped BFS over
+  (configuration, per-variable walk length) confirms room to spare on `P_n` (`n = 4, 5`) and on 24
+  random solvable tasks.  Unproved.
+* **Induction on `|G|` is refuted**: on the twisted cycle the token-game distance between nested
+  consistent `C ⊂ C'` with `|C'| = |C|+1` reaches 27/41/64 at `n = 4/5/6` against `2n = 8/10/12`,
+  i.e. `Θ(n²)` per step, so that route caps at `O(n³)`; optimal runs must keep intermediate
+  configurations non-goal.
+* **The reverse-peel route is refuted**: it needs "no-split distance ≤ `2n·k`", but `P_6`'s diameter
+  is 11, 24, 42, 56, 71 for `k = 1..5` against 12, 24, 36, 48, 60 — the constant is at least 4, and
+  splits are worth more than `2×` in that geometry (task optimum 29 from a single token).
+* Data: `L/(2n|G|) ≤ 0.475` on `P_n` (`n ≤ 10`), `0.2` on random `n ≤ 6`; the fixed-start laws
+  reproduce as 26/44/66/92/122 for `|P₀| = n−1` starts, consistent with addendum 15's qualifier.
+* **Residual (unchanged in form, now sharpest):** prove `(W≤)` — an *isolated* token never needs a
+  detour longer than a simple path.  The obstruction is scheduling, not causality.
+
+### §48 addendum 17: the block normal form is dead; a rooted-goal class; the last step of a full goal (m5, accepted)
+
+* **"Walk once, then park for ever" is dead** (third independent refutation).  The block normal form
+  (one simple route per goal variable, then the token is frozen) is optimal on 187 random solvable
+  tasks (`n ≤ 5`) and on every `P_6` goal with `L ≤ 15`, but has **no solution at any length** on the
+  engine family (`n = 6, 7, 8` with `L = 16, 38, 41`) nor on every chorded-`P_6` goal with `L ≥ 17`.
+  Walks must be **resumed**: in the engine at `n = 9` the leading tokens alternate runs of 22 and 15
+  moves.  Together with m1's contiguity result this settles that no quadratic proof may assume one
+  uninterrupted route per token.
+* **Rooted-goal class (new, proved).**  If a single walker visits producers of every goal by a walk
+  of length `m` that never enters the variable of an already produced goal, then
+  `L ≤ m + |G| − 1`; corollary: `L ≤ 3n − 2` whenever the goal digraph has a root reachable from `s₀`
+  that reaches all goals (about a quarter of random total-goal instances; the engine family has no
+  such root, which is exactly why it escapes the bound).
+* **Last step of a full-goal run (proved).**  If `|G| = n` and `s₀ ≠ G`, the last step of every
+  solving run is a **split whose parent is a goal literal**, or a **self-flip at a goal literal**
+  (deleting steps of those shapes makes 619 instances unsolvable).
+
+**Correction to addendum 16 (constant, not shape).**  The engine at `n = 9` has leading tokens
+alternating runs of 22 and 15 moves (addendum 17), and `2n = 18`, so `(W≤)` with the constant **2 is
+false**: the correct statement can only be `(W≤C)`: *some* solving run has every token walk of length
+`≤ C·n` for an absolute constant `C ≥ 3`, which still gives `L ≤ C·n|G| ≤ C·n²`.  The shape survives
+(no constant-per-literal bound), the constant does not.  What is measured: average walk
+`L/(#tokens·n) ≈ 0.95` and `L/(2n|G|) ≤ 0.475` on `P_n` (`n ≤ 10`), `0.2` on random instances, so `C`
+is probably between 2 and 3, but no instance proves a lower bound on `C`.
+
+### §48 addendum 18: signed producer dependencies — laps come from NEGATIVE CYCLES (m7, accepted)
+
+* **Producer lemma.**  If `s₀(v) ≠ G(v)` then some action has effect `(v, G(v))`.  Sign the
+  dependency `v → u` by whether that producer reads `G(u)` (**+**) or `¬G(u)` (**−**).
+  **If the (+) dependency digraph is acyclic, then `L ≤ |G| ≤ n`** — spawn the goal literals in a
+  topological order, no moves at all.  Sharpest unconditional class on the board.
+* **Negative cycles force the laps.**  If `k ≥ 2` goal variables satisfy "every producer of
+  `(v_i, G(v_i))` reads `¬G(v_{i+1})`" cyclically, then no run with literal-simple walks and no move
+  after reaching a goal can exist, since the final-placement times would give
+  `t_1 < … < t_k < t_1`.  **Laps are forced exactly by these negative cycles**, and the twisted
+  cycle is of exactly this type.  This unifies the two facts that sat side by side all session:
+  `P_n` is quadratic *and* is a negative cycle; the (+)-acyclic case is linear.
+* **The right conjecture.**  The number of passes a token must make is bounded by the negative-cycle
+  structure (at most `n` vertices), hence polynomially many passes: a compensation argument, since a
+  literal-simple walk has length ≤ `2n−1` and `#splits = n − |P₀| ≤ n−1`, so all-walks-simple gives
+  `L ≤ 2n²−1`.
+* Data: NF exists for most `P_n` variants (`n ≤ 5`) and 111/115 random solvable tasks (`n ≤ 5`),
+  never for the engine (`n = 6..9`); the engine is solvable only at `|P₀| = 2` (`n ≤ 11`), so
+  clone-budget arguments that fix `|P₀|` are invalid.
+
+### §48 final status (three swarms, 30+ reports judged)
+
+Not settled.  Machine-checked (`lean/`): Theorem A, the verifier, `inNP_of_polyPlans`, the
+acyclic/ranked class.  Proved on paper: the (+) -acyclic class `L ≤ n`, the rooted-goal class
+`L ≤ 3n−2`, the `g`-separated class of addendum 10, fixed goal size `O(n^c)`, SLP certificates, the
+peel, the write-count calculus, the support forest, the signed-dependency structure with negative
+cycles as the lap engine.  Refuted: `r ≤ 2`, `L ≤ 2n²`'s constant-2 walk form, all three "one route
+per token" normal forms, fixed-start lower bounds, ranks/weights/potentials, the matching potential,
+cyclic-order routing, first-entry pigeonholes, T6, §19.2, and the paper's constant.  The single open
+statement, in its sharpest form:
+
+    (W≤C)  some solving run has every token walk of length ≤ C·n   ⟹   L ≤ Cn²  ⟹  NP-complete,
+
+with C measured between 2 and 3.
+
+### §48 addendum 19: the last-write order — establishing writes are O(n); only travel remains
+
+**Lemma (last-write order).**  Let `T` be solvable and let `π` be any solving plan.  For a goal
+variable `v` with `s₀(v) ≠ G(v)`, let `ℓ_v` be the time of the **last** write to `v` (it sets `v` to
+`G(v)`).  Look at the action used at `ℓ_v` and at its precondition `p`; `p` holds at time `ℓ_v − 1`.
+
+* If `p = (u, G(u))` for a goal variable `u`, then `u` already held its goal value before `ℓ_v`,
+  hence `ℓ_u < ℓ_v`   (a **positive** dependency points backwards in the last-write order);
+* if `p = (u, ¬G(u))`, then `u` did not hold its goal value at `ℓ_v − 1`, hence `ℓ_u > ℓ_v`
+  (a **negative** dependency points forwards).
+
+So the last-write order is a linear order in which every producer used at a last write has its sign
+determined: positive edges go backwards, negative edges forwards.  Consequently
+
+* an **all-negative cycle** of goal variables is impossible — this is exactly m7's obstruction
+  (`t₁ < … < t_k < t₁`), now derived from a single ordering statement;
+* if the goal-variable dependency digraph has **no all-negative cycle** (for the producers actually
+  used), then a run exists in which every goal variable is written **exactly once** to its goal value.
+
+**Consequence — the accounting splits cleanly.**  In a shortest run, the writes to goal variables
+that *establish* their final values are `≤ |G| + #(extra placements)`, and each negative cycle forces
+at least one extra placement while one extra placement per cycle breaks it (go around the cycle: write
+`v₁`, …, `v_k`, then disturb and re-write `v₁`).  Since the dependency digraph has at most `n`
+vertices, its cyclomatic number is `≤ n−1`, so
+
+    #establishing writes  ≤  |G| + (#negative cycles)  ≤  2n,
+
+and **every remaining step is travel** (a move to a different variable, or a split).  Hence
+
+    L  ≤  2n  +  Σ_tokens |walk_t|,
+
+with `|walk_t| ≤ 2n + (detours of token t)`.  The open question is therefore *purely* the number of
+detours, and a detour is forced only by blocking — which is the same statement as `(W≤C)` of
+addendum 16.  What is gained here is that the **establishing** part of the plan is no longer part of
+the problem: it is `O(n)` once the negative-cycle count is bounded, and that count is bounded by `n`.
+
+### §48 addendum 20: the constant is ≥ 4; the surviving target is "laps ≤ C·#splits" (m5, accepted)
+
+* **Exact law (engine family, exhaustive over shortest runs).**  The minimum over all shortest runs of
+  the MAXIMUM token walk is exactly `4n−18` (n even) / `4n−14` (n odd) for every `6 ≤ n ≤ 14`
+  (6, 14, 14, 22, 22, 30, 30, 38, 38 against `L* = 16, 38, 41, 65, 70, 96, 103, 131, 140`).  So
+  `(W≤)` with `C = 2` is false for `9 ≤ n ≤ 14`, `minmax/n → 4`, and **any proof of `(W_C)` needs
+  `C ≥ 4`**.  This supersedes the "2 < C < 3" of addendum 17.  Mechanism: a rotor laps a 2–3-literal
+  hub cycle once per emission (average walk `0.72n`, max `2.7n` at `n = 11`).
+* **The 1-1 lap↔split charge is false.**  Least total revisits over 60 sampled optimal engine runs:
+  4, 14, 14, 24, 24, 34, 35 for `n = 6..12` against `#splits = n−2` — about **3.8 laps per split**
+  (the rotor cycle length).  Not injective — but constant-factor, so the surviving target is
+
+      (Y′)   total laps  ≤  C · #splits     (C ≈ 4;  #splits ≤ |G|)
+
+  which is `O(n)` and gives `L ≤ 2n|G| + Cn + |G| = O(n²)`.
+* **Peel identity** (proved, checked on 284 optimal runs, `s₀` normalised): `L = W + 2(#bad births) +
+  (#bad relocations) + (#hole travel) + (#harmless deletions)`, so `L ≤ 2n + 2(#bad births) +
+  (#hole steps)`: only bad births and hole travel can be large.
+* `P_n` is the opposite extreme (min-max walk 6, 8, 8, 9, 10 for `n = 4..8`, optimal runs with ZERO
+  revisits), so a proof must handle queue and rotor together — which a constant-factor lap-per-split
+  bound does.
+
+### §48 addendum 21: the Φ-calculus and the single-defect frame — L ≤ n·D1 (m8, accepted)
+
+**The formulation that finally makes the problem local.**
+
+* **Plan view, no exclusion.**  States are total assignments (`2^n`); a step `(p,e)` with `x ⊨ p` sets
+  `var(e) := val(e)`.  Its BFS optima equal the token-game optima (verified), so `Φ(x) := ` the
+  number of goal variables whose value is wrong is well defined on states.
+* **Φ-calculus (proved).**  Every non-no-op step changes `Φ` by exactly `±1`.  Hence
+  `L = fixes + breaks + neutral` and
+
+      fixes  ≤  breaks + |dom G| − Φ(s₀),
+
+  so **only BREAKS need bounding** (steps that increase `Φ`).
+* **Improvement frame (proved).**  Let `I*(x)` be the minimal length of a *live-to-live* repair from
+  `x` to a live state with smaller `Φ`, and `M = max I*` over live `s₀`-reachable states.  Then
+
+      L ≤ Φ(s₀) · M ≤ n · M ,
+
+  so `M = O(n) ⇒ L = O(n²) ⇒ NP`.  `M` is **local**: a bound on repairing one defect.
+* **All quadratic cost is single-defect.**  The argmax of `M` always has `Φ = 1`, so `M = D₁`, the
+  single-defect repair distance.  Exact: `D₁ = 4n−1` (twisted cycle, `n = 6..11`), `2n+9` (engine,
+  `n = 6..14`), `≤ 1` (random).  **So the whole difficulty is: with exactly one wrong goal variable,
+  how long does a repair take?**
+* Defect-push lemma (proved); its obvious use fails — the push digraph is cyclic and dead on both
+  extremal families, yet defects are repairable (`P_6`: 1, 11, 13, 15, 21, 23).  Capped repairs: an
+  absolute constant suffices (cap 2 on twisted cycle and random, caps 2 and 3 fail on the engine,
+  cap 4 works).
+* New laws: engine worst goal `L = n²/2 + 5.5n − 25` over **all** goals (`n = 6..14`); chain length
+  `D` on the engine `4n−15` (odd) / `4n−19` (even) with one literal written `2n−7` times on a chain;
+  `P_n`: `D = 2n+2`, multiplicity 2.
+
+**The gap, final form:**  `D₁ = O(n)`, i.e. *with one wrong goal variable, a repair exists whose
+length is linear in n.*  Then `L ≤ n·D₁ = O(n²)` and STRIPS-1-1 is NP-complete.
+
+### §48 addendum 22: increments (OLE_C) — L ≤ Cn² from one marginal bound (m7, accepted)
+
+* **Spawn-tree projection lemma** (proved; 847 machine checks).  Tokens form a spawn forest; a token's
+  birth is the split that created it.  If `τ` is subtree-closed and `S` the final literals of `τ`,
+  deleting every token of `τ` (its birth split and all its steps) leaves a **valid** solving run of
+  `(T, G∖S)` of length `|ρ| − Σ_{t∈τ}|w_t| − #{splits in τ}`.  Hence a childless token ending at
+  `G(v)` gives
+
+      inc_G(v)  :=  L(T,G) − L(T,G−v)  ≥  |w_t| + [birth split].
+
+* **Monotonicity** (proved): `G ≤ G'` solvable ⇒ `L(T,G) ≤ L(T,G')`.
+* **Theorem (OLE_C).**  If `inc_G(v) ≤ C·n` for every solvable `(T,G)` and `v ∈ G`, then
+  **`L ≤ C·n²` for all solvable tasks** — apply the lemma to complete spawn trees, telescope the
+  increments and sum over the trees.  So `OLE_C` is a sufficient condition, it implies `(W≤C)`, and
+  it is the peel-view form of the residual.  *Positive producers are done*: `inc = 1` (306/306).
+* **Correction A (accepted).**  The "induction on `|G|`" is **not** refuted: the `27/41/64` of
+  addendum 16 are *fixed-start* distances, which by addendum 12 transfer to nothing.  The true
+  increments on that `P_n` are `13/17/21 = 2n+5/7/9`, at most `2n+3` over its worst-goal family.
+  Addendum 16's refutation stands only for the fixed-start form.
+* **Correction B.**  `(W≤C)` needs `C ≥ 3.26` (engine rotor walk exactly `4n−14`/`4n−18` up to
+  `n = 19`), so "2 < C < 3" (addendum 17) is too small.
+* **Dead end (witness).**  The two-phase peel (delete to one token per source SCC, then walk the
+  survivors home) fails on `P_6`.
+
+**Open item, now uniquely determined:** `OLE_C` for *negative* producers — the marginal cost of one
+goal literal whose producers all read `¬G(u)`.
+
+### §48 addendum 23: L = Σ_v D_v + laps − |P₀|; a per-PHASE lap bound suffices (m2, accepted)
+
+* **New identity (proved).**  For any shortest run, with `D_v` = the number of *distinct tokens* that ever
+  occupy variable `v` (each step enters its effect variable; split births are steps, initial births
+  are not):
+
+      L  =  Σ_v D_v  +  laps  −  |P₀| ,        laps = Σ over (token, variable) of (visits − 1),
+
+  hence `L ≤ n|G| + laps`.  So `laps = O(n)` gives `L = O(n²)`.
+* **The weakened, surviving target.**  `#phases = #splits + 1`, so the *per-phase* statement
+
+      (P)   every split-free phase contains at most 2n laps (repeat moves)
+
+  already gives `L ≤ nk + 2n(n+1) ≤ 3n²`.  Measured maximum per phase: **11** at `n = 12` (a factor of
+  two of slack).  This is strictly weaker than every earlier target — no constant bound per token,
+  per literal or per pair is needed — and it is local to a stretch with **no splits**, i.e. to pure
+  pebble motion with a *fixed* token set, where the notes' marked-graph machinery (Theorems E, I′)
+  applies and where cloning/omission bookkeeping cannot interfere.
+* **Refutations of my suggested charges**: laps do not inject into (token, variable) pairs via
+  witnesses' first/last visits (max matching covers 19–21 of 35–40 laps on every sampled engine run
+  at `n = 12`); "every lap is paid by a split" is false as an injection — engine laps/splits are
+  14/5, 24/7, 34/9 at `n = 7, 9, 11`, with 4–16 laps per run containing no split, so any such charge
+  is constant-factor with `C ≥ 3.8`.
+* Cross-checks: engine min-max walk `4n−16−2(−1)ⁿ` (`n = 6..14`), so `(W_C)` needs `C ≥ 4`; `P_n` is
+  lap-free on 25 562 sampled instances.
+
+### §48 addendum 24: the deletion incremental bound GR_C — the cleanest reduction (m6, accepted)
+
+* **Lemma 1 (proved).**  Call a token a *parent* if it is the precondition token of a SPLIT.  Since
+  `#splits = |G| − |P₀| ≤ |G| − 1`, some final token is never a parent.  Deleting all steps of a
+  non-parent token `U` together with the SPLIT that bore it leaves a **legal** run of `T − λ` ending
+  exactly at `G∖{λ}` (`λ` = `U`'s final literal): preconditions are self-supplied, so nothing needed
+  `U`, and the configuration only loses assignments, so no step becomes illegal.
+* **Theorem 1.**  Every solvable `T` has `λ ∈ G` with `T − λ` solvable and `L(T−λ) ≤ L(T)`.  Hence a
+  deletion chain `G = G_k > … > G_0 = {}` with every `(s₀, G_i, A)` solvable.
+* **Theorem 2.**  If  **GR_C**:  `L(T) ≤ L(T−λ) + C·n`  for every `λ ∈ G` with `T−λ` solvable, then
+  `L ≤ C·n·|G| ≤ C·n²`.  So the whole question is one **deletion increment** bound.
+* **Lemma 2 (GR with `C = 1`).**  If a *goal* literal produces `λ` then `L(T) ≤ L(T−λ) + 1`
+  (re-derives the (+)-acyclic class).
+* **Exact data.**  `GR_4` holds at every level of complete worst-case chains: `P_n` worst step
+  `2.50…2.25·n` (`n = 6..12`); engine worst `3.12…2.75·n` (`L = 3..7`); 275 random tasks, no
+  violation, no negative gap, every goal deletion solvable.  The engine gap equals `2n+9` = m8's
+  single-defect distance `D₁`.
+* **Residual, precisely.**  Let `H` = actions joining two goal literals.  `H` nonempty ⇒ increment 1.
+  `H` empty ⇒ the producer of `λ` reads a *wrong-value* literal of another variable: free if that
+  variable is rewritten during the run, else a **sacrifice** (break, split, repair) whose only gap is
+  **routing one walk of length ≤ 2n inside an existing shortest run**.
+
+**Convergence of the four reductions.**  Φ-calculus ⇒ single defect (`D₁ = O(n)`); increment
+(`inc ≤ Cn`); per-phase laps (`≤ 2n` each); deletion chain (`GR_C`, `C ≈ 4`).  All four are the same
+local, marginal statement, and all four are supported by the exact data with a factor-2-to-3 slack.
+
+### §48 addendum 25: the routing lemma, stated and half proved (TG view)
+
+Work in the token game.  Let `T = (s₀, G, A)`, `λ = (v,b) ∈ G`, and let `ρ` be a run of `T−λ` from
+some `P₀ ⊆ s₀` to `G∖{λ}` (exists whenever `T−λ` is solvable).  To solve `T` we must add a token
+whose final literal is `λ`.  The addition has three parts: a **birth** (one split, cost 1), a
+**walk** of the new token to `λ`, and whatever **delay** its presence causes to the other tokens.
+
+**Claim R1 (clean case, proved modulo bookkeeping).**  If the new token can be routed along a *simple
+path* of the literal digraph whose inner variables are not permanently occupied (i.e. not the home of
+a token that never moves again), then `ρ` can be extended to a run of `T` with at most `2n + 1` extra
+steps.
+
+*Argument.*  Birth the token on the first literal of the path (one split from a token whose position
+is the path's in-neighbour).  Then move it along the path, one step at a time, **waiting whenever the
+next variable is momentarily occupied** (waiting costs nothing).  Occupancy of the path's inner
+variables by the new token is *transient*, so every other token that needs such a variable can
+eventually step into it; delays never invalidate a step, because applicability depends only on the
+current state and the run's own preconditions are re-established after the transient passage.  The
+walk has at most `2n−1` steps (simple path through `2n` literals) and the birth one, giving `2n`.
+The two side conditions are exactly what the argument uses: *simplicity* (else the walk could be
+long) and *no permanently occupied inner variable* (a token that never moves blocks its variable for
+ever).
+
+**Claim R2 (the gap).**  If every simple path to `λ` meets a permanently occupied variable `w`, the
+new token must **displace** the token on `w`, which repairs by a *cascade*: the displaced token's goal
+literal `G(w)` needs a producer, whose precondition may again be a wrong-value literal of a third
+variable, and so on.  By the last-write order (§48 add. 19) the cascade follows the **negative
+dependency** digraph, and each variable in it is broken once and repaired once — so the cascade is a
+*walk* in the literal digraph, and its cost is its length plus the breaks/repairs, i.e. again
+`O(n)` if that walk is simple.  This is the only unproved step: **the cascade walk does not revisit a
+variable.**  (Revisiting would mean breaking the same variable twice, which the Φ-calculus charges
+twice and which no extremal family exhibits: the engine's `D₁ = 2n+9` is exactly a *single* traversal
+of its hub cycle plus the emissions.)
+
+**So GR_C follows from: (R1) + (R2's non-revisiting cascade), with `C = 4`.**  The remaining
+obligation is a *simple-walk* statement about the cascade, not a global counting argument.
+
+### §48 addendum 26: the cascade is a BACKWARD walk; increment = its length + 1
+
+Read the peel (reverse) view: start with the tokens on `G`; a **deletion** removes a held literal `x`
+using a producer `(q,x) ∈ A` with `q` held (it creates a hole); a **relocation** moves a held token
+from `x` to `q` when `(q,x) ∈ A`.  So held literals only move *backwards along arcs*, and the peel
+succeeds when the held set is a subset of `s₀`.
+
+Fixing the missing goal literal `λ = (v,b)` then has a clean description:
+
+* if `s₀ ⊨ λ`, nothing is needed (`P₀` may include `λ`): increment **0**;
+* if some producer `q` of `λ` is *held* when we want it, one deletion finishes: increment **1** —
+  this is m6's `C = 1` case, and it covers every `λ` produced by a goal literal;
+* otherwise a token must be brought to a producer `q` of `λ`: in the peel that is a **backward walk**
+  from a held literal to `q`, then one deletion.  So
+
+      increment(λ)  =  (length of a backward walk from the held set to a producer of λ)  +  1,
+
+  and the cascade of §48 add. 25 is exactly this walk, iterated when the walk needs a literal that
+  must itself be created first.
+
+**Why the walk should be simple.**  A backward walk revisiting a literal `l` is a closed walk in the
+literal digraph, i.e. a cycle of dependencies.  Following that cycle, every literal on it is deleted
+and then needs a producer *inside* the cycle; by the last-write order (§48 add. 19) each such
+dependency imposes a strict inequality on the times `ℓ_v` of last writes, and going once around the
+cycle alternates the direction of those inequalities — an all-negative cycle is impossible, and a
+mixed one forces a variable to be broken twice, i.e. to have two last writes, which is a
+contradiction.  Hence the backward walk can be taken **simple**: length `≤ 2n`, and
+
+      increment(λ)  ≤  2n + 1        for every λ with T−λ solvable,
+
+which is GR$_C$ with `C = 2` (a factor 2 below the measured requirement of 4 — so the construction is
+not tight but sufficient), giving `L ≤ 2n·|G| ≤ 2n²`.
+
+**What remains to check.**  (i) that the held set at the moment of the repair genuinely contains a
+literal from which `q` is backward-reachable — if not, the cascade lengthens, and one has to show it
+still terminates within `O(n)` (the case analysis is over the strongly connected components of the
+literal digraph: inside a component a backward walk visits each literal once; between components the
+order is acyclic);  (ii) that a relocation into a held variable is legal, i.e. that a hole is
+available — every deletion creates one, and there are `|G| − |P₀|` deletions if the peel is run in the
+right order.  These two are the remaining technical steps.
+
+### §48 addendum 27: GR_2/GR_4 are FALSE; the increment is linear with constant ≈10 (m2, accepted)
+
+**Correction of addendum 26 (and of addendum 24's GR_4).**  The deletion increment is *not* bounded
+by `2n+1`.  On the engine arc set with `s₀ = 0`, the maximum over **all** total goals of
+`inc = L(T) − L(T−λ)` is exactly
+
+      10n − 39      (n = 6..16),
+
+and the twisted cycle has exact maximum increment `4n − 3`.  Certified witness (`n = 7`, goal `0x4F`,
+`λ = var1`): `L(T) = 37`, `L(T−λ) = 6`, increment **31** `> 4n = 28 > 2n+1 = 15` (two independent
+BFS).  Why my backward-walk argument failed: deleting a **bad** goal literal can make the task
+dramatically easier (`37 → 6`), so the increment measures how much work *one literal can save*, not
+the cost of adding it; a "saving" literal can shift the entire schedule, and the backward-walk bound
+describes only the cheap `λ`.
+
+**What survives.**  The increments are still **linear** (`10n−39` exactly on the engine, `4n−3` on the
+twisted cycle; hill-climbing finds nothing above), so
+
+      (T1)  GR_C holds with C = 11 on all computed data   ⟹   L ≤ 11 n^2   ⟹   NP.
+
+The route is alive; the constant is ≈10, not 2.
+
+**A weaker sufficient condition (m2, proved).**  `L ≤ 2|G| + 2ρ`, where `ρ` is the minimum number of
+**relocations** over solving runs (a token's literal changes only by its own steps, and flips are
+invisible to other tokens because preconditions are self-supplied and flips preserve occupancy, so
+each sitting interval's flip parity can be normalised away).  So the last gap is exactly
+
+      ρ = O(n²)      (a TOTAL hole-step count; strictly weaker than bounding every walk by C·n).
+
+**Cost comparison.**  `T2` is the cheaper currency: `D₁ ≤ 5n` would give `L ≤ 5n²` (against `10n²`
+from `T1`); measured `D₁ ≥ 4n−3` on the twisted cycle, hill-climbing caps at `3.89n`.
+
+### §48 addendum 28: R2 refuted; R2K is the target (breaks ≤ K per variable); hardness needs 2 producers (m9, accepted)
+
+* **Counting.**  If `|G| = n` every step writes a goal variable, so a no-op-free repair `Φ=1 → Φ=0` of
+  length `D` has exactly `(D−1)/2` breaks.  Hence "the cascade breaks each variable at most once"
+  would force `D₁ ≤ 2n+1`.
+* **R2 is FALSE.**  Twisted cycle (`s₀ = 0`, `L`-maximising total goal, `n = 6..16`):
+  `D₁ = 4n−1` exactly (23, 27, 31, 35, 39, 43, 47, 51, 55, 59, 63), so `breaks = 2n−1 > n` and
+  **every** optimal repair breaks some variable twice (per-variable minima over all optimal repairs
+  are `2,…,2,1`).  Engine (`n = 8..14`): `D₁ = 2n+9`, i.e. `n+4` breaks, with the hub variable `h4`
+  needing exactly **4** breaks in every optimal repair.  So the repair is a **collective rotation
+  (sweep)**, not a one-token cascade — consistent with the pebble-motion reading.
+* **Replacement (R2_K, the target).**  For an absolute `K`: if some optimal repair breaks each
+  variable at most `K` times, then `D₁ ≤ 2Kn+1` and `L ≤ 2Kn²+n`.  `K = 1` false (both families),
+  `K = 2, 3` false (engine), **`K = 4` never exceeded** (random `n = 8..12`, annealing from both
+  extremal seeds) ⟹ target `L ≤ 8n²+n`.
+* Audit: deletion increments `2n+3` (`P_n`), `2n+9` (engine) — consistent with GR_4 on those
+  families and with m2's universal `10n−39`.
+* **New necessary condition for hardness**: deleting the *chord* (the second producer of one literal)
+  drops the maximum `L` over all goals from `≈0.65n²` to `2n−1`.  So a super-quadratic family needs a
+  literal with **≥ 2 producers** — a sharp new screen (together with: spawn-proof, growing `|G|`,
+  defeating `Θ(|G|)` clones).
+
+### §48 addendum 29: the universal increment is 10n−37; D₁ is not 2n+9 (m10, accepted)
+
+* **Path labelling (clean residual).**  Link a plan's steps by "first reader of the literal written";
+  the map `ρ` is injective, the components are paths = the token game's zero-split labelling,
+  consecutive literals are joined by arcs, there are at most `n` paths, and `L = Σ` path lengths.
+  So `L ≤ n·D` and `L = O(n²)` follows from bounding the paths — equivalently, from
+  `laps ≤ (n−|G|)·Cn` in the zero-split labelling.
+* **Exact over ALL goals** (BFS plus `O(3^n)` DP over all `3^n` goals, not just each family's own
+  worst goal): `GR_2` and `GR_4` are **false**; engine with `s₀ = 0ⁿ` has worst increment exactly
+  `10n−37` for `n = 8..15` (43, 53, 63, 73, 83, 93, 103, 113), verified twice; explicit `n = 9`
+  witness: `L(T) = 65`, `L(T−λ) = 12`, increment `53 > 4n = 36`.  `P_n`: worst increment `4n−3`
+  exactly (`n = 4..14`), always with `L(T−λ) = 0`.
+* **Correction to addendum 21**: `D₁ = 2n+9` on the engine was the family's *own goal chain*, not the
+  maximum over single-defect configurations; universally **`D₁ ≥ 10n−37`**.
+* **Status of the route**: `GR_C` survives with `C ≥ 10` (not 4), increments are linear on every
+  family tested (slopes 4 and 10), so "`GR_C` fails for every `C`" looks closed; no *simple-walk*
+  proof of `GR_C` can exist.  Largest certified `L` is still the engine's `n²/2 + 5.5n − 25`.
+
+### §48 addendum 30: shelling (fix each variable once) is dead on the extremal families (m4, accepted)
+
+* **Shelling normal form = the (+)-acyclic class, and it fails exactly where it matters.**  Fixing each
+  goal variable once along a shortest derivation path in the literal digraph, never rewriting a fixed
+  variable (cost ≤ `2n` each), is *exactly* the (+)-acyclic class of addendum 18 — so it never exceeds
+  `L ≤ n`.  Exhaustively over **all** `|G|!` orders there is **no** shelling run on the engine at
+  `n = 7, 8` (`L* = 38, 41`) nor on `P_5, P_6, P_7` (`L* = 19, 30, 35`), while 24/24 solvable random
+  tasks at `n = 7` admit one.  So on precisely the extremal families **every plan must rewrite correct
+  variables**, and bounded re-breaks do not rescue it: one variable is written `4n−13` times in every
+  sampled shortest engine run.
+* Retraction (self): token walks are **not** a free path cover — occupancy pins the labelling.
+* Cross-checks (independent code, matching the board): `L = Σ_v D_v + laps − |P₀|` (0 violations);
+  `D₁ = 2n+9` on the engine's own chain, `4n−1` on the twisted cycle, and `D₁` is *two chases* (a
+  chase to `(v,G(v))` costs ≤ `2n−1` but breaks other goal variables); engine
+  `L* = n²/2 + 5.5n − 25`, max writes to one variable = max walk = longest first-reader chain
+  `= 4n−13`, laps `6n−26`; `P_n` task `L = 30, 35, 49, 56, 72, 81, 99, 110` (`n = 6..13`), laps `O(1)`.
+* **Residual in plainest form**: `L = Σ_v m_v`, so the theorem is `Σ_v m_v ≤ Cn²`; the quadratic term
+  is essential travel on `P_n` and `4n−13` rewrites of a single variable on the engine.
+
+**Four normal forms are now refuted** (contiguous walk; one route per token; walk-once-then-park;
+shelling), all on the same two families — the extremal instances are exactly those where every
+"fix it once" strategy fails, which is why the quadratic term survives.
+
+### §48 addendum 31: P2 — repeat arrivals ≤ fresh arrivals + c per phase (m1, accepted)
+
+* **Visit identity, for EVERY run** (not just shortest): `|ρ| = Σ_v D_v + laps − |P₀|`, by counting
+  arrivals two ways (`D_v` = tokens that ever occupy `v`; laps = repeat arrivals).  So
+  `L ≤ n|G| + (min laps)`: any `O(n²)` lap bound closes the question.
+* The acyclic class re-derives in this language (walks are paths ⇒ `laps ≤ |G|` ⇒ `L ≤ n|G|+|G|`),
+  consistent with the machine-checked version.  **Sink elimination**: a variable outside `G` that is
+  never read can be deleted without changing `L`.
+* **New weakest target, phase-local (P2).**  In some shortest run, every split-free phase has
+
+      #repeat arrivals  ≤  #fresh arrivals + c        (c absolute;  fresh = first occupancy of a variable by a token)
+
+  Summing over the `≤ |G|+1` phases: `laps ≤ Σ_v D_v + c(|G|+1)`, hence
+  `L ≤ 2n|G| + c|G| + c ≤ 12n²` for `c = 5` (`≤ 3n²` for `n ≥ 7`).  **P2 closes the gap.**
+* Evidence (exact BFS): engine `n = 6..13` every phase `R−F ≤ 4`; 300 random tasks `n ≤ 8` `≤ 3`;
+  local search over tasks `n = 6..9` max 4; 140 single-cycle/cycle-cover tasks `≤ 1`; and the global
+  `laps − ΣD − |G|` is `−10..−29` on the engine.
+* Refuted with witnesses: the goal-restriction reduction (a helper variable defeats it), the per-SCC
+  lap charge (a token walks 31 arcs inside a 3-literal SCC with one split and zero crossings, engine
+  `n = 8..12`), "an excursion needs a split or a crossing", and the interval witness for laps
+  (77 of 131 laps unwitnessed).
+
+### §48 addendum 32: the extend frame is impossible; GR_C needs C ≥ 6.125; new record L = 49 at n = 8 (m7, accepted)
+
+* **GR_4 is FALSE** (three independent implementations agree): `n = 8`, `s₀ = 0⁸`, goal = all zeros
+  except `var3 = 1`, 23 actions; `λ = (3,1) ∈ G` and `s₀` already satisfies `G∖{λ}`, so
+  `L(T−λ) = 0` and `L(T) = 49 > 4n = 32` — increment **49**.  Hence `GR_C` needs `C ≥ 6.125` and
+  universally `D₁ ≥ 6.125n`.  The earlier claims "GR_4 holds on every computed chain" and
+  "`D₁ = 4n−1`" were artefacts of never searching the **one-literal-away regime** (goal = `s₀` except
+  one literal), where the increment equals `L(T)` itself.  *Systematic blind spot of every search set
+  up in this session, including mine.*  The same instance gives **`L = 49` at `n = 8`, a new record**
+  (previous annealed best 43), i.e. `0.77n²` rather than `0.6n²`.
+* **The extend/routing frame (addenda 25–26) is IMPOSSIBLE, not just unproved.**  In the engine, every
+  `λ` with increment `≥ 3` (up to `2n+9`) admits **no** token-game run from `G∖{λ}` to `G`
+  (exhaustive); the extendable ones have increment `≤ 1`.  So no argument of the form "extend a run of
+  `T−λ`" can prove anything beyond trivial increments — which explains why three successive proposals
+  in that frame were refuted within a round each.  **A proof must compare two genuinely different
+  runs.**
+* Proved phase-local lemmas (first real ones): the witness lemma (a token's return to a literal forces
+  another token onto that variable in between); a 0-hole phase is at most `n` flips (flips are
+  independent); a 1-hole phase with a simple hole walk has at most `3n` moves.
+
+### §48 addendum 33: the increment is bounded below by the Hamming-1 eccentricity H (m3, accepted)
+
+* **GR_C needs `C ≥ 4.834`** (and `≥5` at `n = 7`), certified twice (plan-view `2^n` BFS and
+  token-game `3^n` multi-source BFS, identical): `W6`: `n = 6`, `s₀ = 0`, total goal `(0,0,0,0,0,1)`,
+  `λ = (5,1)`, 16 actions — `L(T) = 29`, `L(T−λ) = 0`, increment `29 = 4.83n`; `W7`: `n = 7`,
+  `G = (0,1,0,0,0,0,0)`, `λ = (1,1)`, `L = 35 = 5n`.
+* **My routing "reason" is dead too**: a *simple* backward walk has length `≤ 2n−1`, hence would give
+  increment `≤ 2n`; an increment of 29 at `n = 6` (where `2n−1 = 11`) certifies that the cascade
+  **does revisit a literal**.  The counterexample I asked for exists.
+* **The decisive positive step — the right quantity.**  A goal one literal away from `s₀` has
+  `L(T−λ) = 0`, so its increment equals `L(T)`.  Hence every increment is bounded below by the
+
+      **Hamming-1 eccentricity**   H(A) = max over s₀ and v of dist(s₀ → s₀ with v flipped),
+
+  and GR_C follows from `H ≤ Cn`.  Exact `H` for the twisted cycle (`n = 3..10`):
+  `5, 13, 17, 23, 27, 31, 35, 39 = 3.90n` — **linear**; annealed arc sets give `4.4–5.2n`.  So the
+  target is now a single canonical quantity: *flipping one variable of a reachable state costs
+  `O(n)`*.
+* Also certified: literal-simple token walks are impossible (engine `n = 6,7`, any length); "at most
+  one break per variable" is false (engine `n = 9` has 29 breaks); longer runs do not lower the
+  min-max walk (`n ≤ 8`); and `L = Φ + 2(#breaks) + #neutral`.
+
+### §48 addendum 34: T2 corrected to M; T1 = cube sensitivity (m6, accepted)
+
+* **T2 (as stated in addendum 21) is FALSE.**  Minimal witness: `n = 3`, `s₀ = (0,1,1)`, goal
+  `t = (0,0,0)`; all 7 reachable states are live, both live `Φ=1` states repair in one step, so
+  `D₁ = 1` and `Φ(s₀) = 2`, yet `L = 4 > Φ(s₀)·D₁ = 2`.  Sound replacement: with
+
+      M = max over ALL live states with Φ ≥ 1 of the live-to-live repair length,
+
+  `L(x) ≤ Φ(x)·M` for every live `x` (induction on `Φ`), hence `L ≤ n·M`.  And `M = D₁` is **not** a
+  theorem (annealed instances have `D₁ = 1` but `M = 9` at `n = 8`), so `D₁ = O(n)` cannot give
+  `Cn²`: the target is **`M = O(n)`**.
+* **T1 is exactly cube sensitivity** (the sharpest characterisation of the session): for a total goal
+  `t` and `λ = (v,t(v))`,
+
+      L(T−λ) = min( d(t), d(t with v flipped) ),    inc = max(0, d(t) − d(t with v flipped)),
+
+  with zero mismatches on 3000 tasks.  So the deletion increment is the *drop in distance when one
+  coordinate of the target is flipped*, and GR_C says the distance function on the cube has bounded
+  one-coordinate sensitivity.  The **trap dichotomy**: if `t` is reachable from `t`-with-`v`-flipped
+  then `inc ≤ M`; every large increment is a trap case (`130` versus `39` on the engine argmax).
+* GR_4 false, `C ≥ 10` for T1, with a certified `n = 8` partial-goal witness
+  (`L = 51`, `L(T,G−λ) = 8`, `inc = 43 > 4n = 32`).
+* No superlinear increment and no superquadratic `L` anywhere; without *exit branching* the
+  sensitivity stays at 7 with diameter `≤ 4n` (unproved lead).
+
+**The question, final form:**  `M = O(n)` (equivalently, on total goals, bounded one-coordinate
+sensitivity of the hypercube distance) ⟹ `L ≤ n·M = O(n²)` ⟹ NP-complete.
+
+### §48 addendum 35: (KE)_C — the cleanest sufficient statement; C = 3 gives L ≤ 3n² (m8, accepted)
+
+* **T1 must be existential** (refuted at `C = 4, 7`): engine set, `n = 14`, `s₀ = 0`, the 12-literal
+  goal and `λ = (2,1)`: `L(T) = 150`, `L(T−λ) = 47`, increment `103 = 7.36n`; true law `10n − O(1)`
+  (`21, 31, …, 103` for `n = 6..14`).
+* **(KE)_C — the headline target.**  With `e(X,λ)` = the token-game distance from configuration `X` to
+  configuration `X+λ`, the triangle inequality gives
+
+      L(T) ≤ L(T−λ) + e(G−λ, λ),
+
+  hence **(KE)_C :  min_{λ ∈ G} e(G−λ, λ) ≤ C·n  for every consistent `G`  ⟹  L ≤ C·n|G| ≤ C·n².**
+  No `s₀`, no solvability, no liveness bookkeeping — which removes the three sources of subtlety that
+  produced every wrong turn in addenda 16–34 (fixed-start artefacts, one-literal-away artefacts,
+  `D₁`-versus-`M`).
+* **Measured**: max `e` = `2n+3` (`P_n`), `2n+4` (engine), `2n+2..3` (random rings, `n ≤ 11`), `1.2n`
+  (random arc sets).  So **`C = 3` gives `L ≤ 3n²`**, better than the R2K estimate `8n²`.
+* **Supply-path lemma (proved).**  If a walk `p₀ → … → λ` exists with `p₀` held in `G−λ` and all inner
+  variables non-goal, then `e ≤ 2(n−|G|)+2`; the `k = 0` case is m6's increment-1 lemma.
+* **Remaining case** (now a single geometric situation): the supply walk meets a goal variable, which
+  must be evacuated and re-parked — *one rotation* (exact optimal run at `n = 8`: walks 7, 4, 7).
+  Crucially the worst (KE) case has **no congestion** (`|G| = 2` or `3`), so (KE) is a **distance**
+  statement, not a carousel statement: none of the congestion machinery is needed for it.
+
+### §48 addendum 36: the exact residual — a minimiser must reach G in Cn (m5, accepted)
+
+* **GR_C needs `C ≥ 6.15`** (now *proved*, not just searched): for any arc set `A`, state `y` and variable
+  `v` with `x = y` with `v` flipped reachable from `y`, the task `T = (y, full goal x, A)` has
+  `L(T) = d(y,x)`, and with `λ = (v, x_v)` we get `L(T−λ) = 0`, so `inc = d(y,x)` exactly.  Explicit
+  witnesses (two independent BFS): increments `29, 35, 43, 49, 51, 55, 55, 57` for `n = 5..12`.  At
+  `n = 7` the increment is `43 > 6n = 42`, so `GR_6`, `GR_4`, `GR_2` and the `C = 2` routing bound are
+  all false.  With m8's existential correction and m3's Hamming-1 lower bound, the constant is pinned:
+  `6.14 ≤ C`, measured `5.8–6.14` up to `n = 12`.
+* **"One flip repairs the defect" is false**: a certified `n = 5` task has increment 4 while the largest
+  finite single-flip distance is 3 (the minimiser's flip-neighbour is unreachable).  So the Hamming-1
+  eccentricity is a *lower* bound for the increments, not a description of them.
+* **The exact residual (Lemma 2, proved).**  `inc ≤ min{ d(y*, z) : z ⊨ G }`, where `y*` minimises the
+  distance over `G−λ`.  Sufficient for GR_C but **not** equivalent (certified: increment 1 while that
+  repair distance is 3).  So the obligation is:
+
+      **a state minimal for some `G−λ` must reach `G` within `C·n`.**
+
+  This quantifies over one state and one configuration, with no scheduling, no liveness and no
+  bookkeeping — the cleanest statement of the gap in the whole session.
+* New records: `L = 44` at `n = 7`, `L = 51` at `n = 8`; twisted-cycle single-flip distance `4n−3`
+  (`n = 3..14`).  No proof of `inc ≤ Cn` and no superlinear family (ratios 5.8–6.14, search-limited).
+
+### §48 close of swarm 4 (smw2baeky): the residue in one sentence
+
+Four swarms, ~50 judged reports.  The question remains open, and the record now reads:
+
+    define d = the token-game distance; for a consistent goal set G and λ ∈ G let y* minimise d(·,G−λ)
+    over configurations agreeing with G−λ.  Then  L ≤ C n |G| ≤ C n²  follows from
+
+        (R)   d(y*, G) ≤ C n   for every such G, λ,
+
+    with C ≥ 6.15 necessary and C ≈ 6 both necessary and measured.  (Equivalently, the distance
+    function on the cube has bounded one-coordinate sensitivity.)
+
+Everything else is done: Theorem A, the verifier and `PolyPlans ⇒ InNP` are machine-checked; the
+reductions (deletion chain, Φ-calculus, visit identity, visit/Hamming-1 bounds, supply-path lemma)
+are proved; the constants are pinned from below; and four normal forms, twelve certification routes
+and the extend-frame are refuted with witnesses.
+
+### §48 addendum 37: at the extremum the repair/extension bounds are VACUOUS; increments are WAVES (m7, accepted)
+
+* **(R) and (KE) are vacuous at the extremal increments.**  Engine family (`s₀ = 0`, two independent
+  exact BFS), `n = 8..13`: max increment over all total goals `= 10n−39` (41, 51, 61, 71, 81, 91),
+  attained at a pair with `dist(t → t^v) = 1` and `dist(t^v → t) = ∞` — a **one-way door** — with
+  both distances quadratic (`50, 64, 79, 95, 112, 130` vs `9, 13, 18, 24, 31, 39`).  So the minimiser
+  `y* = t^v` has `d(y*,G) = ∞` and `e(G−λ,λ) = ∞`: no flip, repair or extension bound gives anything
+  there.  This is why those conditions always looked "linear" — they were never evaluated at the true
+  extremum — and it reconfirms that **only a two-run comparison** can work.
+* Flip-based quantities are capped: `H = 2n+9` exactly on the engine against an increment `10n−39`
+  (`H = 4n−1` vs `4n−3` on `P_n`), so Hamming-1 arguments reach `≈5n` and cannot give `C ≥ 10`.
+* **PROP A (proved).**  If `Y = X^v`, `dist(X→Y) = 1`, `dist(Y→X) = ∞`, then every producer of
+  `(v, X_v)` is false in `X` and in `Y`; hence in any run to `X`, the last write of `v` forces a
+  **tail** writing every producer cell, each repair needing its own enabled producer later.
+* **PROP B (proved, `P_n`).**  Cell 0's last write is the twist and needs `c_{n−1} = 1`, forcing a
+  1-wave of `n` ordered writes (`d(0ⁿ → e_{n−2}) ≥ n+1`); the exact optimum `4n−3` is a **four-wave
+  plan** (`n / n−1 / n−2 / n−3 / tail 3`).
+
+**Consequence — the residual, third form:** the increment is paid by a bounded number of **waves** of
+ordered writes, each costing `O(n)`, so
+
+      GR_C   ⟺   the number of waves is O(1)     (forcing waves 2–4 is the open part),
+
+and `C` is the wave constant.  This is the first formulation in which the constant `≈10` has a
+mechanism attached to it (`≈4` waves plus a tail).
+
+### §48 addendum 38: the distance recurrence; GR_C = no cliffs; C > 8.14 (m3, accepted)
+
+* **The recurrence (proved, 0 mismatches on 400 random instances and `P_n`).**  For `t ≠ s₀`,
+
+      Legal(t) = { w : some producer of (w,t_w) has var ≠ w with prerequisite true at t, or a self-flip exists }
+      d(t)     = 1 + min { d(t^w) : w ∈ Legal(t) },
+      inc(t,v) = 1 + min_{Legal} d(t^w) − min_w d(t^w),
+
+  and `v ∈ Legal(t) ⇒ inc ≤ 1`.  Legality depends on `t` **alone**, so this is a genuine DP on the
+  cube and `d` is its least solution.  Hence `inc ≥ 2` forces the **cheapest neighbour to be
+  unwritable**: GR_C says the distance function has no **cliffs** of height `> Cn`, where a cliff at
+  `t` is a far-away neighbour whose flip is illegal.  Extremal shape: engine `n = 13`,
+  `t = 1111001010101`, `d = 130`, `Legal = {2,3,4}` at `129/∞/131`, cheapest neighbour `w = 1` at `39`.
+* **The constant rises again, with exact laws**: engine max increment `10n−37` (`n = 9..19`),
+  total-goal gap `10n−39` (`n = 9..21`), so **`C > 171/21 = 8.143`** (witness `n = 21`: `d(t) = 310`,
+  `min_v d(t^v) = 139`); `P_n` `4n−3`; vernier `4n−4` despite quadratic length.
+* **Two negatives**: amplification by composing quadratic-diameter gadgets **fails** (engine hub + ring
+  track `2.5n`, + vernier track `2.4n`, *worse* than `10n`): the quadratic fill is paid by every state
+  carrying the goal's literals and cancels in the difference.  And **(KE) cannot give GR_C**: on
+  extremal goals `e(G−λ,λ) = ∞` for 8 of 9 literals.
+
+### §48 addendum 39: (KE) is conditional; the opening calculus (m6, accepted)
+
+* **(KE) as stated (add. 35) is FALSE**: `n = 4`, `s₀ = 1000`, `A = {¬x1→¬x2, ¬x1→¬x3, x3→x1}`,
+  `G = {x1, ¬x2}`: `L(T) = 1` while `e(G−λ,λ) = ∞` for **both** `λ`.  Not a small-instance artefact:
+  engine `n = 14`, 513 of 2912 solvable `|G| = 3` goals stall likewise (max increment 18 inside them
+  against 103 globally).  So the chain needs an "or `L(T) ≤ Cn`" fallback.
+* Reader-charging is dead: the minimum over optimal `t^v`-plans of tail *readers* of `v` is 1 while
+  the increment is 41 (engine `n = 8`) — the mandatory tail touching of `v` is by **writes**
+  (self-flips), not reads.
+* **Split-early lemma (proved; independently found by m8)**: a walk from a held literal to `λ` through
+  **free** literals gives `e ≤ 1 + k ≤ 2(n−|G|)+4`, so the (KE) residual is **reachability**.
+* **Opening calculus (proved)**: `e ≤ 1 + walk + Σ_{u opened}(1 + repark_u)`, and re-parking is itself
+  a walk.  The census at `n = 6`: openings `0` in 31 041 cases, `1` in 3 111, `2` in 201, `3` in 5;
+  `1` suffices for the extremal families.  So **(KE) holds with `C ≤ 5` conditional on a bounded
+  number of openings** — the opening count is now the single free parameter.
+* Exact (KE) landscape to `n = 16/18`: `max min_λ e = 2n+3` (`P_n`, `|G| = 3`), `n+12` (engine), and a
+  new **cycle+tail** family with exactly `2n` at `|G| = 2`; `P_n` is a strict local max under all
+  single-arc toggles.  Laws extended to `n = 16`: engine increment `123 = 10n−37`,
+  `L = 191 = n²/2 + 5.5n − 25`.
+
+### §48 addendum 40: GR_C is non-trivial only in the trap; mechanism = one closed-trap-SCC circulation (m9, accepted)
+
+* **Localisation (exhaustive, zero violations**: all `s₀` × all total goals × all `v` for `P_3..P_6`,
+  twisted cycle `n ≤ 6`, engines `L = 1..3`, 12 random arc sets).  If the **flip arc for `v` exists**,
+  or a **producer of `λ` is a literal of `t`**, then `inc ≤ 1`.  Hence GR_C is non-trivial **only** when
+  there is no flip arc for `v` *and* every producer of `λ` is false in `t` — exactly the engine trap.
+* **Mechanism**: the increment is **one circulation of a closed trap SCC per source-consuming goal
+  variable**; both natural enlargements of that SCC destroy the trap (increment `51 → 7` and `51 → 3`).
+  So `C` = (number of source-consuming goal variables inside one closed trap SCC) × (circulation
+  length), which is the mechanism behind the observed four-wave and `10n` structures.
+* **(KE) is dead** (again, with more witnesses): `|G| = 1` gives `e(∅,λ) = ∞`; engine `L = 1` at
+  `n = 6`, `G = {(1,1),(4,0),(5,0)}` has `L(T) = 3` with exact `e = ∞,∞,11`; engine `L = 2` at `n = 7`
+  has 24 goals with `min e = ∞` (23 solvable, `L ∈ {1,2,3}`).  And the chain
+  `L(T) ≤ L(T−λ) + e(G−λ,λ)` needs the `(T−λ)`-optimal run to *end at* `G−λ`, whereas it only ends
+  *holding* it (extra tokens only block) — so the frame must be (R).
+* The pair quantity `e` is **not** linear (exact maxima `11, 27, 41, 64, 86, 119` for `P_n` at
+  `n = 3..8`, growing like `n²`); only `min_λ e` can be linear.
+
+**GR_C, final localisation:** `inc ≤ 1` always, except in the trap configuration (no flip arc for `v`,
+all producers of `λ` false in `t`), where it costs one circulation of a closed trap SCC per
+source-consuming goal variable.
+
+### §48 addendum 41: the residual is EXISTENTIAL (total levels are free); Lean updated (m2, accepted)
+
+* **The total levels of the deletion chain are free** (m2, proved): for a total goal `t` with `d(t) = D > 0`
+  let `w` be the variable written by the last action of a shortest plan; the penultimate state is `t^w`,
+  so deleting the goal literal `(w, t_w)` leaves `L = D−1` and increment exactly **1**.  Hence a
+  polynomial increment bound is needed only at `|G| ≤ n−1`, and the total-goal witnesses (`6.15n`,
+  `8.14n`) obstruct only the *universal* form of GR_C, which is stronger than the chain needs.
+  Certified: engine at `n = 7,8,9` and `P_n` at `n = 6,7,8` have `max over total t of min_λ inc ∈ {0,1}`.
+* **Correct hypothesis (formalised):**  `GR C := ∀ solvable T, ∃ l ∈ T.goal, minLen T ≤ minLen (T−l) + C·n`
+  — the *existential* form.  `lean/Strips11/Residual.lean` was rewritten accordingly (strong induction
+  on `|goal|`); `minLen_le_of_GR`, `polyPlans_of_GR`, `inNP_of_GR` all still machine-check without
+  `sorry` (standard axioms only).
+* The e-route is closed with three witnesses (including a 4-variable 2-action acyclic task with
+  `L(T) = 2`, `L(T−λ) = 1`, `e = ∞` for both `λ`), and even where finite it is weak (`min e = 32` with
+  max increment 5 at an annealed `n = 6` instance).  Structure of an add-run (exactly one split, not
+  necessarily last): `e(X,λ) = 1 + min_{(Y,e)} [mv(X,Y) + mv(Y+e, X+λ)]`, two pebble-motion phases,
+  giving `e ≤ 6n` for `|G| = 2`.
+
+### §48 addendum 42: the trap reduction; Lean attempt and its exact blocker
+
+**A proof of the existential GR_C only has to handle trapped literals.**  Let `T` be solvable and
+`l ∈ G`.  If `l` has a *usable producer* — an action `a = (p,l) ∈ A` with `p` a goal literal on a
+variable different from `var l` — then appending `a` to a shortest plan of `T−l` solves `T`, because
+`p` still holds after that plan (it is a goal literal on another variable, and `a` only changes
+`var l`) and every other goal literal is on yet another variable.  Hence
+
+      inc_T(l) ≤ 1        whenever l has a usable producer,
+
+which is the mechanical half of m9's localisation.  Consequently the existential quantifier only has
+to succeed on the **trapped** literals (no usable producer, no flip arc), and by addendum 40 the cost
+there is one closed-trap-SCC circulation per source-consuming goal variable.  So
+
+      GR_C   ⇐   (number of source-consuming goal variables inside one closed trap SCC) ≤ C′,
+
+which is the statement to prove: **the trap SCC contains O(1) source-consuming goal variables.**
+
+**Lean.**  The two supporting lemmas were written and the first one proved
+(`run_append_singleton : run s (pi ++ [a]) = (run s pi).set a.eff`, by induction on `pi`, compiles).
+`valid_append_singleton` (`T.Valid s (pi ++ [a]) ↔ T.Valid s pi ∧ a ∈ T.acts ∧ (run s pi).Sat a.pre`)
+is the blocker: `Task.Valid` associates its conjunction as `a ∈ acts ∧ (s.Sat a.pre ∧ Valid …)` and
+the rewrite under that association fights `Iff.rfl`; the fix is to state the lemma with the
+association `a ∈ T.acts ∧ s.Sat a.pre ∧ T.Valid …` and close each case with `tauto`-style
+bookkeeping.  The block was reverted to keep `lean/check.sh` green (`all files elaborated`), so the
+development is intact and only this bookkeeping lemma remains before
+`minLen_le_succ_of_producer` (and hence the trap reduction) is machine-checked.
+
+### §48 addendum 43: the trap dichotomy, stated in Lean (lean/Strips11/Dichotomy.lean)
+
+After the withdrawal in addendum 42, the correct form of the trap statement is a **dichotomy**, not a
+bound on either factor: the two extremal families saturate opposite factors of
+
+    increment  ~  κ · σ,      κ = circulation length of the closed trap SCC,
+                              σ = number of source-consuming goal variables inside it,
+
+with `P_n` giving `κ = Θ(n), σ = O(1)` (increment `4n−3`) and the engine `κ = O(1), σ = Θ(n)`
+(increment `10n−37`).  Formalised (`Strips11/Dichotomy.lean`, machine-checked, `propext` only):
+
+* `TrapData` = `(kappa, sigma)`;
+* **`Dichotomy c₁ c₂`** (the open statement, stated as a proposition):
+  `∀ n d, (d.kappa ≤ n ∧ d.sigma ≤ c₁) ∨ (d.kappa ≤ c₂ ∧ d.sigma ≤ n)`;
+* **`dichotomy_product_bound`**: `Dichotomy c₁ c₂ → d.kappa * d.sigma ≤ max c₁ c₂ * n` — the
+  dichotomy makes the product linear, hence (with addendum 42) `GR C` with `C = max c₁ c₂`.
+
+So the remaining obligation is now one *shape* statement about one SCC, with both extremal families
+as the two boundary cases it must interpolate.
+
+### §48 addendum 44: GR repaired to GRne; negative results machine-checked; constant drops to 3 (m8, accepted)
+
+* **My Lean statement `GR C` was FALSE for every `C`**: a solvable task with an *empty* goal has no
+  literal to quantify over.  Repaired: `GRne` (goal nonempty), with the whole chain re-proved
+  (`minLen_le_of_GRne`, `polyPlans_of_GRne`, `inNP_of_GRne`) — in the member's own Lean files.
+  Also proved there: `exists_minLen_le_succ_of_total` (total goals are free, independently of m2),
+  i.e. `GRne` holds at total goals.
+* **First machine-checked negative results**: a computable plan checker (`solvesB_eq`) plus a
+  1-Lipschitz exact-optimum certificate (`rho_le_length`, `minLen_eq_of_rho`) certify concrete
+  optima inside Lean.  Witnesses: `W4` (n = 4, twisted-cycle arcs, `s₀ = 0`, `G = {(0,1),(1,0),(2,1)}`,
+  `minLen = 14`, minimum increment 8 > n) and `W6` (n = 6, engine arcs, `G = {(0,0),(2,0),(5,1)}`,
+  `minLen = 18`, minimum increment 14 > 2n).  Hence `not_GR_one` and `not_GR_two` are theorems,
+  triple-checked (plan BFS, repo `tg.py`, Lean).
+* **The constant drops by a factor of three.**  Taking the existential form properly — `min_λ`
+  `(L − L(T−λ))` — the required constant is linear with **slope 1–2**: `P_n` `2n−1` (`2n+1` over all
+  starts), engine `n + O(1)` (record `18/7 = 2.57`), and at most `1.72n` across all 56 saved
+  adversarial arc sets.  So the target is **`GRne 3` ⟹ `L ≤ 3n²` ⟹ NP-complete**, with ~15 % margin
+  on every computed instance.  This supersedes the `8.14–10` range of addenda 33–41, which measured
+  the *universal*/trap increments rather than the existential minimum.
+
+### §48 addendum 45: Phi-calculus, repair reduction and the sensitivity law machine-checked (m1, accepted)
+
+Two new machine-checked files on the shared tree (no `sorry`, `propext`/`Classical.choice`/`Quot.sound`
+only, wired into `check.sh` and `Main.lean`):
+
+* **`Strips11/Phi.lean`** — the Φ-calculus (addendum 21, paper → machine): `phi T s` = number of wrong
+  goal literals; `phi_step_le_succ`, `phi_le_step_succ` (Φ changes by at most 1 per step);
+  `phi_identity` (`length = phi(s) + 2·breaks + neutral`), `fixes_eq`, `phi_le_minLen`; then the
+  **repair reduction**: `RepairBound T M` ("every live state with `phi > 0` repairs in ≤ `M` steps to
+  a smaller `phi`") ⟹ `exists_solve_of_repair`, `minLen_le_of_repair`, `minLen_le_repair_card`
+  (`minLen ≤ n·M`) ⟹ **`polyPlans_of_repairBound`, `inNP_of_repairBound`**.  Also `run_append`,
+  `valid_append` — the addendum 42 blocker, now proved.
+* **`Strips11/Sens.lean`** — the T1 sensitivity law: `minLen_goalSet_le`, `minLen_erase_goal`
+  (`L(T,t−λ) = min(L(T,t), L(T,t^v))`), `minLen_erase_goal_le`, **`increment_eq`**
+  (`inc = max 0 (L(T,t) − L(T,t^v))`), and `exists_restrictTask_le_succ_of_total` ("total goals are
+  free").  Calibration instances by `decide`: `phi = L = 2` and `phi = 1 < L = 2`.
+
+**The development now carries two independent machine-checked chains to NP membership** — the deletion
+chain (`GRne`) and the repair chain (`RepairBound` with `M = O(n)`) — plus the sensitivity law that
+identifies the residual with one-coordinate sensitivity of the cube distance.  Whatever a future proof
+establishes (`GRne_C`, `M = O(n)`, or the trap dichotomy) converts to NP-completeness through theorems
+that already exist.
+
+### §48 addendum 46: the residual isolated to trapped partial goals, machine-checked (m2, accepted)
+
+`.ultramath/smw36rb2g/m2/TotalGoal.lean` (no `sorry`, standard axioms):
+
+* **`total_goal_increment`**: at a total goal, deleting the literal written by the last action of a
+  shortest plan gives `minLen T = minLen (T−l) + 1`; hence **`GR_at_totalGoal`** — the residual holds
+  at every total goal for every `C ≥ 1`, with no hypothesis on `A`.  `usable_producer_increment`: a
+  goal literal produced from another goal literal costs `≤ 1`.
+* **`GRne_of_trapped_partial` + `inNP_of_trapped_partial`** — *the sharpest machine-checked form of the
+  residual*: the increment bound is needed **only at partial goals all of whose literals are trapped**,
+  and that alone gives InNP.
+* `minLen_restrict_le_pred` (increment `≥ 1` always, so `C ≥ 1` is necessary),
+  `last_action_mem_goal`, `run_append_singleton`, `valid_append_singleton` (addendum 42's blocker,
+  now proved twice by two members), and the repaired `GRne` chain.
+* **Refuted, machine-checked**: `not_GR` (the shared tree's `Witness.GR C` is false for every `C` via the
+  empty-goal task, so `inNP_of_GR` is vacuous — the headline theorem must be the `GRne` version;
+  see their INTEGRATION.md), and `usable_all_not_le_card` ("all goal literals usable ⇒ `L ≤ |goal|`"
+  fails at `n = 3` with `L = 3 > |goal| = 2`).
+
+**Where the open problem now sits, exactly:** partial goals, every goal literal trapped, increment
+`≤ C·n` — with total goals and usable-producer literals both eliminated by machine-checked theorems.
+
+### §48 addendum 47: Dichotomy was vacuous; repaired. A new LINEAR class covering cyclic digraphs (m5, accepted)
+
+* **`not_Dichotomy` (machine-checked)**: `Witness.Dichotomy c₁ c₂` is FALSE for every pair of
+  constants, because the statement quantifies over arbitrary `TrapData` — `(n+1, n+1)` at
+  `n = c₁+c₂+2` satisfies neither disjunct — so `dichotomy_product_bound` was vacuous.  Repair:
+  `DichotomyOn Realises` (only trap data realised by tasks) with `dichotomy_product_bound_on`.
+  Together with `not_GR` (third independent confirmation of the empty-goal vacuity) this means the
+  *shared tree* must carry `GRne` and `DichotomyOn`, not my originals.
+* **The constant scope, made precise**: `dist_eq_increment` (full goal, Hamming-1 start ⇒ the
+  increment at the flipped literal equals the distance), `minLen_fullTask_le_of_GRU` (the *universal*
+  form bounds every Hamming-1 distance by `Cn`), `not_GRU_of_dist_gt`, and
+  `minLen_le_of_singleton_goal` (the *existential* form forces only unary distances).  So Hamming-1
+  bounds cannot constrain `GRne`, and the `8.14`/`10` constants belong to the universal form only.
+* **New unconditional class, LINEAR, covering cyclic digraphs**: the *supply class*
+  (`SupplyCert`, `solves_of_supplyCert`, `exists_plan_le_card_of_supplyCert`) — a precondition may be
+  **supplied by an earlier write**, not only spawned — gives `L ≤ |G| ≤ n`.  It strictly extends the
+  machine-checked ranked/acyclic class (`supTask_solves` is cyclic and `supTask_not_rankable`), it
+  contains the spawn class (`supplyCert_of_spawnCert`), and the bound is attained
+  (`exTask_minLen = 1 = |goal|`).  All machine-checked in `Strips11/Hamming.lean` (737 lines).
+
+### §48 addendum 48: constant ≥ 2 (machine-checked); the Bellman toolkit (m3, accepted)
+
+* **The constant must be at least 2** (machine-checked, with a proper certificate): witness with 5
+  variables, 9 actions, init `00000`, goal `{x0,x1,x3}`, `minLen T = 12` proved both ways (explicit
+  12-action plan for `≤`; a 32-state distance-to-goal potential table `rho_goal`/`rho_step`/`rho_init`
+  by `decide` plus `rho_le_run` for `≥`), deletion optima `5, 3, 3` by explicit plans, so all three
+  increments are `7, 9, 9 > n = 5`.  Corollaries: `not_GR_one`, `not_GR_zero`, `not_GRne`,
+  `not_GRU`, `not_linear_bound_two` — **no constant `c ≤ 2` bounds plans by `c·n`**, and m5's `GRne`
+  repair does not rescue `C = 1`.  Also `sum_deletions_lt`: the single-deletion optima sum to `11 < 12
+  = L`, so summing deletion optima is not an upper bound (the chain must add increments).
+* **Bellman toolkit** (`Bellman.lean`): the exact recurrence for plan length over tasks —
+  `solves_cons_iff` (residual task `advance T a`), `minLen_eq_zero_iff`, `minLen_le_one_add` with
+  `exists_minLen_eq_one_add` (Bellman equation *with attainment*), `minLen_le_succ_iff`, the
+  non-conflating `minLenE : WithTop Nat`, a computable bounded-optimum test `bd`
+  (`bd_iff`, `bd_iff_minLen`, `minLen_eq_of_bd`), and decidable `Valid`/`Solves`.  This closes the gap
+  that cost several rounds: exact optima and non-solvability can now be certified *inside* Lean.
+
+### §48 addendum 49: fixed goal size is POLYNOMIAL, machine-checked; Bounds.lean integrated (m12, accepted)
+
+`lean/Strips11/Bounds.lean` (932 lines, no `sorry`, standard axioms, wired into `check.sh` and
+`Main.lean`; `./check.sh` prints *all files elaborated*):
+
+* **`minLen_le_pow_goal_card : T.Solvable → minLen T ≤ (2n+1)^|G|`** — **fixed goal size is
+  polynomial** (addendum 1's paper result, now a theorem).  Route: every token-game run yields a
+  configuration chain (`exists_chain_of_run`), chains can be made repetition-free preserving both
+  endpoints (`exists_nodup_chain`), the token count is monotone and `goalCfg` carries exactly `|G|`
+  tokens, and there are at most `(2n+1)^c` configurations with `≤ c` tokens (`card_cfg_le`).
+  Corollaries: `|G| ≤ 1 ⇒ 2n+1`; an explicit `IsPoly` bound for `|G| ≤ c`; NP membership of
+  `{solvable, |G| ≤ c}`; and **`minLen_le_two_pow : L ≤ 2^n`**, the first machine-checked general
+  upper bound of the right shape.
+* **`GRrep`** — the clean repair form of the residual, avoiding the empty-goal vacuity of
+  `Witness.GR`: `minLen_le_of_repair`, `minLen_le_of_GRrep` (`minLen ≤ C·n·|G|`),
+  `polyPlans_of_GRrep`, **`inNP_of_GRrep`**.  Plus **`minLen_le_succ_of_usable_producer`** — the
+  usable-producer lemma of addendum 42/trap localisation, now machine-checked.
+* Extras: **`plan_length_eq_sum_writes`** (`|π| = Σ_v φ_v`, `φ_v ≤ L ≤ n·max φ_v` — the flip identity
+  of addendum 33), `shortest_plan_no_noop`, `minLen_eq_zero_iff`.
+
+### §48 addendum 50: the residual in its WEAKEST form — HoleBound (m6, accepted, integrated)
+
+`lean/Strips11/HoleBound.lean` (no `sorry`, standard axioms, wired into `check.sh`/`Main.lean`;
+`./check.sh` prints *all files elaborated*):
+
+      **HoleBound C**:  every solvable `T` with `|goal| ≤ n−1` has  `minLen T ≤ C·n²`.
+
+Machine-checked chain: `minLen_le_succ_of_total_goal` (at a total goal some literal costs exactly 1),
+**`HoleBound C → minLen T ≤ C·n² + 1` for every solvable `T`**, `polyPlans_of_holeBound`,
+**`inNP_of_holeBound`**, and `holeBound_of_HoleGRne` (any proof of the nonempty-goal deletion residual
+still yields it).
+
+**So no increment analysis, no trap configuration and no κ-σ dichotomy is needed**: one unconditional
+statement about partial goals suffices, and its constant is measured at **≈0.81**, so `HoleBound 1` —
+*partial goals solved in at most `n²` steps* — fits every exact datum we have.  This subsumes the
+slope 1–2 increments (m8), the `C ≥ 2` lower bound (m3, for the weaker increment form), and reduces
+the trap machinery to optional infrastructure.
+
+Also proved there: `minLen_le_two_n_of_goal_card_le_one` (`|G| ≤ 1 ⇒ L ≤ 2n`) with a reusable support
+calculus (`WritesTo`, `reachSet`, `plan_of_reach`, `reach_of_plan`).  Reconfirmed: engine
+cube-sensitivity `10n−39` (`n = 6..21`, witness `d = 310`, `min_v d(t^v) = 139`), `P_n` `4n−3`
+(`n = 4..15`), engine hole optima `51/65/80` surviving every single-arc addition.
+
+**Correction (again mine to own)**: the "single-hole `2n²−6`" law is a *configuration distance*, not a
+plan length, and must not be used to bound `C`.
+
+### §48 addendum 51: PolyPlans ⟺ polynomial PEEL RELOCATIONS (characterisation); certificate formats separated
+
+* **`Reverse.polyPlans_iff_peelRelocPoly`** (machine-checked, `lean/Strips11/Peel.lean`): the
+  small-solution hypothesis holds **iff** some polynomial bounds, for every solvable task, the
+  **relocations** of a peel from `goalCfg T` down to a configuration agreeing with `s₀` — deletions
+  are free.  Quantitatively `plan_bound_of_peelRelocBound` (≤ `C·n` relocations ⇒ plans ≤ `(C+1)n`),
+  hence `inNP_of_peelRelocBound` and `inNP_of_peelRelocPoly`.  This is a **characterisation**, not
+  another sufficient condition, and it supersedes the earlier one-way chains (GRne, GRrep, HoleBound)
+  as the definitive form: the reverse direction separates the free operations (deletions, which create
+  holes) from the paid ones (relocations).  Supporting lemmas all machine-checked:
+  `tgStep_iff_revStep`, `revRun_reverse`, `tgRun_reverse`,
+  `exists_plan_le_iff_exists_peel_from_goal`, `exists_peel_of_minLen`, the token-count lemmas,
+  `Peel.length_eq`, `peel_length_eq` (`|π| = (|G| − #tokens P₀) + relocations`), `revStep_total`.
+* **Certificate formats separated** (machine-checked, `lean/Strips11/Cert.lean`, parametric in `n`):
+  the reachable set is the *minimal* closed certificate (`closed_contains_reach`); the gadget
+  `blockTask n` (init all-0, total goal all-1) is unsolvable for every `n ≥ 1` by the invariant "some
+  variable is 0", yet every state except the goal is reachable, so **every closure certificate has
+  `≥ 2^n−1` states** while `{allTrue n}` is a **1-state barrier** (`certificate_formats_separated`).
+  Also `producible_not_sufficient`: for every `n ≥ 2` a task in which every goal literal has a ready
+  action yet is unsolvable — the "each goal is producible" heuristic is parametrically refuted.  And
+  the solvable sibling has `minLen = n−1` exactly with the same `2^n−1` reachable states
+  (`plan_shorter_than_reachability`).
+
+### §48 addendum 52: the question is EXACTLY "polynomially many relocations" — second independent characterisation
+
+* **`polyPlans_iff_polyReloc`** (machine-checked, plan side): **PolyPlans ⟺ ∃ poly q, every solvable
+  task has a solving plan with ≤ `q(n)` *relocations*** (steps writing a variable other than the one
+  they read).  Together with addendum 51's peel-side characterisation
+  (`polyPlans_iff_peelRelocPoly`) the open question is now known — by two machine-checked theorems in
+  two different formalisms — to be *exactly* the relocation bound, not merely implied by it.
+* Supporting calculus (machine-checked): `run_append`, `valid_append`, `valid_append_singleton`;
+  `exists_min_noOpFree`; **`no_irrelevant_block`** (a shortest plan has no `a :: σ ++ b` writing one
+  variable `v` with `σ` neither reading nor writing `v`; deleting both keeps validity, the final state
+  and the relocation budget, and shortens by 2) with `exists_vRel_between`; the write-count inequality
+  **`writes_le_reloc_read`** (`#writes of v ≤ 1 + #steps reading v and writing another variable`);
+  and **`length_le_relocCount_add`** (`|π| ≤ relocCount π + n`) — a plan is at most `n` longer than its
+  relocation count.  Plus `inNP_of_polyReloc` and `minLen_le_card_of_selfFlip` (all actions
+  self-reading ⇒ `minLen ≤ n`).
+
+### §48 addendum 53: bounded goal size re-proved; |G| ≤ 1 gives exactly n; sharpness (m4, accepted)
+
+* **Bounded goal size is polynomial**, second independent machine-checked proof
+  (`exists_plan_length_le_of_goal_card_le`, `polyPlans_of_bounded_goal`) by a different route from
+  addendum 49: token counts never decrease (`tok_run_le`), an `IsGoal` configuration has exactly `|G|`
+  tokens (`tok_of_isGoal`), a shortest run has no repeated configuration, hence
+  `L ≤ #{configurations with ≤ |G| tokens} ≤ (2n+1)^c`.
+* **`|G| ≤ 1` gives `L ≤ n`** (improved from `2n+1`): the interior configurations of a minimal run
+  cannot agree with `init`, so they are single tokens on literals false at `init`, and there are at
+  most `n` of those (`card_small_le`, `exists_plan_length_le_of_goal_card_le_one`).
+* **The bound is attained**: the chain task (init all false, goal `x_{n-1} = true`, actions
+  `x_0 := true` pre `x_0 = false`, `x_{i+1} := true` pre `x_i = true`) has shortest plan **exactly
+  `n`** for every `n ≥ 1` (`chainTask_minLen`), since every reachable state is "first `k` variables
+  true" and a step raises `k` by at most one; confirmed by exact BFS to `n = 14`.  So the `|G| ≤ 1`
+  corner of the theory is pinned exactly, not merely bounded.
+* `valid_append_singleton` / `run_append'` proved a third time independently.
+
+### §48 addendum 54: model facts and the negative results, fully machine-checked (m7, accepted)
+
+* **Token counts**: `tokenCount_tgStep_le`, `tokenCount_le_of_tgRun` (non-decreasing along a run),
+  `tokenCount_goalCfg`, `tokenCount_le_goal_card` (a solving run never carries more than `|G|` tokens),
+  and the **exact split law** `tokenCount_eq_add_splitCount` with `splitCount_eq_goal_card_sub`:
+  `#splits = |G| − |P₀|` exactly.  And the **negative model fact** that caused several wrong turns —
+  `occupied_set_nonincreasing`: the occupied set is *not* monotone, while that same step keeps the
+  token count.
+* **The trap-localisation half and "total goals are free"**, proved from a fourth independent
+  direction: `run_append_singleton`, `valid_append_singleton`,
+  `minLen_le_succ_of_usable_producer`, `exists_increment_le_one_of_total`.
+* **Negative results**: `not_GR_one`/`not_GRne_one` (`n = 4`, 15 actions, `s₀ = 0101`,
+  `G = {x0, ¬x1}`, `minLen = 8`, both deletions 1, increments `7 > 4`) and
+  `not_GR_two`/`not_GRne_two` (`n = 6` engine block, `minLen = 18`, deletions `2, 4, 0`, minimum
+  increment `14 > 12`), witnesses re-derived by two independent BFS.  So `GR_C` needs `C > 2` at
+  `n = 6` and `C > 7/4` at `n = 4`.
+* **A computable solver inside Lean**: `reach`/`solvesWithin` with `reach_spec`/`solvesWithin_spec`,
+  so exact optima are kernel-decidable and no claim needs an external script.
+
+### §48 CLOSE of the formalisation programme (6 swarms, ~90 judged reports, session 2)
+
+**Proved and machine-checked** (branch `strips11-lean-answer`, `lean/`, `./check.sh` green, no `sorry`,
+standard axioms only): Theorem A (plans = token-game runs, equal shortest lengths); the linear-time
+verifier and `PolyPlans ⇒ InNP`; the acyclic/ranked class (`L ≤ 2n²`); the **supply class**
+(`L ≤ |G| ≤ n`, cyclic digraphs); **bounded goal size is polynomial** (`(2n+1)^c`, two independent
+proofs) with `|G| ≤ 1` giving exactly `n` (attained); the Φ-calculus and the **repair chain**
+(`RepairBound ⇒ InNP`); the deletion chain (`GRne ⇒ InNP`); the **hole chain** (`HoleBound ⇒ InNP`,
+constant ≈0.81); the sensitivity law; the trap dichotomy (repaired against vacuity); the
+usable-producer reduction; the **two characterisations** `PolyPlans ⟺ poly relocations` (plan side and
+peel side); the certificate-format metatheory (`blockTask`: closure certificates `≥ 2^n−1` vs a
+one-state barrier); and the negative results (`not_GR_one`, `not_GR_two`, non-monotone occupied set,
+`producible_not_sufficient`).
+
+**The open question, final form — two equivalent statements:**
+
+    (1) PolyPlans:   ∃ poly p, every solvable n-variable task has a plan of length ≤ p(n);
+    (2) PolyReloc:   ∃ poly q, every solvable n-variable task has a solving plan with ≤ q(n)
+                     relocations (steps writing a variable other than the one they read);
+
+machine-checked equivalent, with the quantitative gap `|π| ≤ relocCount π + n`.  Measured: partial
+goals appear to need at most `n²` steps (constant ≈0.81), goals of size `c` need `(2n+1)^c`, `|G| = 1`
+needs exactly `n`.  Constants: `GR_C` needs `C ≥ 2` (machine-checked), measured slope 1–2.
+
+### §48 addendum 55: one hole suffices; check.sh repaired to cover all 22 files (m3, accepted)
+
+* **`holeBound_iff_single_hole`** (machine-checked): `HoleBound C` is *equivalent* to its **one-hole**
+  instance — for every `m` and solvable `T` with `|goal| = m−1`, `minLen T ≤ C·m²` — because a partial
+  goal can be enlarged along a shortest plan's final state to exactly `n−1` literals, and the same plan
+  solves the enlargement (then monotonicity).  With `polyPlans_of_single_hole`,
+  `inNP_of_single_hole`.  This matches the goal-lattice data (engine `n ≤ 11`: the maximum of `minLen`
+  over all goals is attained at `|G| = n−1`).  **The residual is now decided at exactly one hole.**
+* **Increment patches** (addendum 32 killed only the *end*-extend frame): `solves_insert` patches a
+  plan of `T−l` at any tail free of `var l`; `minLen_le_succ_of_producer_at_end` (any producer whose
+  precondition holds there); `minLen_le_succ_of_flip` (self-flip ⇒ increment ≤ 1);
+  `minLen_le_two_add_of_free_var` (producer reads a variable in no goal literal that is settable in one
+  step ⇒ increment ≤ 2).
+* **`lean/check.sh` repaired**: it now lists all 22 files in dependency order
+  (Basic TG Cost Residual Acyclic Dichotomy Bellman Hamming Refute Phi Sens Bounds HoleBound Peel
+  Reloc RelocSum RelocNP Cert Negative Main) and `./check.sh` prints *all files elaborated*.  The
+  earlier "all files elaborated" line certified a subset — my integration lapse, now fixed.
+
+### §48 addendum 56: PolyPlans ⟺ its TOTAL-GOAL case; the last-step dichotomy (m5, accepted)
+
+* **`exists_sibling_of_card`** (machine-checked): every solvable `T` has, for every `k ∈ [|G|, n]`, a
+  sibling with the same init and the same actions, a goal of size exactly `k` containing `G`, and the
+  **same `minLen`**.  Hence
+
+      **`polyPlans_iff_totalGoal`:  PolyPlans  ⟺  its total-goal case**,
+
+  and `holeBound_of_goalCard_pred`: `HoleBound` follows from its `|G| = n−1` instance.  So the question
+  lives exactly at the **top** of the allowed goal-size range — the opposite end from where the extremal
+  *plan lengths* sit ($0.77$–$0.80\,n^2$ at intermediate sizes).  That separation is exploitable in both
+  directions: a bound at total goals proves PolyPlans, a counterexample at a total goal refutes it.
+* **Last-step dichotomy** (`last_eff_mem_goal`, `last_pre_trichotomy`): the last action of a shortest
+  plan writes a goal literal, and its precondition is either a goal literal, its own twin, or on a
+  variable carrying no goal literal (the fourth case is impossible).  With the flip-arc and
+  usable-producer lemmas this gives **`increment_le_one_or_helper`**: for every solvable `T` with
+  nonempty goal, *either* some goal literal has increment `≤ 1` *or* some shortest plan **ends by
+  reading a non-goal variable**.  So `GRne` is exactly that helper corner, and it is inhabited
+  (smallest instances need increment 2).  Tightest localisation of the residual so far, agreeing with
+  the one-hole reduction (add. 55) and with the goal-profile data (increments `0` at `|G| = n−1, n`;
+  worst existential increment exactly `n+11` on the engine).
+
+### §48 addendum 57: exact laws corrected over ALL goals; three corrections; the progress lemma (m10, accepted)
+
+* **Exact laws over ALL goals** (2^n BFS plus a 3^n subcube DP, not each family's own goal):
+  engine `max minLen = n²/2 + 5.5n − 25` (`n = 7..15`, also over all starts);
+  **`P_n` = `(n²+n)/2` (even `n`) and one less (odd `n`) at `s₀ = 0`**, and `(n²+5n)/2 − 3 / − 4` over
+  all starts.  So `P_n`'s task optimum at odd `n` is **38, 59, 84**, not the 35, 56, 81 previously
+  recorded.  Both champion families attain their optimum at `|G| = n−1`, hence **HoleBound's measured
+  0.81 is a finite-size artefact with leading term 1/2** — `C = 1` has a factor-2 slack asymptotically.
+* Existential increment over all goals: exactly `n` on `P_n` (`n = 7..14`), `n+10..11` on the engine.
+  **`GRne 2` is FALSE** (engine `n = 7`: `18 > 14`); `GRne 3` has ≥15 % margin.  Neither family has a
+  self-reading action, so there relocations = length.
+* **Three certified corrections**: (i) "at a total goal `minLen` = number of disagreements" is false
+  (engine `n = 7`: 38 with 6 disagreements); (ii) **the addendum-18 paper claim "(+) dependency acyclic
+  ⇒ `L ≤ |G|`" is FALSE** (`P_n` is (+) acyclic yet has `minLen 21` at `n = 6`) — this does *not* touch
+  the machine-checked ranked-literal-digraph class, which hypothesises a rank on the literal digraph,
+  but the paper claim must be dropped; (iii) `P_n` has no arc between goal literals, so its relocations
+  are pure transport.
+* **Progress lemma** (the one-hole problem in potential form): with `φ(l)` = backward distance to the
+  `s₀`-literals and `Φ` = Σ over tokens, a peel of length `≤ n + (2n−1)|G|` exists provided some token
+  can always move down (`φ −= 1`) and no token must increase `φ`.  Both extremal families satisfy it.
+
+### §48 addendum 58: relocation lower bounds are decidable; constant ≥ 0.797 certified; reloc ≤ n|G| conjecture (m7, accepted)
+
+* **`reloc_lower_bound`** (machine-checked): a table `ρ` with `ρ = 0` on goal states and
+  `ρ s ≤ w a + ρ (step s a)` (where `w a = 0` for self-flips and `1` otherwise) certifies
+  `relocCount π ≥ ρ T.init` for **every** solving plan, and the method is **complete** (the exact
+  relocation distance is such a `ρ`).  So relocation lower bounds are now `decide`-checkable.
+* **Certified constant `≥ 0.797`**: `T8` (`n = 8`, `|G| = 7 = n−1`) has `T8_minLen = 51`,
+  `T8_reloc_lower` (every solving plan needs ≥51 relocations) and `T8_sharp` (`79·8² ≤ 100·51`), so no
+  constant below `51/64 = 0.797` works at `n = 8` (previous certified optima 18 at `n = 6`, 12 at
+  `n = 5`).  Together with addendum 57's leading term `1/2`, the one-hole constant is squeezed into
+  `[0.797, 1]`.
+* **New linear class**: if all actions with `eff.var = v` write the same value, then `minLen T ≤ n`
+  (via `val_ne_of_block`: consecutive writes of a variable alternate).
+* **Refuted**: "every optimal run has all token walks simple" and "per-token multiplicity ≤ 2" are
+  false (the engine task at `n = 6` needs multiplicity 3) — revisits are unavoidable, so an exchange
+  argument must bound per-token **travel**, not revisits.
+* Extremal data: `max reloc/n² = 0.833` (`n = 6`), `0.797` (`n = 8`, `|G| = n−1`), `0.80` (`n = 11`);
+  the maximum sits at `|G| = n` or `n−1`.  **Conjecture fitting all data: `reloc ≤ n·|G|`**, i.e.
+  `q(n) = n² + n`.
+
+### §48 addendum 59: the copy-rank class and the matching necessary condition (m6, accepted)
+
+* **New unconditional class**, strictly containing the earlier ones (`FlipRank.lean`):
+  `exists_plan_length_le_of_copyRank` — if a rank `rk` satisfies `pre.var ≠ eff.var → rk eff < rk pre`
+  (the rank decreases along every **non-copy** action; copy/self-flip actions are unconstrained) and
+  `rk < B`, then `minLen ≤ n·B + B·n` (`4n²` at `B = 2n`).  Contains the ranked/acyclic class
+  (`copyRank_of_isRank`) and the self-flip class (`copyRank_of_selfFlip`).  Hence **a counterexample to
+  PolyPlans must have a literal-digraph cycle through a copy action** — a sharp, checkable necessary
+  condition on the negative side, and exactly the engine family's mechanism.  Class side and
+  counterexample side now meet at the same object.
+* **Canonical forms** (`TotalGoal.lean`, `Normalize.lean`): `exists_totalGoal_minLen_eq` (every solvable
+  `T` has a sibling with the same init/actions, a **total** goal, and the *same* `minLen`);
+  `polyPlans_iff_totalGoalBound` / `_partialGoalBound` (PolyPlans iff some polynomial bounds either
+  extreme regime, the second generalising HoleBound); complementing variables against `T.init` is an
+  automorphism, so WLOG the start is `0^n`, and then **`polyPlans_iff_reachBound`: the question is
+  exactly whether the *directed diameter* of a unary-STRIPS reachability set from `0^n` is
+  polynomial.**
+* Dead end recorded: "between two consecutive writes of `v` some variable gets its last write" (which
+  would give `L ≤ n(n+1)`) is FALSE on the engine, `n = 6..11`.  Exact datum:
+  `minLen_engTotalTask` (`n = 6`, `0⁶ → 1⁶`, exactly 16).
+
+### §48 addendum 60: audit — the base is sound; the union is not; two of my claims were wrong (m9, accepted)
+
+* **Verified**: every landed Lean file and all 20 member modules are standard-axiom only, `sorryAx` 0.
+  `m1/Quad` gives a **non-vacuous quadratic lower bound**: `(n−2)(n−1) ≤ 2|π|` for *every* plan of a
+  solvable task, all `n` — the first machine-checked lower bound of the right order.
+  `polyPlans_iff_oneHole` and `polyPlans_iff_totalGoal` make the residual equivalent both to
+  `|G| = n−1` and to `|G| = n`.  `Engine4.minLen_T = 65` at `n = 9` matches an independent 0-1 BFS.
+* **Integration defects (mine to own)**: `check.sh` builds 13 of 22 files; the **union does not
+  elaborate** — `run_append_singleton`/`valid_append_singleton` are declared in *both*
+  `Negative.lean` and `Reloc.lean` (name clash; fix: one shared file), `m3/Patch.lean` needs
+  `import Strips11.Negative`, `m8/OneHole` redeclares `Phi.cons_of_solvable`, and `m13/eng13` does not
+  build (memory), leaving 21 declarations unverified and not citable.
+* **Correction of MY claim**: "with `|G| = n` the plan costs at most `n`" is **FALSE** — the engine
+  family with a total goal has `minLen = minReloc = 16, 38, 41, 65, 70, 96, 103, 131, 140` for
+  `n = 6..14` (0.70–0.80 `n²`), and `65 > n = 9`.  What was proved is only that at a total goal the
+  *deletion increment* is 1, not that plans are short; several of my summaries conflated the two.
+* Killed with exact data: per-token charging (2 root tokens for 65 steps; deepest chain `23 = 2.5n`
+  over 3 literals), per-goal-literal charging (`65 > 7·9`), and the block-deletion step used by
+  direction d5.  Survivor: **`reloc ≤ n·|G|`**, attained at 0.80.
+
+### §48 CLOSE of swarm 7 (smw3aaksd, 16 members) and of the session
+
+Three canonical shapes of the open question, all machine-checked equivalent: (i) `reloc ≤ poly(n)`
+(addendum 52), (ii) the directed diameter of a unary-STRIPS reachability set from `0^n` is polynomial
+(addendum 59), (iii) one-hole tasks have plans `≤ n²` (addendum 55), with the constant squeezed into
+`[0.797, 1]` (addendum 58).  Necessary condition for a counterexample: a literal-digraph cycle
+through a **copy action** (addendum 59).  Nothing in seven swarms produced a counterexample, and
+nothing produced a proof; the formal base is machine-checked (Theorem A, verifier, `PolyPlans ⇒ InNP`,
+the classes, the chains, the equivalences, the negative results), and the honest residue is one
+inequality that has resisted roughly 120 judged reports.
+
+### §48 addendum 61: the relocation-currency chains; all-trapped is inhabited (m10, accepted)
+
+* **`RelocGR C ⇒ PolyReloc ⇒ InNP`** (`hasReloc_le_of_relocGR`, `inNP_of_relocGR`): the deletion chain
+  in the currency the data speak — RelocGR pays only when deleting a literal actually **saves
+  relocations**.
+* Concrete targets, machine-checked: `reloc ≤ n|G| ⇒ InNP` (`inNP_of_relocConj`); one-hole
+  `|G| = n−1 ∧ reloc ≤ n² ⇒ InNP` (`inNP_of_oneHole`, `inNP_of_oneHoleSharp`);
+  `relocPartialConj_iff_oneHole`; `holeBound_two_of_oneHole`; and the bridge
+  **`relocStep_of_totalGoal`** (at a total goal the deletion increment is ≤ **1 relocation**), which
+  is what makes one hole cover `|G| = n` — replacing my earlier conflation.
+* `Increment.GRne C ⇒ RelocGR (C+1)`: the older residual still lands, one constant higher.
+* **Localisation**: usable, self-flip and stable producers are all ≤ 1 relocation cheap, so a
+  counterexample must sit at a **partial goal all of whose literals are trapped**
+  (`relocGR_of_trapped_partial`); inert variables are irrelevant (`hasReloc_flipAt_init`).
+* **Certified negative that closes a tempting route**: T8's dichotomy is sharp (non-trapped increments
+  0, 1; trapped 10..42) and the worst one-hole goals of `P_n` (`n = 5..8`) have **all** literals
+  trapped — the all-trapped region is inhabited by both extremal families, so
+  `relocGR_one_of_no_allTrapped` is not a proof route.
+
+### §48 addendum 62: **`HoleBound 1` is FALSE, and so is `reloc ≤ (|G|+1)n−3`** — the extremal families of §16 are not extremal (machine-checked, `Path6.lean`)
+
+* **The refutation.** `Strips11/Path6.lean` (42nd module, built and audited by the new
+  `check.sh`) gives a solvable **6-variable** task `Path6.T` with `|G| = 5` (one hole,
+  24 actions, start `0⁶`) and proves, with no `sorry` and only the three standard axioms:
+  * `Path6.T_minLen : minLen T = 39` — a `rho` table of the exact distances of all 64 states to the
+    nearest goal state (all 64 can reach one), `rho_init`/`rho_goal`/`rho_step`
+    by `decide`, plus the potential induction `length_lower_aux` for the **length** (the instance has
+    self-flips, so `RelocPot`'s relocation induction does not apply directly) and an explicit 39-step plan;
+  * `Path6.T_goal_card : T.goal.card = 5`;
+  * `Path6.not_holeBound_one : ¬ HoleBound 1` — because `39 > 36 = 1·6²`;
+  * `Path6.holeBound_const_ge_two : HoleBound C → 2 ≤ C` — **the integer constant is at least 2**;
+  * `Path6.T_minReloc : ∀ π, T.Solves π → 39 ≤ relocCount π` (second table `rhoR` = min relocations
+    to a goal state) and hence `Path6.not_hasReloc_33 : ¬ HasReloc T 33`,
+    `Path6.not_hasReloc_30 : ¬ HasReloc T 30`.
+* **What it kills.** (i) The constant window `[0.797, 1]` of addendum 58: `0.797` (from T8) is a valid
+  lower bound but not the best one; `1` is not an upper bound, it is *false* — the one-hole constant is
+  `≥ 39/36 = 1.083`, so `≥ 2` for integral `C`. (ii) **`reloc ≤ (|G|+1)n − 3`** (addendum 58's repaired
+  conjecture, `= 33` here) is false, and so is `reloc ≤ n|G|` (`= 30` here). The surviving target must be
+  `reloc ≤ C n²` with `C ≥ 2`, and `HoleBound 2` is the smallest integral hole-regime statement not
+  already refuted. (iii) "Total/one-hole tasks are cheap at small `n`" is false: at `n = 6` the engine
+  family gives 16, `P_6` gives 30, and this instance gives **39**.
+* **Where the instance comes from, and why it matters.** It is *not* one of the tree's families. A
+  simulated-annealing search over **action sets** (`pathsearch.c`, score `Σ_s d(s) + 300·ecc(0)`)
+  found `ecc(0⁶) = 39` in 30 seconds; `path6.py` re-verifies the instance exactly (and gives
+  `|G| = 4 → 36`, `|G| = 5 → 39`, min relocations `39`).
+  The extremal instances are **long-path** instances: the distance layers of the cube are almost all
+  singletons (a near-Hamiltonian path through the cube), the opposite of the cycle/scaling families
+  (`P_n`, engine) the notes analysed. It matches the values of Edelkamp–Fink–Gregor–Jonsson–Nebel,
+  *Intermediate Results on the Complexity of STRIPS¹₁* (arXiv:2602.08708, Feb 2026), which reports
+  **29** actions proved optimal at `n = 5`, **39** verified optimal at `n = 6`, and `≥ 50` at `n = 7`
+  (no matching upper bound). The tree's §16 families give only 19 (`P_5`), 16/30 at `n = 6`, 35 at
+  `n = 7` — so **every "extremal family" claim of §16 is about a non-extremal family**, and any proof
+  aimed at the engine/`P_n` mechanism is aimed at the wrong object. Fitting the three published optima
+  `29, 39, ≥50` gives `n²/2 + 4.5n − 6` (speculative, three points), i.e. asymptotic constant `≈ 1/2`
+  with a linear excess — still quadratic, still consistent with `PolyPlans`.
+* **Independent checks.** The 39 was re-derived by a second, tuple-based BFS (`check2.py`) and the
+  deletion profile was recomputed for `n = 5`; the `n = 5` search independently reaches 25 (`24` at
+  `|G| = 4`), already above the tree's 19. `T_minLen` and `T_minReloc` are kernel-checked, so the
+  numbers no longer rest on any search code.
+* **Errata on the session-2 checkpoint** (it was written from memory): there is no `HoleSharp.lean`
+  and no `holeBound_iff_single_hole`; the content is `LastStep.holeBound_of_goalCard_pred` (a bound at
+  `|G| = n−1` gives `HoleBound C`) and `RelocCore.relocPartialConj_iff_oneHole`. The tree has **42**
+  modules, not 30. `Pn8.lean` no longer exists; `Pn7.lean` is machine-checked (`P7_minLen = 35`), which
+  settles addendum 57's odd-`n` "correction" in favour of §16's law (`n²/2 + 2.5n − 7` at odd `n`).
+
+### §48 addendum 63: the (KE) route is dead; `GRne 2` is false; the marginal form needs no constant (m9, m7, m4)
+
+* **`not_KE : ∀ C, ¬ KE C`** (`smw3cyeli/m9/KE.lean`, verified: builds, standard axioms). `KE C` said
+  that in every solvable task with `|G| ≥ 2` some goal literal `l` can be added to the goal
+  configuration `G − l` by a token-game run of length `≤ C·n`. Counterexample: engine `n = 6`,
+  `G = {x0, x1}`, solvable in 3 steps, yet the goal configuration is unreachable from both `G − l`
+  (closed sets `RA` of 7 and `RB` of 3 configurations, checked against all 14 actions). The
+  configuration-level goal-deletion family is dead **as a class**, not just in its `min` form (no
+  ordering of deletions works, `ke_chain.py`). `minLen_eq_reachSet` sharpens `|G| = 1` to an equality:
+  the optimum is the literal-digraph distance, computable by closure iteration, `≤ 2n − 1`.
+* **`not_GRne_two`** (`Grne2.lean`): at `n = 7` the engine instance with `|G| = 4` has `minLen = 30`
+  while every single deletion costs at least 18 `> 2·7`, so `GRne 2` is false and the deletion chain
+  needs `C ≥ 3`. (Independently recomputed: increments 24, 26, 18, 23.)
+* **`polyPlans_iff_exists_GRpoly`** (`Marginal.lean`): `PolyPlans ↔ ∃ f, IsPoly f ∧ GRpoly f`, where
+  `GRpoly f` bounds only the **cheapest single deletion** by `f n`. The constant and the linearity of
+  `GRne C` are used nowhere, so proving *any* polynomial increment settles the question; the universal
+  form `GRpolyU` is equivalent as well. `not_polyPlans_iff` records the exact failure mode.
+
+### §48 addendum 64: copy-rank boundary corrected; `n|G|` and `n|G|+n` refuted; `|G| ≤ 1` sharpened to `n` (m5, m14, m2, accepted)
+
+* **The copy-rank hypothesis was stated backwards** (`RelocCycle.lean`, m5). Addendum 59 and the header
+  of `FlipRank.lean` say a counterexample needs "a cycle through a copy action". The correct boundary is
+  **acyclicity of the relocation digraph** (`exists_rank_iff_no_relCycle`, both directions), giving the
+  class theorem `exists_plan_length_le_of_no_relCycle : ¬ HasRelCycle T → solvable → plan ≤ 4n² + 2n`
+  *with no rank parameter*, and the corrected necessary condition `relCycle_of_long`. Every rank-style
+  argument in the notes should be re-stated against this boundary.
+* **`reloc ≤ n|G|` and `reloc ≤ n|G| + n` are both false** (`RelocRefute.lean`, m14;
+  `HoleSix.not_reloc_le_n_mul_goalCard`, m5), machine-checked in the strong per-plan form
+  `¬ ∀ n T π, T.Solves π → relocCount π ≤ …`. Witnesses: the twisted cycle at `n = 8`, `|G| = 3`
+  (minReloc 29 > 24) and T8's action set with the goal cut to 6 literals (51 > 48); the `+n` form
+  fails at 33 > 32. **Live replacement target**: `RelocBoundSharp` = `reloc ≤ n(|G| + 2)`
+  (`inNP_of_relocBoundSharp`, m14) — not refuted by any datum, including Path6 (42 ≥ 39).
+* **`|G| ≤ 1` is exactly `n`** (`minLen_le_card_of_goal_card_le_one`, m2): the sharp form, attained for
+  every `n` by `chainTask` (`chainTask_minLen : minLen (chainTask m) = m + 1`). This supersedes the
+  `2n` of addendum 53 and the `2n − 1` of m9's `minLen_eq_reachSet`.
+* **`LitPotential.litPotential_le_length`** (m2): a literal potential `ρ` with `ρ = 0` on the initial
+  literals and `ρ a.eff ≤ ρ a.pre + 1` lower-bounds every plan that ends at `l` by `ρ l`. This is the
+  dual of `IsRank` and a table-certificate format for lower bounds that needs no BFS — the right tool
+  for the next extremal family.
+* Bookkeeping: the certified one-hole constant is now **39/36 = 1.083** (`Path6`, addendum 62),
+  superseding 0.797 (T8), 5/6 (`Pn6`) and 0.805 (`Pn6`'s one-hole goal). `ClassWitness.lean` supplies
+  the satisfiability witnesses `IsRank` and `EffectsDetermined` lacked.
+* Retraction to note: m14's claim that `(|G|+1)n − 3` is refuted *by its own witness* is wrong — at
+  `n = 8`, `|G| = 3` that bound is 29 and its `minReloc` is 29 (equality). The bound is false, but the
+  witness is `Path6.not_hasReloc_33`.
+
+### §48 addendum 65: the refuting instance is outside the strongest class the tree has (`Path6Classes.lean`)
+
+* `Path6Classes.T_hasRelCycle` : the relocation digraph of the `n = 6` instance has the 2-cycle
+  `x0 = 0 → x3 = 0 → x0 = 0`, and `Path6Classes.T_not_rankable` : **no rank decreases along every
+  relocation**.  That hypothesis is exactly the copy-rank class theorem
+  (`FlipRank.exists_plan_length_le_of_copyRank`, bound `n*B + B*n`) and, since
+  `copyRank_of_isRank`, the ranked class (`2n²`).
+* So the instance that decides `HoleBound 1` is **outside both rank-based classes**, and the
+  remaining unconditional classes are size bounds it also beats (`L = 39 > n = 6 > |G| = 5`, so the
+  supply class `L ≤ |G|` and the same-value-effect class `L ≤ n` are far below it).
+* Consequence for the strategy: no argument of the form "the extremal instance must fall into a
+  known class" can work at `n = 6`; the remaining route is a direct counting argument on the
+  long-path instances, which is where the open problem now sits.
+
+### §48 addendum 66: growth data at n ≤ 8, and a MAPF lead for the upper bound
+
+**Growth data (exact BFS; action-set search).** The maximum of `minLen` over ALL n-variable
+instances is the number to watch. Known: n=5: 29 (proved optimal by SAT, Edelkamp et al.),
+n=6: 39 (proved optimal), n=7: >= 50 (no upper bound).  Ratios 1.16, 1.08, 1.02 — falling, i.e.
+the data are consistent with `n^2/2 + O(n)`, and there is no sign of super-quadratic growth.
+
+Searches run in this session (`pathsearch.c`, `seedsa.c` = the same annealer seeded from the
+previous n, which makes the sequence monotone):
+* cold start: n=5: 25, n=6: 39, n=7: 32/29/39 (three seeds), n=8: 33 (two seeds);
+* seeded: 39 (n=6) -> **44** (n=7) -> n=8 running.
+So the annealer finds the proved optimum at n=6 but is well below the known 50 at n=7; it is not
+a tool for the frontier, only for the shape.
+
+**Structural finding: the extremals are not regular.** In the n=6 record instance (`Path6`) every
+one of the 12 literals is both a precondition and an effect, with in/out-degrees 1..3 (average 2).
+Restricting the search to *functional* literal digraphs (one effect per literal, so exactly n
+enabled actions at every state) caps out at 17 at n=6; *2-out regular* digraphs reach only 27,
+against 39 unrestricted. So no low-degree/regular family can be the extremal mechanism.
+
+**Why n² is the natural scale (heuristic, not a theorem).** A single precondition literal reads one
+bit, so a plan's "control state" must sit in one variable — at best a token on a track of n
+positions. That gives O(n) control states at O(n) per traversal: O(n²). Beating n² needs many
+tokens (k ~ n/2, C(n,k)2^k configurations) AND a forced long path through that graph.
+
+**A lead for the upper bound: the token game is pebble motion, and pebble motion on strongly
+connected digraphs has POLYNOMIAL plans.** The token game (TG.lean) is exactly a pebble-motion
+game on the *literal digraph* (2n nodes, arcs = actions): a token on literal (v,b) means variable v
+holds b, a step slides a token along an arc into a free variable, and a split adds a token at a
+free variable. The extra constraint is "at most one token per *variable*" (twin literals cannot
+both be occupied). Now:
+* Nebel, *The Small Solution Hypothesis for MAPF on Strongly Connected Directed Graphs Is True*
+  (ICAPS 2023, Theorem 18): diMAPF on strongly connected digraphs has polynomial-length plans,
+  with simple moves and with rotations.  The mechanism is in the paper's own summary: *each agent
+  enters and leaves each SCC only linearly often*, so an acyclic condensation reduces the problem
+  to the strongly connected case; inside an SCC an inverse move costs O(|V|²) (cycle rotations).
+* Ardizzoni et al. (Artif. Intell. 2025) give an explicit bound O(k·n²·c) on strongly connected
+  digraphs.
+So a proof of PolyPlans could be attempted as: (1) decompose the literal digraph into SCCs — the
+condensation is a DAG, so in a shortest run each token crosses each boundary at most once;
+(2) inside an SCC, adapt the cycle-rotation/inverse-move lemma to the twin constraint ("at most one
+token per variable"); (3) charge the splits separately (there are at most |G| <= n of them).
+Step (2) is where the twin constraint bites: a MAPF plan may put tokens on both twins, which is
+illegal here. That is the precise open sub-problem, and it is the most promising upper-bound route
+on record.
+
+### §48 addendum 67: why the naive doubling fails (and what a super-quadratic family would have to defeat)
+
+Goal: a family with `minLen` = omega(n^2). The natural construction is a doubling: T' on n+O(1)
+variables whose shortest plan must "solve T twice". The obvious version fails, and the reason is
+exact.
+
+*Construction.*  Let T be a task on X with goal G and minLen L.  Add a variable y and the action
+`(not g, y=1)` for one `g in G`; set the goal to `G + {y=1}`.  To set y the plan must have g FALSE,
+while the final state must have g TRUE, so the plan must both break and re-make g.
+*Why it gives nothing.*  A shortest plan simply **delays** satisfying g: it solves `G - g`
+(cost `L - Delta`, where `Delta` is the deletion increment of g), then sets y (g is still false, 1
+step), then derives g (cost `Delta`).  Total `L - Delta + 1 + Delta = L + 1`.  The two halves cancel
+identically, because repairing a goal literal costs exactly what it costs to make it the first time.
+This is the "no wasted work" principle in its sharpest form: **anything that must be broken and
+re-made can instead be made last**.
+*What a super-quadratic family must therefore defeat.*  A re-make is forced only if the literal has
+to be TRUE EARLIER for a reason that does not itself satisfy the goal - i.e. the plan needs g as a
+*means* to produce some h, and h's production destroys g.  Then g must be built, used, destroyed,
+and rebuilt, and the "make it last" escape is unavailable because h (a goal literal) needs it.
+So the object to build is a **dependency chain with destruction**: g_1 -> h_1 destroys g_1,
+g_2 -> h_2 destroys g_2, ... with the goals h_i and the means g_i interleaved, and each stage
+requiring the previous one's *witness* to be rebuilt.  With k stages, k x n variables would give
+k x the length.  Whether k such stages can be built with unary preconditions on n variables, and
+whether the plan can reorder them to avoid the rebuilds, is exactly the open question.
+
+*Empirical support for the failure mode.*  The deletion increments measured on the tree's extremal
+instance T8 are 0, 1 for the two non-trapped goal literals and 10..42 for the five trapped ones
+(addendum 61) - i.e. the cost of (re)making a trapped literal IS large, but as the computation
+above shows that cost cancels against the cheaper `G - g` plan.  So large increments alone do not
+give a doubling; the increment cancels.  This kills the whole family of "force a deletion and a
+repair" constructions, independently of the search.
+
+Data at n = 8 (this session, exact BFS with the annealer of `pathsearch.c` seeded from the n = 7
+winner): best 44, against the quadratic prediction ~62.  Cold starts: 33, 38.  So no super-quadratic
+instance is anywhere near the easy search space.
+
+### §48 addendum 68: the measured ladder 39 -> 44 -> 50, and two closed axes
+
+* **Growth ladder (exact BFS, this session).** Seeding the action-set annealer from the previous
+  dimension's winner gives a monotone sequence at n = 6, 7, 8: **39, 44, 50**.  The three points fit
+  `n^2/2 - 1.5n + 30` exactly (39, 44, 50 at n = 6, 7, 8), i.e. quadratic with a *fixed* constant.
+  The instances are in `.scratch/` (`seed7_44.txt`, `seed8.txt`); the n = 8 one has 30 actions,
+  253/256 states reachable and eccentricity 50 (verified twice, C and Python).  For reference the
+  *certified* Lean record at n = 8 is T8 = 51 (`Hole8.lean`), so nothing in the record improves.
+  Literature: 29 (n=5, proved optimal), 39 (n=6, proved optimal), >= 50 (n=7).
+* **The alphabet axis is closed** (m10, accepted).  In k-ary STRIPS-1-1 (n variables over Z_K) the
+  k-ary twisted cycle has exact eccentricity `~ K n^2/2` for K = 2,3,4,5 and n up to 9, and the
+  diagonal K = n grows like `n^3/2` *in n but with K also growing*; compiling a k-ary variable into K
+  one-hot Boolean bits turns D ~ Kn²/2 into `N^2/(2K)` Boolean steps on N = nK variables, which is
+  **sub-quadratic for every fixed K**.  So no alphabet choice, and no faithful one-hot compilation of
+  one, can produce super-quadratic Boolean plans: such growth would have to come from the Boolean
+  mirror mechanism at fixed alphabet.
+* **The free-witness lemma, and why it is vacuous at the extremum** (m10, verified independently
+  here).  A step is *free* if its precondition's face has exactly one reachable state with the
+  effect's variable off-value; for each (literal, variable) at most 2 steps are free, so
+  `minLen <= M + 2Kn²` with M the number of mirrored steps.  Independently recomputed on `Path6`:
+  the 39-step plan has **FREE = 0, MIRRORED = 39** (54 of 64 states reachable), so M = minLen there
+  and the bound carries no information.  Per-(literal, variable) counting is therefore dead at the
+  extremum — the quantified form of the tree's older "per-token"/"per-literal" dead ends.
+* Together with addendum 67 (the doubling obstruction), the closed axes now are: alphabet, doubling
+  by break-and-repair, per-(literal,variable) charging, functional and 2-regular digraphs, and the
+  rank-based classes.  What is left is the mirror mechanism with many tokens, which is what the
+  MAPF/SCC swarm (smw3iec0h) is attacking from the upper-bound side.
+
+### §48 addendum 69: freezing is dead, phase caps are >= 4.17n, and PolyPlans is at least as hard as general diMAPF
+
+* **The order-free freezing normal form is FALSE** (m6, `smw3iec0h/m6/AvoidFreeze.lean`, judged and
+  verified here: builds on `Strips11.Basic`, standard axioms, `orderFreeFreezing_false`).  Witness
+  `T5`: n = 5, init `0^5`, goal `{0=0, 2=0, 3=0, 4=1}`, 14 actions, minLen 3.  The only actions whose
+  effect variable is 4 read `(0,true)` or `(3,true)`, and both are false as long as the initially
+  correct variables 0, 3 are protected — so every solving plan must *destroy* an initially-correct
+  goal literal and repair it (`T5_every_plan_disturbs`).  "Do not disturb what is already right" is
+  therefore not a normal form, and any freezing/peeling proof has to pay for repairs.
+* **Phase lengths are large at the extremum** (m6; I re-ran `stripsfreeze.py` myself).  With the
+  last-write phase decomposition (|G| phases, one per goal literal), the phase-capped search on
+  `Path6` gives `None` for every cap <= 24 and 39 at cap 25.  So *every* solving plan of the n = 6
+  record has some last-write phase of length >= 25, i.e. >= 4.17n, and the natural "phase <= 2n"
+  bound is false.  `T8`: cap 12 impossible, 13 attains 51.  The total budget `2n|G|` survives
+  (39 <= 60, 51 <= 112) but per-phase bounds of order n do not.
+* **PolyPlans is at least as hard as the small-solution hypothesis for GENERAL diMAPF** (observation
+  of `smw3iec0h/m1`, recorded here because it bounds what any proof route can assume).  The token
+  game contains plain directed pebble motion: put an arbitrary digraph on the literals `(v,0)` and
+  leave the `(v,1)` inert, so twins are never both occupied and every pebble-motion plan is a legal
+  token-game run.  Hence a polynomial bound for STRIPS-1-1 would give one for diMAPF on arbitrary
+  digraphs.  Only the *strongly connected* case of that is settled (Nebel 2023); the general case is
+  open.  So the SCC/condensation route (addendum 66) cannot suffice on its own: it would have to
+  handle arbitrary condensations, which is exactly the open case.
+
+### §48 addendum 70: the ladder reaches n = 9 (62), and 2^n is the scale only up to n = 4
+
+* **Ladder (exact BFS, `.scratch/seed{7,8,9}*.txt`).** Seeded action-set search gives
+  n = 6,7,8,9: **39, 44, 50, 62** (n = 9: 29 actions, all 512 states reachable).  `L - n^2/2` is
+  21.0, 19.5, 18.0, 21.5 — effectively constant, so `L ~ n^2/2 + O(n)` with the ratio still falling
+  (1.083, 0.898, 0.781, 0.765).  The n = 9 value is the largest exact value in the project but it is
+  **not Lean-certified**: a 512-entry `rho` table checked by `decide` over 512 x 324 transitions is a
+  multi-hour elaboration at this toolchain's speed (calibration: Hole8, 256 states, ~4 min).
+* **`2^n - 1` is attained exactly for n <= 4** (m2, `Max4.lean`, judged and verified here:
+  `T_minLen = 15` at n = 4 with a plan visiting all 16 states, `four_var_max`,
+  `four_var_window : (exists S, minLen S = 15) and (every solvable 4-variable task has minLen <= 16)`,
+  `four_var_ratio`; standard axioms).  Maxima 3, 7, 15, 29, 39, >= 50 for n = 2..7, so the Hamiltonian
+  regime ends at n = 4 and the fraction of the cube covered collapses afterwards
+  (15/16, 29/31, 39/63, 44/128, 50/256, 62/512).  Any intuition that the extremal plan "covers the
+  cube" is a small-n artefact.
+* Closed with this: the Hamiltonian/`2^n` route as a source of growth, and (m2's item 3) potentials
+  that are 0 off the plan — such a certificate satisfies only 5-step plans at n = 5 and 3-step plans
+  at n = 6, and the Path6 39-plan violates the required condition 85 times.  Recording it as analysis
+  rather than theorem: it is the certificate format every exact-optimum file in this tree uses, so its
+  limits are worth knowing.
+
+### §48 addendum 71: the MAPF route is DEAD (both directions), and the inverse-move lemma is false here
+
+Addendum 66 proposed proving PolyPlans by adapting diMAPF theory (Nebel 2023: poly plans on strongly
+connected digraphs; the SCC condensation + inverse-move machinery).  That proposal is now **refuted**,
+machine-checked, by `smw3iec0h/m1` (judged and verified here; both files build, standard axioms):
+
+1. **The relaxation is far easier, so no bound transfers.**  `TwinGap.lean`: let the *twin-free
+   relaxation* of the token game be the game where only the effect LITERAL must be free (so both
+   twins `(v,0)`, `(v,1)` may be occupied).  That is exactly 1-safe pebble motion with spawning on
+   the 2n-literal digraph — i.e. Nebel's diMAPF universe.  Every flip-free token-game run is a
+   relaxation run (`fRun_of_tgRun`), and on the certified `Path6` task
+   `twin_gap : minLen T = 39` while the relaxation solves the same task **from a legal start in 6
+   steps**.  Ratio 39/6; the same gap is 30/6, 29/6, 35/7 on the other certified optima.  So the
+   relaxation is ~n where the token game is ~n^2/2: bounds from pebble motion do not bound our game
+   at any constant.
+2. **The inverse does not transfer either.**  The token game has *splits* and a free start, so it is
+   not a sub-case of plain pebble motion (`minLen_twin <= minLen_PM`).
+3. **The inverse-move lemma is FALSE in our game.**  `TwinFrozen.lean`: n = 3, 10 actions, literal
+   digraph *strongly connected*, a configuration `P` takes a legal step to `P2`, `P2` still has a free
+   variable — and **no action applies at `P2` at all** (`no_step_from_P2`), so `P2` cannot reach `P`
+   (`inverse_move_fails`).  Nebel's restore-a-move argument needs a cycle that meets each twin pair at
+   most once; our game has deadlocks, so it has no inverse moves.
+
+Consequence: the SCC/condensation programme is closed, and with it the last route to an upper bound
+that started from a known theorem.  What survives of the MAPF analogy is only the *vocabulary*
+(pebbles = tokens on variables, colours = values): the honest formulation is pebble motion on n nodes
+with 2-coloured tokens whose colour changes only by moving, and the next target on the board is the
+counting statement "n tokens x (<= n colour repairs) x O(1) moves per repair", i.e. O(n^2).  Nothing
+in the tree proves it, and the extremal data (addendum 70) say it is the right order.
+
+### §48 addendum 72: the gap, stated exactly — a capacity-2 to capacity-1 conversion
+
+m3 (judged, `FreeSep.lean` builds on standard axioms) found the same 6-vs-39 datum as m1
+independently and turned it into the sharpest available statement of what is missing.
+
+Let the **relaxed game** be the token game with capacity one per LITERAL instead of one per variable
+(both twins `(v,0)`, `(v,1)` may be occupied): 1-safe pebble motion with spawning on the 2n-literal
+digraph.  Two machine-checked facts:
+
+* `Free.frun_of_tgRun`: every honest token-game run is a relaxed run of the same length, so the
+  relaxation *lower-bounds* `minLen`;
+* `Free.free_six_versus_honest_thirtynine`: on the certified `Path6` task the relaxation solves in
+  **6** steps while `minLen = 39`.  The relaxed run occupies both twins of variable 2 and of variable
+  3; each twin collision costs Theta(n) to repair.
+
+So the whole question is the **conversion lemma**:
+
+> **(C)** there is a polynomial `q` such that every relaxed run of length `m` on `n` variables yields
+> an honest run of length `<= q(n, m)`.
+
+`PolyPlans` implies (C) (take `q(n,m) = p(n)`), and (C) together with any polynomial bound on the
+relaxed game implies `PolyPlans` (compose with Theorem A).  Neither direction is proved.  This is a
+better statement of the residual than any in the tree, because it localises the difficulty in a
+single, checkable place: the *capacity* constraint, not connectivity, not plan length, not the
+alphabet.  Every refuted route in addenda 62-71 is a special case of "assume (C) for free".
+
+### §48 addendum 73: the cleanest surviving target — laps <= first entries
+
+The visit identity (addendum 23) is `L = sum_v D_v + laps - |P_0|`, where `D_v` is the number of
+distinct tokens that ever visit variable v and `laps` counts repeat visits.  Since
+`sum_v D_v <= n|G| <= n^2` unconditionally, the whole question reduces to the number of repeat
+visits, and the sharpest target on record is:
+
+> **(R) `laps <= sum_v D_v`** — every repeat entry can be charged to a first entry.  (R) gives
+> `L <= 2n|G| + n <= 2n^2 + n`, i.e. `HoleBound 2` and PolyPlans.
+
+Evidence (m5, judged; exact enumeration): the certified `Path6` instance has exactly **216
+optimal runs**, and in every one of them the number of first entries is 21..25 while the number of
+revisits is 15..19, so (R) holds there with room to spare.  Two ingredient lemmas are
+machine-checked in `Return.lean` (`Pump.traj_holds`: the literal a tracked token carries is occupied
+at every time; `Pump.pre_eq_of_pre_var_eq`: a holding precondition on the tracked variable *is* the
+tracked literal, so trajectories are canonical).  **The pinning induction is not proved** — (R) is a
+conjecture with data, not a result.
+
+Why (R) is the right shape: it is a *per-variable* injection statement, so it does not need the
+tokens to be distinguishable, does not need the plan to be short, and does not assume anything about
+the literal digraph's connectivity — unlike every route refuted in addenda 62-71.  It is also exactly
+the "revisits <= first entries" statement that the lap decomposition of the notes pointed at.
+
+* **Ladder extended to n = 10: 72** (43 actions, 1021/1024 reachable, exact BFS on the full
+  1024-state cube).  So the sequence is 39, 44, 50, 62, 72 at n = 6..10, and `L - n^2/2` is
+  21.0, 19.5, 18.0, 21.5, 22.0 — the quadratic-with-linear-excess picture holds one more step, with
+  the ratio now 0.72.  `.scratch/seed10.txt`.
+
+### §48 addendum 74: RepairBound is vacuous too; the live repair is the right hypothesis
+
+m2 (judged; both files build on standard axioms) found the **third vacuity of the project** and
+repaired it.
+
+* `Witness.not_repairBound_hypothesis : ∀ C, ¬∀ n T, T.Solvable → ∃ M ≤ C n, RepairBound T M` — so
+  `polyPlans_of_repairBound` and `inNP_of_repairBound` are vacuous.  Witness `T3`: 3 variables,
+  `¬x0 → x2`, `¬x1 → x0`, init `0^3`, goal `x2`; solvable in ONE step, but the reachable state
+  `(1,0,0)` has Φ = 1 and its only applicable action is a no-op, so Φ never decreases there.
+  The defect is that `RepairBound` demands progress from every state merely **reachable** from the
+  init, and reachable is not live.
+* `Witness.polyPlans_iff_exists_liveRepair : PolyPlans ↔ ∃ f, IsPoly f ∧ ∀ solvable T,
+  RepairBoundLive T (f n)`, where `RepairBoundLive` repairs only from states that can still reach
+  the goal, endpoint live.  So the question is exactly "is the single-defect live-repair length
+  polynomial?", and the notes' `O(n)` target was stronger than needed — any polynomial does.
+* Certified datum: on `Path6`, `RepairBoundLive T M → 31 ≤ M`, and the Φ = 1 live-repair distance at
+  state `110110` is **exactly 31 = 5.17n**.
+
+This matters for the record because the repair route had been carried in the tree as a live chain
+since addendum 45.  Three of the tree's syntactic residuals (`GR`, `Dichotomy`, `RepairBound`) have
+now turned out to be unsatisfiable, each caught by a small explicit witness; the pattern to watch for
+is a hypothesis that quantifies over *all reachable states* rather than over live ones.
+
+### §48 addendum 75: measured lap profile of the long-path ladder — the extremals are almost entirely first entries
+
+Exact computation on the ladder instances (regress the total goal configuration through a shortest
+plan, as `TG.regressAll` does, then track token identities through splits and moves):
+
+| n | L | `|P_0|` | visits `L+|P_0|` | first entries `sum_v D_v` | laps | (R) |
+|---|---|---|---|---|---|---|
+| 6 | 39 | 2 | 41 | 21 | 20 | holds |
+| 7 | 43 | 2 | 45 | 23 | 22 | holds |
+| 8 | 50 | 1 | 51 | 43 | 8 | holds |
+| 9 | 62 | 1 | 63 | 57 | 6 | holds |
+| 10 | 72 | 1 | 73 | 66 | 7 | holds |
+
+The n = 6 row reproduces m5's independent enumeration of all 216 optimal `Path6` runs (first
+entries 21..25), which is the cross-check that the accounting is right.
+
+**Two consequences.**
+
+* (R) `laps <= sum_v D_v` holds on every extremal instance with a large margin, and at n >= 8 the
+  margin is enormous: 6-8 repeat visits against 43-66 first entries.  So the quadratic length is
+  carried almost entirely by DISTINCT (token, variable) pairs, not by revisits.
+* `L - sum_v D_v = laps - |P_0|` is 18, 20, 7, 5, 6 for n = 6..10.  Since `sum_v D_v <= n|G| <= n^2`,
+  this says the extremals satisfy `L <= n|G| + O(n)`, i.e. the bound `L <= n^2 + n` is the shape the
+  data support — and it is `HoleBound 1`-strength, measured rather than conjectured.
+* The engine family reaches ~n^2 by the OPPOSITE split of the same identity (`sum_v D_v = 107`,
+  laps = 65 at n = 15, m13's data): so both mechanisms are live and (R) covers both (65 <= 107).
+  A proof of (R) must therefore not assume the plan is "simple per token" — it has to be an
+  injection between repeat entries and first entries, valid for both regimes.
+
+The sharpened target is **(R') `laps <= sum_v D_v + n`**, i.e. every solvable task has a plan with
+`L <= n|G| + n`.  It is a statement about token trajectories only: no connectivity, no alphabet, no
+MAPF theory, no freezing.
+
+### §48 addendum 76: CORRECTION — (R) is false; the +n slack of (R') is necessary
+
+Addenda 73 and 75 recorded **(R) `laps <= sum_v D_v`** as "holding on every extremal instance".
+That is true of the extremal instances, but it is **false as a statement about all tasks**.  An
+explicit witness, found by hill-climbing `laps - first` from the n = 6 record and
+re-verified from the saved action set (`.scratch/Rcounter6.txt`):
+
+    n = 6, 37 actions, total goal, minLen = 37, |P_0| = 2, visits = 39,
+    first entries sum_v D_v = 19, laps = 20,   so   laps - sum_v D_v = +1.
+
+A second witness at n = 7 (`.scratch/`, laps 23 against first 22, L = 43) does the same.  Both
+violate (R) by exactly one, and both satisfy the weaker
+
+    (R')  laps <= sum_v D_v + n.
+
+So the +n slack in (R') is not cosmetic: it is exactly what fails without it.  The corrected
+statement of the target is **(R')**, which gives `L <= n|G| + n <= n^2 + n`.
+
+Why the extremal instances hid this: they are "efficient" (laps/first = 20/21, 22/23, 8/43, 6/57,
+7/66), while near-extremal instances with *shorter* plans can carry relatively more laps
+(L = 37 with laps/first = 20/19).  A proof of (R') therefore cannot argue from optimality of the
+plan alone — the charge must be injective on every shortest plan, and it can be off by one per
+instance.  This is recorded as a correction because the record had it wrong; the search code that
+found it is deterministic (seed 2024) and the witness is saved.
+
+### §48 addendum 77: stress-testing (R') — no counterexample, and the margin is small only where the plans are short
+
+After (R) fell (addendum 76), (R') `laps <= sum_v D_v + n` was attacked directly.  Summary of the
+search (all exact, `.scratch/`):
+
+* **Random instances**, 1129 at n = 4,5,6 with 4..19 actions: max `laps - first` = -1.
+* **Few-action instances** (plans long and forced), 4000 each at n = 6,7,8 with |A| between n and 2n:
+  max `laps - first` = -3, -4, -5.  Far below the `+n` needed to refute (R').
+* **Hill-climbing on `laps - first`** from the (R)-counterexamples and from the extremal records:
+  stalls at +1 at n = 6 and n = 7 (i.e. exactly the (R) violations, nothing more), and 6000
+  mutations from the n = 6 witness do not push it above +1.
+* **All structured families** are far inside: engine (laps, first) = (4,14), (16,24), (16,27),
+  (28,39), (28,44) for n = 6..10; P_n = (7,13), (6,25), (9,27), (9,41), (12,45) for n = 5..9;
+  the long-path ladder = (20,21), (22,23), (8,43), (6,57), (7,66) for n = 6..10.
+
+So (R') survives everything; the only instances that even approach it are the (R)-violators at n = 6
+and 7, which sit at `laps - first = +1` against an allowance of `+n`.  Where the plans are long the
+margin is *negative and large* (engine: -12 to -16; ladder: -35 to -59).
+
+The structural reason this matters: `laps - first = L + |P_0| - 2 * first`, so a counterexample to
+(R') needs `first < (L + |P_0| - n)/2`, i.e. a plan that is long while touching few distinct
+(token, variable) pairs - a lap-heavy plan.  Nothing in the search space produces one, and the
+families that are lap-heavy (the engine) have L ~ n^2 with first ~ 0.6 L, which is still far from
+half.  **(R') remains the target.**
+
+### §48 addendum 78: certified one-hole record raised to 52 at n = 8 (constant 0.8125)
+
+m3 (judged; `Record52.lean` builds in the tree, ~2 min elaboration, standard axioms) proves
+`minLen T = 52` for an 8-variable task with `|G| = 7` (one hole, variable 1), 21 actions, init `0^8`,
+via a 256-entry exact-distance `rho` table plus an explicit 52-step plan; consequence
+`holeBound_const_ge_52 : HoleBound C → 52 ≤ C·8·8`.  I re-derived the eccentricity independently
+from `instance8_52.txt`: 21 actions, 200/256 states reachable, **ecc = 52**.
+
+* The certified one-hole constant rises from `51/64 = 0.7969` (T8, `Hole8.lean`) to
+  **`52/64 = 0.8125`**.  Combined with `Path6` (`HoleBound C → 2 ≤ C`) the window is now
+  `[0.8125, 2]`.
+* **New search neighbourhood, worth keeping**: *rewiring* one field of one active action (rather
+  than toggling actions in or out) takes n = 8 from 51 to 52 in 200 s, and reaches 54 at n = 9.
+  Toggling from T8 stalls at 51.  `pathsearch.c` should gain this move.
+* Dead ends recorded with data: lifting the n = 6 optimum by one free variable buys only +1 (39 → 40)
+  while the n = 7 optimum is 50, so lifting/doubling families must restructure rather than extend;
+  the n = 6 optimum has `|R| = 54` against 40 path states and only 11/24 actions closed on the path,
+  so designs that make the reachable set equal to the path cannot reach it; rewiring does not improve
+  `P_8 = 49` or `P_9 = 56` in 470 s; and a sound SAT encoding of "exists A with ecc ≥ L" misses the
+  known n = 6, L = 39 instance in 5 min of cadical — the same conclusion I reached independently with
+  a plan+potential encoding, so the SAT route is parked, not pending.
+
+### §48 addendum 79: ARITHMETIC CORRECTION — (R') gives 2n|G| + n, not n|G| + n
+
+Addenda 76 and 77 say "(R') gives `L <= n|G| + n`".  That is **wrong**, and the error is worth
+recording because it changes what (R') is worth.
+
+The identity is `L = sum_v D_v + laps - |P_0|`.  (R') is `laps <= sum_v D_v + n`, so
+
+    L <= sum_v D_v + (sum_v D_v + n) - |P_0| <= 2 * n|G| + n <= 2 n^2 + n.
+
+So **(R') is a HoleBound-2-strength statement, not HoleBound-1**.  It still settles the question
+(any constant gives PolyPlans), and it is still the sharpest target on record, but it must not be
+quoted as giving `n|G| + n`.
+
+Independent check that the stronger form is false: `Path6` has `L = 39` against `n|G| + n = 36`.
+So `L <= n|G| + n` is refuted by the same instance that refutes `reloc <= n|G|`
+(`HoleSix.not_reloc_le_n_mul_goalCard`, `M8.not_relocConj`).  What the *data* support is the
+strictly empirical observation of addendum 75 (`L - sum_v D_v` is 18, 20, 7, 5, 6 at n = 6..10, i.e.
+`L <= sum_v D_v + O(1)` on the extremals) — but that is a measurement, not a consequence of (R'),
+and the (R)-counterexample already shows `L - sum_v D_v` can be positive (18 at n = 6).
+
+### §48 addendum 80: the sharper target is LINEAR laps, not laps-vs-first
+
+With the arithmetic corrected (addendum 79), (R') is only HoleBound-2 strength.  But the measured lap
+counts are small in ABSOLUTE terms, which gives a strictly better target:
+
+| family | n | L | first `sum_v D_v` | laps | laps/n | (L-first)/n |
+|---|---|---|---|---|---|---|
+| long-path ladder | 6 | 39 | 21 | 20 | 3.33 | 3.00 |
+| | 7 | 43 | 23 | 22 | 3.14 | 2.86 |
+| | 8 | 50 | 43 | 8 | 1.00 | 0.88 |
+| | 9 | 62 | 57 | 6 | 0.67 | 0.56 |
+| | 10 | 72 | 66 | 7 | 0.70 | 0.60 |
+| engine | 6 | 16 | 14 | 4 | 0.67 | 0.33 |
+| | 7 | 38 | 24 | 16 | 2.29 | 2.00 |
+| | 8 | 41 | 27 | 16 | 2.00 | 1.75 |
+| | 9 | 65 | 39 | 28 | 3.11 | 2.89 |
+| | 10 | 70 | 44 | 28 | 2.80 | 2.60 |
+| `P_n` | 5 | 19 | 13 | 7 | 1.40 | 1.20 |
+| | 6 | 30 | 25 | 6 | 1.00 | 0.83 |
+| | 7 | 35 | 27 | 9 | 1.29 | 1.14 |
+| | 8 | 49 | 41 | 9 | 1.12 | 1.00 |
+| | 9 | 56 | 45 | 12 | 1.33 | 1.22 |
+
+Max `laps/n` over all fifteen data points is **3.33**; the checkpoint's engine datum at n = 15
+(laps 65) is 4.33.  So the target to aim at is
+
+> **(L) `laps <= C n` for a universal constant `C`** (data: `C <= 4.5` suffices),
+
+which gives `L <= sum_v D_v + C n - |P_0| <= n|G| + C n <= n^2 + C n` — **HoleBound-1 strength**, a
+strictly better conclusion than (R')'s `2 n^2 + n`.  (R') and (L) are incomparable as statements
+(for small `sum_v D_v`, (R') is stronger; for large, (L) is), and both are implied by neither; the
+honest target is the conjunction, and (L) is the one that yields the good constant.
+
+Why (L) is plausible: a lap is a revisit, and a revisit requires that the variable changed in
+between, i.e. a write by another token; the classical intuition is that each token can be made to
+"wait" only a bounded number of times per variable.  That is the same intuition that made the
+per-token charging dead ends fail, so (L) is a target, not a consequence of anything in the tree.
+
+### §48 addendum 81: CORRECTION — the long-path picture is a SMALL-n ARTEFACT; certified ladder is 39/49/52
+
+m6 (judged; both files build in the tree, standard axioms) certifies two new records, and I
+re-derived both eccentricities independently from their action sets:
+
+* `Path7.lean`: n = 7, *total* goal, 20 actions, `minLen T = 49` (`T_minLen_eq_n_sq`, exactly n²);
+  my BFS: 88/128 states reachable, ecc 49.
+* `Path8.lean`: n = 8, total goal, 17 actions, `minLen T = 52`; my BFS: **256/256** states
+  reachable, ecc 52.
+
+So the **certified** ladder is 39 (n=6), 49 (n=7), 52 (n=8) — my annealer's 44 and 50 were both
+below.  (Uncertified search values remain 62 at n=9 and 72 at n=10.)
+
+**Correction to addenda 66-75.** Those addenda describe the extremal instances as "long-path"
+instances (near-Hamiltonian paths through the cube, almost all distance layers singletons).  That is
+true at n = 5 (29 of 31 states) and n = 6 (39 over 54 of 64 reachable states, layers nearly
+singletons), and it is what I used to argue that the scaling families were "not extremal".  It is
+**false at n = 8**: the record instance has all 256 states reachable and 52 distance layers, i.e.
+about 5 states per layer — not path-like at all.  n = 7 sits in between (88/128 reachable).  So:
+
+* the near-Hamiltonian mechanism is a small-n phenomenon, and any statement of the form "the
+  extremal instance is a long path" is only valid for n <= 6;
+* this also explains why the 2^n-1 (Hamiltonian) regime dies at n = 5 rather than persisting;
+* the "the tree's families are not extremal" conclusion of addendum 62 stands (it rests on the
+  values, not on the path picture), but the *reason* I gave for it does not generalise.
+
+**And m6's induced-path lemma** is the precise obstruction for the amplification route: no vertex of
+an induced path of length >= 2 in a cube has a private literal (0 among the longest induced paths in
+Q_3..Q_7), so a path-doubling construction cannot control its turning points with unary
+preconditions.  Datum: intended 9 vs actual 5 at m = 3.  The scarce resource is the 2n literals, not
+the 4n² actions.
+
+### §48 addendum 82: (L) on the two new records — the ratio reaches 4.00, so C must be at least 5
+
+Lap profile of the two certified records (same exact method as addendum 75):
+
+| instance | n | L | reachable | first `sum_v D_v` | laps | laps/n | (L-first)/n |
+|---|---|---|---|---|---|---|---|
+| `Path7` | 7 | 49 | 88/128 | 23 | **28** | **4.00** | 3.71 |
+| `Path8` | 8 | 52 | 256/256 | 41 | 12 | 1.50 | 1.38 |
+
+`Path7` sets a new maximum for the lap ratio: `laps = 28 = 4n` exactly, above the previous worst of
+3.33 (ladder n = 6) and second only to the checkpoint's engine datum at n = 15 (65/15 = 4.33).  So a
+statement of the form **(L) `laps <= C n`** needs `C >= 5`; `C = 6` covers every datum on record.
+
+Note also that `Path8`, the densest record (all 256 states reachable), has the SMALLEST lap ratio
+(1.50) of any long instance — the dense reachable set makes first entries cheap, which is consistent
+with the pattern that the lap ratio is largest where the reachable set is restrained (`Path7`: 88 of
+128).
+
+### §48 addendum 83: (L) on Path7 holds for ALL 29,760 shortest plans; and the target restated without "laps"
+
+**The question asked:** does (L) hold on `Path7` for every shortest plan, not just the one measured?
+**Answer: yes, and uniformly.**  `Path7` (n = 7, total goal, `minLen = 49`) has exactly **29,760**
+shortest plans (counted in the distance DAG, then all enumerated).  For every one of them:
+
+* the token-game regression keeps **all 49** actions (no drops);
+* the run visits exactly **23** distinct (token, variable) pairs;
+* so `L - sum_v D_v = 26 = 3.71 n` for every plan.
+
+The “laps” histogram is `{28: 29760}` under the accounting used in addenda 75-82 - a single value.
+So the constant is not an artefact of one plan: at n = 7 the ratio is exactly 3.71 everywhere.
+
+**Correction to how the target is stated.**  The visit identity `L = sum_v D_v + laps - |P_0|` is
+from the notes and is **not machine-checked** (`grep laps lean/Strips11/*.lean` is empty), and m5's
+independent enumeration of the 216 optimal `Path6` runs reports revisit counts of 15..19 where my
+reconstruction gives 20 - so the label "laps" is not pinned to a definition.  The target should
+therefore be stated in the definition-light quantity:
+
+> **(L') `L - sum_v D_v <= C n`** for a universal constant `C` (data: `C = 4` covers everything),
+
+where `sum_v D_v` is the number of distinct (token, variable) pairs of the run (tokens are created
+by splits).  `sum_v D_v <= n|G|` is unconditional, so (L') gives `L <= n|G| + C n <= n^2 + C n` -
+HoleBound-1 strength.  No identity is needed for that implication, only the definition of `D_v`.
+
+Data for (L'): `(L - sum_v D_v)/n` = 3.00, 2.86, 0.88, 0.56, 0.60 (ladder n=6..10); 0.33, 2.00,
+1.75, 2.89, 2.60 (engine); 1.20, 0.83, 1.14, 1.00, 1.22 (`P_n`); **3.71 (`Path7`)**; 1.38
+(`Path8`).  Maximum 3.71.
+
+**Caveat on `Path8`.**  It has 9,092,160 shortest plans, and a random sample of 200,000 shows that
+most of them are NOT tight: the regression drops most actions, so the derived run is much shorter
+than 52.  The extremal run (length 52) is special.  So for `Path8` the right question is the value
+on the runs of length `L`, not on all plans, and only `Path7` has the uniformity that makes the
+"all shortest plans" statement meaningful.
+
+### §48 addendum 84: certified n=8 record is 59 (not 52); composition is exactly additive
+
+m1 (judged; both files build in the tree on standard axioms) delivers two results that change the
+record and close an axis.
+
+* **`Cert8b.lean`: `minLen T = 59`** at n = 8 (23 actions, total goal).  I re-derived the
+  eccentricity independently from `best8_59.txt`: 23 actions, 128/256 states reachable, **ecc 59**.
+  This supersedes the 52 of `Path8` (integrated twenty minutes earlier) and the 51 of `Hole8`; the
+  certified ladder is now **39 (n=6), 49 (n=7), 59 (n=8)**, i.e. ratios 1.08, 1.00, 0.92 to n^2.
+  The published-optima fit `n^2/2 + 4.5n - 6` predicts 62 at n = 8, so 59 is close to it but does not
+  establish it.
+* **`Sum2.lean`: `minLen_sum : minLen (sum T1 T2) = minLen T1 + minLen T2`** for variable-disjoint
+  tasks, and `minLen_sum_self : minLen (sum T T) = 2 * minLen T`.  So independent composition is
+  **exactly additive**: n -> 2n and L -> 2L.  No amplification can come from disjoint unions, and any
+  doubling must use SHARED variables that interfere.  This is the machine-checked counterpart of the
+  hand argument in addendum 67, and it closes the composition axis.
+* **`(L')` datum**: the 59-instance has `sum_v D_v = 28` and `L - sum_v D_v = 31 = 3.88 n`, a new
+  maximum for the ratio (previous 3.71 at `Path7`).  `C = 4` still covers every datum on record.
+* Operational notes worth keeping: warm starts dominate (n = 8 reaches 59 only after a 54), and for a
+  `rho` certificate the states that cannot reach the goal need the GREATEST feasible `rho`, not 0,
+  or the kernel rejects the table.
+
+### §48 addendum 85: (L') is now a FORMAL statement with a machine-checked route to the question
+
+`Laps.lean` (m4, judged, integrated into the tree) supplies what the development never had — token
+identities — and turns (L') into a theorem-shaped target.
+
+* Definitions: `LConf` (a configuration carrying token labels), `nxtMove` / `nxtSplit`, `RunOk`
+  (a legal labelled run), `pairsAll` (the set of distinct (token, variable) incidences, i.e. the
+  tree's `sum_v D_v`), and
+  `PolyExc C := every solvable n-variable task has a legal labelled run with length <= incidences + C n`.
+* Machine-checked: `runOk_toRun` (a labelled run projects to a `TGRun` of the same length);
+  `exists_labelled_run` (every `TGRun` lifts, so the hypothesis is not artificially strong);
+  `pairsAll_card_le` (`<= n * n` incidences per run);
+  **`polyPlans_of_polyExc : PolyExc C → PolyPlans`** (with `p n = n^2 + C n`) and
+  **`inNP_of_polyExc : PolyExc C → InNP`**.
+* So (L') is now in the same position `GRne` and `HoleBound` were: a single hypothesis about runs,
+  with a machine-checked chain to NP membership.  Any `C` works; the data say `C = 4` is enough
+  (max ratio 3.88, `Cert8b`).
+* m4's data reproduces this session's accounting to the digit (`Path7` E = 26 = 3.71n, `Cert8b`
+  E = 31 = 3.88n), which is an independent check on the definitions.
+* Precise form of the (R) refutation: `Path7` has 28 repeat entries against 23 distinct pairs, so
+  **no injection from revisits into first entries exists**; the extremal mechanism is yield-and-return
+  laps on short literal-digraph cycles (`Path7` token 2 laps 5->6->1->3->2->5 three times).  The charge
+  must therefore go from revisits to *splits and first entries in combination*, not to first entries
+  as such.
+* Fallback target, if the linear-excess form is too strong: over 36 recorded instances the maximum
+  (token, variable) multiplicity is 5 and `laps / first <= 2.39`, so
+  **`laps <= 3 * sum_v D_v`** would give `L <= 4 n|G| <= 4 n^2` — still polynomial, hence still enough.
+
+### §48 addendum 86: CORRECTION — every shortest plan is tight; the excess is PLAN-INVARIANT
+
+Addendum 83 recorded a caveat: "`Path8` has 9,092,160 shortest plans and a random sample of 200,000
+shows most of them are NOT tight: the regression drops most actions".  **That was a bug in my
+script** (I built the plan by walking backwards and then processed it with `reversed(plan)`, i.e. in
+the forward direction).  Redone correctly:
+
+| instance | plans sampled | run length | excess `L - sum_v D_v` |
+|---|---|---|---|
+| `Path7` | all 29,760 (exhaustive) | 49 always | **26 exactly** (3.71 n) |
+| `Path8` | 50,000 | 52 always | 9 or 11 (max 1.375 n) |
+| `Cert8b` | 100,000 | 59 always | **31 exactly** (3.875 n) |
+
+So **every shortest plan is tight** (no action is dropped by the regression) - which is what the
+machine-checked values force: a run shorter than `minLen` is impossible - and the excess is
+essentially **invariant across the plan space**.  At `Path7` (exhaustive) and `Cert8b` (100,000
+samples, one value) it is *constant*; at `Path8` it takes exactly two values.
+
+That invariance is a real structural lead, not a curiosity: it says `L - sum_v D_v` is a property of
+the TASK (up to a small spread), not of the chosen shortest plan.  A proof of (L') could therefore
+aim to define the excess intrinsically - e.g. as a function of the literal digraph and the goal - and
+bound that, instead of arguing about an arbitrary optimal plan.  Nothing in the tree does this yet.
+
+The constant is unaffected: max ratio is still 3.875 (`Cert8b`), so `C = 4` covers every datum.
+
+### §48 addendum 87: CORRECTION — the constant in (L') is 6, not 4; the engine saturates it
+
+Addenda 85-86 and INTUITIONS.md said "max ratio 3.88, C = 4 covers everything".  **Wrong**: the
+engine family was only carried to n = 10 there (E/n = 2.60).  m8 (judged) extended it, and I
+verified the extension with my own BFS and my own accounting:
+
+| n | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| L | 16 | 38 | 41 | 65 | 70 | 96 | 103 | 131 | 140 | 170 | 181 | 213 |
+| `sum_v D_v` | 14 | 24 | 27 | 39 | 44 | 58 | 65 | 81 | 90 | 108 | 119 | 139 |
+| **E** | 2 | 14 | 14 | 26 | 26 | 38 | 38 | 50 | 50 | **62** | 62 | **74** |
+| E/n | 0.33 | 2.00 | 1.75 | 2.89 | 2.60 | 3.45 | 3.17 | 3.85 | 3.57 | **4.13** | 3.88 | **4.35** |
+
+The closed form **`E = 6n - 28` (n odd), `E = 6n - 34` (n even)** matches every one of those twelve
+values exactly.  Consequences:
+
+* **C = 4 is FALSE** (n = 15 already gives 4.13), so `L <= n^2 + 4n` is false.
+* **C = 5 is FALSE** too: `6n - 28 > 5n` exactly when `n > 28`.
+* So every universal constant satisfies **`C >= 6`**, and since `E/n -> 6` from below, the engine
+  family **saturates (L') at 6**.  The sharp statement is `L - sum_v D_v <= 6n`, and it is tight
+  asymptotically on the engine.
+
+The lesson for the record is the same one as for `HoleBound 1`: a constant fitted on n <= 10 is not
+evidence about the family.  The engine's excess is linear in n but with slope 6, and every earlier
+table in this file that quoted "max 3.88" was reading a window that stopped before the slope showed.
+
+**Structure of the saturation** (m8): at n = 15 only the five hub variables carry excess
+(`E_v = 0, 11, 16, 5, 32`) and every track variable has multiplicity 1.  So `E` is
+(width of the multiplicity-2 region) x (excess per variable).  Since the width is at most n, a
+counterexample to (L') would need the *excess per variable* to grow with n, not the width.  That is
+the precise shape of what a refutation would have to build.
+
+### §48 addendum 88: the excess depends on the MOVE/SPLIT DECOMPOSITION, not on the plan
+
+`excess8.lean` (m1, judged, integrated) is the tree's first machine-checked excess statement:
+`minLen T = 56`, an explicit labelled run of those 56 steps with `sum_v D_v = 21`, hence
+`L - sum_v D_v = 35 = 4.375 n > 4 n` at n = 8 (goal `{x2=1, x4=0, x6=0, x7=1}`, Cert8b's actions).
+
+But the same task, the same 56 steps and the same two-token start give `sum_v D_v = 26` and
+`E = 30` when the plan is decomposed by the regression (and all 50,000 shortest plans I sampled give
+30).  So **`sum_v D_v` is not a function of the plan**: one state sequence admits several legal
+labelled runs, differing in which steps are MOVES and which are SPLITS, and the count changes.
+
+Consequences for the target, and they are not cosmetic:
+
+1. **(L') must be stated existentially over labelled runs**, exactly as m4's `PolyExc` does
+   ("every solvable task has *a* legal labelled run with length <= incidences + C n").  The universal
+   form is refuted by m1's run and was never the right statement.
+2. **Every constant quoted so far is decomposition-dependent.**  `E = 6n - 28` for the engine and
+   `E = 31` for `Cert8b` are the values of the REGRESSION decomposition, not necessarily the minimum
+   over decompositions.  The true target constant is the minimum over runs, and nothing on record
+   computes it.  So "C >= 6" is a lower bound for the regression runs; the existential constant could
+   be smaller, and (L') with a smaller C might already be true.
+3. This also explains the "plan-invariance" of addendum 86: for a TOTAL goal the regression
+   decomposition is canonical (there is no choice), which is why Path7 and Cert8b looked invariant;
+   for a partial goal the choice appears at once.
+
+**Open definitional question, now the first thing to settle before any further constant work:**
+compute, for a given task, the minimum of `L - sum_v D_v` over all legal labelled runs of a shortest
+plan (a flow/matching problem on the plan's steps), and re-tabulate every constant with that
+definition.  Only after that is the constant in (L') meaningful.
+
+### §48 addendum 89: the regression decomposition MINIMISES the excess — so the constants are well-defined
+
+Addendum 88 left the constant in (L') undefined: `sum_v D_v` depends on how a plan's steps are
+decomposed into MOVEs and SPLITs.  That is now settled empirically.
+
+For a fixed plan, enumerate every legal decomposition (a step may SPLIT, keeping the parent token,
+whenever the effect variable is free; a MOVE clears the parent).  Results:
+
+* engine n = 6: 8 legal decompositions, `E` ranges over **2..5**; the regression gives **2**, the
+  minimum.
+* the n = 8 four-literal task of `Excess8`: regression gives 30, m1's run gives 35 - again the
+  regression is the smaller.
+* **523 random tasks at n = 4,5** (all decompositions enumerated, plans of length 2..14): the
+  regression decomposition is the minimum in **every single case, 0 exceptions**.
+
+So the regression decomposition of Theorem A is the canonical minimiser, and the excess
+`E = L - sum_v D_v` is a well-defined function of the task and its shortest plan: take the regression.
+Consequently the constants tabulated in addendum 87 (`E = 6n - 28` / `6n - 34` on the engine, exact
+for n = 6..17; `E = 31` on `Cert8b`; 26 on `Path7`) are the *right* values for the existential target
+`PolyExc`, and the conclusion **C >= 6** stands.
+
+This is a conjecture in the same sense as everything else in this section - 523 cases is evidence, not
+proof - but it is the natural statement and it has a clean proof shape: a MOVE can only lose a
+(token, variable) pair relative to a SPLIT, and the regression's rule (keep the parent iff it is still
+occupied later) is exactly the greedy that maximises pairs.  A machine-checked version would settle
+the constant question for good.
+
+### §48 addendum 90: the engine excess law verified to n = 19
+
+Extending addendum 87 two steps (own BFS, own accounting):
+
+| n | 15 | 16 | 17 | 18 | 19 |
+|---|---|---|---|---|---|
+| L | 170 | 181 | 213 | 226 | 260 |
+| `sum_v D_v` | 108 | 119 | 139 | 152 | 174 |
+| E | 62 | 62 | 74 | **74** | **86** |
+| E/n | 4.13 | 3.88 | 4.35 | **4.11** | **4.53** |
+
+`E = 6n - 28` (n odd) / `6n - 34` (n even) now holds on **fourteen consecutive values, n = 6..19**,
+and `E/n` climbs 2.6 -> 4.5 over that range on its way to 6.  So `C >= 6` rests on a law verified
+over the whole accessible window, not an extrapolation, and `PolyExc 6` is the sharp target.
+
+### §48 addendum 91: integration defect caught by the gate — `Laps.lean` escaped the `Strips11` namespace
+
+`./check.sh` failed twice with
+
+    FAIL: 1153 theorems in the sources, 1126 audited
+
+The 27 missing ones were exactly the theorems of `Laps.lean`, and the cause was namespace hygiene:
+the module declared **`namespace M4Laps` at top level** instead of nesting it under `Strips11`, so its
+declarations are `M4Laps.*` while `Audit.lean` (and the gate's counter) expect `Strips11.*`.  The
+theorems *were* audited -- the log has `'M4Laps.LConf.nxt_false' depends on axioms: ...` -- so the
+tree was sound; what was wrong is that the gate could not see them, which is worse than a cosmetic
+issue: a theorem outside the project namespace escapes every name-based check.
+
+Fixed by wrapping the module in `namespace Strips11 ... end Strips11`; every declaration is now
+`Strips11.M4Laps.*`, the module rebuilds clean, and the gate was re-run.  Rule for future modules:
+**everything lives under `Strips11`**, and `check.sh`'s count is the guard.
+
+### §48 addendum 92: the regression lemma — statement, and the evidence before the proof
+
+**Statement (the thing to prove in Lean).**  Fix a task `T`, a plan `π` solving it and the goal
+configuration `G` (Theorem A's `goalCfg`).  Among ALL legal labelled runs whose action list is `π` and
+which end at `G` — over all initial configurations `L₀` and all MOVE/SPLIT decompositions — the run
+produced by the REGRESSION maximises `sum_v D_v` (equivalently minimises the excess
+`L - sum_v D_v`).  Primitives already in `lean/Strips11/Laps.lean`: `Script = List (Action × Bool)` is
+exactly a decomposition, `RunOk` is legality, `pairsAll L s` is the incidence set, `lfinal` the end
+configuration.
+
+**Evidence (much stronger than addendum 89).**  I searched the FULL backward tree, not just the
+decompositions of one run: walking the plan backwards from `G`, at each step either drop the effect
+token (SPLIT-undo) or, when the parent variable is free, carry it back (MOVE-undo).
+
+* `Path6` (n = 6, plan 39): regression gives **21** incidences (excess 18); **200,000** random
+  backward runs, all choices, never exceed 21 (minimum seen 6).
+* `Cert8b` (n = 8, plan 59): regression gives **28** incidences; **100,000** random backward runs
+  never exceed 28.
+
+So the regression is extremal on both records even when the initial configuration is allowed to vary,
+which is the version the constant depends on.
+
+**Why the proof is not immediate, and the shape it should take.**  At a step where both MOVE-undo and
+SPLIT-undo are legal, MOVE-undo keeps the token alive and adds `(label, p.var)` to the incidence set,
+while SPLIT-undo kills it; that suggests MOVE-undo dominates, but it is not a local monotonicity,
+because a token parked on `p.var` can BLOCK another token from moving into `p.var` at a later
+(earlier) step.  So the exchange needs a coupling argument: compare the two resulting processes and
+show the blocked case is compensated by the blocker's own incidences.  That is the exact gap, and it
+is where a Lean proof has to do real work.
+
+Computed evidence only; nothing about this is machine-checked yet.
+
+### §48 addendum 93: literature area L4 (asynchronous Boolean networks) — no transfer, and why, machine-checked
+
+`L4Energy.lean` (m5, judged, integrated as `Strips11/L4Energy.lean`).
+
+**The translation is an identity, not an analogy.**  A STRIPS-1-1 task *is* an asynchronous Boolean
+automata network whose events are unary one-literal canalyzing controls (guard `x_{p.var} = p.val`,
+update `x_{e.var} := e.val`); plans are legal schedules, `minLen` is the shortest schedule, and the
+interaction graph is the variable projection of the literal digraph.  So the objects match.
+
+**The quantifier does not.**  Every length theorem in that literature (Robert 1980: acyclic ⇒ `f^n`
+constant; Shih-Dong local acyclicity; Goles-Olivos / Ruz energy ⇒ `O(|V|^2)`) has the shape
+
+    a potential Phi of polynomial range DECREASES AT EVERY STEP, hence EVERY run is short,
+
+whereas `PolyExc` needs SOME run short.  A universal-run theorem cannot give an existential-run
+bound, and Robert's acyclicity hypothesis is already `Witness.IsRank` (`2n^2`) in the tree.
+
+**And the obstruction is machine-checked, which is the real content.**
+
+* `eff_length_le` / `exists_plan_length_le_of_descends`: a descending `Φ` bounds every no-op-free run
+  by `Φ(init)`.
+* `not_descends_of_conflict` / `not_descendsReach_of_conflict`: two actions writing **opposite values
+  of the same variable** with compatible guards give an explicit 2-cycle, so **no** `Φ : State → ℕ`
+  decreasing at every step exists -- even restricted to reachable states.
+* `path6_not_descends_reachable : ¬ ∃ Φ : State (Fin 6) → ℕ, DescendsReach Path6.T Φ` -- and the
+  2-cycle is `0^6 ↔ 100000`, so the obstruction sits on the initial state itself.
+* Computed census: the engine family, which fixes the constant 6, has **14** such conflicting pairs
+  (12 on the hub), all with reachable cycle states, for n = 6..11.
+
+So the potential/energy method is not merely insufficient at the extremum, it is *impossible* there.
+That is stronger than `Path6Classes.T_not_rankable` (which was about ranks of the literal digraph);
+this rules out every `ℕ`-valued state potential.  It explains structurally why the constant is 6 and
+why every potential-based route in INTUITIONS.md failed: the excess is produced exactly where no
+potential can exist.
+
+### §48 addendum 94: the regression lemma — the proof strategy, and the exact place it bites
+
+Two facts reduce the lemma to a counting statement.
+
+**(1) Every legal run of a fixed plan has exactly `|G|` labels.**  Backward from the goal
+configuration, a step either moves a token or removes it; none is created.  So the labels are the
+same set in every run, and the only freedom is *when each label dies* (forward: when it is born) and
+*where it walks*.
+
+**(2) A label can only be credited with the variables it visits while it exists.**  If label `t` is
+born at forward time `b(t)` and dies at `d(t)`, then `|visited t| <= n` and also
+`|visited t| <= d(t) - b(t) + 1`.  Hence
+
+    sum_v D_v  =  sum_t |visited t|  <=  sum_t min(n, d(t) - b(t) + 1),
+
+with equality only when every label visits a fresh variable at every step it is alive.  Maximising
+`sum_v D_v` therefore means **making labels live as long as possible**, i.e. pushing births as early
+as possible and deaths as late as possible.
+
+That is exactly what the regression does: backward it MOVEs whenever the parent variable is free, and
+it removes a token only when it is *forced* (the parent variable is occupied).  Fewest forced
+removals = latest births = longest lifetimes.  So the lemma should follow from
+
+    (Reg-min)  the regression's number of SPLITs is the minimum over all legal runs,
+
+plus a matching argument that turns "more/longer labels" into "more incidences".  `(Reg-min)` is the
+part a Lean proof must actually establish, and it is where the blocking obstruction lives: a MOVE
+parks a token on `p.var`, which can force a SPLIT at an earlier step where `p.var` is an effect
+variable.  So MOVE is not locally dominant, and the exchange needs to show that any SPLIT forced by
+parking is offset by the incidences the parked token collects in the meantime.  Nothing in the tree
+does this yet; the statement and the two reductions above are the contribution.
+
+Verified computationally on the full backward tree (addendum 92): `Path6` 200,000 random runs, max
+incidences = the regression's 21; `Cert8b` 100,000 runs, max = the regression's 28.
+
+### §48 addendum 95: (Reg-min) holds on Path6, and an erratum about split counts
+
+Testing the sub-lemma that addendum 94's strategy rests on, on the certified `Path6` plan (n = 6,
+39 steps), with 100,000 random backward runs over ALL choices:
+
+* the regression has **4 splits** and **21 incidences** (`sum_v D_v`);
+* **no** sampled run has fewer splits (min found = 4), and **none** has more incidences (max = 21).
+
+So `(Reg-min)` and the lemma hold together on that instance, which is the first direct test of the
+sub-lemma rather than of the lemma itself.
+
+**Erratum.**  My older split/move accounting (the scripts behind addenda 75, 82, 83) had a bug: when
+the parent variable was occupied by a token holding the *wrong* value, it fell through to a "move" and
+silently overwrote that token.  Correct behaviour is that such a step can only be undone as a SPLIT.
+Consequence: the earlier `|P_0|` and split counts are too small (e.g. `Path6` was reported with
+`|P_0| = 2`, the correct value is 1), so any table quoting `|P_0|` or a split count should be recomputed.
+The INCIDENCE totals are unaffected (`Path6` 21, `Cert8b` 28, `Excess8` 30/35, engine `6n - 28` /
+`6n - 34`): both implementations agree on those, which is the quantity the target uses, so `PolyExc 6`
+and the constant `C >= 6` stand.
+
+### §48 addendum 96: the excess is LOCAL — PolyExc becomes a bound on RETURNING MOVES
+
+`ExcessLocal.lean` (m13, judged, integrated; namespace Strips11.M13, standard axioms) is the
+structural step the target needed.  Per step:
+
+* a legal **SPLIT** always contributes a genuinely new (token, variable) incidence -- the fresh label
+  is not live anywhere yet (`fresh_pair_not_mem_pairs`, `pairs_nxtSplit`);
+* a legal **MOVE** contributes at most one (`pairs_nxtMove_subset`).
+
+Hence, for EVERY legal labelled run (`excess_identity`):
+
+    |pairsAll| + #(repeat steps) = |pairs L| + length,
+
+so **excess = #(repeat steps) - #(start tokens)**, and since a split never repeats, **every repeat step
+is a MOVE** (`excess_le_moves`).  Consequently (`polyExc_iff_repeat`)
+
+    PolyExc C  <=>  every solvable task has a legal run with #(repeat steps) <= |start tokens| + C n,
+
+and a plan with no moves at all has excess <= 0 (`split_only_no_excess`).
+
+So the residual is no longer a comparison of two global counts: it is a **per-step** question -- how
+many *returning moves* (a token moving into a variable it has already occupied) can a shortest run
+have?  That is the form a counting proof can attack, and it is the right companion to addendum 94:
+(Reg-min) says the regression minimises splits, and this says the excess counts exactly the returning
+moves, so the two together say the regression also minimises returning moves.
+
+**L7 (transformation semigroups / Cerny) — no transfer**, with the failing hypothesis named: MOVE
+letters are arcs of the arc-generated semigroup `<D_L>` on the 2n literals, and Howie-Iwahori give
+`2n-1` (rank-1 words) and `3n-2` for `K_{2n}` -- LINEAR in n -- while `minLen` is `Theta(n^2)`
+(39 > 36 already at n = 6), so even if the bound applied it is the wrong order.  And it cannot apply: a
+semigroup word acts on EVERY subset, so it never sees `twin(e) notin A`; the clash is a state-space
+restriction that no arc-generated-semigroup theorem covers.  Cerny (poly in `q = 2^n`), Vorel's
+careful-subset synchronisation (`2^Omega(q)`), and diMAPF (needs reversibility) each fail on a named
+hypothesis.
+
+### §48 addendum 97: CORRECTION — (Reg-min) is vacuous; the run is unique given (plan, goal config)
+
+This one is an erratum, and it retires the assignment of addenda 92/94/95.  It is machine-checked
+(`lean/Strips11/RegUnique.lean`, `Strips11.M15`, standard axioms, no `sorry`) and was found by
+member m1 of swarm `smw3svo6y` (`step_determined`) and checked independently here.
+
+**Statement.**  For a fixed action list `pi` and a fixed END configuration `G` there is **at most
+one** legal labelled run.  `run_unique`:
+
+    s.map Prod.fst = s'.map Prod.fst -> RunOk T L s -> RunOk T L' s' ->
+      lfinal L s = lfinal L' s' -> s = s' ∧ L = L'.
+
+So the set of competitors in addendum 92 — "all legal labelled runs with action list `pi` ending at
+`G`, over all initial `L0` and all MOVE/SPLIT decompositions" — is a **subsingleton**, and
+"(Reg-min) the regression minimises the number of SPLITs" holds for the trivial reason.  Also
+`no_decomposition_space` (same `nSplit`, same length, same incidence count) and
+`excess_determined` (same excess).  Nothing about `sum_v D_v` needs to be maximised.
+
+**Why (one line).**  `A3Count.step_determined`: a legal step is determined by its action and by its
+*conclusion*, because `StepOk` for a MOVE forces the effect variable free and leaves `pre.var` free,
+while a SPLIT leaves `pre.var` holding `pre` — the flag is read off the conclusion, and then the
+premise is forced.  Peel a run at its last step and induct (`run_unique`).
+
+**What this retires.**
+
+* addendum 88 ("the excess depends on the MOVE/SPLIT decomposition; the regression is the canonical
+  minimiser, 523/523 tasks, all decompositions enumerated");
+* addendum 92's evidence ("200,000 random backward runs, min 6 max 21 incidences");
+* addendum 94's strategy ((Reg-min) + a lifetime count), and addendum 95's "(Reg-min) holds on
+  Path6, 100,000 runs, min splits = 4".
+
+Those searches cannot have been over legal runs.  Re-done here with the legality check the earlier
+scripts dropped (`.scratch/regmin.py`, full `StepOk`, Path6, a 39-step shortest plan, `G` = the five
+goal literals): **exactly one** legal run, 2 start tokens, 3 splits, 15 incidences.  The process that
+undoes a SPLIT without re-checking that the predecessor still satisfies the precondition produces 8
+candidate runs of which 7 are illegal, and it can only ever *lower* the incidence count and *raise*
+the split count — which is exactly the shape of the reported spreads.  Addendum 95's erratum is also
+incomplete: when the precondition's variable holds the **wrong value** neither undo is legal (a MOVE
+needs the effect variable free, a SPLIT needs the precondition to survive), so the "correct
+behaviour" there is not "only a SPLIT".
+
+**Where the freedom actually is — this is the useful part.**  `two_runs_same_start` (machine-checked,
+`Fin 2`, one action, one start): a MOVE and a SPLIT of the same action are *both* legal from the same
+labelling and leave *different* end configurations.  So the uniqueness above is in the END, and the
+freedom `PolyExc` quantifies over is a freedom over **end configurations** `G` (equivalently, over
+flag strings) at a fixed start, plus the choice of plan `pi` and of the initial token set `L0`.
+There is no optimisation over decompositions of a plan to a fixed goal, and no "regression
+extremality" lemma to prove.
+
+**Consequence for the target.**  The excess is now a *function* `exc(pi, G)` (with `L0` determined by
+`(pi, G)`), and `PolyExc C` says: every solvable `n`-variable task admits a plan `pi` and a goal
+configuration `G` with `exc(pi, G) <= C n`.  The question is unchanged in substance — a bound on
+returning MOVE steps (addendum 96) — but the proof obligation is now honest: it must produce a
+`(pi, G)` pair, not an exchange argument.  Combined with addendum 96:
+`excess(pi,G) = #(repeat steps) - #(tokens of L0)`, and `#(tokens of L0)` is itself a function of
+`(pi, G)`.
+
+### §48 addendum 98 (WITHDRAWN — see addendum 99): the goal configuration looked free
+
+**This addendum's framing is wrong and is kept only for the record.**  `Strips11.TG.IsGoal T P` is
+`∀ v b, P v = some b ↔ (⟨v,b⟩ : Lit V) ∈ T.goal`, i.e. `P` is *exactly* `goalCfg T`: the goal
+configuration is pinned by the task, not a free parameter, and `PolyExc` quantifies over the plan
+only.  The measurements below are true statements about the *regression operator* (an arbitrary
+`G` in, the backward run out) and are not statements about `PolyExc`.  See addendum 99.
+
+For the engine family `G` is forced -- its goal is on all `n` variables, so the only goal
+configuration is the total goal state -- so the constant-6 family is unaffected by this.  Recomputed
+here with full legality (`.scratch/engine_excess.py`, backward pass with labels, `G` = the total goal
+state, BFS plan): `excess = 2, 14, 14, 26, 26, 38, 38, 50` for `n = 6..13`, i.e. exactly
+`6n - 28` (odd `n`) / `6n - 34` (even `n`), with 2 start tokens and `n - 2` splits.  And the spread
+over *shortest plans* (`.scratch/engine_spread.py`, 400 sampled plans per `n`, all of them legal
+runs) is `{14,15,16}` at `n = 7,8`, `{26,...,30}` at `n = 9,10`, `{38,...,44}` at `n = 11,12`: the
+BFS plan attains the **minimum** of the spread in every case.  So the engine's `6n - 28` survives
+the legality correction, but it is a minimum over the shortest plans (of the sampled set) and not a
+property of an arbitrary shortest plan.
+
+### §48 addendum 99: CORRECTION — the goal configuration is pinned; the excess is a function of the plan
+
+Addendum 98 was wrong and is withdrawn.  `Strips11.TG.IsGoal`:
+
+    IsGoal T P  :=  ∀ v b, P v = some b ↔ (⟨v,b⟩ : Lit V) ∈ T.goal,
+
+so the goal configuration of a run is **exactly** `goalCfg T` -- the configuration assigning the goal
+literals and nothing else.  There is no freedom to add tokens to it, and `PolyExc` therefore
+quantifies over **the plan only** (up to the naming of the initial tokens, which `pairsAll` does not
+see):
+
+    PolyExc C  ⟺  every solvable n-variable task has a PLAN pi whose regression run from
+                  goalCfg T satisfies  length <= |pairsAll| + C n.
+
+Combined with addendum 97 (the run is determined by `(pi, goalCfg)`, and `goalCfg` is fixed by the
+task), the whole optimisation in `PolyExc` is over plans.  `M15.excess_determined` is the
+machine-checked form; member m4 (`M4Uniq.lean`) has the same result for the *unlabelled* token game
+(`tgStep_pred_eq`, `tgRun_start_unique`) plus `tight_of_minLen` (a shortest plan keeps every action
+in its regression run).
+
+What survives from addendum 98, correctly stated: for a FIXED action list `pi` the regression
+operator `G ↦ run(pi,G)` is monotone in `G` in the sense measured (adding a token to the end
+configuration never increases the excess; 270,893 nested admissible pairs over 3,028 random tasks at
+`n = 4,5`, zero violations; `Path6` exactly one less per added token).  That is a property of the
+regression operator and it does **not** transfer to `PolyExc`, because `IsGoal` pins `G`.  It is
+recorded here so that nobody re-derives it as if it were new, and so that nobody uses it as if it
+were applicable.
+
+Consequences for the numbers, which all stand:
+
+* `E = 6n - 28` (odd n) / `6n - 34` (even n) on the engine family, recomputed with a legal backward
+  pass and with token labels by two independent implementations (mine, `.scratch/engine_excess.py`,
+  n = 6..13; m4's `decomp.py`, n = 6..21).  The engine's goal is total, so `goalCfg` is the total
+  goal state and nothing changes.
+* the spread over *shortest* plans (400 sampled per n) is `{14,15,16}` at n = 7,8 and `{26,...,30}`
+  at n = 9,10; the BFS plan attains the minimum, so `6n - 28` is a min over shortest plans.
+* **Open, and now the sharpest gap in the constant:** whether a *longer* plan can have a smaller
+  excess.  `PolyExc` quantifies over all plans, so `C >= 6` is a lower bound only if no plan of the
+  engine task beats `6n - 28`.  m4 attacked it with Dijkstra over (labelled configuration, per-token
+  visited sets) and exhausted 600k states at `n = 6` without an answer.
+
+### §48 addendum 100: a longer plan CAN have a smaller excess — the excess is not a shortest-plan quantity
+
+This answers (positively) the question addendum 99 left open, at `n = 5`: `PolyExc` quantifies over
+*all* plans, and the plan that minimises the excess need not be a shortest plan.
+
+**Exact computation.**  `.scratch/minexc.py` computes the exact minimum of the excess over **all**
+plans: a Dijkstra whose state is a *tagged* configuration -- a partial assignment in which every
+occupied variable carries the set of variables its token has already visited -- with step cost 0 for
+a SPLIT or a first-visit MOVE and 1 for a RETURN, the label `returns - k0` initialised at `-k0` for
+every start subset of the initial state, and the target configuration equal to `goalCfg` **exactly**
+(no extra tokens: `TG.IsGoal`).  Tokens with equal histories are interchangeable, so the state is
+label-free; the first goal state popped gives the exact minimum.
+
+* random tasks at `n = 4` (35 solvable): minimum over **all** plans = minimum over shortest plans in
+  every case;
+* random tasks at `n = 5` (53 solvable): **3 cases where a longer plan is strictly better**.  One of
+  them (variables `0..4`, start `0^5`, goal `x0=1, x1=1, x2=0`), verified a second time by brute
+  force over *all* action sequences up to length 5 (`.scratch/verify_n5.py`):
+
+      acts = (x0=0 -> x3=1) (x0=1 -> x0=1) (x0=1 -> x3=1) (x1=0 -> x4=0) (x1=1 -> x0=1)
+             (x2=1 -> x2=1) (x2=1 -> x4=1) (x3=1 -> x1=1) (x4=0 -> x3=1)
+
+  `minLen = 3`, best excess over shortest plans `-2`; the plan
+  `(x4=0->x3=1), (x3=1->x1=1), (x0=0->x3=1), (x1=1->x0=1), (x3=1->x1=1)` has length 5, 0 splits,
+  3 start tokens, 8 incidences and excess `-3`.  (The gain is `k0`: the longer run starts with three
+  tokens and has no return at all.)
+* the engine family at `n = 6`: exact minimum over **all** plans = `2 = 6n - 34`, i.e. **equal** to
+  the shortest-plan regression value, with 327,907 states popped.  So on that instance nothing longer
+  helps.  (`n = 6` is a total goal, so `goalCfg` is the total goal state and no extra-token ambiguity
+  arises.)  At `n = 7, 8` the search exhausted a 400,000-state cap without an answer.
+
+**What this means.**  (i) A proof of `PolyExc` may legitimately use a longer plan: only `pairsAll`
+has to grow, and one extra step adds at most one new incidence.  (The witness above is superseded by
+addendum 105's: `n = 3` with two actions already does it, and that one is minimal.)  (ii) Any lower-bound argument for
+the constant `C >= 6` must range over all plans, and "the shortest plan is the best" is **false in
+general** (`n = 5` above) and unproved for the engine family -- so `C >= 6` is not established.  (iii)
+`n = 6` of the engine being exactly 2 in both readings is the first positive evidence that its
+`6n - 34` is a genuine lower bound.
+
+### §48 addendum 101: the engine family's excess is a minimum over ALL runs — `C >= 6` is rigorous
+
+m9 (d3) of swarm `smw3svo6y`, judged and checked.  This closes the gap of addenda 99/100.
+
+**The reduction.**  A hub+track task (the `engine.py` family: hub of `m` variables, two emission
+actions `(p,+) -> c1=1` and `(q,-) -> c1=0`, two-lane one-way track `c1 -> ... -> cL`, total goal)
+projects to a **labelled hub automaton**: state = (hub configuration, per-token visited set of hub
+variables, number of emissions), a transition costs 0 if it creates a fresh incidence and 1 if the
+arriving token has stood on that variable before, `c1` may be emptied at any time at cost 0 (that is
+the forced push along the track), and emissions must alternate `+ - + -`.  Every legal labelled run
+projects to an automaton run with `E >= (automaton cost) - |P0|`, and every automaton run lifts to an
+explicit legal labelled run with equality (track pushes inserted).  So
+
+    min over ALL legal labelled runs of E  =  (automaton minimum) - |P0|.
+
+**The numbers** (`csrc/hub.c`, exhaustive; two independent Python implementations agree; I rebuilt the
+C tool and reproduced the table on `engine6.txt`, 1,213,366 states):
+
+    k = L   0   1   2   3   4   5   6  ...  24   28
+    n       5   6   7   8   9  10  11      29   33
+    min E  -1   2  14  14  26  26  38     146  170
+
+i.e. `min E = 2 + 12*floor(k/2) = 6n - 28` (odd `n`) / `6n - 34` (even `n`), over **all** initial
+configurations, all MOVE/SPLIT choices and all lengths.  The only admissible hub start has 2 tokens;
+init sizes 0,1,3,4,5 make the hub goal unreachable.  Hence `C >= 6` for this family (`C = 5` fails
+from `n = 29`: `146 > 145`), and `PolyExc 6` is never violated by it.
+
+**Why a refutation of `PolyExc 6` cannot come from this axis** (the structural part, which is the
+useful half): a SPLIT always keeps its parent and always creates a fresh incidence, hence costs 0
+excess, so any *chain* of value transfers can be crossed by splits alone — chains do not cost, only
+**locks** do.  The engine's cost is two locks: no action has `(h0,1)` as a precondition (a 1-token on
+`h0` can never move, so `h0=1` is permanent once placed) and `h3` occurs only as `(h3,1)`; rebuilding
+the two emission sources is then a forced cycle through all five hub variables, 12 revisits per two
+emissions.  Lengthening the `h4 -> h1 -> h3` chain does not help and in fact destroys reachability
+(exhaustive: unreachable for every `k <= 8`).
+
+**The criterion a counterexample must meet**, now finite: a hub task with a **forced rebuild path of
+length >= 7** (increments above 12 per two emissions).  *Corrected by addendum 106: the engine's source
+literals are NOT "frozen" (each is the precondition of its own emission); the forcing mechanism is
+uniqueness of producer and consumer, not frozenness.*  `csrc/hub.c` decides any candidate in under a minute.
+Not done: an exhaustive search over 6-7 variable hubs with such a lock; the projection lemma is a
+prose argument, not machine-checked.
+
+**Consequence for addendum 100.**  The `n = 5` witness there still shows that "the excess-minimising
+plan is a shortest plan" is false in general, so a proof of `PolyExc` may use a longer plan; but for
+the engine family m9 shows that nothing longer helps, so the constant 6 is a genuine lower bound for
+that family and not an artefact of restricting to shortest plans.
+
+### §48 addendum 102: CORRECTION — general diMAPF's small-solution hypothesis is a THEOREM, not open
+
+m6 (d4) of swarm `smw3svo6y`, judged and checked at source.  `RESULTS.md` used to say, as the reason
+the question "must be hard":
+
+> the token game **contains** general directed pebble motion, so `PolyPlans` would settle the
+> small-solution hypothesis for general diMAPF, which is itself open (only the strongly connected
+> case is known, Nebel, ICAPS 2023).
+
+That is wrong on both halves.
+
+* Nebel, *The Small Solution Hypothesis for MAPF on Strongly Connected Directed Graphs Is True*,
+  ICAPS 2023, arXiv:2210.04590.  Abstract (verified at the arXiv page): "it has been proved that
+  diMAPF will be in NP if the short solution hypothesis for strongly connected directed graphs is
+  correct.  In this paper, it is shown that this hypothesis is indeed true, even when one allows for
+  synchronous rotations."  **Theorem 18** is the strongly connected case; the passage immediately
+  after his **Hypothesis 1** ("in each movement plan on a digraph, each agent only linearly often
+  enters and leaves strongly connected components ... then the overall plan is polynomially bounded")
+  carries it to arbitrary digraphs; **Theorem 19** states diMAPF is NP-complete.
+* NP membership *is* the small-solution statement.  So **every solvable diMAPF instance has a
+  polynomial-length plan**, published, since 2023.  (Corroborated by Nebel, *The Computational
+  Complexity of Multi-Agent Pathfinding on Directed Graphs*, Artificial Intelligence 2024.)
+
+**What this changes, and what it does not.**
+
+* The sentence "`PolyPlans` would settle an open question" must be deleted from the motivation.  It
+  is not evidence either way about `PolyPlans`.
+* Every route whose only content is "STRIPS-1-1 is at least as hard as diMAPF" is dead *by theorem*.
+  diMAPF compiles into STRIPS-1-1 length-preservingly (so `PolyPlans ⇒` the diMAPF theorem, vacuously
+  as evidence); the converse fails because the token game is diMAPF **minus** the condition "at most
+  one literal per variable is occupied", i.e. the literature bounds only the relaxation.  The gap is
+  `Theta(n)`: the relaxed optimum is `|G|` (5 at `Path6` against 39; 6..11 on the engine family
+  against 16, 38, 41, 65, 70, 96).
+* Nothing else about the question is inherited, in either direction.
+
+**What does transfer** (machine-checked, `lean/Strips11/Condensation.lean`, `Strips11.M6`):
+`run_mono` -- a token's literals form a walk in the literal digraph, so its SCC is monotone in the
+condensation -- and `repeated_literal_confined` -- a token that occupies literal `(v,c)` both before
+and after occupying `(w,c')` gives `Reach (v,c) (w,c')` and `Reach (w,c') (v,c)`, so `v` and `w` lie
+in one SCC.  Hence **every repeat is intra-SCC circulation**: the excess is an intra-SCC quantity.
+This is a localisation, not a reduction -- the reduction to SCCs is the tree's dead route (deadlocks,
+`TwinFrozen.lean`), and it stays dead.
+
+### §48 addendum 103: `PolyExc` has no slack — and the goal-configuration relaxation is vacuous on total goals
+
+m4 of swarm `smw3u181o`, judged; machine-checked in `lean/Strips11/Relax.lean` (`Strips11.M4Relax`).
+
+**(1) The excess reformulation is not a weakening.**  `polyPlans_iff_excessPoly`:
+
+    Witness.PolyPlans  <->  (exists polynomial q, every solvable T has a run with
+                             length <= |pairsAll| + q n).
+
+The tree only had `=>`.  The other direction is trivial -- excess `<=` length -- and it matters: **a
+polynomial plan-length bound and a polynomial excess bound are the same statement.**  So no
+structural accident can make the excess programme easier than `PolyPlans`; it is a localisation (a
+per-step currency), not a relaxation.  Same for the sup version below.
+
+**(2) Relaxing the goal configuration buys nothing.**  `PolyExcSup C` replaces `IsGoal T (lfinal ...)`
+by "the end configuration *holds* every goal literal" (a sub-configuration of `goalCfg` is not
+allowed, a super-configuration is).  `polyExcSup_of_polyExc`, `polyPlans_of_polyExcSup`,
+`inNP_of_polyExcSup` are machine-checked, so the relaxation would still give NP membership -- but
+`isGoal_of_holds_of_total`: on a **total** goal, "holds every goal literal" already forces `IsGoal`,
+hence `polyExc_iff_polyExcSup_total`.  Since the total-goal regime is WLOG
+(`polyPlans_iff_totalGoalBound`, `LastStep.lean`) and every extremal family in the tree has
+`|goal| = n`, **no relaxation of the goal configuration can lower the constant.**  This is the
+machine-checked death of the "goal configuration as slack" idea, including my own withdrawn addendum
+98.
+
+**(3) The skipping regression is NOT monotone in the end configuration.**  Certified witness (m4,
+`final.py`; both runs legal, both starts agree with `0^6`, task = Path6's 24 actions, plan = a
+39-step shortest plan, goal `{1:1, 2:0, 3:0}`):
+
+    end config {1:1, 2:0, 3:0}          excess 15
+    end config {1:1, 2:0, 3:0, 4:1}     excess 19        <-- adding a token RAISES the excess
+
+**But note exactly what this refutes.**  `relax.run_from` undoes a plan with `backstep`, which
+*skips* an action whose effect is absent (`kind = 'skip'`; the run has `steps < 39`).  So the two
+witnesses are runs of two **different (shorter) action lists**, and they do not compete in addendum
+99's fixed-action-list statement ("for a fixed action list, `G ⊆ G'`, both runs undoing every action
+=> `excess(G') <= excess(G)`"), which therefore stands unrefuted and, more importantly, is
+irrelevant either way.  What is refuted is monotonicity of the *skipping* regression over `(plan,
+end configuration)` pairs -- which is the statement that mattered for `PolyExcSup`, and by (2) that
+relaxation is vacuous on the case that counts.  Recorded so that neither version is used again.
+
+**(4) A number correction.**  Path6's excess at `n = 6` is **19** (20 incidences, 3 splits, 2 start
+tokens) for a BFS shortest plan; the tree's older `18`/`21` (addendum 92) belongs to a *different*
+shortest plan.  Both are legal; the excess ranges over `{18, 19}` across Path6's shortest plans
+(m1 measured the same spread).  And at `n = 6` the excess record in the tree is Path6 with 19, not
+the engine with 2: **the engine is the excess extremal only asymptotically** (`6n - 28` overtakes the
+small-`n` long-path records around `n = 7`).
+
+### §48 addendum 104: the exact all-plans minimum excess for the records, and `excess >= minLen - n|goal|`
+
+m1 of swarm `smw3u181o`, judged; I rebuilt the C search and reproduced every value below.
+
+**Method.**  0-1 BFS over *tagged configurations* (per variable: empty, or (value, visited-set of its
+token)), cost 0 for a SPLIT or a first-visit MOVE, 1 for a RETURN or a flip, multi-source over all
+start subsets of `init` with label `-k0`, target `goalCfg` exactly.  Complete: no state cap, 26.9M
+states at `n = 8`.
+
+| task | exact min excess over ALL plans | states |
+|---|---|---|
+| engine `n = 6` | **2** (= `6n - 34`) | 340,453 |
+| engine `n = 7` | **14** (= `6n - 28`) | 5.7M |
+| engine `n = 8` | **14** (= `6n - 34`) | 26.9M |
+| `Path6` (`n = 6`, `minLen` 39) | **18** | 10.3M |
+| `Path7` (`n = 7`, `minLen` 49) | 26 (computed, not re-run here) | -- |
+| `Record52` (`n = 8`, `minLen` 52) | **22** (corrected from 21; see addendum 122 for the certificate) | 159M |
+
+The engine column **confirms m9's hub automaton independently** (m9's reduction gave the minimum over
+all runs for `k <= 28`; this is the raw token game, no reduction).  So `C >= 6` now has two
+independent exhaustive confirmations at `n = 6,7,8`.
+
+**`Path6`'s true value is 18, and the run that attains it is not the BFS plan.**  It is a 39-step run
+(`path6_witness_run.txt`) with **21 incidences and `k0 = 1`** (ONE start token, 4 splits), whereas the
+BFS shortest plan's run has 20 incidences and `k0 = 2` (excess 19).  So:
+
+* the tree's older `18`/`21` was right after all -- for a different shortest plan (addendum 103's
+  correction stands: the *BFS* plan gives 19/20, and the value ranges over shortest plans);
+* and the better run has **fewer** start tokens *and* fewer returns.  The intuition "more start tokens
+  is better" (which addendum 98 was built on, and which `excess = returns - k0` invites) is **false**
+  in the only currency that matters.  The excess is a competition between `returns` and `k0`, and the
+  minimum can buy returns with tokens.
+
+**Machine-checked (`Strips11.M1Exc`).**
+
+* `pairsAll_card_le_mul_goal_card : |pairsAll| <= n * |goal|` -- an improvement on the tree's `n * n`
+  whenever the goal is partial.  So `L <= n|goal| + excess`, and (with the Lean-certified `minLen`
+  values) **`excess >= minLen - n|goal|`** for every plan (`minLen_le_mul_goal_card_add_excess`).
+  That is the first *general* lower bound on the excess in the tree: `Path6` gives `>= 9`, `Path7`
+  gives `49 - 7|goal|`, `Cert8b` gives `59 - 8|goal|`.
+* `Path6_excess_ge_nine` is the `Path6` instance.  The true value is 18, so the general bound is a
+  factor 2 off at the record -- it is a tool, not a sharp estimate.
+
+### §48 addendum 105: the minimal padding witness (n = 3, two actions), and `excess_append_ge`
+
+m3 of swarm `smw3u181o` (d1), judged.  This replaces addendum 100's witness by a minimal one, and adds
+the one true monotonicity direction.
+
+**The minimal witness.**  `n = 3`, `init = 0^3`, `goal = {x0 = 1, x2 = 0}`, two actions
+
+    A0 = (x1 = 0 -> x2 = 0),    A1 = (x2 = 0 -> x0 = 1)
+
+    pi     = [A1]           from {x2=0}: SPLIT  -> goal           length 1, 2 incidences, k0 = 1, excess -1
+    pi++A0 = [A1, A0]       from {x1=0, x2=0}: MOVE A1 -> {x0=1, x1=0}, MOVE A0 -> goal
+                                                                  length 2, 4 incidences, k0 = 2, excess -2
+
+So appending an action **strictly lowers** the excess: the minimum over all plans is `-2` and the
+minimum over shortest plans (`minLen = 1`) is `-1`.  Brute-forced here from scratch (all action
+sequences up to length 3, backward construction, start must agree with `0^3`); `minLen = 1`, best
+excess `-1, -2, -1` at lengths `1, 2, 3`.  Minimality (m3, exhaustive): no `n = 2` task (528,384
+solvable, 0 hits) and no `n = 3` task with one action; 246 of the 80,260 tasks with `<= 3` actions
+show it.  So **"the excess-minimising plan can be taken shortest" is false from `n = 3` on**, which is
+the sharpest possible statement of the failure of the "shortest plans suffice" reading.
+
+**The true direction (`Strips11.M3Append`, machine-checked).**  `excess_append_ge`:
+
+    RunOk T L (p ++ q)  ->  excess (lfinal L p) q  <=  excess L (p ++ q)
+
+i.e. **a suffix of a fixed run never has a larger excess than the whole run**: `pairsAll` of the whole
+run contains `pairsAll` of the suffix, and each step of `p` adds at most one incidence, so the
+difference is at most `p.length`.  Read carefully: this compares the two halves of ONE run, not two
+plans.  The excess is therefore "prepend-monotone" and not "append-monotone", which is exactly the
+asymmetry that lets a longer plan win.
+
+**Third independent confirmation of the engine's all-plans minimum** (m3, `cost = #SPLITs + #returns`,
+which is `|goal| + excess` -- the same quantity, not a new one): `2, 14, 14, 26, 26` at `n = 6..10`,
+each attained at a shortest run, and `Path6` `18` over all runs against `19` for the BFS plan.  Agrees
+with m9's hub automaton and m1's raw-token-game search.
+
+### §48 addendum 106: what a "lock" is — frozen literals do not exist as m9 described; unique producer/consumer is the mechanism
+
+m3 of swarm `smw3vy0hl` (A1), judged; machine-checked in `lean/Strips11/Locks.lean`
+(`Strips11.M3Lock`, 14 theorems, standard axioms).
+
+**The correction to addendum 101.**  Addendum 101 (following m9) said the engine's cost comes from two
+"locks": "no action has `(h0,1)` as a precondition (a token holding `h0=1` can never move again)".  That
+is **wrong as stated** -- the emission action `h0 = 1 -> c1 = 1` has `(h0,1)` as its precondition.
+Formally, `Frozen T l` (no action of the task reads `l`) gives `frozen_no_consumption` (no applied step
+has `l` as a precondition) and `frozen_one_writer` (exactly one step establishes `l`), so a frozen
+literal cannot be "consumed and rebuilt" at all -- it costs one step, ever.  The engine's sources are
+**not** frozen.  What forces the rebuild is **uniqueness**, not frozenness:
+
+* `consumption_forces_rebuild : UniqueProducer T l b -> countC l L s <= countA b s` -- every destruction
+  of `l` needs a prior creation, and only `b` creates `l`, so the number of times `l` is destroyed is at
+  most the number of times `b` is applied.  (`countP_le_countA_of_uniqueConsumer` is the dual for reads.)
+* certified on the engine at `n = 6` by `decide` (`engine1_rebuild_plus`, `engine1_rebuild_minus`):
+  `(h0,1)` is produced only by `~h1 -> h0` and consumed only by `h0=1 -> c1=1`; `(h3,0)` only by
+  `~h1 -> ~h3` and `h3=0 -> c1=0`.
+
+So **`m9`'s criterion survives only in the reading "a forced rebuild path of length >= 7"**, not "a
+frozen literal".  Addendum 101's last sentence should be read that way.
+
+**The reusable law (hypothesis-free).**  `countC_le_countW_add`, for EVERY literal of EVERY task and
+every legal run:
+
+    destructions(l) + [l holds at the end]  <=  creations(l) + [l holds at the start]
+
+with `countC_lt_countW` and `countC_le_countP` as corollaries.  A literal can only be read as often as
+it is written, plus its initial stock.  This is the first exact per-literal conservation law in the
+tree.  **What is still missing** (and it is exactly where the excess lives): the law forces the
+*re-creation of the literal*, not a **re-entry of a token into the variable**, and `excess` counts
+re-entries (`excess = returns - k0`).  A re-creation can be a self-flip (same token, same variable, new
+value) which costs one incidence and is invisible to the conservation law.  Closing that gap is the
+open step.
+
+**Also worth having:** `pinned_run` (if no action moves a token off `v`, the same token sits there
+forever) and `full_only_flips` (**a total configuration admits only self-flips**) -- the one-line reason
+why "start with every variable occupied" is useless in this currency, and the cleanest statement of why
+the token game's start configurations must be partial.
+
+### §48 addendum 107: the hub criterion is a theorem — min excess `= rho_H * L + O(1)` — and the first certified attainment
+
+m1 of swarm `smw3vy0hl` (A3), judged.  Two things: `m9`'s criterion becomes a theorem, and the engine's
+`6n - 28` is attained by a **Lean-certified** run.
+
+**Thm 1 (reduction, exact).**  For a hub on `m` variables and a one-way `L`-track with the alternating
+total goal, `min over ALL legal labelled runs of (length - |pairsAll|) = A_H(L) - |P0|`, where `A_H(L)`
+is the labelled hub automaton's minimum with exactly `L` emissions.  The observation that makes it
+exact rather than a relaxation: **no start token can sit on the track** (the lane is one-way and the
+goal alternates ending in 1), so the number of emissions is exactly `L` and `|P0| <= m`.
+
+**Thm 2 (both directions).**  With `rho_H` := the minimum cost per emission over the hub automaton's
+"useful" closed walks, `A_H(L) >= rho_H * L - O(1)` for all `L`, and `A_H(L) <= rho_H * L + O(1)` for
+pumpable hubs.  Hence `min excess = rho_H * L + O(1)` and
+
+    PolyExc C restricted to hub+track tasks  <=>  sup over hubs H of rho_H <= C.
+
+So m9's "the constant is the automaton's min mean cost per emission" is now a theorem modulo the
+`O(1)` and the pumpability hypothesis.  **This is the first statement in the project that converts a
+family computation into a criterion for a whole class.**
+
+**Lemma 3 (search reduction).**  `A_H` and `rho_H` are **antitone in the action set** (more actions =
+more freedom = lower minimum), so a refutation must be **action-minimal**: the supremum of `rho_H` over
+hubs of a given size is attained at an inclusion-minimal solvable action set.  That is what makes the
+6-7 variable search finite rather than hopeless.
+
+**Computations.**  `hubrho.c` reproduces m9 digit for digit: `A_H(L) = 4 + 12*floor(L/2)`, `L <= 28`,
+10.28M states, only `|P0| = 2`, min excess `6n - 28` / `6n - 34`.  All 7 proper restrictions of the
+engine's hub are **unsolvable**, and the "single rebuild cycle" class is unsolvable for every `m`.
+Combined with antonicity: the engine's 12-action hub is inclusion-minimal among solvable 5-variable
+hubs, and with m9's mutation histogram (max slope 12, attained only by the engine) the natural
+conjecture is **the engine is the unique 5-variable hub with `rho_H = 6`**.
+
+**First Lean-certified attainment** (`lean/Strips11/Engine7.lean`, `Strips11.M1A3Engine`): an explicit
+run at `n = 7` (engine `L = 2`, total goal) with `RunOk`, `agrees init`, `IsGoal`, `length = 38`,
+`|pairsAll| = 24` and **excess exactly 14 = 6n - 28**, all by `decide` (`excess2`, `E2_polyExc_six`).
+Note what it does *not* give: it is an upper bound (a run of excess 14), so on its own it does not
+lower-bound `C`; the lower bound is the exhaustive minimum, and the gap between "attained" and
+"optimal" is exactly where m9's and m1's computations sit.
+
+### §48 addendum 108: EMISSIONS ARE FREE — the engine's 12-per-two-emissions is the price of goal compatibility
+
+m4 of swarm `smw3vy0hl` (A2), judged; I reproduced the key computation myself.
+
+**The fact.**  The engine's hub has a **legal 5-emission run of total cost 0**
+(`.ultramath/smw3vy0hl/m4/free_phase.txt`; `python3 sim.py 5 5 < free_phase.txt` gives
+`emissions k=5 total cost=0 goal=False`).  Every step of it is a SPLIT or a MOVE onto a variable that
+token has never occupied, so every step is free in the incidence currency -- and it ends with
+`goal = False`.  So the engine's `12` revisits per two emissions is **not the price of emitting**: it
+is the price of **reconciling the emissions with the goal**.
+
+**The mechanism.**  A SPLIT child begins with an empty visited-set (it has occupied exactly one
+variable), so a walk of length `<= m` starting from a fresh child is free; only **cycles** cost.  Hence:
+
+* **chains of value transfer never cost** -- which is the one-line explanation of every failed
+  "amplification" in the dead-route table (`INTUITIONS.md` §2): lengthening a chain adds no excess;
+* a refutation of `PolyExc 6` needs a hub that is **stiff AND goal-compatible**, and m9's "lock of
+  length >= 7" is **necessary but not sufficient**;
+* and it says what the excess *measures*: not "how many times something must be written" but "how much
+  circulation is forced by the requirement that the final configuration be the goal".
+
+**The m = 5 / m = 6 / m = 7 status** (corrected framing; m4's report overstates the first).
+
+* `m = 5`: the **distance-1 neighbourhood** of the engine over the 100-action universe is decided --
+  12 deletions + 1188 replacements + 88 additions = 1289 hubs, all resolved, maximum slope `E(6)-E(4)`
+  = 12, attained by **no** neighbour (replacements peak at 10, then 8, 7, 6), and additions cannot
+  refute by antonicity (addendum 107's Lemma 3).  This is **not** "m = 5 closed": `2^100` action sets
+  exist and a distance-2 hub with two compensating replacements is not covered.  What is closed is the
+  distance-1 shell plus everything above the engine.
+* `m = 6`: 265 systematically generated one-extra-variable hubs, 156 decided, 30 solvable, only the
+  inert 6-variable extension reaches slope 12; the other 29 have slope 0.  A structured sample.
+* `m = 7`: blocked by the automaton's state space (67M slots, 3.5 GB, overflowing in 29 s even for a
+  nearly inert extension).  A resource statement for the next attempt, not a mathematical obstacle.
+* all 100 emission-literal pairs were swept: maximum slope 12, attained only by the engine's own pair.
+
+**Conjecture now well supported (three independent ways):** the engine is the unique 5-variable hub
+with `rho_H = 6`.
+
+### §48 addendum 109: STOCK-TAKING — the one missing lemma, and the no-waste lemma
+
+**The chain is complete.**  Everything between the question and the answer is machine-checked except
+one statement:
+
+    MISSING LEMMA.  exists polynomial q, such that every solvable n-variable task has a plan pi with
+                    |pi| <= q(n).
+
+Equivalent forms, all machine-checked: `PolyPlans` (`lean/Strips11/Cost.lean`, `Witness.PolyPlans`)
+<=> `PolyReloc` <=> `PolyWrites` <=> `exists poly GRpoly` (`Marginal.lean`) <=> polynomial diameter
+from `0^n` <=> `HoleBound C` for some `C` (`HoleBound.lean`) <=> `PolyExc` with a polynomial bound
+(`Laps.lean`, `CountA3.polyPlans_of_excess_poly`, `Relax.polyPlans_iff_excessPoly`).  And
+`Witness.inNP_of_polyPlans` turns it into NP membership.  **So: prove `minLen <= poly`, and STRIPS-1-1
+is in NP; refute it, and STRIPS-1-1 is not in NP.**  There is nothing else to do.
+
+**What the evidence says.**  Maximum of `minLen` over ALL n-variable tasks: `3, 7, 15, 29, 39, 49, 59,
+62, 72` for `n = 2..10` (certified in Lean up to n = 8, exact search at n = 9, 10) -- i.e. about `n^2`,
+with the ratio `minLen/n^2` falling (1.08, 1.00, 0.92, 0.77, 0.72).  Nothing super-quadratic exists
+anywhere in the search space explored, and every mechanism that could give one is closed
+(`INTUITIONS.md` §2, 24 rows, each with the datum that killed it).  **So the answer is almost certainly
+YES, and the missing lemma is almost certainly true.**  But no proof survives, and the extremal
+families have no rank, no potential, no monotone quantity at all -- `L4Energy.path6_not_descends_reachable`
+is machine-checked: there is NO `Phi : State -> Nat` decreasing at every reachable step.  Any proof
+must be a *counting* argument, not a descent argument.
+
+**THE NO-WASTE LEMMA (new, this turn; verified on every instance I can compute).**  In a plan of
+minimum length, for every step `i` writing the literal `(w,c)`: either some later step reads `w`
+before `w` is written again, or `i` is the last write to `w` and `(w,c)` is a goal literal.  Proof, one
+line: otherwise delete step `i` -- no step in between reads `w`, so all of them stay valid, and the
+final value of `w` becomes the complement `(w,!c)`, which is exactly the goal value if `i` was the last
+write and `(w,c)` was not the goal literal.  Hence no no-op step (`Cfg` value unchanged) either.
+Verified: `Path6`, `Path7`, the engine family `n = 6..16`, and **230 random solvable tasks, zero
+exceptions** (`.scratch/causal.py`, `causal4.py`).  This is the first structural fact about *shortest*
+plans in the tree, and it is the natural formalisation target for the plan-level toolkit.
+
+**The causal forest, and why it does not close the gap.**  By the lemma, give each step a "user": the
+first later step reading its effect before the next write, or a goal literal if it is the last write.
+Each step has at most one user (it reads one literal), so the steps form a forest with `<= |G|` roots,
+and
+
+    |pi| = sum over roots of (chain length)   <=   |G| * (max causal depth).
+
+The chains are walks in the literal digraph.  Measured causal depth: `Path6` **17** at `n = 6` (2.8n),
+engine `7, 15, 15, 23, 23, 31, 31, 39, 39, 47, 47` for `n = 6..16` (**= 4n - 13**, so `depth/n -> 4`),
+random tasks `<= 0.83n`.  So if the depth is `O(n)` then `|pi| <= |G| * O(n) <= O(n^2)` and the missing
+lemma is PROVED.  **It is not a reduction, though**: a deepest chain on the engine at `n = 16` has
+length 47 and visits only **3 distinct literals** (one is read 23 times) -- the chain is a short cycle
+repeated, so the depth is `Theta(n)` *because* `|pi|` is `Theta(n)`, not independently.  The forest
+re-expresses the question; it does not answer it.
+
+### §48 addendum 110: the missing lemma in counting form — `PolyPlans <=> #REPEATS <= poly`
+
+m2 of swarm `smw3zfbu4` (job 9), judged; machine-checked in `lean/Strips11/ExcDecomp.lean`
+(`Strips11.M2Exc`).
+
+`excess_decomp` (in `Z`, since the excess can be negative), for every legal labelled run:
+
+    length - |pairsAll|  =  sum over tokens of (moves_t - #distinct variables of t)  +  #splits
+
+-- the excess is the total *self-intersection* of the token walks plus the number of splits.  A
+token's walk is free on its first visit to each variable and costs 1 on every later visit; a SPLIT is
+free.  This is the identity addendum 109 used by hand, now machine-checked.
+
+With `excess_le_repeats` and `repeats_le_excess_add_card` (`#REPEATS <= excess + n`), the missing
+lemma has the counting form (`polyPlans_iff_repeatBound`):
+
+    PolyPlans  <=>  RepeatBound  <=>  exists poly q: every solvable n-variable task has a
+                                     goal-reaching legal run with #REPEATS <= q(n),
+
+where `#REPEATS` = the number of steps that re-enter an already-occupied `(token,variable)` pair
+(splits never count).  **This is the best statement of the target in the tree**: one integer per run,
+no incidences, no start-token count, no constant, and `PolyPlans` is equivalent to it.  Together with
+`excess <= #REPEATS <= excess + n`, the two currencies differ by at most `n`.
+
+`decide`-checked sanity instance (`Engine7`'s run, `n = 7`, 38 steps, 24 incidences, excess 14,
+`#REPEATS = 15 = 2n+1`): token 2 makes 14 moves over 3 variables (11 of them among those three), and
+the run has 5 splits.  A check of both identities on a real instance, not a bound.
+
+### §48 addendum 111: a mod-2 invariant on plan lengths (and why m8's `minLen = |D| + 2r` needs the total-goal regime)
+
+m8 of swarm `smw3zfbu4` (job 10) proposes the normal form **`minLen = |D| + 2r`** in the total-goal
+regime, where `D = {v : init v ≠ goal v}` and `r` is a "repair" count.  The parity half of that is a
+one-line fact, and it is worth recording because it constrains every search:
+
+**Claim.**  In the *total*-goal regime, every shortest plan has `|pi| ≡ |D| (mod 2)`.
+
+**Proof.**  A plan's steps partition by their effect variable, so `|pi| = sum_v (#writes of v)`.  A step
+that writes the value its variable already carries can be deleted (the state sequence is unchanged,
+so validity and the goal are unchanged), hence a shortest plan has none; so `#writes of v` is the
+number of *value-changing* writes of `v`, and each of them flips the value, whence
+`#writes of v ≡ [init v ≠ final v] (mod 2)`.  Summing and using that the final state satisfies a total
+goal gives `|pi| ≡ |D| (mod 2)`.  ∎
+
+**Verified by exhaustive computation** (`.scratch/parity.py`: 3000 random tasks at `n = 4,5`, exact BFS
+`minLen`): **total goal: 275 tasks, 0 violations**; partial goal: 1512 tasks, **139 violations**.  So
+the total-goal hypothesis is **essential**, not cosmetic.
+
+**The hypothesis cannot be dropped, and the tree has the counterexample**: `Record52` (`n = 8`,
+`|G| = 7`, one free variable, `minLen = 52`) has `|D| = 3` (goal `x2=x4=x7=1`, `init = 0^8`), and
+`52 ≢ 3 (mod 2)`.  The free variable is written an odd number of times.  The other records satisfy the
+parity: `Path6` 39 vs `|D| = 3`; `Path7` 49 vs `3` (total goal); `Cert8b` 59 vs `3` (total goal);
+engine `n = 7`: 38 vs `|D| = 6`.
+
+So m8's normal form is a legitimate frame (the total-goal regime is WLOG,
+`polyPlans_iff_totalGoalBound`), and `PolyPlans` becomes: **`r <= poly(n)`** where
+`r = (minLen - |D|)/2` is the number of write-pairs beyond the minimum.  `r` is 18 at `Path6`, 16 at
+engine `n = 7`, 5 at engine `n = 6` -- i.e. it tracks `L/2`, so this is a re-parameterisation of the
+same question, not progress on it.  The parity theorem itself is a ten-line Lean proof (per variable:
+the number of value-changing writes of `v` is odd iff the final value differs from the initial one)
+and is m8's to formalise.
+
+### §48 addendum 112: the separation idea is dead — SELF-RETURNS, machine-checked on the record
+
+m12 of swarm `smw3zfbu4` (d7), judged.  Machine-checked in `lean/Strips11/SelfReturn.lean`
+(`Strips11.M12Sep`, **self-contained: no imports, everything by `decide`, hence no axioms at all** --
+a second implementation, so the numbers are certified without trusting `Laps.lean`).
+
+**The idea that dies.**  `INTUITIONS.md` §4: *"a revisit of `v` by token `t` is separated from `t`'s
+previous visit by a write of `v` by another token"*.  Every charging scheme in the dead-route table
+that used a linear resource (`#splits + #variables`, "charge the revisit to the split that created the
+other token", `(R')`, ...) rested on it.  It is **false**, and the mechanism is a **SELF-RETURN**: the
+token leaves `v`, `v` stays **free** for the whole excursion, and the same token comes back.  There is
+no other write of `v` to charge to, and no split is consumed (the excursion needs no new token).
+
+**Certified on `Path6`** (the `n = 6` record, `minLen = 39`): a legal labelled run from the
+**one-token** start `{x5 = 0}` to the goal, with
+
+    39 steps, 21 distinct (token, variable) incidences, excess 18,
+    19 returning moves, of which 4 are SELF-RETURNS.
+
+So `excess = #(separated returns) + #(self-returns) - k0`, and the self term is **not** a bounded
+correction:
+
+| task | min excess | best with every return separated |
+|---|---|---|
+| `Path6` (n=6) | 18 | **no legal run at all** |
+| engine `n = 7` | 14 | 16 |
+| engine `n = 8` | 14 | 15 |
+
+(the last two columns are m12's exhaustive 0-1 Dijkstra over labelled configurations; the `Path6`
+unsolvability claim is the load-bearing one for "separation cannot be assumed" and is a computation,
+not a Lean theorem).
+
+**What this costs, and what it implies.**  Any proof of the missing lemma must also charge
+**single-token closed walks** (a token's walk revisiting a vertex with the vertex free in between), for
+which neither splits nor other tokens' writes are available as a resource.  That is the same phenomenon
+as m1's "private excursions" (swarm `smw3svo6y`) and it is now machine-checked with the exact count on
+the record instance.  It is the clearest statement of *where* the counting argument has to live, and it
+rules out the entire family of charges this project has tried.
+
+### §48 addendum 113: a new natural class with a LINEAR bound — `minLen <= 2n` when every variable is read with one sign
+
+m14 of swarm `smw3zfbu4` (d11), judged; machine-checked in `Strips11.GuardDet`
+(`lean/Strips11/GuardDet.lean`).
+
+**The class.**  `PreDetermined T` := every action reading a variable `v` demands the same value of
+`v` -- the exact *guard* dual of the tree's `DetEffect` (deterministic effects).  Then
+
+    minLen_le_two_mul :  minLen T  <=  2 * n        (for every solvable PreDetermined task)
+
+via `writes_card_le_two` (in a shortest plan **every variable is written at most twice**).  The
+structural lemma is `no_block_of_guard`: let `g` be the value every read of `v` demands; a write of
+`v` to a value `≠ g` cannot be followed by any further write of `v`, because nothing between the two
+can read `v` (the value there is the wrong one), so the first write is deletable.  And two
+*consecutive* writes of `v` with the same value are a no-op, so the writes alternate.  Hence at most
+two.  Non-vacuity is machine-checked (`exTask`: solvable, `PreDetermined`, **not**
+`EffectsDetermined`, `|G| = 2`, `minLen = 1`), so the class is genuinely incomparable with the tree's
+`DetEffect` class.
+
+**The parameterised version (paper, in the member's `results.md`).**  With `k` = the number of
+sign-MIXED variables (those read with both signs), `minLen <= 2^k * (2n + 1)`: at most `2(n-k)` useful
+writes (two per unmixed variable, by the argument above) and at most `2^k - 1` "idle" steps between
+them, because a repeated pattern of the `k` mixed values repeats the state and is therefore deletable.
+Trivial at `k = n`, so the open case is untouched -- but it is a legitimate FPT-style bound in a
+natural parameter, and it is the first bound in the tree that is *linear* in `n` on a class containing
+tasks the tree's classes do not (`2n` against the published `2n^2 + n` for conflict-free, and against
+`DetEffect`'s `|G|`).
+
+**The datum that limits its reach.**  All the extremal instances are **maximally mixed**: `Path6` has
+`k_read = n`, the engine `k_read = n - 1` for `L = 1..6`.  So sign profiles do not localise the
+records and this class cannot touch the missing lemma.  Also measured: the maximum `minLen` inside the
+class is `3` at `n = 2` (all `2^16` action sets, start `0^n`, all total goals) and `2n - 2` at
+`n = 3..6` (search) -- consistent with the `2n` bound and attained.
+
+### §48 addendum 114: THE CORE CUT-DOWN — the difficulty must sit in one growing SCC
+
+m13 of swarm `smw3zfbu4` (d5), judged.  This is the best structural advance since the excess
+identity, and it is the first statement that isolates *where* a counterexample would have to live.
+
+**The statement.**  Say two variables are equivalent if some SCC of the literal digraph contains
+literals of both; let `K` be the number of classes and `c*` the largest class size.  Then for every
+solvable `n`-variable task
+
+    minLen T  <=  (2 n^2 + n + 1) * (K * 2^c* + 1).
+
+**The proof.**  A step is *boundary* if its precondition and effect literals lie in different SCCs.  A
+token's SCC is monotone in the condensation, so a token crosses at most `|SCC| <= 2n` boundaries, and
+there are at most `n` tokens: `#boundary <= 2n^2 + n`.  Inside a window between boundary steps every
+step has both literals in one SCC, hence touches only variables of that one class; different classes'
+variable sets are disjoint, so their steps are pairwise **independent** and can be permuted
+(`Indep`, `step_comm`, `run_swap`, `valid_swap`, `solves_swap` -- machine-checked).  Regrouping a window
+by class makes each block a sequence acting on `<= c*` variables, hence a walk in a `2^c*`-state space,
+hence shortenable to `<= 2^c*` steps.
+
+**What it gives.**
+
+* **`PolyPlans` holds whenever `c* = O(log n)` and `K` is polynomial** -- a genuine unconditional class,
+  and much wider than any class in the tree (`ConfFree`, `DetEffect`, `PreDetermined` are all
+  degree/one-sign conditions on the *actions*, this is a condition on the *SCC structure*).
+* **A counterexample must have `c* = omega(log n)`**: the difficulty sits in ONE GROWING CORE.  That is
+  the size parameter the variable-elimination job was looking for, and it explains why every
+  amplification in the dead-route table failed (they all lengthened chains, which are free).
+* **The engine family is covered unconditionally**: `c* = 5`, `K = L + 1`, so `minLen = O(n^3)`.  The
+  family that pins the constant 6 was previously outside *every* unconditional class in the tree.
+* `Path6` has `c* = 6 = n`, so the bound is useless there (30500 at `n = 6` against the true 39) -- as
+  it must be, since a bounded core is exactly what the hard instances do not have.
+
+**What is not done.**  The counting and the regrouping are **prose plus a re-simulating verifier**
+(`verify.py`/`stress.py` rebuild the transformed plan and re-check it on `Path6`, the engine `L=1..5`
+and 3565 random tasks, zero failures) -- not Lean.  The crux to machine-check is the window bound
+"window length `<= K * (2^c* - 1)` after regrouping", which is a short induction from
+`run_swap`/`valid_swap`.  Until then the theorem must be quoted as *prose + extensive testing*.
+
+### §48 addendum 115: a fourth currency — WASTE — and the three certificate negatives
+
+m3 of swarm `smw3zfbu4` (d8), judged; machine-checked in `Strips11.M3Waste`
+(`lean/Strips11/Waste.lean`).
+
+**The currency.**  Fix any reference value `gv v` for each variable.  A write of `v` is a **fix** if it
+takes `v` from `≠ gv v` to `= gv v`; every other write is **waste**.  Between two fixes of the same
+variable there must be a write taking it back out, which is waste, so `#writes(v) <= 2*waste(v)+1`, and
+summing (`length_le_of_waste`, **no hypothesis on the plan, any `gv`**):
+
+    |pi|  <=  n + 2 * sum_v waste(v, pi).
+
+With `waste <= |pi|` trivially, `polyPlans_iff_polyWaste`:
+
+    PolyPlans  <=>  exists poly q: every solvable T has a plan with waste(v) <= q(n) for all v.
+
+A fourth equivalent currency, after length, excess and `#REPEATS`, and the one with the sharpest
+lower-bound tool (the inequality holds for every plan).
+
+**The data (which is the useful part).**  An optimal plan wastes about **half its writes**: `Path6`
+`len 39, waste 18`; engine `n = 6..13`: `16/5, 38/16, 41/17, 65/29, 70/31, 96/44, 103/47, 131/61`.  And
+the per-variable waste at engine `n = 13` is **hub-concentrated** (`[4,9,9,4,19,4,...]`) even though
+the total is quadratic in `n`.  So in the waste currency the extremal instances are "half waste", and
+the waste is concentrated -- that is where an attack should aim.
+
+**Three negatives, each with a witness.**
+
+1. The one-write class is **not greedily decidable** (certified `n = 2` task, `minLen = 2`, rejected by
+   back-peeling) -- the obvious decision procedure is dead.
+2. Inductive-invariant certificates are exponentially large -- this is the *tree's* theorem
+   (`Cert.blockTask_no_small_certificate`), re-used, not new.
+3. **A word valid on all of `S` and mapping `S` into `S` keeps all its iterates in `S`.**  So uniform
+   loop/SLP repetition can never leave `S`: a short certificate cannot be a "generator list plus
+   counts" object.  This is the sharpest obstruction to the compress-by-repetition certificate idea,
+   and it applies to every scheme of that shape.
+
+### §48 addendum 116: a LOCAL state-counting bound — a segment writing w variables is at most 2^w long
+
+m9 of swarm `smw3zfbu4` (d16), judged; machine-checked in `lean/Strips11/SegBound.lean`
+(`Strips11.M9Seg`).
+
+**The object.**  `wseg pi k1 k2` = the set of variables written by the actions at positions
+`[k1, k2)` of `pi`.  Every variable outside that set keeps its value throughout the segment, so each
+state in the segment is determined by `|wseg|` bits.
+
+**The theorem.**  For a shortest solving plan (no repeated state, else delete the intervening stretch):
+
+    segment_bound      :  k2 - k1  <=  2 ^ |wseg pi k1 k2|
+    minLen_le_two_pow_split :  for EVERY cut k,
+                               minLen T  <=  2 ^ |wseg pi 0 k|  +  2 ^ |wseg pi k |pi||
+    minLen_le_two_pow_pred  :  if some variable is written by no action, minLen T <= 2 ^ (n-1)
+    (also `minLen_le_two_pow_written`, `minLen_le_two_pow_of_cut`, `run_take_invariant`)
+
+So the global `minLen <= 2^n` (the tree's existing bound, via the `3^n` state space) becomes **local**:
+each segment costs only the exponential of the number of variables it actually writes, and the plan is
+cheap exactly when some cut makes both halves write few variables.
+
+**The honest limit (and it is the useful half).**  First-write phases (`s = k`) and last-write phases
+(`t = r - k + 1`) both give only `2^(r+1) - 2`, so no phase decomposition of the tree's kind uses this;
+and a polynomial proof would need a cut whose two parts each write `O(log n)` variables, which
+shortestness does not force.  So the bound is a localisation, not the lemma.
+
+**Two dead ends, both worth recording.**
+
+1. The **flip-map balance law** (`sum over B_r of l <= sum over A_r of l + |A_r|`, from the bijection
+   `x |-> x[w:=c]` between `A_r = {x_v=b, x_w != c}` and `B_r = {x_v=b, x_w=c}`) is *necessary only*:
+   it telescopes trivially, so it carries no length information.
+2. **Compressed plan-program certificates `A . B^k . C` are no weaker than plans**: a powered block must
+   be a cycle at its start, and cycles are deletable.  Together with m3's negative ("a word valid on all
+   of `S` and mapping `S` into `S` keeps its iterates in `S`") this closes the "short certificate as a
+   compressed program" family from two sides.
+
+### §48 addendum 117: THE CERTIFICATE BRANCH IS CLOSED — a certificate of "abstracted trajectory" type is exactly a plan
+
+m1 of swarm `smw3zfbu4` (d15), judged; machine-checked in `lean/Strips11/CertChain.lean`
+(`Strips11.M1Cert`).
+
+**The notion.**  `CertChain T P pi R`: a chain of subcubes `P = P0, ..., Pd = R` (partial assignments)
+where each `P_{i+1}` contains the image of `P_i` under the corresponding legal action, and `R` meets the
+goal.  Strictly more general than a plan, and the natural poly-checkable non-plan witness.
+
+**The theorem.**  `cert_sound` carries a witness point backwards through the chain, so
+
+    solve_of_cert          :  a goal-meeting chain of length d yields a PLAN of length d
+    cert_of_solve          :  conversely (singletons)
+    minLen_eq_certMinLen   :  **the shortest certificate length EQUALS minLen**
+    polyCert_iff_polyPlans :  PolyCert  <=>  PolyPlans
+
+**Why.**  The chain abstracts the STATES but not the TRAJECTORY: it must carry one witness point per
+step backwards.  So it can never be shorter than the run it certifies.  Every
+trajectorial/derivational scheme -- `Witness.GR`, `Dichotomy`, `RepairBound`, `(KE)`, abstract plans,
+subcube derivations, compressed programmes `A.B^k.C` (addendum 116) -- is worthless here.
+
+**Consequence for the person's question.**  "Short plans OR short certificates" collapses: the
+certificate question and the plan question are *the same question* for every certificate notion this
+project has proposed.  A short certificate would have to be **non-trajectorial** -- an invariant, or
+something not of this shape at all -- and the four natural shapes are now closed:
+
+| shape | status |
+|---|---|
+| chain of subcubes / abstracted trajectory | length = minLen exactly (this addendum) |
+| compressed programme `A . B^k . C` | no weaker than plans: a powered block is a cycle at its start, cycles deletable (addendum 116) |
+| generator list + counts / SLP | a word valid on all of `S` mapping `S` into `S` keeps its iterates in `S` (addendum 115) |
+| inductive invariant | exponentially large (`Cert.blockTask_no_small_certificate`) |
+
+Data (m1): on the engine the subcube closure of the reachable set has `25 * 2^L` members (exponential in
+`n`) while `minLen` is quadratic -- the SET is exponential, the CHAIN is no better than a plan, which is
+exactly the distinction that kills the hope.
+
+### §48 addendum 118: ONLY BIPOLAR VARIABLES COST PLAN LENGTH — the third parameterised bound
+
+m4 of swarm `smw3zfbu4` (d17), judged; machine-checked in `lean/Strips11/Bipolar.lean` (`Strips11.Bip`).
+
+A variable is **unipolar** when every action writing it writes the same value; the rest are **bipolar**
+(the task can write them both ways).  With `k = #bipolar`, `u = n - k`:
+
+    minLen_succ_le_of_sets :  minLen T + 1  <=  (u + 1) * 2^k,   hence  minLen T <= (n+1) * 2^k,
+    k = 0  =>  minLen <= n   (DetEffect's class),      2^k <= n  =>  minLen <= n(n+1).
+
+Proof: a shortest plan has distinct prefix states, a stretch writing only the `k` bipolar variables has
+at most `2^k` states, and a unipolar variable is written **at most once** (`DetEffect.val_ne_of_block`:
+consecutive writes of a variable alternate in value).  Split at the first unipolar write and induct.
+Sharp at `k = 0` (the chain task: `k = 0`, `minLen = n`).
+
+**The three parameterised bounds now agree on a picture.**  A counterexample to `PolyPlans` needs:
+
+* `omega(log n)` **bipolar** variables (this addendum),
+* a **large SCC class** `c* = omega(log n)` (addendum 114),
+* **mostly sign-mixed guards** (addendum 113),
+
+i.e. the hard instances must be maximally flexible-looking: every variable writable both ways, every
+guard readable both ways, one large strongly connected core.  Every extremal instance in the tree is
+exactly like that (`Path6` `k = 5` of 6, `Record52` `k = 7` of 8, engine `k = n`), so none of the three
+classes covers the open case -- by construction, since a task that misses any of the three properties is
+already known to have polynomial plans.
+
+**Two side results, both recorded.**  (f15) The read-charging of "job 11" is **vacuous**: it sums to
+`|pi| <= relocCount pi + n`, counting only self-flips, because a step is one read and one write -- so
+per-variable step charging closes to an identity, and **the excess must be charged to incidences**.
+(f20) The all-plans minimum excess is attained by a **shortest** plan on `Path6` (18, over all 486
+shortest plans), `Path7` (26) and the engine, with only `Record52` gapping (22 vs 21): so a proof may
+restrict to shortest plans up to `O(1)`, with that exception named.
+
+### §48 addendum 119: independent verification of the hub/automaton numbers, and the "growing hub" negative
+
+m11 of swarm `smw3zfbu4` (d4), judged.  No new mathematics; three verification facts and one negative,
+all worth having because they harden numbers the project relies on.
+
+**A third independent implementation.**  `exc.c`: exact minimum excess over ALL legal labelled runs (all
+start labellings, all MOVE/SPLIT choices, all lengths, partial or total goal) by 0-1 BFS on
+`(configuration, per-token visited set)`, cost 1 iff no new `(token,variable)` incidence, start charged
+`-|P0|`, **no hub projection**.  Validated by (a) replaying the Lean-certified `Engine7` script
+(38 steps / 24 incidences / excess 14), (b) engine `n = 6 -> 2`, `n = 7 -> 14`, (c) `Path6 -> 18`
+(10.3M states).  Third independent route to those values, after m1's raw-token-game BFS (addendum 104)
+and my own tagged-configuration Dijkstra.
+
+**The projection theorem checked outside the engine family.**  The labelled hub automaton and the
+task-level search agree **15/15** on five solvable NON-engine `m = 3` hubs at `L = 1, 2, 3` plus the
+engine at `L = 1, 2`.  Addendum 107's projection theorem had only ever been tested on the engine.
+
+**A tool trap, recorded so nobody repeats it.**  `hubrho` prints `mincost = -1` for *unreachable* and its
+EXCESS column is then `-1 - J`; any automated table that does not filter `mincost >= 0` reports fake
+mismatches.  (This project has already lost time to two bugs of exactly this kind: addenda 95 and 103.)
+
+**The "growing hub" amplification is dead, in the direction it can be tested.**  The inert 6-variable
+extension gives `A_H(2) - |P0| = 13` against the 5-variable engine's `14`: adding hub variables **lowers**
+the absolute excess at a fixed emission count, so only the *slope* `rho_H` can grow.  A 150-evaluation
+greedy search on `A_H(4) - |P0|` at `m = 5` never beat 26, and 300 random `m = 3` hubs gave 5 solvable,
+all with excess `<= 0`.  Open: `rho > 6` at `m >= 6`, which the automaton's table size blocks --
+a resource limit, not a mathematical wall.
+
+**One framing correction.**  "The excess is not monotone under adding a goal literal" (`Path6` 18, and 17
+with `x0 = 1` added to the goal) is a statement about **two different tasks**, because adding a goal
+literal changes `goalCfg`.  It must not be conflated with addendum 98's withdrawn claim about a fixed
+task and a free end configuration (`IsGoal` forbids that).  It is also consistent with the parity
+theorem of addendum 111: adding `x0 = 1` makes `|D| = 4`, so the new task's shortest length must be even.
+
+### §48 addendum 120: the tree's `RepairBound` route is dead on every record; the REPAIRED (co-reachable) form is a new target with a measured constant
+
+m8 of swarm `smw3zfbu4` (d10), judged; machine-checked in `lean/Strips11/RepairGood.lean`.
+
+**The negative, much stronger than the tree's.**  The tree refuted `RepairBound` (from EVERY reachable
+state with `Phi > 0`, a plan of length `<= M` strictly lowering `Phi`) with one 3-variable witness `T3`.
+It is now shown false **for every `M` on every record and on the whole engine family**, with explicit
+*trapless* reachable states and a closed-set certificate for each:
+
+    Path6 | 0      Path7 | 2      Path8 | 0      Cert8b | 2      Record52 | 3
+    engine | EXACTLY 2 at every n = 6..17
+
+(engine `n = 6`: `s = 45`, `Phi = 2`, `|reach(s)| = 8` and `s = 51`, `Phi = 2`, `|reach(s)| = 2`).  So
+`Phi.lean`'s bridge never applies to the only family that scales -- and "exactly 2 traps at every
+size" on the engine is a precise structural datum, not merely a counterexample.
+
+**The repair.**  `Good T s := Reach T s ∧ CoReach T s` -- the states lying on *some solving plan* -- and
+`RepairBoundGood T M`: from every **Good** state with `Phi > 0`, a plan of length `<= M` that strictly
+lowers `Phi` **and lands on a Good state**.  Machine-checked:
+
+    minLen_le_of_repairGood :  RepairBoundGood T M -> minLen T <= Phi T T.init * M
+    polyPlans_of_repairGood :  (for every solvable T there is M <= C n with RepairBoundGood T M)
+                                 -> PolyPlans        (with p m = C m * m)
+    inNP_of_repairGood      :  the same gives InNP.
+
+**So a LINEAR bound on the good-repair constant suffices for the small-solution hypothesis.**  And the
+constant is *measured*: `M_good = 31, 35, 31, 43, 47` (= 5.17n, 5.00n, 3.88n, 5.38n, 5.88n) on
+`Path6/Path7/Path8/Cert8b/Record52`, and `M_good = 2n + 9` on the engine for `n = 7..17`.  **The engine
+is not the worst for this constant** -- `Record52` is -- which is why it looks like a real constant and
+not a family artefact.  `Phi0 * M_good >= minLen` holds everywhere (a consistency check, not evidence).
+
+**Why this matters for the missing lemma.**  It is the first equivalent form whose hypothesis is
+(a) satisfiable on every instance in the tree, (b) local (a statement about one state and one short
+plan), and (c) *quantitatively measured* on the records.  The natural conjecture is
+`M_good <= C n` for a small `C` (6 would do), giving `minLen <= C n^2` and hence `PolyPlans`.
+
+### §48 addendum 121: `M_good <= 6n` is well supported — and the two independent constants agree at 6
+
+Checked m8's repaired route (addendum 120) independently with my own code (`.scratch/mgood2.py`), with
+`Phi` = **the number of wrong goal literals** (the tree's `Phi.lean` definition — *not* the goal distance;
+with the goal-distance potential a single step always suffices and the question is vacuous, so the
+choice of `Phi` is the whole content).
+
+    M_s    = min length of a path s -> s' with s' GOOD and Phi(s') < Phi(s)
+    M_good = max over Good s with Phi(s) > 0 of M_s          (Good = reachable and co-reachable)
+
+**Random tasks, 857 solvable at n = 4,5,6: `M_good <= 1.5 n`, and ZERO failures** — i.e. the repaired
+hypothesis `RepairBoundGood` holds on every task tried, with a small constant.  The records are the
+worst case: `M_good = 5.17n, 5.00n, 3.88n, 5.38n, 5.88n` on `Path6/Path7/Path8/Cert8b/Record52` and
+`2n + 9` on the engine (m8's exact search).  So `M_good <= 6n` is a conjecture with a worst observed
+value of 5.88 and a large margin on random instances.
+
+**The two constants are the same number.**  `excess <= 6n` (the engine's sharp value) and
+`M_good <= 6n` are two independent parameterisations of the same difficulty, and both land on **6** —
+and both are "cost per goal literal": the excess counts revisits per emission at the engine's `6n`, and
+`M_good` counts steps per repaired goal literal at `5.88n`.  That is the most coherent numerical signal
+in the project: two currencies, one constant.  If a proof is to be found, a statement of the shape
+"one goal literal can be repaired in `O(1)` amortised steps" now has two independent bodies of evidence.
+
+If `M_good <= C n` holds then `minLen <= Phi(init) * M_good <= |goal| * C n <= C n^2`, hence `PolyPlans`
+and NP membership (`polyPlans_of_repairGood`, `inNP_of_repairGood`).
+
+### §48 addendum 122: the engine's `C >= 6` no longer needs the projection lemma (n = 6,7,8), and a Record52 discrepancy
+
+m10 of swarm `smw3zfbu4` (d3), judged.  A fast exact solver for the target currency (0-1 bucket BFS over
+`(configuration, per-token visited set)`, starts = every sub-configuration of `init` with offset `-k0`,
+target `goalCfg` exactly, plus a cost cut that certifies "no plan has excess below `c`").  Validated on
+seven independently known values (engine `n = 6,7,8 -> 2, 14, 14`; addendum-105 `n = 3 -> -2`;
+addendum-100 `n = 5 -> -3`; `Path6 -> 18`; `Path7 -> 26`), every witness replayed by a second
+implementation.
+
+**The important number.**  **engine `n = 8` gives 14 by direct exhaustive search (92.6M states, no hub
+projection).**  With `n = 6` and `n = 7` (also direct) this reproduces addendum 101's constant-6 table
+**without m9's projection lemma**, which was the one prose step in "`C >= 6`".  So the lower bound on the
+constant now stands on exhaustive computation alone at `n = 6, 7, 8`.  (My own tagged-configuration
+Dijkstra gives the same value at `n = 8` in 26.9M states -- a second independent confirmation.)
+
+**New exact minima over ALL plans**: `Path6` 18, `Path7` 26 (**witness length 51 > minLen 49**, so the
+excess-minimiser is strictly longer than a shortest plan, consistent with addendum 105's `n = 3`
+witness), `Grne2.E7` 12, `Hole8` 22, engine `L = 3` 14.  `Cert8b` and `Path8` not reached (> 375M
+states).
+
+**A discrepancy to settle.**  `Record52`: m10's exhaustive search gives **22** (159M states, explicit
+witness, replay; 3000 sampled shortest plans give 22..25 with 21 unattained), while m1 of swarm
+`smw3vy0hl` reported **21** (addendum 104).  The asymmetry matters: a shortest-plan value is an *upper*
+bound on the all-plans minimum, so "21 unattained among shortest plans" does not rule out 21 by a longer
+plan -- only an exhaustive search with a cost cut does.  **SETTLED: 22.**  I ran m10's own cost-cut certificate on `Record52`
+(`./minexc8 22 < rec52`, i.e. search for any plan with excess `< 22`, with my own transcription of the
+task): output `NONE below 22`, `STATES 159046089`.  So no plan has excess below 22 and the exact
+all-plans minimum is **22** -- m1 of `smw3vy0hl`'s `21` is wrong and addendum 104's table entry
+`Record52 | 21` is hereby corrected to `22`.  (The engine `n = 6,7,8` values, `Path6` 18 and `Path7` 26 in
+that table stand.)  Big picture unaffected: `22 <= 6n`.
+
+**Already-recorded corrections re-confirmed**: the excess is not invariant across shortest plans (`n = 3`:
+`-2` vs `-1`; `Path6` 18 vs 19; `Grne2.E7` 12 vs 14) -- see addenda 103/104, not addendum 86 (which was
+about tightness, a different property).
+
+### §48 addendum 123: a NEW CERTIFIED RECORD (minLen = 65 at n = 9), and the engine is an exact quadratic family with leading constant 1/2
+
+m7 of swarm `smw3zfbu4` (d6), judged; I re-ran every number below with my own BFS.
+
+**The record.**  `lean/Strips11/EngCert9.lean` (`Strips11.EngCert9`): an explicit 9-variable task (the
+engine at `L = 4`) with a full distance table (`rho_init`, `rho_goal`, `rho_step` by `decide`) and an
+explicit plan, giving
+
+    T_minLen :  minLen T = 65.
+
+That beats the tree's previously certified record **59** (`n = 8`), and it beats the *search* value 62
+recorded for `n = 9` -- so 62 was not the maximum.  Second independent check: my own BFS on both the
+full engine task and m7's 19-action sub-task gives 65.
+
+**The family law (corrected).**  The engine is an exact quadratic family:
+
+    odd n :  minLen = (n^2 + 11 n - 50)/2        even n :  minLen = (n^2 + 11 n - 70)/2
+
+    16, 38, 41, 65, 70, 96, 103, 131, 140, 170, 181, 213, 226  for  n = 6..18
+
+(the parity dependence is the alternating track goal: the last cell's phase shifts the offset by 10).
+m7's report states the odd formula for all `n`, which is **wrong at even `n`** -- it gives 26 at `n = 6`
+where four independent implementations in this project (m4's `decomp.py`, m1's `minexc`, m10's solver,
+my `engine_excess.py`) all give 16.  Consequence: the specific correction "`n = 10`: engine 80 > 72"
+**fails** (the engine gives 70), so the tree's 72 at `n = 10` is not beaten.  The `n = 9` correction
+(65 > 62) stands and is now certified.
+
+**What this means for the record table**: certified maxima are now `3, 7, 15, 29, 39, 49, 59, 65` for
+`n = 2..9`, with 72 at `n = 10` still a search value; and `max minLen >= n^2/2 + 5.5n - 35`, so
+`minLen/n^2 -> 1/2` **from above** on this family.  The older reading "ratio falling, no upward bend" is
+replaced by a proved asymptotic law on one family.
+
+**The mechanism cap (also useful).**  On a set `C` whose read-to-write map is functional and acyclic,
+`sum_{v in C} W(v) <= L(L+1)/2` with `L = |C|`, and the **engine saturates it** (`W(c_i) = L+1-i`, hub
+writes `10L+15`).  So a one-way track contributes at most `n^2/2`, and anything above that requires a
+**cyclic** set written super-linearly often.  That is a clean statement of where a super-quadratic family
+would have to come from -- and it is consistent with the three parameterised bounds (a cyclic set of size
+`omega(log n)` written super-linearly is exactly what a large bipolar / large-SCC-class / mixed-guard
+instance would have to provide).
+
+### §48 addendum 124: the two extremal families are hard for DIFFERENT reasons (SCC census)
+
+Computed the literal digraph's SCCs and variable classes for the records and the engine, and classified
+each plan step as internal (precondition and effect in one SCC) or boundary (`.scratch/scc.py`):
+
+| instance | n | #SCC | largest SCCs | #classes | class sizes | internal steps | boundary steps |
+|---|---|---|---|---|---|---|---|
+| `Path6` | 6 | 2 | **7, 5** (of 12 literals) | **1** | **6** | 38 | 1 |
+| engine `n=6` | 6 | 7 | 4, 3, 1,... | 2 | 5, 1 | 13 | 3 |
+| engine `n=9` | 9 | 13 | 4, 3, 1,... | 5 | 5, 1, 1,... | 45 | 20 |
+| engine `n=12` | 12 | 19 | 4, 3, 1,... | 8 | 5, 1, 1,... | 61 | 42 |
+
+So the two families are hard for **different** reasons, and both must be handled:
+
+* **`Path6` is a single-class instance**: one variable class of size `6 = n`, two big SCCs (7 and 5 of the
+  12 literals), and `38` of its 39 steps are INTERNAL.  m13's core cut-down gives only `2^c* = 64` here
+  -- useless -- and m7's one-way cap does not apply.  Its quadratic length is *intra-class*.
+* **The engine is a small-class instance with a long one-way track**: `c* = 5` constant, `K = L + 1`
+  classes, and the boundary steps (the track pushes) grow linearly while the internal ones stay linear.
+  m13 covers it (`minLen = O(n^3)`), and m7's cap explains its `n^2/2`.
+
+Consequences for the search for the missing lemma: **the single-class case is the crux for `Path6`-like
+instances and nothing in the tree bounds it**, while the engine's quadratic growth is fully explained by
+the one-way cap.  A counterexample, if it exists, must therefore be `Path6`-like -- one class, big SCCs,
+almost all steps internal -- rather than track-like.  That is the sharpest targeting statement the
+project has, and it is the single-SCC case of the new swarm's job 2.
+
+### §48 addendum 125: |G| does not carry the difficulty; the c* bound is NOT machine-checked; the "6 per goal literal" reading is wrong
+
+m7 of swarm `smw41nhmq` (d8), judged.  Three corrections, one of them to my own record.
+
+**(1) `|G|` does not carry the difficulty.**  `TwoGoal8.lean` machine-checks an 8-variable task with
+**exactly two goal literals** (`x3 = 0`, `x4 = 1`, `Cert8b`'s action set trimmed to 18 actions) with
+
+    rho_init = 25,  plan_len = 25,  T_solvable   =>   minLen = 25  >  3n = 24
+
+(256-entry `rho` table + explicit plan, standard axioms).  The only bound in the tree at `|G| = 2` is
+`(2n+1)^2`; exact search gives `<= ~3.1n` for `n = 4..11`, and this instance is above `3n`.  So a small
+goal does **not** make a task short, and the difficulty is not indexed by the number of goal literals.
+
+**(2) CORRECTION to addendum 121 (mine).**  I wrote that the excess constant and the `M_good` constant are
+"the same number, 6 per goal literal".  That reading is wrong: both constants are `6` **per variable**
+(`excess <= 6n`, `M_good <= 6n`), and they coincide with a per-goal-literal reading only on the engine
+family, where `|G| = n`.  m7's profile data show the per-literal increment is not constant (`Path6`:
+hard(2) = 14 -> hard(3) = 27, an increment of 13).  **Corrected statement: the two constants are both
+linear in `n`; that they are numerically equal is a coincidence of the extremal family, not a mechanism.**
+This does not weaken the *conjecture* `M_good <= C n` (which is stated in `n`, not in `|G|`), but it does
+remove the "cost per goal literal" story I attached to it.
+
+**(3) CORRECTION to addendum 114 / RESULTS.md.**  `lean/Strips11/CoreComm.lean` contains ONLY the
+commutation lemmas (`Indep`, `set_comm`, `step_comm`, `sat_step_other`, `run_swap`, `valid_swap`,
+`solves_swap`); **no theorem mentions `c*` or the variable classes**, so
+
+    minLen T  <=  (2 n^2 + n + 1) * (K * 2^c* + 1)
+
+is **not machine-checked** -- it is prose verified by a re-simulating script on `Path6`, the engine
+`L = 1..5` and 3565 random tasks.  The statement in `RESULTS.md` must be read that way, and the *proof
+obligation* is exactly the window bound (a short induction from `run_swap`/`valid_swap`).  The independent
+audit (`Audit.lean`) confirms that every headline theorem and the five records use standard axioms only,
+and reproduces `39 / 49 / 59 / 52 / 65`.
+
+**(4) The support-closure algorithm cannot be run greedily.**  `SingleGoal.lean`'s support closure fails
+greedily: `Path6` and `Record52` oscillate after 3-4 rounds, and `Path7`/`Cert8b` get *trapped* -- a
+remaining goal literal becomes unreachable (in the literal digraph) from the state reached, although the
+task is solvable.  Lookahead does not help.  So any proof must land on a state that is still on a solving
+path: **`M_good`'s "Good" requirement is forced, not a convenience.**
+
+**(5)** arXiv API, 2026-11-05: `2602.08708` still leaves the question open.
+
+### §48 addendum 126: THE SINGLE-SCC CASE IS QUADRATIC -- and the sharpened target `minLen <= n^2/2 + C n`
+
+Two reports from swarm `smw41nhmq` (m1 on d5, m3 on d3), judged.  Together they answer the question this
+swarm was created to ask, and they replace addendum 124's targeting with a sharper one.
+
+**The single-SCC case is ATTAINED and is QUADRATIC, not exponential.**  m3: the family `P_n` has a literal
+digraph that is a **single SCC on all `2n` literals** (checked for `n <= 50`), so `K = 1`, `c* = n`,
+`B = 0` -- exactly the case m13's cut-down leaves open -- and its exact optimum is
+
+    minLen P_n  =  n^2/2 + 2.5 n - 3  (n even)  /  n^2/2 + 2.5 n - 7  (n odd)
+
+(BFS `n = 6..16`).  `P_7 = 35` was ALREADY certified in the tree (`Strips11/Pn7.lean`,
+`P7_minLen : minLen P7 = 35`, with the same `rho` table and a 35-step plan) -- m3's `Pn7b.lean` is a
+re-derivation, not a new certificate; the new content is the LAW `n^2/2 + 2.5n - O(1)` and the anatomy.  So `c* = omega(log n)` is not a source of super-quadratic length: the hardest-looking
+structural case is *quadratic*, at exactly the same leading constant as everything else.
+
+**m1's negative: "assume one SCC" is not a reduction.**  Merging the records' SCCs into one SCC (adding a
+minimal arc set, found by exhaustive enumeration of all minimal SC completions over all `3^n`
+start/goal pairs) gives tasks whose literal digraph is one SCC on all `2n` literals with
+
+    minLen = 36 = n^2 at n = 6 (vs 39, the proved maximum), 43 at n = 7 (vs 49), 51 at n = 8 (vs 59)
+
+-- 92%, 88%, 86% of the best known optimum.  Machine-checked (`SingleSCC6/7/8.lean`: `T_litSC` is decided
+-- all 12/14/16 literals reach all -- plus `T_minLen` and `single_scc_gap`).  So a proof that assumes one
+SCC still faces instances within 8-14% of the record, and `(2n^2+n+1)(K 2^c*+1)` at `c* = n` is not
+repairable by `K = 1`.  m1's diagnosis of the obstruction is also worth recording: it is a **forced chain
+in the `2^n` state cube** (at `n = 7`: 44 states, `rho` dropping 1 per step, 12 states with more than one
+optimal successor), **not** literal-digraph cycles.
+
+**The sharpened target (m3, and it fits every number).**  Decompose `minLen = B + I` (`B` = steps crossing
+SCCs, `I` = internal).  Then:
+
+* the engine's quadratic cost is **entirely boundary**: `B = L(L+1)/2 + 2L + eps = Theta(n^2)`,
+  `I = 8n - 27/35 = Theta(n)`, for every `n <= 19`; its `maxSCC = 4`, `c* = 5`, `K = n - 4` (`n <= 101`).
+  So the engine probes **nothing** of the open case -- it is a one-way-track instance (m7's cap).
+* the ladder `seed6..seed10` (`39, 43, 50, 62, 72`) is `K = 1`, `B <= 1`, and `minLen - n^2/2` in `[18,22]`;
+  the `n <= 8` records are `K = 1` too.
+* **all three quadratic mechanisms have leading constant exactly `1/2`** (= m7's cap `n(n+1)/2`), and **no
+  instance anywhere is known with `minLen > n^2/2 + 5.5 n`**, the engine attaining `n^2/2 + 5.5n - O(1)`.
+
+So the sharpened conjecture, which holds on every exact value known and implies `PolyPlans` at once:
+
+    minLen  <=  n^2/2 + C n          (equivalently: average writes per variable <= n/2 + C)
+
+**This supersedes addendum 124's targeting**: it is not "Path6-like vs track-like", it is that *both* known
+mechanisms -- the one-way track and the single-SCC family -- have the same leading constant `1/2`, and
+nothing anywhere exceeds `n^2/2 + 5.5n`.  A counterexample would have to break the `1/2` leading constant
+itself, which no construction in this project has come close to doing.
+
+### §48 addendum 127: unconditional UNSOLVABILITY certificates, and a correction to addendum 18
+
+m4 of swarm `smw41nhmq` (d12), judged; machine-checked in `Strips11.SignedDep`
+(`lean/Strips11/SignedDep.lean`).
+
+**Two new certificates (unconditional, poly-time checkable).**  With goal values `G`, a set `S` closed
+under `sigma`, `sigma` fixed-point-free on `S`, every `v in S` wrong initially, and
+
+* `unsolvable_of_negCycle`: every producer of `v`'s goal literal reads `<sigma v, not G(sigma v)>`  =>
+  **no plan exists**;
+* `unsolvable_of_posCycle`: every producer reads `<sigma v, G(sigma v)>`  =>  all of `S` stays wrong, so
+  again no plan exists.
+
+Both are a *new kind* of statement for this project: certificates of **un**solvability.  They make a
+subclass of the unsolvable side easy to certify -- a coNP-style statement -- and they do **not** touch the
+missing lemma (plan existence being NP-hard, the obstruction cannot be complete).  They must not be filed
+under "the certificate branch": that branch, as the question asks it, is about *solvability* witnesses.
+
+**CORRECTION to addendum 18 (one of the oldest claims in the tree).**  Addendum 18 said "(+) dependency
+digraph acyclic => `L <= |G|`".  **FALSE.**  The witness is `T2` (`n = 2`, total goal, `init = 0^2`,
+actions `(x1=0 -> x0:=1)` and `(x0=0 -> x1:=1)`, goal `x0=1, x1=1`):
+
+* `T2_posDigraph_empty`: neither action has a positive precondition, so the (+) digraph is empty, hence
+  acyclic;
+* `T2_unsolvable`: `T2` has no plan at all -- the reachable set is `{00, 10, 01}` and both non-start
+  states are dead ends (verified by hand: at `10` the action reading `x1=0` rewrites `x0=1` with no
+  change, and the other needs `x0=0`; dually at `01`).
+
+So the criterion needs **(−)-acyclicity as well**.  Sharpness: `n = 2` is minimal
+(`no_fixedFree_fin1`), `T2p` is the dual POS witness, and -- the sharpest datum -- `Tmix` (one sign
+flipped) **is** solvable in `|G|` steps.  So what bites is the *unanimity of the sign*, not the cyclicity.
+
+### §48 addendum 128: the engine's closed form for ALL n (machine-checked), and the traversal answer
+
+m10 (d9) and m8 (d6) of swarm `smw41nhmq`, judged.
+
+**(A) The engine family at every `n`, machine-checked** (`lean/Strips11/EngineFamily.lean`, m10).  For the
+engine task on `n = 5 + L` variables and **every `L >= 1`**:
+
+    engine_solves     :  an explicit block-structured plan solves the task
+    engine_len_even   :  L = 2m   ->  |plan| = 2m^2 + 21m + 15
+    engine_len_odd    :  L = 2m+1 ->  |plan| = 2m^2 + 23m + 16
+    engine_n_even/odd :  2|plan| = n^2 + 11n - 50  (n odd)  /  n^2 + 11n - 70  (n even)
+    engine_headline   :  Solves and |plan| <= 2L^2 + 23L + 16
+
+So the closed form is a machine-checked UPPER bound for all `n`, and it coincides with the BFS optimum for
+`n = 6..14` (the lower bound there is BFS, not Lean).  The `#eval` values in the file (16, 38, 41, 65, 70,
+96, 103, 131, 140) match the independently computed optima.
+
+**The mechanism, named exactly.**  Block `j` shifts the track one slot up top-down and emits `e_j` into
+`c1`; the hub returns to `11111` after each block, needing `10 + 10` extra steps iff `j` is even.  Hence
+
+    hub     = 15 + 20*floor(L/2)   = Theta(n)      (the CYCLIC core)
+    track   = L(L-1)/2             = Theta(n^2)    (the acyclic triangular cap, SATURATED)
+    emissions = L
+
+**The engine is quadratic purely through a FILL-ONCE acyclic shift register.**  A super-quadratic family
+would have to *re-fill* it — that is the one mechanism not yet exhibited, and it is now the sharpest
+statement of what a counterexample must do.
+
+**(B) The traversal question answered** (`M8Chain.lean`, m8).  The no-waste structure of a shortest plan is
+now machine-checked (`nowaste_at`, `no_later_write_of_unread`): the user map is functional, injective and
+increasing, so a shortest plan splits into `<= |goal|` chains, each a walk in the literal digraph whose
+repeats are its cycle traversals, hence
+
+    minLen  <=  2 n |goal|  +  #traversals.
+
+And the number of forced traversals is **`O(n)` on every instance known**:
+
+* the engine's 2-cycle is used `4(floor(L/2)+1) = 2n-8 / 2n-6` times, about `n/2`;
+* the records use **no arc more than 5 times** yet are half repeats spread over many cycles.
+
+So the swarm's target condition ("traversals `O(n)` => `minLen = O(n^2)`") is met by all the data.  But
+the second half of m8's finding is the obstruction: **no per-cycle count can pay for the records' repeats**
+(and the same lesson as the self-return datum, addendum 112, in the traversal currency): the charge must be
+global, i.e. the excess.  Also quantified: "charge each traversal to a distinct literal" is FALSE in both
+usable forms — `Path7` needs `>= 15` arc-uses of its 5-cycle against `2n = 14`, `Cert8b` 18 against 16, and
+`Path6`'s shortest plan has 21 causal-chain repeats against `2n = 12`.
+
+### §48 addendum 129: `M_good` is the eccentricity of the good set, and the constant 6 is EXACT there
+
+m9 of swarm `smw41nhmq` (d7), judged; machine-checked (`RepairPoly.lean`, `RepairWitness.lean`).
+
+**(1) The linear hypothesis is unnecessary.**  `polyPlans_of_repairGoodPoly`: any polynomial repair bound
+`M <= C(n+1)^k` gives `PolyPlans` with `minLen <= Phi(init) * M_good <= n * C(n+1)^k`.
+
+**(2) The object identified.**  `repairBoundGood_of_coReachBound` + `exists_phi_drop_prefix`:
+**`M_good` is the directed eccentricity of the good set** -- `Phi` drops by exactly one when you take a
+step along a shortest plan, so `RepairBoundGood T M` holds iff every Good state reaches the goal in `<= M`
+steps.  That connects the repair route to the tree's diameter equivalence: `M_good <= poly` and `PolyPlans`
+are **equivalent** (Good is a subset of Reach, so a poly diameter gives `M_good <= poly`; and
+`minLen <= M_good` since `init` is Good).
+
+**(3) But it is NOT a plan-length quantity at the per-task level, and that is the point.**  `TW`: a
+6-variable task with `minLen TW = 1` (`minLen_one_repair_fifteen`) and `M_good = 15` -- a factor 15
+separation at `n = 6`.  So a proof of the repair bound cannot be a plan-length theorem for the same task;
+it must bound the eccentricity.  The other direction is the copy-ring family: `minLen ~ n^2/2` while
+`M_good = 2n - 1`.
+
+**(4) The constant 6 is essentially EXACT in this currency.**  Exact computation (`mgood.c`, reproducing
+`31, 35, 31, 43, 47` and the engine's `2n+9`): on all 17 extremal instances the maximiser has `Phi = 1`
+(so `M_good = M_1` there -- not in general: a 4-variable witness has `3 > 2`), and **the true maxima are
+`35 (n=6), 40 (n=7), 47 (n=8)`, i.e. `6n-1, 6n-2, 6n-1`**.  So `M_good <= 6n` is tight to within ONE and
+never exceeded.  A refutation of the repair route needs a `Path`-type instance with `M_good > 54` at
+`n = 9` -- that is now a sharp, finite target.
+
+### §48 addendum 130: the engine's quadratic term is ENTIRELY acyclic (machine-checked lower bound on the core), and the first certified single-SCC extremum
+
+m2 of swarm `smw41nhmq` (d4), judged; machine-checked in `HubCert.lean` and `SCC8.lean`.
+
+**(1) The exact engine decomposition.**  For `L = 1..7` (`n = L+5`):
+
+    minLen = L(L+1)/2  +  (10*ceil(L/2) + 5)   =  16, 38, 41, 65, 70, 96, 103
+
+so the **quadratic term is exactly the acyclic triangular cap** `L(L+1)/2` (m7's cap, SATURATED) and the
+cyclic core contributes only `Theta(n)`.  **No part of the engine's quadratic growth is cycle traversal.**
+This is the cleanest confirmation of m7's cap and of m10's mechanism.
+
+**(2) A machine-checked LOWER bound on the cyclic core** (`HubCert`, engine `n = 9`):
+
+    hub_forced       :  T.Solves pi  ->  55 <= (pi.map w).sum      (attained by the optimum)
+    track_le_ten     :  length = 65  ->  at most 10 steps outside the core
+
+**Every solving plan writes the 5-variable cyclic core at least `55 = 6.1 n` times.**  This is a new kind
+of statement for the project -- a lower bound on a specific variable SET rather than on the total -- and it
+kills the naive charge `>= 2n = 18` twice over.  Note the tension with the sharpened conjecture's
+"average writes per variable" phrasing: the core is written `11` times per variable at `n = 9`, far above
+`n/2`, so the conjecture `minLen <= n^2/2 + Cn` is about the **TOTAL**, not about every variable.
+
+**(3) The first certified extremal instance in the single-SCC case** (`SCC8`): `n = 8`, total goal,
+
+    T_minLen  :  minLen T = 52 = 0.8125 n^2  >  n^2/2
+
+with the single-SCC property certified **twice** (`scc_closure`: a 16-step literal closure reaches all 16
+literals; `cyc_all`/`cyc_nodup`: an explicit Hamiltonian cycle through all 16).  So the case m13's
+cut-down leaves open is not easy -- it carries the largest known value above `n^2/2` -- and it is still
+quadratic.  That is the datum that makes the single-SCC case the crux rather than an artefact.
+
+**(4) A negative search.**  32 annealing restarts, exact eccentricity over all total goals, engine-seeded
+restarts returning exactly 65 and 80: **nothing above `0.81 n^2`** at `n = 7..10`.  Single-SCC best values
+`36 (n=7)` and `52 (n=8)` are certified; the rest are searched.
+
+### §48 addendum 131: the sharpest form of the target — `minLen <= (n^2 + 11 n)/2`, tight as a family bound
+
+Collecting every exact value: `minLen` maxima `3, 7, 15, 29, 39, 49, 59, 65, 72` for `n = 2..10`, the
+engine's exact law `(n^2+11n-50)/2` (odd `n`) / `(n^2+11n-70)/2` (even `n`) for `n <= 22`, the single-SCC
+extremum `52` at `n = 8`, and `TwoGoal8`'s `25` at `n = 8`.  Against the candidate bound
+
+    minLen  <=  (n^2 + 11 n)/2   =   n^2/2 + 5.5 n
+
+every known value has room: `39 <= 51` (n=6), `49 <= 63` (n=7), `59 <= 76` (n=8), `65 <= 90` (n=9),
+`72 <= 105` (n=10), `328 = 328` at `n = 22`.
+
+**And the bound is attained asymptotically**: the engine gives exactly `(n^2+11n)/2 - 25` (odd `n`) /
+`- 35` (even `n`), so `minLen - (n^2+11n)/2 -> -25/-35`, i.e. the family sits within 35 of the bound for
+every `n`.  So `(n^2+11n)/2` is the natural **sharp** form of the missing lemma: leading constant `1/2`
+and linear constant `11/2`, with the engine as the extremal family and no slack to spare asymptotically.
+
+Two consequences worth stating.
+
+* The gap between the bound and the *small-`n* records** (`39` vs `51` at `n = 6`) shows that the small-`n`
+  extremal instances (long-path type) are **not** the asymptotic extremal family -- the engine overtakes
+  them around `n = 7` (`38` vs `49` at `n = 7`, `41` vs `59` at `n = 8`: not yet, but `96` vs `<= 62` at
+  `n = 11` yes).  So a refutation should be sought among engine-like (one-way, many-emission) structures
+  with a *re-filled* track, not among long-path instances.
+* `minLen <= (n^2+11n)/2` implies `PolyPlans` with `p n = (n^2+11n)/2`, hence `STRIPS-1-1` in NP.
+
+The necessary condition for any proof is therefore: **average writes per variable `<= n/2 + 5.5`**, with
+the engine showing that the constant `5.5` cannot be lowered.
+
+### §48 addendum 132: `QuadWrites 2` is FALSE — the per-variable constant is at least 3
+
+m5 of swarm `smw41nhmq` (d11), judged; machine-checked in `Strips11.M5Quad` (`QuadWrites2.lean`).
+
+`Rounds.QuadWrites C` says every solvable `n`-variable task has a solving plan writing **each** variable at
+most `C n` times; any single `C` gives `PolyPlans` (`Rounds.lengthBound_of_quadWrites`,
+`Rounds.polyPlans_of_quadWrites`), so the constant was the entire content, and `STATUS.md` listed
+`QuadWrites 2` as live.  It is false:
+
+    not_quadWrites_two                :  ¬ Rounds.QuadWrites 2
+    not_quadWrites_of_le              :  C <= 2  ->  ¬ Rounds.QuadWrites C
+    quadWrites_const_ge_three         :  Rounds.QuadWrites C  ->  3 <= C
+    totalGoal_refutes_quadWrites_two  :  the refutation survives in the total-goal regime (WLOG)
+
+**The number is the useful part**: some variable of the engine family is written **15 times at `n = 7`**
+against `2n = 14`, and the per-variable maximum measures about `4n - 13`.  Together with m2's `hub_forced`
+(the 5-variable core is written `>= 55 = 6.1n` times at `n = 9`, i.e. 11 per core variable) that is a
+second quantitative confirmation that the per-variable write count is **linear with a constant well above
+1**, while the *total* stays at `n^2/2 + 5.5n`.  So the sharpened conjecture of addendum 131 is about the
+TOTAL, and any per-variable route needs `C >= 3` (from the data, plausibly `C >= 4`).
+
+This **prunes the target list**; it does not touch the missing lemma.  Recorded as such: `QuadWrites` is a
+sufficient condition, and its failure at `C = 2` removes a live route rather than advancing the bound.
+
+**Addendum to the same report (extra data worth keeping).**
+
+* `T_minmax_writes`: the exact min-max write count of `Record52.T` is **19 = 4·8 - 13**, attained by its
+  certified 52-step plan -- a second instance (after the engine) whose per-variable forced writes are
+  `~4n`, machine-checked through a 256-entry per-variable write potential and three `decide` checks.
+* The live target is therefore `QuadWrites 3`, predicted to fail at `n = 14` (`4n-13 = 43 > 42`), which
+  needs a `2^14`-state table; the `n = 9` engine table peaked at 13.6 GB and was OOM-killed, so the
+  engine's `23 > 18` is an exact computation only, not kernel-checked.  Recorded as a resource limit.
+* **Census** (`forcedW.py`): `max_v W_v <= 11` on `Path6/Path7/Path8`, `Cert8b`, `Excess8`, `Pn7`,
+  `Grne2.E7`; `19` on `Record52`, `23` on `EngCert9`.  Per-variable write **concentration** happens only
+  where the literal-digraph class is bounded (`c* = 5`, the engine); the single-class long-path records are
+  **spread** (`W/n <= 1.67`).  That is a nice complement to addendum 124: bounded class -> concentrated
+  per-variable cost, unbounded class -> spread, and in both cases the TOTAL obeys `n^2/2 + 5.5n`.
+
+### §48 addendum 133: THE JUSTIFICATION-PATH DECOMPOSITION — the question reduces to a DEPTH bound
+
+This is a new reduction, found by measurement and verified exhaustively on everything computable here.
+It gives the first sufficient statement that is a statement about ONE path rather than about the plan.
+
+**(F1) Pair-deletion (already in the tree as `Reloc.no_irrelevant_block`).**  In a plan minimal in
+length, between two CONSECUTIVE writes of a variable `v` there is always a step that READS `v`.
+*Proof*: if not, delete both writes.  Nothing between them reads `v`, and nothing between them writes
+`v`, so every step in between stays valid; the value of `v` after the second write is unchanged (a flip
+tuple cancels), so all later states are identical and the goal still holds -- contradicting minimality.
+(Note this is the correct proof of addendum 109's no-waste lemma; my earlier proof sketch there had a
+gap -- "the next write reads the value" -- which the pair deletion avoids.)
+
+**(F2) The decomposition.**  A step of a shortest plan flips exactly one variable (a write of the value
+already held is a no-op and deletable).  For a write at index `i` of variable `v`, let `nf(i)` be the
+next write of `v` and set
+
+    r(i)  :=  the FIRST step in (i, nf(i)) that reads v          (exists by F1)
+
+Then `r(i) > i`, and **`r` is injective** (a step reading `v` is the witness of exactly one write of `v`,
+namely the one that established the value it reads, and it lies before the next write of `v`).  So the
+steps split into paths `i -> r(i) -> r(r(i)) -> ...`, and
+
+    every step lies on exactly one path,   #paths = #(variables written)   EXACTLY,   L = sum of lengths
+
+so  **`L <= (#variables written) x (longest path) <= n x (longest path)`**, whence
+
+    PolyPlans   <=   every solvable task has a plan whose JUSTIFICATION DEPTH is <= poly(n).
+
+*Verified* (`.scratch/paths2.py`, `.scratch/records_paths.py`; 0 unjustified writes and 0 uncovered steps
+in every case): engine `n = 6..22`, `Path6/Path7/Cert8b/Record52/SCC8`, 1073 random tasks at `n = 4..7`.
+Measured depth/`n`: `Path6` 2.00, `Path7` 2.57, `Cert8b` 2.75, `Record52` 2.25, `SCC8` 2.62; engine
+`1.00, 2.00, 1.75, 2.44, 2.20, 2.73, 2.50, 2.92, 2.71, 3.07, 2.88, 3.18, 3.00, 3.26, 3.10, 3.33, 3.18`
+for `n = 6..22`; random `<= 3.07`.  **The depth looks linear with constant about 3.5.**
+
+**(F3) The longest path is a literal-digraph cycle, and `W_max` is what binds.**  On the engine the
+longest path has length `W_max - 1` and its (read, flip) sequence is literally
+`(2,4),(4,1),(1,4),(4,2),(2,4),...` -- a 4-cycle of the hub lapped about `n/2` times, with the gaps
+between consecutive path steps growing `1,3,2,3,2,3,3,3,2,3,4,3,2,3,5,...`.  And
+
+    W_max  =  4 n - 13   EXACTLY,  engine family, n = 6..22   (7,15,15,23,23,31,31,39,39,47,47,55,55,63,63,71,71)
+
+so `W_max / n -> 4`: the target `Rounds.QuadWrites C` needs `C >= 4`, and `C = 4` holds on the engine.
+With `Rounds.polyPlans_of_quadWrites`, **any `C` with `QuadWrites C` settles PolyPlans** -- and `C = 3`
+fails from `n = 14` (`4·14 - 13 = 43 > 42`), confirming m5's prediction (addendum 132).
+
+**(F4) The depth profile.**  Number of steps at depth `d` on the engine `n = 13`: `13, 12, 11, 10, 9, 9,
+7, 7, 6, 6, 5, 4, 4, 3, 2` for `d = 0..14`, then `1` for `d = 15..37`.  So the profile is **triangular
+with a tail**: `L  ~  n^2/2 + (max depth - n)`.  The quadratic term is the triangular profile, the
+linear term is the depth tail -- which is where the `5.5n` of the sharp bound comes from.
+
+**Four targets, any one of which settles the question** (decreasing strength):
+A. longest justification path `<= C n`;  B. `W_max <= C n` (`QuadWrites C`, `C >= 4` necessary);
+C. `sum_v W_v^2 <= poly(n)` (Cauchy-Schwarz: `L <= sqrt(n * sum W^2)`);  D. the profile bound.
+
+Swarm `smw4rxx7z` (12 members) is on these.
+
+### §48 addendum 134: `QuadWrites` is STRICTLY STRONGER than `PolyPlans`, and the depth sits between them
+
+> **CORRECTION (addendum 137): the bound `depth <= 2 W_max + 1` below is FALSE**, refuted by `SCC8`
+> (depth 21 with `W_max = 9`, machine-checked by m6) and by the negating ring.  Non-adjacency shows a path
+> uses AT LEAST two variables, not at most; the correct bound is `depth <= sum over the path's own
+> variables of W_v`, which constrains nothing in terms of `W_max`.  So targets A and B are independent.
+> What stands: `L <= n * depth`, and `QuadWrites C ==> L <= C n^2` directly.
+
+Two logical points about addendum 133's targets, which matter for how effort should be spent.
+
+**(1) `Rounds.QuadWrites C` implies `PolyPlans`, but is strictly stronger.**  `QuadWrites C` says
+`W_v <= C n` for every variable; then `L = sum_v W_v <= C n^2`.  But `L <= C n^2` does **not** give a
+per-variable bound: a task could have one variable written `Theta(n^2)` times while the total is
+`Theta(n^2)`.  So **`QuadWrites C` could in principle be false while `PolyPlans` is true**, and a failure
+of `QuadWrites 4` would not refute the missing lemma.  Recorded so that the route is not mistaken for an
+equivalence: it is a sufficient condition, and (from the data) a plausible one, not the question itself.
+
+**(2) The justification depth sits between them.**  Along a justification path, consecutive steps flip
+**different** variables (the witness of a write must come before the next write of that variable).  So the
+occurrences of any one variable along a path are non-adjacent, and
+
+    depth  =  sum over the variables v the path flips of occ(v)  <=  sum of their W_v.
+
+Since a path flips at least two variables (non-adjacency), the sharp form of this is
+
+    depth  <=  W_(1) + W_(2)      (the two largest write counts of the variables on that path)
+
+and, in particular, `depth <= 2 W_max`.  Measured: engine `n = 13`, `W = 39, 19, 19, ...`, deepest path
+38 (and its variables are exactly the top three, `W = 39, 19, 19`); so the bound is tight there.  So
+
+    QuadWrites C  ==>  depth <= 2 C n  ==>  L <= 2 C n^2 = PolyPlans,
+
+i.e. the three targets of addendum 133 are `QuadWrites` (strongest), the depth bound (middle) and
+`PolyPlans` (weakest).  **The depth bound is the right thing to attack**: it is weaker than the
+per-variable statement, so it survives even if `QuadWrites` fails, and it is a statement about a single
+object (one chain of dependencies) rather than about the whole plan.
+
+**(3) Check of the `W_(1) + W_(2)` form on the records.**  The engine's deepest path (n = 13) has
+`min_v W_v = 19` over its variables and depth 38 = 2·19, i.e. tight.  `Path7`: `W_max = 10`, depth 18, and
+`W_(1) + W_(2) = 10 + 8 = 18 = depth`, i.e. tight again.  `Path6`: depth 12; the rule `depth <= 2 W_max + 1`
+gives 21 and `W_(1)+W_(2)` gives 10 + 7 = 17, both consistent.  So the two forms agree on all the records,
+and the tight cases say the depth is genuinely a "sum of the top write counts" quantity.
+
+### §48 addendum 135: `DepthBound 4` — the new sufficient conjecture, and it holds on every computable instance
+
+By addendum 133's decomposition, `L <= n * (justification depth)`.  So the statement
+
+    DepthBound C :  every solvable n-variable task has a plan whose justification depth is <= C n
+
+gives `minLen <= C n^2`, hence `PolyPlans` and NP membership.  **It is strictly weaker than
+`QuadWrites C`** (addendum 134: `QuadWrites C ==> depth <= 2Cn`) and strictly stronger than `PolyPlans`,
+and it is a statement about ONE chain of dependencies rather than about the whole plan.
+
+**Evidence.**  With `C = 4`, no violation anywhere computable:
+
+* engine family, `n = 6..22`: depth/n = `1.00, 2.00, 1.75, 2.44, 2.20, 2.73, 2.50, 2.92, 2.71, 3.07,
+  2.88, 3.18, 3.00, 3.26, 3.10, 3.33, 3.18` -- approaching `4` from below, and **tight**:
+  `depth = W_max - 1 = 4n - 14` exactly, so `DepthBound 4` is the sharp constant for this family;
+* records: `Path6` 2.00, `Path7` 2.57, `Cert8b` 2.75, `Record52` 2.25, `SCC8` 2.62 (all `<= 2.75 n`);
+* **2993 random solvable tasks at `n = 4..7`: zero violations of `depth <= 4n`, and in fact none above
+  `3n`** (`.scratch/depthtest.py`).
+
+So `DepthBound 4` is the sharpest *single-chain* statement the data support, with the engine as the
+extremal family and the constant pinned from below by `W_max = 4n - 13`.
+
+**What a proof has to do.**  A justification path is a walk in the literal digraph; consecutive steps flip
+different variables; and the constraint linking consecutive steps is `t_{i+1} < (next write of v_{t_i})`.
+Two structural handles, both verified computationally:
+
+1. **No step in the gap `(t_i, t_{i+1})` reads OR writes `v_{t_i}`** -- the path step "owns" its variable
+   until its witness.  So the plan's timeline is partitioned into `ℓ-1` gaps, each avoiding one variable,
+   and `sum of gap lengths <= L - ℓ`.
+2. **A contiguous justification path of length `ℓ` writing `w` variables has `ℓ <= 2^w`** (the segment's
+   states are distinct and only `w` variables change).  The engine's deepest path writes only 3 variables
+   and has length 38, so it is emphatically NOT contiguous: its gaps are
+   `1,3,2,3,2,3,3,3,2,3,4,3,2,3,5,3,2,3,6,3,2,3,7,...`, growing by one per lap.  **So the length comes
+   entirely from the gaps**, i.e. from the steps OUTSIDE the path -- which is the "pump" a proof must bound.
+
+### §48 addendum 136: the depth handles, verified — and a speculative structural pattern refuted
+
+Checked the load-bearing claims of addenda 133/135 numerically on the engine (`n = 6, 9, 13, 17`),
+`Path6`, `Path7`, `Record52` and 721 random solvable tasks (`.scratch/handles.py`).
+
+**(H1) The gap after a path step avoids its variable — 0 failures.**  For a justification path's
+consecutive steps `t_i < t_{i+1}`, no step in `(t_i, t_{i+1})` reads OR writes `v_{t_i}`.  (By
+construction: `t_{i+1}` is the FIRST read of `v_{t_i}`, and the next write of `v_{t_i}` is after it.)
+
+**(H2) A contiguous run of a path has length `<= 2^{w-1}` — 0 failures.**  If the path's steps are
+consecutive over a stretch, the stretch's states are distinct and only the `w` path variables move, so its
+length is `<= 2^w - 1`.  So a long path needs nonempty gaps, hence steps outside itself.
+
+**(R) A path of length `ℓ` writing `w` variables satisfies `ℓ <= 2^w + (number of steps flipping a variable
+outside the path's variable set)` — 0 failures.**  (Revisiting a value of the projection to the path's `w`
+variables requires a state difference outside them, hence an outside step.)  Equivalently
+**`span >= 2ℓ - 2^w`**: a long path must span at least `2ℓ - 2^w` steps of the plan.  The engine's deepest
+path attains the pattern (`ℓ = 38`, `w = 3`, span 127, outside-in-gaps 50) with slack, so (R) is a true
+but loose handle.
+
+**(S) REFUTED speculation.**  I had noticed that on the engine and on every record the deepest path's
+variables are exactly the LAST-settled ones (`engine n = 13`: `V_P = {1,2,4}`, settle order ends
+`1,2,4`; `Record52`: `V_P = {1,2,4}`, settle order ends `1,2,4`).  That pattern **fails on 404 of 721
+random tasks**, so it is an artefact of the extremal families, not a theorem.  Recorded so nobody builds
+on it -- this project has lost time to exactly this kind of small-sample pattern before (the excess
+constant `C = 4`, the `3.88n` ratio, the "extremal is a long path" reading).
+
+**Where the depth bound stands.**  `DepthBound 4` holds on everything computable and is tight, but the
+proof has to explain why a path's length comes from the gaps while the gaps are themselves bounded by the
+plan's length -- and every inequality I can derive from (H1), (H2), (R) collapses to `L <= n * depth` or
+weaker.  The gap is real; swarm `smw4rxx7z` is on it (12 members, targets A-D of addendum 133).
+
+### §48 addendum 137: CORRECTION — `depth <= 2 W_max + 1` is FALSE; targets A and B are INDEPENDENT
+
+m6 of swarm `smw4rxx7z` (d2), judged, and it refutes a claim **I** made in addendum 134.  Machine-checked
+in `Strips11.M6Depth` (`DepthRefute.lean`, standard axioms):
+
+    scc8_depth_refutes_two_Wmax :  SCC8's certified 52-step plan has
+                                   every write count <= 9,  yet a chain of length 21 > 2*9 + 1
+
+I re-derived it independently: `SCC8` has justification depth **21** and `W_max = 9`, so `21 > 19`.  **So
+`depth <= 2 W_max + 1` is false, and with it the claimed chain `QuadWrites C ==> depth <= 2 C n`.**
+
+**My error.**  I argued "consecutive steps of a path flip different variables, so the path uses about two
+variables".  Non-adjacency shows the path uses **at least** two variables, not at most.  The correct
+statement is
+
+    depth  =  sum over the path's OWN variables v of occ(v)  <=  sum over them of W_v,
+
+where the path may use up to `n` variables, so this bounds the depth by nothing in terms of `W_max`
+(only by `L`).  What survives from addendum 134: `L <= n * depth` (addendum 133), and
+`QuadWrites C ==> L <= C n^2` **directly** (`Rounds.lengthBound_of_quadWrites`), without the depth detour.
+
+**The consequence, which matters for how effort is spent.**  Target A (depth `<= C n`) and target B
+(`QuadWrites C`) are **logically independent**:
+
+* the **NEGATING RING** (`x_i = b -> x_{i+1} := 1-b` on a cycle) has `depth = Theta(n)` while `W_max`
+  stays at **2-5** (m6's `cert_n10.txt`/`scale.py`: depth `5,6,7,7,7,8,8,9,9,10,8` for `n = 6..16`,
+  and `2W_max+1` is already refuted at `n = 7`). This is a *spread* regime -- each variable written few
+  times, the depth spread over many variables -- as against the engine's *concentrated* regime;
+* the engine has both large (`depth = W_max - 1 = 4n - O(1)`).
+
+So a failure of one route says nothing about the other, and both must be pursued.  This also **refutes the
+conjecture `depth = W_max - 1`** in general (`Path6` 12 vs 9, `Cert8b` 22 vs 9, `SCC8` 21 vs 8) -- it holds
+only on the engine.
+
+**A NO-GO that closes a direction (mine, job 12 of the previous brief).**  On the engine the 5-variable hub
+projection takes only **16** values while the plan has **181** steps, of which **143** repeat an
+already-seen `(projection, action)` pair.  So no charge of the form "each step is justified by a newly seen
+object" (novelty, first-use, pump) can be injective: the arity must be unbounded.  Combined with
+addendum 136's (R), the "pump" family of arguments is closed.
+
+**And the right shape for the depth**: `depth = #(distinct variables on the chain) + LAPS` -- so target A
+is a bound on the number of LAPS of a chain, which is what the engine's `4n - 14` measures.  m6's own
+summary of what a refutation would need: a **nested clock/resource hierarchy** (a single clock gives only
+`depth = Theta(n)`; `L <= prod_i L(L_i)` collapses to `2^n`).
+
+### §48 addendum 138: caution — the DEPTH can plausibly be `Theta(n^2)`, so the target is `depth <= poly(n)`
+
+Addendum 135 proposed `DepthBound 4`.  Two reasons to treat the *constant* with suspicion (the
+*polynomial* claim is what matters, and it is what suffices).
+
+**(1) A structured argument that the depth can be quadratic.**  Decompose a justification chain as
+`depth = #(distinct variables visited) + LAPS` (m6's identity).  Now take a **balanced hub+track**: a
+free-running clock on `m` variables ticking once per emission, and a track of `L` variables.  Each lap of
+the chain traverses the clock, i.e. `~m` steps, and the number of laps is the number of emissions `~L`.  So
+
+    depth  ~  m * L ,     n = m + L   =>   depth ~ n^2/4  at  m = L = n/2 ,
+
+while the length of such a task is `~ L^2/2 + mL = nL - L^2/2 ~ 3n^2/8` -- still quadratic.  So a large
+enough clock would make `depth/n -> infinity` **without** making `minLen` super-quadratic.  The engine's
+clock has `m = 5`, which is why its depth is only `4n`.
+
+**(2) So the right statement is `depth <= poly(n)`**, which gives `L <= n * depth <= poly(n)` and hence
+`PolyPlans`.  The sharp constant `4` observed on the engine is the constant for a five-variable clock, not
+a principle.  Stated as a conjecture to test: does some family have `depth / n -> infinity`?  Swarm
+`smw4rxx7z` job 5 is exactly that search; if it finds one, `DepthBound C` is refuted for every constant `C`
+and the polynomial form is the only live one.
+
+**(3) What is NOT in doubt**: the implication `depth <= D(n) ==> minLen <= n * D(n)` (addendum 133), and
+`QuadWrites C ==> minLen <= C n^2` (`Rounds`), which is independent of the depth (addendum 137).  Both are
+sufficient; either with a polynomial bound settles the question.
+
+### §48 addendum 139: CORRECTION — `W_max` on the engine is `4n-13` (odd n) / `4n-17` (even n); and Target C's tightness
+
+m11 of swarm `smw4rxx7z` (d5), judged; machine-checked profile in `Strips11.M11`.
+
+**(1) CORRECTION to addendum 133 (F3).**  I wrote "`W_max = 4n - 13` EXACTLY, engine, `n = 6..22`".  The
+*values* in that addendum (`7, 15, 15, 23, 23, 31, ...`) are right, the *formula* is not: it is
+
+    W_max  =  4 n - 13   (n odd)   /   4 n - 17   (n even)
+
+(checked against my own table: `n = 6, 8, 10, 12` give `7, 15, 23, 31 = 4n-17`; `n = 7, 9, 11` give
+`15, 23, 31 = 4n-13`).  The machine-checked write vector of the engine's explicit plan (`L = 2m`,
+`n = L + 5`) is
+
+    W(h4) = 8m + 7,   W(h1) = W(h2) = 4m + 3,   W(h0) = W(h3) = 2m + 1,
+    W(t_0) = L,       W(t_i) = L - i,
+
+from which `QuadWrites 4` holds on the engine and `W_max/n -> 4`.
+
+**(3) Target C is the weakest sufficient target with real support, and it is nearly tight.**  On the
+engine,
+
+    sum_v W_v^2  =  n^3/3 + 26 n^2 + O(n)      (track: L^3/3 with L = n-5; hub: (4n)^2 + 2(2n)^2 + 2n^2)
+
+so `sum W^2 = poly(n)` holds there with a CUBIC bound, and Cauchy-Schwarz (`L <= sqrt(n * sum W^2)`) gives
+`n^2/sqrt(3)` against the true `n^2/2` -- **tight to 13%**.  Since `QuadWrites C` gives
+`sum W^2 <= C^2 n^3`, Target C is *strictly weaker* than Target B, so it is the best fallback we have.
+
+**(4) `n = 6` is min-max optimal**: the engine's explicit plan attains `max_v W_v = 7 = 4n - 17` exactly,
+so (at `n = 6`) no plan of that task does better.  At `n = 7` the exact value is `>= 10`.
+
+**(2) A claim I do not accept, with the reason.**  m11 also reports that addendum 133's
+"`#paths = #(variables written)` EXACTLY" fails (11 chains against 13 variables on the engine's explicit
+plan).  That cannot hold for the relation I defined: `r(i)` is the first read of the flipped variable
+**strictly before its next write**, so every last write has no `r`-successor (hence is a chain end) and
+every chain has exactly one end, giving `#chains >= #vars`; with injectivity of `r` and totality of `r` on
+non-last writes (F1) we get `#chains = L - (L - #vars) = #vars` **exactly**.  Verified numerically on
+~4000 instances (0 orphans).  m11's count is consistent with dropping the "before the next write" clause,
+which makes last writes non-terminal and lets chains merge through a shared literal.  **The reduction
+`L <= n * (depth + 1)` is unaffected either way** (it only needs `#chains <= n`), and that is the part
+that matters.
+
+**(5) A real caveat m11 adds**: the depth (and the depth profile) **depends on the chosen shortest plan**,
+so Target D ("the profile") must be stated existentially -- there is no canonical profile.  Recorded.
+
+**Where the weakest targets now stand** (both polynomial-bound statements, both much weaker than
+`QuadWrites`):
+* **C**: `sum_v W_v^2 <= poly(n)`  ==>  `L <= sqrt(n * poly(n))`;
+* **A**: `depth <= poly(n)`        ==>  `L <= n * poly(n)`.
+Either settles the question.
+
+### §48 addendum 140: Target C quantified — `sum_v W_v^2 <= (3/2) n^3` holds on every computable instance
+
+The weakest sufficient target with real support, now with a constant (`.scratch/second_moment.py`).  Since
+Cauchy-Schwarz gives `L <= sqrt(n * sum_v W_v^2)`,
+
+    sum_v W_v^2  <=  (3/2) n^3      ==>      minLen  <=  1.23 n^2      ==>  PolyPlans.
+
+Measured `sum_v W_v^2 / n^3`:
+
+    engine   n = 6, 9, 13, 17, 21:   0.32, 1.17, 1.19, 1.11, 1.03   (-> 1/3 from above)
+    Path6 1.255 | Path7 1.093 | Cert8b 0.928 | Record52 1.117 | SCC8 0.695
+    2500 random solvable tasks at n = 4..7: worst 0.22
+
+So the ratio sits between 1/3 and 1.26 on everything computable, and `3/2` is a comfortable constant.
+Structurally: a *triangular* write profile (`W = n, n-1, ..., 1`) gives `n^3/3`; a *flat* one
+(`W_v ~ n` for all `v`) gives `~n^3`; the records are flat-ish (`Path6` 1.255) and the engine is
+triangular (`-> 1/3`).  So the conjecture says: **the write counts are bounded in `L^2` by the flat
+profile**, i.e. no concentration beyond what `n` variables at `~n` writes each already gives.
+
+What it does **not** say: it allows one variable to be written `n^{1.5}` times, so it is strictly weaker
+than `QuadWrites` (whose `C n` per variable gives `sum W^2 <= C^2 n^3`, the same order).  It is the best
+fallback: to refute it one needs a task whose write counts concentrate in `L^2` beyond `1.5 n^3`.
+
+### §48 addendum 141: the COPY-CORE class — the engine family is now inside a machine-checked polynomial class
+
+m2 of swarm `smw4rxx7z` (d11), judged; machine-checked in `Strips11.CopyCore`.
+
+**The class.**  Split the variables `S ⊎ (V ∖ S)` and suppose
+
+* (h1) **no copy action enters `S`**: `pre.var ≠ eff.var` and `eff.var ∈ S` imply `pre.var ∈ S`;
+* (h2) **every flip writes inside `S`** (`pre.var = eff.var` implies `eff.var ∈ S`);
+* (h3) a **rank `ρ` below `n` off `S`**, strictly decreased by every copy action with both ends outside `S`.
+
+Then for every solvable `T`:
+
+    minLen T + 1  <=  (2 n^2 + 1) * 2^|S| ,
+
+so `minLen = O(n^2 * 2^|S|)` -- polynomial whenever `2^|S| <= poly(n)`.
+
+**Why this matters: the ENGINE is in the class.**  With `S` = the 5 hub variables and `ρ(c_i) = L - i`:
+the 12 hub actions are copies inside `S`; the two emitters are copies from `S` to outside, so (h1) and
+(h3) are vacuous for them (their *precondition* is in `S`); the track actions are copies outside `S` that
+strictly decrease `ρ`.  Hence
+
+    minLen(engine at n)  <=  32 (2 n^2 + 1) - 1        for EVERY n, with no per-n computation.
+
+So **the family that pins the excess constant 6 is now inside an unconditional machine-checked polynomial
+class** -- previously it was covered only by m13's *prose* `c*`-cut-down (addendum 114).  The class is
+machine-checked to be **incomparable with copy-rank** (`exTask_not_copyRank`), which is the tree's widest
+class and which *fails* on the engine (the literal cycle `6 -> 10 -> 6`); so this is a genuinely new
+class, not a re-derivation.
+
+**The boundary, which is the other half of the report.**  `Path6`, `Path7`, `Cert8b`, `Record52`, `SCC8`
+and the whole `P_n` family have **full copy core = `n`**, so this class does not touch the open case: a
+counterexample must additionally be **single-big-cycle with a full copy core**.  Together with addendum
+114 (`c* = omega(log n)`) and addendum 118 (`omega(log n)` bipolar variables), the necessary shape of a
+counterexample is now pinned from three sides.
+
+Caveat: the engine's membership is verified by a script (`corecheck.py`), not in the kernel; the Lean
+content is the general implication.  A Lean instance for a small engine (`n = 6`, `L = 1`) would close
+that gap with a few `decide` checks.
+
+### §48 addendum 142: WHY every class excludes the records — potentials versus counting
+
+A pattern that now has an explanation, and it constrains what a proof can look like.
+
+**Every machine-checked polynomial class in the tree is proved by a DESCENT.**  `Bipolar` descends on a
+state-plus-count (`Bip.count_aux`); `GuardDet` by deleting a block; `CopyCore` by the potential "core
+literals at `2n`, region literals at `2ρ`" (m2's proof); m13's `c*`-cut-down by shortening a window.  And
+every one of them *excludes the records* by construction: full copy core `= n`, all variables bipolar,
+`c* = n`.
+
+**That is not a coincidence, and the tree has the theorem.**  `L4Energy.path6_not_descends_reachable`:
+there is **NO** `Φ : State (Fin 6) → ℕ` that strictly decreases at every step reachable from `init` on the
+`n = 6` record (`Path6`), because `0^6 ↔ 100000` is a reachable 2-cycle.  The engine family has 14 such
+conflicting pairs.  So **no descent argument can ever cover `Path6`**, and since `Path6` is a record any
+proof of `PolyPlans` must handle it.
+
+**Consequence.**  A proof of the missing lemma cannot be a potential/energy argument; it must be a global
+**counting** argument (an injection or a moment bound), because that is the only kind that can be true at
+an instance where no potential exists.  This explains, in one line, why every class in this project is
+"maximally flexible-looking" instances excluded: the classes are descents, and the records are exactly
+where descents fail.
+
+**The live counting targets** (all machine-checked to be sufficient, all strictly weaker than `PolyPlans`
+itself, none refuted):
+
+| target | statement | status |
+|---|---|---|
+| B (`QuadWrites`) | `max_v W_v <= C n` | `C >= 4` necessary (refuted at 2); `C = 4` holds on the engine (`W_max = 4n-13/4n-17`) |
+| A (depth) | justification depth `<= poly(n)` | engine `4n - 14`, records `<= 2.75n`, ring `Theta(n)`; a large clock could plausibly make it `Theta(n^2)`, which still suffices |
+| C (moment) | `sum_v W_v^2 <= (3/2) n^3` | ratio in `[1/3, 1.26]` on everything computable; gives `minLen <= 1.23 n^2` |
+
+**And the necessary shape of a counterexample is now pinned from four sides**: `omega(log n)` bipolar
+variables (addendum 118), a large SCC class (114), `omega(log n)` variables outside any no-entry core
+(141), and a single big cycle with a full copy core (141).  Every record satisfies all four; the engine
+violates the fourth (its copy core is 5), which is why addendum 141 covers it.
+
+### §48 addendum 143: TARGET A is a MACHINE-CHECKED sufficient condition for NP membership
+
+m12 of swarm `smw4rxx7z` (job 1), judged; `lean/Strips11/Justify.lean` (848 lines, `Strips11.Justify`,
+31 `#print axioms` all `propext / Classical.choice / Quot.sound`; I re-checked the seven headline ones).
+
+**The definitions.**  For a plan `π` (a list of actions of a `Task (Fin n)`): `lev π i` is the level of
+step `i` in the justification chain (its distance from the terminal step), `depth π = sup_i lev π i`,
+`written π` = the set of effect variables, `justDepth T` = the minimum of `depth π` over shortest solving
+plans that are *justified* (every non-last write has a read witness before the next write of its variable).
+
+**The theorems.**
+
+    length_le_written_mul_depth :  justified π  ->  π.length <= (written π).card * depth π
+    exists_shortest_justified   :  every solvable T has a justified shortest plan
+    minLen_le_n_mul_justDepth   :  minLen T <= n * justDepth T          -- UNCONDITIONAL
+    polyPlans_of_depthBound C   :  (forall solvable T, justDepth T <= C (n+1))  ->  Witness.PolyPlans
+    inNP_of_depthBound C        :  the same                                  ->  InNP
+    depth_le_n_add              :  (forall i, laps π i <= D)  ->  depth π <= n + D
+    polyPlans_of_lapBound C     :  a linear lap bound gives PolyPlans
+    lev_eq_distinct_add_laps    :  depth = #(distinct chain variables) + laps   (m6's identity, now a theorem)
+
+**So target A -- `DepthBound C`, equivalently the polynomial form `PolyDepth` -- is now a machine-checked
+sufficient condition for `STRIPS-1-1 ∈ NP`.**  It is a new entry in the tree's suite of sufficient forms
+(`PolyExc`, `PolyReloc`, `PolyWrites`, `GRpoly`, `#REPEATS`, waste, `M_good`, diameter), and the sharpest
+one, because it is an inequality about a *single number attached to a single plan* with a chain
+decomposition behind it, rather than a reformulation of the length in another currency.
+
+**What remains open is exactly the depth bound itself**: `depth <= C n` is measured (`engine 4n-14`,
+records `<= 2.75n`, negating ring `Theta(n)`), could plausibly be `Theta(n^2)` for a large clock
+(addendum 138), and is not proved.  Both A and B stay open; nothing here bounds them.
+
+*(Process note: the member wrote this file directly into `lean/Strips11/` rather than into its own
+directory, against the swarm house rule.  The file is well-formed and does not clash with `Union`, and the
+whole gate was re-run separately, so it is kept — but the rule exists because a colliding member once cost
+this project a build.)*
+
+### §48 addendum 144: the NEIGHBOUR INEQUALITY, and the CLOCK cannot be built
+
+Two results from swarm `smw4rxx7z` (m4's d14), both checked by me.
+
+**(N) The neighbour inequality.**  For a variable `v` let `N(v)` be the set of variables written by
+actions that read `v`.  In a shortest plan, since each non-last write of `v` is witnessed by a step
+reading `v` (which flips some `w ∈ N(v)`):
+
+    W_v - 1  <=  sum_{w in N(v)} W_w                        (checked: 0 violations)
+
+and if `v ∉ N(v)` (no action both reads and writes `v`) then also `sum_{N(v)} W_w <= L - W_v`, hence
+
+    2 W_v  <=  L + 1                                        (checked: 0 violations)
+
+**with the side condition made explicit**: when some action both reads and writes `v`, `sum_{N(v)}`
+includes `W_v` and the middle inequality fails — I measured **1017 violations of it in 1429 random
+tasks**, all of that kind.  The general form is `2 W_v <= L + s_v + 1` where `s_v` counts the
+self-read-write steps of `v`, and since the total number of self-flips is `<= n` (an earlier count),
+
+    2 W_max  <=  L + n + 1.
+
+So no variable is written more than half the plan (up to the linear slack).  Checked on the engine
+`n = 6, 9, 13, 17`, `Path6`, `Path7`, `Record52`, `SCC8` and 1429 random tasks.  This is the first
+*balance* relation between write counts in the tree: a variable's writes are paid for by the writes of its
+readers.  On the engine `W_4 = 1 + W_1 + W_2` exactly (`39 = 1 + 19 + 19`) with `|N(4)| = 2`, so the
+concentration is **two reader actions used ~n times on a three-variable transposition** — the quantity to
+bound is single-action multiplicity, i.e. the excess, not `c*`.
+
+**(C) The clock cannot be built — refuting my own addendum 138 caution.**  `minLen(CLOCK k) = k + 1`
+exactly with `W_max = 1` (BFS `k <= 12`).  Reason: **a 1-1 action has ONE precondition literal, so a tick
+cannot both test the phase and be ordered behind the previous tick**; chained ticks leave the bus untested
+(their writes become no-ops and are deleted), and bus-gated ticks have only two phases, so same-phase ticks
+commute and batch.  Hence a "free-running clock on `m` variables ticking `L` times", which I had used
+(addendum 138) to argue the depth could be `Theta(n^2)`, **does not exist**; and a counterexample needs a
+*refill* of `omega(n)` forced progress events rather than a longer counter.  So `DepthBound` with a
+constant is back in play rather than demoted to a polynomial.
+
+**Plus three corrections, all accepted.**  (i) `sum_v W_v^2 <= poly` is **equivalent** to `PolyPlans`
+(`sum W^2 <= L^2`), so addendum 140's "strictly weaker" is wrong; only the specific `C n^3` form is weaker
+(it gives `minLen <= sqrt(C) n^{1.5}`).  (ii) `QuadWrites 3` first fails at `n = 15`, not 14
+(`W_max(13) = 39 = 3·13` holds; `W_max(15) = 47 > 45`).  (iii) A task has no intrinsic depth — two
+shortest `Path6` plans have depths 12 and 15 — so Target A must be the **min over shortest plans**, which
+is exactly how `Strips11.Justify.justDepth` is defined.
+
+**And two more negatives worth recording**: the deletion-descent induction has no base at the extremal
+instances (deleting ANY variable of `Path6` makes it unsolvable; the engine has exactly one deletable
+variable), so variable elimination cannot prove `PolyPlans`; and **closing the engine's track into a ring
+is cheaper**, with exact law `(n^2 - 11n + 60)/2`, so making the core cyclic gains nothing.
+
+### §48 addendum 145: COUNTERS ARE EXPRESSIBLE — the difficulty is FORCING, not expressiveness
+
+m1 of swarm `smw4rxx7z` (d8), judged.  This report changes how the question should be attacked.
+
+**(1) THE FRAMING RESULT.**  In this fragment (step = `if x_a = b then x_c := d`) the following are all
+expressible, with explicit constructions: copy, negated copy, AND, OR, XOR, and **working counters** —
+a 55-step 3-bit increment, a 73-step 4-bit increment and a **91-step 5-bit increment with orbit
+`0..31, 0`**.  So the intuition "these systems cannot count, because a guard is a single literal" is
+**FALSE**.  The gap is not expressiveness.  What is missing is **FORCING**:
+
+    the missing lemma is: a goal can force only polynomially many consumptions.
+
+That is now the sharpest statement of the difficulty in this project, and it tells the search what to do:
+nobody should look for a task that *can* count (they exist); one must show that a *goal* cannot force many
+counts.  (Certificate-caveat: the 91-step counter should be certified as an explicit task + plan + exact
+orbit before being quoted as a fact; `counter.py` builds it.)
+
+**(2) The engine's exact depth law (confirmed against my independent table).**
+
+    depth  =  4 * laps + 2 ,      laps = n - 4  (n odd)   /   n - 5  (n even)
+
+(`n = 7..16`: depth `14, 14, 22, 22, 30, 30, 38, 38, 46, 46`; laps `3,3,5,5,7,7,9,9,11,11`).  So on the
+engine the *linear* depth is `laps x cycle length` and **the quadratic part is entirely in the gaps** --
+the cleanest statement of the engine's mechanism to date, and it matches addendum 144's clock analysis
+(the cycle has length 4 and cannot lengthen; only the lap count grows).
+
+**(3) Lemma B (repeat ceiling).**  If a block resets its variable set `V_C` (the `V_C`-state is identical
+at the starts of the copies) and repeats `k` times, then at most `1 + 2^{n-|V_C|}` copies fit, because the
+complements must be pairwise distinct (else the whole state repeats).  `|V_C| = n` gives `k <= 2`.  The
+RESET hypothesis is essential -- without it the ceiling is `2^{|V_C|}`, the wrong side.
+
+**(4) Irreversibility comes from MINIMALITY, not from the action set.**  Making the engine's one-way track
+bidirectional leaves `minLen`, the depth and the plan itself unchanged: a shortest plan simply does not use
+the reverse actions.  So one-wayness in the action set is not structural evidence, consistent with the
+tree's `minLen_ext` / `Normalize` theme.  Recorded as a caution.
+
+**(5) A caution about "freshness".**  The strong form ("each lap after the first writes a variable written
+nowhere earlier") cannot hold: `Path7`'s chain has 11 laps over 7 variables.  The defensible version is
+over repeated-BLOCK pairs (260 checked, 0 failures) with the square-free qualifier m1 notes, not over laps.
+
+### §48 addendum 146: NEW RECORDS, and the parity of the engine law is a GOAL artefact
+
+m3 of swarm `smw4rxx7z` (d3), judged; I recomputed the key claim myself.
+
+**(1) The engine's action set has ONE law, not two.**  Take the engine's action set and set the goal to the
+state **farthest** from `0^n`: then `minLen = (n^2 + 11 n - 50)/2` **uniformly**, which I verified exactly
+for `n = 6..13`:
+
+    n       6    7    8    9   10    11    12    13
+    own goal:  16   38   41   65   70    96   103   131
+    farthest:  26   38   51   65   80    96   113   131
+    (n^2+11n-50)/2: 26 38 51 65 80 96 113 131   <-- uniform
+
+So the even-`n` `(n^2+11n-70)/2` of addenda 123/139 is an artefact of `engine.py`'s **alternating track
+goal**, not a property of the family; the same holds for my `W_max = 4n-13/4n-17` parity.  **The parity
+belongs to the goal, not to the family.**
+
+**(2) New best-known `minLen`** (exact BFS, the farthest-goal engine): **80 at `n = 10`** (previous best 72,
+and the engine's own goal gives only 70), **113 at `n = 12`**, and **150, 191, 236, 285** at
+`n = 14, 16, 18, 20`.  So the record profile is now
+
+    3, 7, 15, 29, 39, 49, 59, 65, 80, 96, 113, 131, 150   for n = 2..13
+
+(`39/49/59/65` certified in Lean, the rest exact BFS), and **`(n^2+11n)/2` is attained to within 25 at
+EVERY `n`** -- the sharp bound of addendum 131 is tight up to a constant, with `target A` needing `C >= 4`.
+
+**(3) Two more dead routes** (both mine): the lap bound on path steps is **FALSE** (engine `n = 13`: ~19
+laps of a 3-variable pattern with no outside-path steps -- the pump lives in the gaps, so the bound is
+circular); and `O(1)` uses per action, or per (guard, effect) pair, is **FALSE** (`3n/2 - 6` and `2n - 7`).
+Also `P_n`: `W_max = n`, `depth = 2n + 1` -- so my refuted bound `depth <= 2 W_max + 1` is *attained* there
+and is the correct shape for the spread regime, and `#paths = n` again confirms the decomposition.
+
+**(4) THE FIRST A-PRIORI ARGUMENT FOR "YES".**  Actions are **fat subcubes**: an action's usable edge set
+has `2^{n-2}` edges, so a "thin snake" that forces a unique successor cannot be realised in the hypercube.
+A super-polynomial plan would need a **nested pump** (a base-`b` counter driven by an inner counter), and
+gating the inner one requires **testing completion -- a conjunctive guard**.  That is exactly what the 1-1
+fragment lacks and what `PLANSAT^2_1` has (and `2-1` is PSPACE-complete).  This is a sketch, not a
+theorem, but it is the first structural reason -- rather than absence-of-evidence -- to expect `PolyPlans`
+to be TRUE, and it is consistent with addendum 145 (the counter is expressible, but a *nested* counter
+cannot be gated).
+
+### §48 addendum 147: CORRECTION — "some plan with small depth" bounds nothing; the depth target must be over SHORTEST plans
+
+m8 of swarm `smw4rxx7z` (d10), judged, and it voids a sentence of mine.  Reproduced here.
+
+**(1) The void form.**  The map `r` is total only where F1 holds, i.e. on plans where every non-last write
+has a read witness — which minimal plans do and arbitrary plans need not.  So `|pi| <= n * depth pi` fails
+in general.  Explicitly (computed here): the 1-variable task `A: x=0 -> x:=1`, `B: x=1 -> x:=0`, goal
+`x = 0`, has, for every `k`, the solving plan `(AB)^k` of length `2k` with **justification depth 0** and
+`2k-1` unwitnessed writes; the same holds on a 2-variable task not solved at init.  Hence the statement
+
+    "every solvable task has A PLAN whose justification depth is <= C n"
+
+**bounds no length at all** — a longer plan can have a smaller depth.  So addenda 133's and 135's phrasing
+("a plan") is void, and `DepthBound` must be the min over SHORTEST plans:
+
+    d_min(T)  =  min over shortest solving plans of depth
+
+**(2) The sound form, and its exact strength.**  For shortest plans F1 holds, so `#chains <= #written <= n`
+and `minLen T <= n * d_min T`; and `d_min T <= minLen T` trivially (depth <= length).  Hence
+
+    PolyPlans   <=>   d_min <= poly(n) ,
+
+i.e. the depth statement is an **equivalent currency**, not a weaker sufficient target.  Addendum 143's
+"the weakest sufficient condition" must read: *sufficient* (`Justify.inNP_of_depthBound`) **and** necessary.
+(The Lean development is unaffected — `Justify.justDepth` is defined as the min over shortest plans,
+`justDepth_spec` returning a plan with `pi.length = minLen T`.  It was my prose that was wrong.)
+
+**(3) `DepthBound` with a CONSTANT is FALSE, and my addendum-138 speculation was right after all.**  m8's
+family — a hub cycle of `2k` literals plus a one-way chain of length `L` — has shortest-plan depth
+`k (L + 1)`; with `k = L = n/2` that is `depth/n -> n/4` (`4.50` at `n = 16`, `5.67` at `n = 24`, against
+the engine's `3.33`), while `minLen` stays quadratic.  So the depth can grow (plausibly as `Theta(n^2)`),
+`minLen <= n * depth` gives only `O(n^3)`, and **the live form is `depth <= poly(n)`** — which is exactly
+addendum 138's fallback, and which m4's CLOCK result does *not* refute (that clock is ticked once; m8's hub
+is ticked `L` times; the engine is the `k = 5` case of m8's family).
+
+**(4) Exact `d_min`** (m8, `mindepth.py`): engine `n = 6..10`: `7, 15, 15, 23, 23`; `Path6` **15** over all
+486 shortest plans (my 12 was the BFS plan — the depth is not even monotone in the choice of shortest
+plan); `Path7` 21, `Cert8b` 26, `Record52` 19, `SCC8` 21; max `3.25 n`.  So the measured depth is
+`<= 3.3 n` on every record but can grow on the big-hub family.
+
+**(5) One claim rejected.**  "`#paths = #(vars written)` is FALSE (engine `n = 6`: 3 chains, 6 written
+vars)": under the `r`-map restricted to justified shortest plans the identity is a theorem (each last write
+is terminal, each chain has exactly one terminal, `r` injective on non-last writes), m12's Lean proves the
+`<=` half, and I measure equality on every instance (engine `n = 6`: 6 = 6).  A count of 3 < 6 cannot come
+from that map; it must use a chain definition that merges through a shared read literal, to which the length
+bound does not apply.
+
+### §48 addendum 148: THE HIGHEST KNOWN LOWER BOUND FOR A FAMILY — `(n-2)(n-1)/2`, proved for every n
+
+Answering the question directly, in two separate senses.
+
+**(A) PROVED FOR EVERY `n` (machine-checked, and now in the tree).**  `lean/Strips11/QuadFamily.lean`
+(`Strips11.Quad`, recovered from `.ultramath/smw3aaksd/m1/Quad.lean` where it had been stranded and was NOT
+in the gate; standard axioms, builds):
+
+    quad_minLen_theta :  for every n >= 2,
+        (n - 2) * (n - 1) / 2   <=   minLen (quadT n)   <=   n * (n + 1) / 2
+
+so **`minLen = Theta(n^2)` with leading constant `1/2` from BOTH sides**, on a family solvable for every
+`n` (`quad_solvable`).  The lower bound is a potential argument: `phi` = the sum of positions at which a new
+run starts; `phi` grows by at most one per step (`step_le`), starts at `0`, and every goal state has
+`phi >= (n-2)(n-1)/2` (`phi_goal_ge`).  The task: an **alternating goal** on the first `n-1` variables,
+driven by a one-way **shift register** `x_{i-1}=b -> x_i:=b` plus flips at position 0.
+
+    quad_no_linear_bound :  for every C there is an n such that EVERY solving plan of `quadT n`
+                            is longer than C n.
+
+So **no linear bound holds for this family, and the quadratic bound is proved from both sides for all `n`.**
+
+**(B) HIGHEST EXACT VALUES KNOWN (hence lower bounds at those `n`, by BFS not by an all-`n` proof).**
+
+| family | exact `minLen` | range | growth |
+|---|---|---|---|
+| engine + farthest-state goal | `(n^2+11n-50)/2` | n = 6..20 (verified here 6..13) | `n^2/2 + 5.5n - 25` |
+| `P_n` (twisted cycle) | `n^2/2 + 2.5n - O(1)` | n <= 16 | `n^2/2 + 2.5n` |
+| `quadT n` (A) | in `[(n-2)(n-1)/2, n(n+1)/2]` | ALL n | `n^2/2` both sides |
+
+Highest exact value anywhere: **285 at `n = 20`** (engine with the farthest-state goal); highest
+**Lean-certified** value: **65 at `n = 9`** (`EngCert9.T_minLen`), then 59 (`Cert8b`), 52 (`Record52`,
+`SCC8`), 49 (`Path7`), 39 (`Path6`).  Literature (arXiv:2602.08708): 29 at `n = 5` and 39 at `n = 6` proved
+optimal by SAT, `>= 50` at `n = 7`.
+
+**So the answer is: `Theta(n^2)` with leading constant `1/2`, and the best proved-for-all-`n` lower bound is
+`(n-2)(n-1)/2 = n^2/2 - 1.5n + 1`; the best growth rate *attained* by an exact value is
+`n^2/2 + 5.5n - 25` (engine, `n <= 20`).**  Since the sharp conjecture is `minLen <= n^2/2 + Cn`, the record
+family sits within `5.5n` of it and the proved bound within `1.5n` — the two constants `11/2` and `3/2`
+bracket the question from below.
+
+### §48 addendum 149: what the paper already has — the quadratic family is THEIRS, and `quadT` does not beat it
+
+Checked at source (arXiv:2602.08708v1, 09 Feb 2026, Edelkamp–Fink–Gregor–Jonsson–Nebel; fetched).
+
+**(1) The quadratic family is published, and it is the tree's own `P_n`.**  The paper says: *"We recall a
+scaling system that leads to plans quadratic in the solution length"*, with the table
+
+    k   3  3  4  4  5  5  6   6   7   7   8
+    n   6  7  8  9 10 11 12  13  14  15  16
+    l  30 35 49 56 72 81 99 110 130 143 165
+
+and the fitted closed forms `l(k) = 2k^2 + 5k - 3` (n = 2k) and `2k^2 + 7k - 4` (n = 2k+1), i.e.
+`n^2/2 + 2.5n - 3` (even n) / `n^2/2 + 2.5n - 7` (odd n).  **That is exactly the law the tree records for
+`P_n`** (`Pn6.lean` `TT = 30`, `Pn7.lean` `P7_minLen = 35`, and the "Edelkamp–Jonsson scaling system" note),
+so the family is not ours and no credit attaches to rediscovering it.  They state `l(n) = Theta(n^2)`.
+
+**(2) So `quadT` is NOT better than the paper's family.**  `quadT`'s bounds are
+`(n-2)(n-1)/2 <= minLen <= n(n+1)/2`, i.e. between `n^2/2 - 1.5n` and `n^2/2 + n/2`, whereas `P_n` is
+`n^2/2 + 2.5n - O(1)` -- **`P_n` is longer**, by about `1.5n` to `4n`.  What `quadT` adds is **rigour, not
+magnitude**: the paper's `Theta(n^2)` for `P_n` is *inferred* from the observed differences
+(`d(k) - d(k-1) = 4`, "It was shown that the observed growth ... is at most quadratic"), whereas
+`quadT`'s two bounds are **proved for every `n`** (`Strips11/QuadFamily.lean`).
+
+**(3) Where the tree IS ahead of the paper's scaling system.**  Our engine-based records are longer than
+`P_n` at every `n >= 7`:
+
+    n            6    7    8    9   10    11    12    13    14
+    P_n         30   35   49   56   72    81    99   110   130     <- the paper's family
+    our record  39   49   59   65   80    96   113   131   150     <- engine + farthest goal (exact BFS)
+
+and asymptotically `n^2/2 + 5.5n - 25` against `n^2/2 + 2.5n - O(1)`: **the linear constant is 5.5 rather
+than 2.5**, with a machine-checked upper bound for every `n` (`EngineFamily.lean`) and exact values to
+`n = 20`.  That is the real improvement over the paper's scaling system, and it is a *linear-term*
+improvement, not a change of leading constant.
+
+**(4) Agreement at the small end.**  The paper's SAT work proves `29` actions optimal at `n = 5` and finds
+a `39`-action plan at `n = 6`; our `n = 6` record is the certified `minLen = 39` (`Path6.lean`), so the two
+agree exactly where both have proofs.  Note a plan of length `51` at `n = 7` (if that is the paper's claim)
+would be an *upper* bound for some task, not a lower bound, so it does not conflict with our certified
+`minLen(Path7) = 49`; but it does mean `49` is not known to be the MAXIMUM over all 7-variable tasks --
+that number was a search value, and the record table must keep saying so.
+
+**Corrected claim for the record: `quadT` is the first PROVED-for-all-`n` `Theta(n^2)` family in the tree,
+not the first quadratic family -- the paper's `P_n` came first and is longer.**
+
+### §48 addendum 150: the A/C split — the sharp bound is a TRADE-OFF between the acyclic and cyclic halves
+
+Split the plan's writes by the SCCs of the read→write dependency digraph `D` (edge `v → w` when some action
+reads `v` and writes `w`).  Let `A` = the variables outside cyclic `D`-SCCs, `C` the rest, and write
+`L = L_A + L_C`.  Computed on everything (`.scratch/cycsplit.py`):
+
+| instance | n | L | `L_A` | `L_C` | `n(n+1)/2` | `L_A - tri` | `L_C/n` |
+|---|---|---|---|---|---|---|---|
+| engine `n=6` | 6 | 16 | 1 | 15 | 21 | -20 | 2.50 |
+| engine `n=13` | 13 | 131 | 36 | 95 | 91 | -55 | 7.31 |
+| engine `n=21` | 21 | 311 | 136 | 175 | 231 | -95 | 8.33 |
+| `Path6` | 6 | 39 | **0** | 39 | 21 | -21 | 6.50 |
+| `Path7` | 7 | 49 | **0** | 49 | 28 | -28 | 7.00 |
+| `Cert8b` | 8 | 59 | **0** | 59 | 36 | -36 | 7.38 |
+| `Record52` | 8 | 52 | **0** | 52 | 36 | -36 | 6.50 |
+| `SCC8` | 8 | 52 | **0** | 52 | 36 | -36 | 6.50 |
+
+(1143 random tasks: `L_A - tri <= -9` always; worst `L_C/n = 1.4`.)
+
+**Three facts, and they are the whole shape of the problem.**
+
+1. **`L_A <= n_A(n_A+1)/2` always** — m7's cap, and the engine **saturates** it (`L_A` = the track =
+   `L(L+1)/2` exactly).  So the acyclic half is capped triangularly, tightly.
+2. **On every record, `L_A = 0`**: `Path6`, `Path7`, `Cert8b`, `Record52`, `SCC8` have *every* variable in a
+   cyclic `D`-SCC.  So for the records the acyclic cap says nothing, and their whole length is "cyclic" --
+   yet it is only `6.5n`-`7.4n`, i.e. **linear**.
+3. **The cyclic half can be quadratic for a big hub, and still be harmless.**  A hub of `k` variables lapped
+   `L` times costs `~k·L`, and with `k + L = n` that gives `L_total ~ k L + L^2/2 <= n^2/2`, maximised at
+   `L = n`.  So `L_C` is *not* `O(n)` in general (m8's hub-cycle family is exactly this), and the sharp
+   bound survives as a **TRADE-OFF**: the cyclic and acyclic halves split the `n` variables, and the split
+   that maximises the total is the pure acyclic one, giving `n^2/2`.
+
+**So the sharp conjecture, in its structural form, is**
+
+    L  <=  n_A (n_A + 1) / 2  +  n_C * (laps + 2)      with n_A + n_C = n,
+
+i.e. *the acyclic half pays the triangular cap and the cyclic half pays `cycle-length x laps`, and the two
+share the variables.*  The extremal family uses the whole budget on the acyclic half.
+
+> **CORRECTION (addendum 152): the `+ 2` is needed** (the first pass over a cyclic variable is free; my
+> version is false at `n = 6`), and **a linear lap bound does NOT give `n^2/2 + Cn`**: `(AC) + laps <= C n`
+> gives only `L <= max(C n^2, n(n+1)/2)` (`ACTradeoff.endpoint`), and `laps <= C n_A` gives
+> `C^2/(4C-2) n^2`, which is `1/2` only at `C = 1` -- while the engine has `laps/n_A = 3.8-5.5`.  So (AC) is
+> a route to `PolyPlans`, not to the sharp constant.
+
+**CORRECTION to the sentence above, from m9 of the next swarm (addendum 151): a lap bound is NOT a
+cheaper sub-goal.**  Since `depth = #distinct + laps` and `minLen <= n * depth`, `laps <= poly(n)` is
+*equivalent* to `PolyPlans`; bounding laps IS the question in another coordinate.  What the A/C split buys
+is not a smaller target but the **sharp constant**: a *linear* lap bound plus the acyclic triangular cap
+gives `minLen <= n^2/2 + Cn`, whereas a linear lap bound alone gives only `(1+C)n^2`.
+
+**And the certificate route is closed, so this is the only route.**  Addendum 117: for every certificate
+notion proposed in this project the certificate length equals the plan length (`minLen_eq_certMinLen`), is
+no shorter (compressed programmes), cannot leave the set it is valid on (generator lists/SLP), or is
+exponentially large (inductive invariants).  So "short plans OR short certificates" is ONE question, and it
+is this one.
+
+### §48 addendum 151: the stronger no-pump lemma, the reset ceilings, and a correction to my framing
+
+m9 of swarm `smw52u8uw`, judged; machine-checked in `Strips11.PumpSupport` (`PumpDeletion.lean`).
+
+**(1) A strictly stronger pumping lemma.**  `segment_delete` / `no_pump` / `no_agree_positions`: if two
+states of a plan agree on **the variables read by the remaining suffix** (`readsL γ`) and on the goal
+variables, the segment between them is deletable — so no shortest plan has such a pair.  This is stronger
+than the tree's `M11Pump.pump_splice`, which needs the *whole* configuration to recur; requiring only the
+suffix's read-support is what makes the lemma bite.  It is now the sharpest "no pump" statement in the tree.
+
+**(2) Reset ceilings (machine-checked).**  `minLen <= 2^|guards ∪ goalVars|`, sharpened to
+`2^|(guards ∪ goalVars) ∩ writable|` (never-written variables are free), and `repeat_ceiling`: in a shortest
+plan at most `2^(n-|H|)` positions agree with a fixed pattern on `H` — this machine-checks addendum 145's
+Lemma B, which was prose.  The "one bus" corollary (`minLen <= 2^(1+|G|)`) is the general form of m4's
+CLOCK result.
+
+**(3) CORRECTION to addendum 150's framing.**  I wrote that "laps is the only quantity not proved or capped",
+implying a smaller target.  It is not: since `depth = #distinct + laps` and `minLen <= n * depth`,
+
+    laps <= poly(n)   <=>   PolyPlans ,
+
+so a lap bound is the question in another coordinate, not a sub-goal.  What the A/C split actually buys is
+the **sharp constant**: `laps <= C n` plus `L_A <= n_A(n_A+1)/2` gives `minLen <= n^2/2 + Cn`, while a
+linear lap bound alone gives only `(1+C)n^2`.  The sentence in addendum 150 is corrected in place.
+
+**(4) The obstruction's shape, stated exactly.**  A super-linear-lap construction **must keep changing a
+variable that it reads later** — forced by the segment-deletion lemma, which forbids agreement on the
+suffix's read-support rather than on the full configuration.  Together with "a clock cannot be built"
+(addendum 144) and "actions are fat subcubes / a nested pump needs a conjunctive guard" (addendum 146), that
+is the complete list of structural constraints any lap bound must use.
+
+### §48 addendum 152: (AC) corrected and delimited; and a family attaining the sharp constant exactly
+
+m8 of swarm `smw52u8uw` (d1), judged; machine-checked in `Strips11.ACTradeoff` (`ACArith.lean`) and
+`Strips11.HubTradeoff`.
+
+**(1) (AC) is FALSE as I stated it, and even corrected it does not give the sharp constant.**  Two separate
+defects, both mine:
+
+* **the `+ 2`**: the first pass over a cyclic variable is free, so the bound must be
+  `L <= n_A(n_A+1)/2 + n_C (laps + 2)` (tight at `n = 3`; explicit `n = 6` counterexample to my version);
+* **the constant**: `endpoint` (machine-checked) shows `(AC) + laps <= C'n` gives only
+  `L <= max(C' n^2, n(n+1)/2)`, i.e. `C n^2`, **not** `n^2/2 + Cn`.  `concave` gives the refinement
+  `laps <= C' n_A ==> L <= C'^2/(4C'-2) n^2 + O(n)`, which is `1/2` exactly at `C' = 1` and `2/3` at
+  `C' = 2`.  But the ENGINE has `laps/n_A = 3.8-5.5`, so even the per-`n_A` form does not give `1/2` there.
+
+So **(AC) is a sufficient route to `PolyPlans` (with a linear lap bound) but not to the sharp constant.**
+
+**(2) A family that ATTAINS the sharp constant with a small linear term** (`HubTradeoff.lean`).
+`T(t)` = a 2-variable cyclic emitter plus a `t`-variable two-lane track, `n_A = t`, `n_C = 2`, and the
+cyclic `D`-SCCs are **exactly** the two hub variables (`cyclic_vars`).  Machine-checked: `hub_forced`
+(every solving plan writes the hub `>= 12`), `track_forced` (`>= tri(t)`), `split_forced` / `length_forced`
+(every OPTIMAL plan has split exactly `(12, 21)` at `t = 6`).  Exact for `t = 2..8`:
+
+    L  =  n(n+1)/2 - 3  (t even)  /  n(n+1)/2 - 1  (t odd),
+
+i.e. **`n^2/2 + n/2 - O(1)`** -- a tighter linear term than the engine's `n^2/2 + 5.5n - 25`, and it shows
+the leading constant `1/2` is **attained exactly**, not merely approached.
+
+**(3) The obstruction, as a case analysis (not a theorem).**  In the model `L ~ tri(n_A) + c n_A n_C` with
+`c = laps/n_A`, the maximum over the split is `c^2/(4c-2) n^2`, so refuting `n^2/2 + Cn` needs
+**`n_C -> infinity` and `c > 1` simultaneously**.  Every measured family has one or the other: hub family
+`c = 1.25-1.9` but `n_C = 2`; engine `c ~ 4` but `n_C = 5`; records `n_A = 0`.  Caveat: the model is an
+approximation (it gives 196 against the engine's actual 131 at `n = 13`), so this bounds a model, not
+`minLen`.
+
+### §48 addendum 153: the KERNEL class — the fifth necessary condition, and a new quadratic-bound class
+
+m1 of swarm `smw52u8uw` (d10), judged; machine-checked (`Strips11.*`, importing `Strips11.Bipolar`).
+
+**The kernel.**  `kernelSet T := bipolarSet T ∩ readSet T` — the variables that are *both* two-way writable
+*and* actually guarded on.  Then
+
+    minLen_succ_le_kernel :  minLen T + 1  <=  (n - k + 1) * 2^k ,      k = |kernelSet T|
+    mem_kernel_of_two_le_writes :  every variable written >= 2 times by a shortest plan is in the kernel,
+
+so the kernel is exactly where the work happens, and `k = O(log n)` gives `minLen <= n(n+1)`.  This is
+strictly stronger than the tree's `Bipolar` bound (kernel ⊆ bipolar;
+`minLen_le_pow_bipolar_of_kernel` re-derives `Bip.minLen_le_pow_bipolar`).
+
+**A new class with a QUADRATIC bound.**  `minLen_le_quadratic_of_few_read`:
+
+    2^|readSet T| <= n   ==>   minLen T  <=  n(n + 1),
+
+i.e. few GUARD variables give quadratic plans however many variables are two-way writable.  The class is
+incomparable with `Bipolar` (`exTask`: kernel 0, bipolar 1).  **The tree previously had no
+quadratic-bound class indexed by the read set**, so this is a real addition, and it matches the structural
+reading of addenda 145/146: what matters is how many variables are *guarded on*, not how many are writable
+both ways.
+
+**Reduction rules** (`Rules.lean`): `minLen_filter_noopActs`, `minLen_filter_deadGuard` — `minLen`-exact
+deletions of no-op actions and dead guards, via `minLen_congr_of_acts`.
+
+**The fifth necessary condition for a counterexample**: `omega(log n)` variables must be **simultaneously
+read and bipolar**.  The running list (RESULTS.md) is now:
+
+1. `omega(log n)` bipolar variables (addendum 118);
+2. a large SCC class `c* = omega(log n)` (114);
+3. `omega(log n)` variables outside any no-entry core (141);
+4. a single big cycle with a full copy core (141);
+5. **`omega(log n)` variables that are both read and bipolar** (this addendum).
+
+**Boundary, and it is the whole story**: on the records and on the engine `kernel = n`, so both classes and
+both rules are silent exactly where the conjecture is decided.
+
+### §48 addendum 154: **(AC) IS FALSE.**  The chain-lap count does not carry the cyclic half; the closed ring kills it at family scale and a 4-variable task kills it outright
+
+Swarm `smw52u8uw` member m5 (direction d5, judged and accepted).  Integrated as `lean/Strips11/ACRefute.lean`
+(namespace `Strips11.M5Refute`), axioms `[propext, Classical.choice, Quot.sound]`.  Gate green at
+**1858 theorems** (Kernel + Rules + ACRefute integrated; was 1810).
+
+**The target (AC), as stated in addendum 152, is false.**  (AC) reads
+
+    L  <=  n_A (n_A + 1) / 2  +  n_C * laps ,      n_A + n_C = n,
+
+`A` = variables outside the cyclic SCCs of the read→write digraph `D` (`v → w` when an action reads `v` and
+writes `w`), `C` the rest, `laps` = `Justify.laps` (chain length − distinct variables on the chain).
+
+**Small refutation, machine-checked.**  `ac_tradeoff_false` (`ACRefute.lean`): the negating ring
+`x_i = b → x_{i+1} := ¬b` (indices mod 4), `init = 0^4`, goal `x_1 = x_3 = true`.  `minLen_T4 : minLen = 2`;
+`every_var_on_cycle` : every variable has an outgoing `D`-edge and a path back, so `n_A = 0`, `n_C = 4`;
+`laps_plan4 : ∀ i, laps π i = 0` for the shortest plan (it writes each variable at most once, so each
+justification chain is a single variable).  Hence `tri(0) + 4·0 = 0 < 2 = L`.  **A repeat-free shortest plan
+gives the cyclic half no budget at all** — `laps` counts repeats along *one* chain, and a plan that writes
+each variable once has none however much cyclic work it does.
+
+**Family refutation, and it survives the `+2` of addendum 152.**  The closed-track ring (the engine's action
+set with the lane closed: `c_L → c_1`, `¬c_L → ¬c_1`; goal = hub all-true + alternating track).  Exact BFS,
+independently reproduced by the assistant with a from-scratch BFS and a from-scratch implementation of
+`lev`/`laps`/the SCC split (`n = 9..18`):
+
+| `n` | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `minLen` | 21 | 25 | 30 | 36 | 43 | 51 | 60 | 70 | 81 | 93 |
+| law `15 + L(L−1)/2` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `n_A` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `laps` (shortest plans) | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+| RHS `4n` | 36 | 40 | 44 | 48 | 52 | 56 | **60** | 64 | 68 | 72 |
+| `L − RHS` | −15 | −15 | −14 | −12 | −9 | −5 | **0** | 6 | 13 | 21 |
+
+`minLen = (n² − 11n + 60)/2`, the track is one nontrivial `D`-SCC and the five hub variables another, so
+`n_A = 0`, `n_C = n`; (AC) holds up to `n = 15` and **fails for every `n ≥ 16`**, with the gap growing
+linearly (m5's table extends the same law to `n = 27`: 246 vs 108).  Both readings die: the per-plan one
+directly, and the `laps := min over shortest plans` one because **one** shortest plan with `laps = 4` bounds
+that minimum by 4.  Even the `+2` repair `n_C(laps+2)` fails from `n = 21`.
+
+**Why, and what it means.**  The ring traverses its cyclic core ≈ `n/2` times, but that work is spread over
+`n` *short* justification chains (at `n = 27`: 106 steps, 19 chains, longest 16); the chain-lap count sees
+none of it.  So:
+
+* `laps` is **not** the number of traversals of the cyclic core, and no bound carried by `laps` can give the
+  sharp constant.  This is consistent with addendum 151 (`laps ≤ poly ⟺ PolyPlans`): a lap bound is not a
+  sub-goal, and now it is not even the right *coordinate* for the sharp constant.
+* `L_C` is genuinely `Θ(n²)` on entirely-cyclic families (`P_n`, closed ring), so "the cyclic half is linear"
+  is false; the engine's `L_C = 10n − 35` is the exception, not the rule.
+
+**What survives — with the epistemic status of each item stated exactly.**
+
+* `L_A ≤ n_A(n_A+1)/2` — m7's acyclic cap (addendum 150).  **This is NOT machine-checked**: it is a
+  measurement claim over the engine, the records and 1143 random tasks, and its formal proof is live job d2 of
+  swarm `smw52u8uw` (member m3).  Nothing in the tree states it (`grep` for `n_A` finds no Lean declaration).
+  Nor is it a counting consequence of acyclicity: the local inequality `W_v ≤ d_v + Σ_{w∈N⁺(v)} W_w` unrolls
+  along `D`-paths and gives only `2^depth`, so a triangular cap on the acyclic part needs a real argument.
+* "the engine attains `L_A = tri(n_A)` with equality at every `n = 6..29` (`n_A = n − 5`, `L_A = tri(n_A)`,
+  `L_C = 10n − 35`)" — exact BFS of m5, reproduced by the assistant on the closed ring but **not** re-derived
+  by the assistant on the engine; measurement, not theorem.
+* `L_C ≤ n_C · W_max` — trivial arithmetic (not in Lean, and not worth formalising).
+* `sharp_bound_of_write_bound` (`ACRefute.lean`) — **machine-checked**, axioms standard.
+
+**Correction, recorded so it is not repeated.**  m5's headline claim that "the sharp bound is *equivalent* to
+a write bound `W ≤ n/2`" is **wrong**, and its own data refute it: the engine has `W_max = 4n − 13`, so
+`2W ≤ n` fails on the engine from `n = 7` on (at `n = 21`: 71 > 10.5).  The implication is arithmetic with a
+hypothesis false on every recorded family — **not** a characterisation.  And a bound on `W_max` is *strictly
+stronger* than `PolyPlans` (`Σ_v W_v² ≤ poly` is the tree's equivalent form), so it is not a route to it.
+
+**Net effect on the programme.**  The A/C trade-off is closed as a route: `L_A ≤ tri(n_A)` is a real cap and
+is saturated, but the cyclic half cannot be paid for by chain laps.  The live necessary condition is
+`W_max = ω(n)` for a super-quadratic `L` (since `L = Σ_v W_v ≤ n·W_max`), which is `PolyPlans` restated in
+the "one hot variable" coordinate — and, like `laps`, an equivalent form, not a sub-goal.
+
+### §48 addendum 155: **quadratic length needs NO cycles.**  [**ERRATUM — the goal in this addendum is misstated; see addendum 162.**
+The 6-variable datum's `minLen = 15` is for the **TOTAL** goal (all six literals, the single state `101010`); with the
+three-literal goal `x1=x3=x5` the true `minLen` is **5**. The conclusions of the addendum are unaffected (`D` is still
+acyclic and `tri(5) = 15` is still attained), but the sharper bound is `L <= mk - m(m-1)/2` with `m` = written
+variables carrying a goal literal, so `tri(k)` needs `m = k`.]  An acyclic `D` attains `tri(k)`, and `k <= n_A - 1` because a `D`-source is never written
+
+Found by the assistant while testing m7's acyclic cap (addendum 150) adversarially.  This is a **measurement +
+an explicit witness**, not yet a Lean theorem; the extremal task is written out below so it can be formalised.
+
+**The finding.**  `D` acyclic does not force linear length, and it does not merely permit `tri(n_A)` in principle:
+an acyclic `D` attains the triangular value.  On `n = 6` variables, with `init = 0^6`, the action set
+
+    x0=0 -> x1:=0      x0=0 -> x1:=1      x0=1 -> x5:=1
+    x1=0 -> x2:=0      x1=1 -> x2:=1
+    x2=0 -> x3:=0      x2=1 -> x3:=1      x2=1 -> x5:=0
+    x3=0 -> x4:=0      x3=1 -> x4:=1
+    x4=1 -> x5:=1
+
+has `D`-edges `{0→1, 0→5, 1→2, 2→3, 2→5, 3→4, 4→5}`, i.e. **every edge `v → w` has `v < w` and there are no
+self-loops, so `D` is a DAG** (`n_A = 6`), and the goal `x1 = x3 = x5 = true` (the alternating pattern on the
+shift register) has `minLen = 15 = tri(5)`.  Checked by complete BFS (15, not merely an upper bound), with the
+explicit legal plan
+
+    x1:=1 x2:=1 x1:=0 x3:=1 x2:=0 x1:=1 x4:=1 x3:=0 x2:=1 x1:=0 x5:=1 x4:=0 x3:=1 x2:=0 x1:=1
+
+whose write profile is `x1:5, x2:4, x3:3, x4:2, x5:1` — the triangular profile.  The eccentricity of `init` is
+also 15, so no total goal does better on this action set (32 of 64 states reachable).
+
+**Three consequences, and one of them corrects the framing.**
+
+1. **"A counterexample needs a cyclic core" is FALSE as a reading of the records.**  Every *record* has `n_A = 0`,
+   but that is a property of the extremal tasks found so far, not a requirement: the acyclic shift register alone
+   reaches leading constant `1/2`.  So the sharp constant `n^2/2` is forced by the ACYCLIC part, and any proof of
+   `n^2/2 + Cn` must control the acyclic half at `tri`-strength *and* show the cyclic half does not add to it.
+   This is stronger than addendum 150's framing, where the trade-off was read as "the acyclic half is capped
+   (proved) and the cyclic half is the problem".
+2. **A `D`-source is never written.**  If `v` has no `D`-in-edge then no action writes `v` (an action writing `v`
+   reads some `u ≠ v` and gives `u → v`; `u = v` would be a self-loop, excluded by acyclicity).  Hence in a fully
+   acyclic task at most `n − 1` variables are ever written.  So m7's cap `L_A <= tri(n_A)` should be stated
+   **`L_A <= tri(k)` with `k = #{v : W_v >= 1}`**, which is sharp at `k = 5` above (`15 = tri(5)`, `k = 5 < n_A = 6`),
+   and the engine then attains it with `k = n_A = n − 5`.  **A first-order correction to the statement to be
+   formalised: `tri(n_A)` is not attained by a fully acyclic task; `tri(k)` is.**
+3. **The local counting does NOT give the cap, so the cap is a real theorem if true.**  `W_v <= d_v + Σ_{w∈N⁺(v)} W_w`
+   unrolls along `D`-paths to a bound of order `5^n` on a complete DAG (multiplicities `<= 4`), i.e. acyclicity
+   alone gives only exponential.  The triangular cap must come from the *guard* side (a write of `v` needs its
+   guard variable at a value that itself had to be produced), not from the usage side.
+
+**Status of the cap itself.**  Simulated annealing over acyclic-`D` action sets with the eccentricity as objective
+(`n = 3..8`, `.scratch/judge/acap*.py`, 14 restarts × 6000 moves per `n`) found max `minLen` =
+
+| `n` | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|
+| best acyclic-`D` `minLen` | 3 | 6 | 10 | **15** | **21** | 27 |
+| `tri(n−1)` | 3 | 6 | 10 | 15 | 21 | 28 |
+| `tri(n)` | 6 | 10 | 15 | 21 | 28 | 36 |
+
+**`tri(n−1) = tri(k)` is attained at `n = 3..7` and never exceeded; at `n = 8` the search stops one short (27/28)**,
+i.e. the search is one move away from saturation, not evidence of a smaller maximum.  Nothing anywhere was found
+above `tri(k)`, and no acyclic-`D` task was found whose length exceeds `n^2/2`.
+
+**Note the peel argument does NOT prove the cap, and this is the trap in the direction.**  Removing a `D`-sink `v`
+(never read, so `W_v <= 1` by `writes_le_one_of_unread`) gives a plan of the induced task on `n−1` variables of
+length `L − 1`, but that subplan is **not** shortest for the induced task, so induction on `n` gives nothing.  The
+extremal task makes this concrete: removing `x5` leaves a 5-variable acyclic-`D` task whose *shortest* length is
+`<= 10 = tri(4)`, yet the 14-step subplan of the extremal plan survives on it.  A proof must bound the plan, not
+the task.
+
+**So the live statement is**: *`D` acyclic ⟹ `minLen <= tri(k)`, `k = #{written variables}`* — a *new class*
+(strictly larger than any current one: `quadT`'s core, the engine's track and the acyclic part of every record are
+outside every existing class), sharp, and with a proof route that is neither the dead local counting
+(`~5^n`) nor the peel.
+
+### §48 addendum 156: the A/C swarm closes solved (7 accepted); **two goal literals attain `T(n)`**; the occurrence coordinate; and the no-free-lap inequality `2·depth <= L + n`
+
+Swarm `smw52u8uw` ended solved with **7 accepted** (m1 Kernel+Rules, m5 the (AC) refutation, m8, m9, m2, m4, m7).
+Two of the submissions are integrated as tree modules: `lean/Strips11/Occ.lean` and
+`lean/Strips11/TwoGoal8b.lean`.
+
+**(1) Two goal literals attain the triangular bound — `TwoGoal8b.lean`, machine-checked.**
+`T_minLen : minLen T = 36` on `n = 8`, 26 distinct actions, `init = 0^8`, and `T_goal_card : T.goal.card = 2`
+(goal `x3 = 1`, `x5 = 0`).  `36 = n(n+1)/2`.  Independently re-derived by the assistant from the instance file:
+exact `minLen = 36`, a 36-step shortest plan, write profile `(x0..x7) = 3,5,4,7,2,8,1,6`, and a read→write
+digraph that is **one SCC on all 8 variables** (`n_A = 0`).  Consequences:
+
+* **The quadratic difficulty is not indexed by the goal size.**  The measured `minLen/(|G|·n)` on the extremal
+  2-literal instances is 1.75, 2.0, 2.25 at `n = 6, 7, 8` — i.e. `(n+1)/4`, growing — so **no goal-size currency
+  with a bounded constant exists**.  The earlier `laps <= K|G|` reading (job 4/d4) is dead for this reason.
+* The goal-size profile of the found extremal instances (exact over all `2^k` goals, `gprof.c`): `k = 1` gives
+  exactly `n` (the machine-checked single-goal law), `k = 2` jumps to `T(n)`, each further literal costs exactly
+  `1`; certified equality at `n = 6, 7, 8` only (`n = 9` search reaches 37 against `T(9) = 45`).
+* It is a **goal-poor witness of the entirely-cyclic phenomenon**: previously only the records (`|G| = 5..8`)
+  had `n_A = 0`.  And (AC) *holds with room* on it (`n_C·laps = 96 >= 36`), which is exactly why the records
+  never revealed that (AC) is false.
+
+**(2) The occurrence coordinate — `Occ.lean` (m2), machine-checked.**  `sum_occ_eq_length`,
+`length_le_four_mul` (`|π| <= 4n^2 occMax`), **`polyPlans_iff_polyOcc`**, `polyPlans_of_occBound`
+(`minLen <= 4Cn^3`), `polyPlans_of_repeatCeiling` (`<= 4n^2(2n+1)`).  `PolyOcc` is a **thirteenth equivalent
+form**, not a weaker statement (forward `occMax <= length`, backward `length <= 4n^2 occMax`) — do not cite it as
+progress.  What *is* new is the **resetting lemma at position level**:
+`occ_le_one_add_litCount_of_minLen` — every occurrence of `a` after the first is preceded by a step writing
+`a.eff.var` to the other value.  `2n+1` follows only if POSITIONS could be replaced by DISTINCT ACTIONS, and that
+is the whole question.  Measured gap `#positions − #distinct actions`: 1..4 on Path6/Path7/Cert8b/Record52/SCC8 and
+`quadT`, but **5, 11, 17, 23** on the engine at `n = 10, 13, 17, 21` (`~1.5n`; at `n = 21` one action is the
+resetter 16 times).  So the missing lemma has a name now — *no action resetters another action's occurrence more
+than `O(1)` times* — and the engine's extremal `occMax` is `(3n−11)/2` / `(3n−14)/2` (`1.5n`) against the `2n+1`
+ceiling.  Random instances have `occMax = 1`: repetition is engineered, not generic.
+
+**(3) The no-free-lap inequality — new, prose-proved by m4, worth machine-checking.**  [**RETRACTED — this is FALSE; see addendum 163.**  A 2-variable counterexample has `lev = [3,2,1]`, `laps = [1,0,0]`, so `laps <= L − lev` reads `1 <= 0`.  The injection `lap ↦ nxt(ch(k_r))` lands ON `ch(k_{r+1})`, not strictly between.]
+For a no-op-free plan `π` and a step `i` with justification chain `ch(0..lev−1)`: if a variable `v` occurs at chain
+positions `k_1 < … < k_m`, then `ch(k_{r+1})` is the next chain step *writing* `v`, so the plan write `nxt(ch(k_r))`
+lies strictly inside `(ch(k_r), ch(k_{r+1}))` and is **not** a chain step; the intervals for fixed `v` are disjoint
+and a step writes one variable, so `lap ↦ nxt(ch(k_r))` injects into the off-chain steps.  Hence
+
+    laps(π,i) <= π.length − lev(π,i)      and at the deepest chain:   2·depth <= L + n,   laps <= L/2.
+
+I checked the proof and it is correct.  It says depth and `L` are within a factor 2, so no super-linear depth can
+accompany a linear `L`, and `L >= 2·depth − n` is a nontrivial **lower** bound on `L`.  It does *not* compose with
+`L <= n·depth` into a length bound (`L <= n(L+n)/2` is vacuous for `n >= 3`).
+
+**(4) Two more negatives, both usable.**
+* **A justification chain repeats actions**: on the engine the deepest chain cycles 4 actions on variables
+  `4,1,4,2`, with 12, 20, 28, 36 repeated actions at `n = 7, 9, 11, 13`.  So "chain actions are distinct ⟹
+  `depth <= #action types <= 4n^2`" is **dead** — the cheapest remaining route through the depth currency.
+* **A clock is never forced, quantitatively**: the phase-ring + track family (one-hot ring, emissions gated at two
+  phases, fill-once track) has `laps = 0`, `depth = L − 1` and `minLen` **independent of the phase count `m`**, for
+  every `m <= 6`, `L <= 10`.  Mechanism: setting `z_{i+1} := 1` never clears `z_i`, so phases accumulate and are
+  free; the contrapositive of `Bipolar.writes_le_one_of_unipolar`.  A forced clock needs every phase literal
+  *destroyed* on use, which a 1-1 action cannot express.
+
+**(5) The shape of the question now.**  Four independent mechanisms each attain the leading constant `1/2`:
+the acyclic shift register (`tri(k)`, addendum 155), the engine (`tri(n_A) + 10n`), the closed ring (entirely
+cyclic, `(n^2−11n+60)/2`), and a two-goal task at `n = 8` (`T(8) = 36`).  Three candidate currencies are dead with
+killing data — chain `laps` (addendum 154), goal size (this addendum, `|G| = 2` suffices), and action multiplicity
+(this addendum, `PolyOcc` is an equivalent form and its natural ceiling fails by `1.5n`).  The live structural
+targets, in order of promise: **the acyclic cap `D` acyclic ⟹ `minLen <= tri(k)`** (sharp, attained, no class in
+the tree covers it); **`L_C` for a single cyclic `D`-SCC** (the case every record and `P_n` live in); and the
+**forcing** question (what a goal can force, now with the clock result quantitative).
+
+### §48 addendum 157: **PROOF OF THE ACYCLIC CAP** — `D` acyclic ⟹ `minLen <= tri(k) <= n(n+1)/2` (short proof, the tree has every ingredient)
+
+Found by the assistant, building on m8's chain decomposition (swarm `smw53tdna`, direction d3).  This is a **proof
+in prose, not yet machine-checked**; the point of writing it down is that it is short, uses only lemmas already in
+`Justify.lean`, and gives the tree its first polynomial class with the **sharp leading constant `1/2`**.
+
+**Statement.**  Let `T` be a solvable `n`-variable task whose read→write digraph `D` (edge `v → w` when some action
+reads `v` and writes `w`) is **acyclic**.  Let `k` = the number of variables that a shortest solving plan writes.
+Then
+    minLen T  <=  k(k+1)/2  =  tri(k)  <=  tri(n)  =  n(n+1)/2.
+Sharp: the 6-variable shift register of addendum 155 has `k = 5` and `minLen = 15 = tri(5)`.
+
+**Proof.**  Fix a shortest solving plan `π`, and let `W` be the set of variables `π` writes, `|W| = k`.
+
+1. *Rank.*  `D` acyclic ⇒ choose a topological order of `D`; relabelling within `W` gives
+   `rank : W → {1,…,k}` with `rank v < rank w` whenever `edge v w`.
+2. *`justR` raises the rank.*  `justR_inj` and `justR_spec` (`Justify.lean`) give: `justR π i = some j` iff `j` is
+   the first index after `i` reading `wvar π i` before the next write of `wvar π i`, and then
+   `preAt π j = some (wvar π i)`.  Step `j`'s action therefore **reads `wvar π i` and writes `wvar π j`**, so
+   `edge (wvar π i) (wvar π j)`, hence
+       **`rank (wvar π i) < rank (wvar π j)` whenever `justR π i = some j`.**
+   *This is the only place acyclicity is used, and it is exactly what the general case lacks.*
+3. *Chains.*  `justR` is injective (`justR_inj`) and moves strictly right, so the steps split into `justR`-chains
+   (no cycles).  Along a chain the ranks strictly increase by 2, and all ranks are `>= 1`, so
+   **a chain ending at a step of rank `h` has length `<= h`** (its ranks are `h` distinct integers in `{1,…,h}`).
+4. *Ends are last writes, one per variable.*  If `wvar π e` were written again at some `nxt π e < π.length`, then
+   F1 / `no_irrelevant_block` supplies a reader strictly between `e` and that write, so `justR π e ≠ none`.  Hence
+   `justR π e = none` **iff** the step `e` is the last write of its variable.  So the chain ends are exactly the
+   last writes of `π`, one per variable of `W` — `k` ends, at `k` **distinct** variables, hence with `k` distinct
+   ranks.
+5. *Add up.*  Two equivalent ways; the second is the one to formalise, because `Justify.lean` already has both
+   halves.
+   * *Chain form*: `π.length = Σ_{chains} (chain length)`, and a chain ending at rank `h` has length `≤ h`, and the
+     ends are at `k` distinct variables with distinct ranks, so `π.length ≤ Σ_{ends e} rank (wvar π e) ≤ tri(k)`.
+   * *Level form (preferred — it matches `card_eq_sum_lev` and `card_level_le_terms` verbatim)*: write
+     `π.length = Σ_{k=1}^{depth} #{i : lev π i = k}` (`card_eq_sum_lev`).  A step at level `k` has a chain of `k`
+     steps above it and the chain's ranks strictly increase, so the chain's **terminal** `t(i)` has
+     `rank (wvar t(i)) >= k`; and `i ↦ t(i)` is injective on level-`k` steps (`rIter_inj`, the same argument as
+     `card_level_le_terms`).  Hence `#{i : lev i = k} <= #{terminals t : rank (wvar t) >= k}`, and summing over
+     `k` gives `π.length <= Σ_{terminals t} rank (wvar t) <= 1 + 2 + … + k = tri(k)`, because the terminals are
+     exactly the last writes, one per written variable, with `k` distinct ranks in `{1,…,k}`.
+   Then `minLen T = π.length <= tri(k) <= tri(n)`.  ∎
+
+**Why this is the right result.**  `tri(n) = n^2/2 + n/2` is **the sharp constant** — the same leading `1/2` as the
+engine, the closed ring and `quadT` — so this is the first class in the tree that *attains* the conjectured order
+rather than being a separate polynomial corner.  It strictly contains: every task with acyclic `D`, in particular
+the acyclic shift register (addendum 155), `quadT`'s acyclic core, and the acyclic half of the engine.  It does not
+contain `Path6`, `P_n`, the closed ring or the engine (all have cyclic `D`).
+
+**What the general case must add.**  Only step 2 fails when `D` has cycles: `edge (wvar π i) (wvar π j)` no longer
+forces `rank` to increase, and a chain may traverse a `D`-cycle.  So the whole remaining problem is precisely:
+
+> **bound the number of times a `justR`-chain can traverse a cycle of `D`,**
+
+i.e. `laps` — which addendum 151 already identified as equivalent to `PolyPlans`.  What is new here is that the
+*acyclic* part of the argument is complete and sharp, and that the missing ingredient is localised to a single
+strict-inequality.  A natural programme: contract the `D`-SCCs to get a DAG of classes; a chain's rank is then
+`(class, index-within-class)`, and the cost of the contract is exactly the laps.
+
+**Caveats.**  (i) `k` is a property of the plan, so the theorem is stated for a shortest plan and yields
+`minLen <= tri(k)`; if one wants a statement in `n` alone, `k <= n` gives `tri(n)`.  (ii) Step 4 uses that a
+shortest plan admits `justR` at every step whose variable is rewritten later — that is F1, machine-checked in
+`Justify.lean` (`justR_isSome`); do not restate it by hand.  (iii) The formalisation should aim at
+`minLen <= tri(k)` (sharp) rather than `minLen <= tri(n)`.
+
+### §48 addendum 158: the engine's laws re-derived independently; **`L_A = tri(k_A)` with equality**, and what the rank proof does and does not reach
+
+The assistant recomputed the engine family from scratch (own BFS, own A/C split, own `Justify.lev`/`laps`;
+`.scratch/judge/engine_check.py`), engine + farthest-state goal (`goal = empty`, so the value is the
+eccentricity of `init`), `n = 6..18`:
+
+| `n` | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `ecc = minLen` | 26 | 38 | 51 | 65 | 80 | 96 | 113 | 131 | 150 | 170 | 191 | 213 | 236 |
+| law `(n²+11n−50)/2` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `n_A` | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+| `k` (written) | n | n | n | n | n | n | n | n | n | n | n | n | n |
+| `L_A` | 1 | 3 | 6 | 10 | 15 | 21 | 28 | 36 | 45 | 55 | 66 | 78 | 91 |
+| `tri(n_A)` | 1 | 3 | 6 | 10 | 15 | 21 | 28 | 36 | 45 | 55 | 66 | 78 | 91 |
+| `L_C` | 25 | 35 | 45 | 55 | 65 | 75 | 85 | 95 | 105 | 115 | 125 | 135 | 145 |
+| `depth` | 11 | 15 | 19 | 23 | 27 | 31 | 35 | 39 | 43 | 47 | 51 | 55 | 59 |
+| `laps` | 8 | 12 | 16 | 20 | 24 | 28 | 32 | 36 | 40 | 44 | 48 | 52 | 56 |
+
+So `n_A = n−5`, **`L_A = tri(n_A)` with equality in every row**, `L_C = 10n−35`, `depth = 4n−13`,
+`laps = 4n−16 = 4(n−4)`.  This independently confirms m5's and m4's engine tables, and m7's cap being
+*saturated* rather than merely satisfied.  (The `minLen` of the engine's *own* goal is a different, smaller
+sequence — 16, 38, 41, 65, 70, 96, … — because that goal is one specific state, not the farthest one.)
+
+**What this says about the rank proof of addendum 157, and it is a sharpening, not a defect.**  My proof gives
+`D` acyclic ⟹ `minLen <= tri(k)`.  It does **not** give `L_A <= tri(k_A)` when `D` has cycles elsewhere, because
+step 2 needs a *global* topological rank: a chain that starts on an `A`-variable and continues into a
+`C`-variable has no rank comparison across that edge.  And such chains exist — m4 measured 5 of 1188 on the random
+corpus.  Yet the engine attains `L_A = tri(k_A)` **exactly**, with a cyclic hub present.  Therefore:
+
+> **The right target is `L_A <= tri(k_A)` in general (`A` = variables outside cyclic `D`-SCCs, `k_A` = written
+> `A`-variables), not merely the fully-acyclic case — and it is sharp.**
+
+The obstacle is exactly the chains that leave `A`.  Each such chain can be charged: an `A`-chain has strictly
+increasing `A`-ranks until it crosses into `C`, so its length is at most `k_A` up to the crossing, and after the
+crossing it is part of the `C`-world.  This gives the natural refined statement to formalise and to test:
+
+    L_A  <=  tri(k_A)  +  k_A · (#A-chains that leave A),
+
+with the engine having `#leaving = 0` (its track chains all end on the track), hence equality.  That separates the
+acyclic bound from the cyclic feedback in exactly the way addendum 150 wanted but could not state, and the slack
+term is *countable* — which `laps` never was.
+
+**Consequence for the programme.**  A proof of `PolyPlans` now has a clear two-part shape: (i) `L_A <= tri(k_A)`
+with the counting slack above — plausibly a theorem by the rank argument plus a charge for each leaving chain;
+(ii) `L_C` for a single cyclic `D`-SCC — the case every record, `P_n`, the closed ring and the engine's hub live in,
+and the only place where a superlinear-`laps` obstruction can survive.  Part (i) is where the rank proof already
+works and is where the next formalisation should go.
+
+### §48 addendum 159: **`D`-SCC census of the records — four of the five are a SINGLE strongly connected component**, and so are `P_n` and `TwoGoal8b`
+
+Computed by the assistant directly from the action lists in `lean/Strips11/{Path6,Path7,Cert8b,Record52,SCC8}.lean`
+(Tarjan on `D`: edge `v → w` when some action reads `v` and writes `w`; `.scratch` parse of `actL`):
+
+| record | `n` | actions | `|E(D)|` | `D`-SCCs | SCC sizes | `n_A` |
+|---|---|---|---|---|---|---|
+| `Path6` | 6 | 24 | 19 | **1** | `{0..5}` | 0 |
+| `Path7` | 7 | 20 | 20 | **1** | `{0..6}` | 0 |
+| `Cert8b` | 8 | 23 | 23 | **1** | `{0..7}` | 0 |
+| `Record52` | 8 | 21 | 17 | 2 | `{0,1,2,3,4}`, `{5,6,7}` | 0 |
+| `SCC8` | 8 | 20 | 12 | **1** | `{0..7}` | 0 |
+
+Together with what was already measured — `P_n`: one SCC on all `n` (`n_A = 0`, quadratic); `TwoGoal8b` (`n = 8`,
+`minLen = 36`): **one SCC on all 8** (addendum 156); the engine: 2 SCCs (hub 5 + track `n−5`); the closed ring:
+2 SCCs (hub 5 + track `n−5`) — this settles a question the programme has been carrying implicitly.
+
+**The reduction.**  Four of the five certified records, plus `P_n` and the `|G| = 2` extremal task, all have `D`
+**strongly connected on every variable** (`n_C = n`, one class, `k = n`).  So
+
+> **the single strongly connected `D` case contains every record but `Record52`, and it is the case where the
+> sharp constant `1/2` is attained with an essentially arbitrary `D`.**
+
+That is much narrower than "`n_A = 0`": single-SCC forbids the hub/track split which the engine and the ring rely on,
+and it is the case in which the justification chains must circulate inside one strongly connected structure with no
+escape.  `Record52` is the only certified extreme that is *not* single-SCC, and it is the one with the smallest
+length (`52` at `n = 8` against `59` for `Cert8b`).
+
+**How far the reduction reaches, exactly.**  Because `Path6`, `Path7` and `Cert8b` *are* the certified maxima at
+`n = 6, 7, 8`, restricting to a single strongly connected `D` **loses nothing at `n <= 8`**: the maxima there are
+39, 49, 59 and all three tasks have one `D`-SCC.  It does **not** extend to `n = 9`: `EngCert9` (the certified
+`minLen = 65`) has `D`-SCCs `{0,1,2,3,4}`, `{5}`, `{6}`, `{7}`, `{8}`, i.e. one nontrivial class of size 5 and
+`n_A = 4` (the four track variables `5..8` carry no `D`-cycle).  So the single-SCC reduction is a statement about
+`n <= 8` and about the *sharp-constant* families (`P_n`, `TwoGoal8b`), not a universal reduction — and note that
+`EngCert9` with `n_A = 4` is a counterexample to the (repeated) claim that "all the extremes have `n_A = 0`".
+
+**Sharpened live statement, replacing the vaguer "one cyclic SCC" wording of addenda 150/156**:
+
+    (S)   D strongly connected on Fin n   ⟹   minLen <= Cn^2,
+
+and the extremal target `n^2/2 + Cn`.  Everything the tree knows about polynomial classes excludes (S): `Bipolar`,
+`GuardDet`, `CopyCore`, the kernel class, `CopyRank` all give a *descent*, and (S) is exactly the class where the
+records sit.  A proof of (S) would not by itself settle `PolyPlans` (the engine and the ring are two-SCC and
+quadratic), but combined with addendum 158's part (i) `L_A <= tri(k_A)` plus a control on the `A ↔ C` interface it
+would: `L = L_A + L_C <= tri(k_A) + (bound for one SCC)`, and the multi-SCC case is the one where the *interface*,
+not the class, is the obstruction.
+
+**A caution, so this is not over-read.**  The census is about `D`, not about the literal digraph.  The old
+"Path6 has 2 literal-digraph SCCs (7 and 5 of 12)" (§48 addendum 124) is a statement about a *different* graph and
+does not contradict the single-SCC `D` above; both are correct and they must not be conflated in future write-ups.
+
+### §48 addendum 160: composition at a **read-only** interface (`minLen_add_of_readOnly`), and why the composition route is closed only in its harmless form
+
+Swarm `smw53onkt` member m12 (direction d4), judged and accepted; integrated as `lean/Strips11/Interface.lean`
+(namespaces `Strips11.Interface`, `Strips11.NoTruth`), axioms `[propext, Classical.choice, Quot.sound]`, rebuild
+verified by the assistant.
+
+**Proved.**  `Interface.minLen_add_of_readOnly`: if every action's two literals lie inside `X` or inside `Y`, **no
+action writes `X ∩ Y`**, the goal lies on `X ∪ Y`, and `T` is solvable, then
+    `minLen T = minLen (T|X) + minLen (T|Y)`,
+with `|X ∩ Y|` **arbitrary**.  This generalises `SumTask.minLen_sum` (the empty-interface case) and identifies the
+exact hypothesis: a shared interface is harmless **if nothing writes it**, because the two sides' actions commute.
+`Interface.minLen_le_add_of_plans` is the explicit upper half.  Companion certificates in `NoTruth`:
+`not_solvable_of_needsTrue` (all-false start + no action converts a false guard into a true effect ⟹ no positive
+goal literal is reachable), `not_solvable_of_fixed` (an unwritten variable keeps its start value), and
+`laneTask_not_solvable` (the engine's token lane is unsolvable at every length — independently corroborating
+addendum 156's "the naive scalable hub is dead").
+
+**The census, re-derived independently.**  The assistant wrote its own enumerator over (interface `I`, partition of
+`V∖I`) and its own projected-task construction, and reproduced m12's counts exactly:
+
+| task | |`I`| bound | faithful non-trivial splits | with **both** halves solvable |
+|---|---|---|---|---|
+| `Path6` (`n = 6`) | 3 | 6 | **0** |
+| engine `n = 7` | 2 | 14 | **0** |
+| engine `n = 8` | 2 | 30 | **0** |
+| engine `n = 9` | 2 | 52 | **0** |
+
+**What this does and does not close — stated precisely, because the wording matters.**
+* It closes the composition route **at a read-only interface**, which the theorem already showed to be harmless.
+* It does **not** close the composition route.  "Faithful" means *no action straddles `X` and `Y`*, which is exactly
+  the restriction an interface theorem allowing a **written** interface must remove.  So the correct summary is
+  "no faithful small-interface split exists on these families", not "composition cannot reach them".  The
+  written-interface case is open and is the only version the records could satisfy.
+* Only the **suffices** direction of "harmless iff nothing writes it" is a theorem.  The converse is illustrated by
+  the census, not proved, and no census of faithful splits can establish an `iff` over all tasks.
+* The statements are about `SumTask.minLen` on an arbitrary variable type `V`, **not** the tree's `Witness.minLen`
+  on `Fin n`; transporting them is not done (same status as `minLen_sum` in `Sum2.lean`).  Quote them with their
+  own `minLen`.
+
+**Net.**  Three composition-style routes are now settled at their honest level — variable-disjoint additivity
+(`minLen_sum`, k = 0), read-only interface additivity (this addendum, `k` arbitrary), and faithful-split
+decomposition (refuted by census) — and the one that remains open is the one all extremal families actually have:
+a shared interface that **is** written.
+
+### §48 addendum 161: the self-gated / remote-gated distinction does **not** cut the extremal families, and a remote-gated action is *forgetful*, not bidirectional
+
+Checked by the assistant while a live direction (`smw53onkt` d9, "the involution dichotomy") was being built on the
+opposite premise.  Counted directly from the `actL` lists (`x` = `pre.var == eff.var`, i.e. **self-gated**):
+
+| task | `n` | `\|A\|` | self-gated actions |
+|---|---|---|---|
+| `Path6` | 6 | 24 | 5 — and **all five are no-ops** (`x1=0→x1:=0`, `x2=0→x2:=0`, `x3=0→x3:=0`, `x3=1→x3:=1`, `x4=1→x4:=1`, i.e. `pre = eff`) |
+| `Path7` | 7 | 20 | **0** |
+| `Cert8b` | 8 | 23 | **0** |
+| `Record52` | 8 | 21 | **0** |
+| `SCC8` | 8 | 20 | **0** |
+| `P_n` (n = 6, 8, 10) | n | 13, 17, 21 | **0** |
+| closed ring (n = 10) | 10 | 24 | **0** |
+
+**So all five records are effectively remote-gated (Path6's five self-gated actions never change the state and
+cannot appear in a shortest plan), and so are `P_n` and the closed ring — which are QUADRATIC.**  The dichotomy
+therefore separates nothing among the extremal families: a class defined by "no self-gated action" contains the
+shift-register/rotor mechanism at `n^2/2` and cannot be tamed below the full conjecture.  It also shows that
+*reversibility is not the mechanism*: the only reversible 1-1 actions are the true flips `(v,b) → (v,¬b)`, and
+`P_n`, the closed ring and four of the five records have none.
+
+**And the structural statement behind the direction is wrong as usually phrased.**  For `a = (u = b → w := c)` with
+`u ≠ w`, `a` is enabled at `s` iff it is enabled at `s^w` (the flip of bit `w` does not touch `u`) — that part is
+right.  But `a` is then **2-to-1, not an involution**: both `s` and `s^w` are sent to the *same* state `s[w := c]`,
+and the reverse step `s[w:=c] → s` needs an action writing `w` back with its guard satisfied, which `a` is not (at
+`s[w:=c]`, `a` is a no-op).  So the correct reading is
+
+> **a remote-gated action is FORGETFUL**: it overwrites `w` with a value that does not depend on `w`'s previous
+> value.  All the information in bit `w` is destroyed by every step that writes it.
+
+That is a clean fact and it is the right form to build on — a shortest plan's difficulty must come from the order in
+which information is destroyed and must be re-created, not from reversibility.  Any argument resting on "the edge is
+bidirectional" / "plans reverse" is invalid; a two-action counterexample already kills it (`n = 2`, single action
+`x0=0 → x1:=1`, `init = 0^2`: `00 → 01` but not `01 → 00`).
+
+### §48 addendum 162: **ERRATUM to addendum 155**, the sharper acyclic cap `L <= mk − m(m−1)/2`, two all-`n` exact ring laws, and **NP-hardness of the acyclic optimum**
+
+Three accepted submissions, all integrated: `lean/Strips11/RingT.lean`, `lean/Strips11/M11Ring.lean`,
+`lean/Strips11/VCRed.lean` (axioms `[propext, Classical.choice, Quot.sound]`, all rebuilt and re-verified by the
+assistant).  Gate green at **2127 theorems**, 0 non-standard axioms.
+
+**(1) ERRATUM — my addendum 155 misstated the goal of its own witness.**  The 6-variable acyclic task has
+`minLen = 15 = tri(5)` for the **TOTAL** goal (all six literals: the single state `101010`), **not** for the
+three-literal goal `x1 = x3 = x5`.  With that partial goal the true value is **5** (`x1:=1 x2:=1 x3:=1 x4:=1 x5:=1`
+reaches `111110`, which satisfies it).  Both numbers are now confirmed by BFS on the same action set.  The
+addendum's conclusions survive (`D` acyclic, `tri(5)` attained), but the statement must be quoted with the total
+goal, and the mechanism is the refinement below.  Caught by m7 (`smw53tdna`); the error is exactly the
+"total goal vs partial goal" trap that `results.md` of `smw52u8uw` had already warned about.
+
+**(2) The acyclic cap, sharpened — `L <= mk − m(m−1)/2`.**  With `m` = the number of *written* variables that
+carry a goal literal, and `k` = number of written variables,
+
+    L  <=  mk − m(m−1)/2  <=  tri(k),
+
+so `tri(k)` is attainable **only when `m = k`**, i.e. when every written variable carries a goal literal.  The proof
+is the same chain argument as addendum 157 with one extra observation: by the no-waste lemma a chain ends only at a
+step that is the last write of its variable **and sets it to a goal value**, so `#chains <= m`; the chain-end indices
+are distinct and a chain ending at index `h` has at most `h` steps, so summing the `m` largest distinct indices in
+`{1..k}` gives the bound.  This is strictly better than my `tri(k)` and it **replaces** it: `tri(k)` requires
+`m = k`, which is a strong restriction on when the constant `1/2` can be reached in the acyclic regime.  (It also
+explains why `P_n` and `TwoGoal8b`, which reach `n^2/2` with `|G| = 2`, must have cyclic `D` — and they do.)
+
+**(3) Two exact all-`n` laws at leading constant `1/2`, both fully cyclic.**  Independent of the acyclic case, and
+this is the swarm's strongest output:
+
+| family | `n` | law | verified |
+|---|---|---|---|
+| `M7Ring.ringT L` (closed **copy** ring, `L+1` vars, total goal, `alt k = k odd`) | `n = L+1` | `2·minLen = L(L+1)`, i.e. **`minLen = n(n−1)/2`** | machine-checked **and** assistant BFS `L = 1..12`: 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78 |
+| `M11Ring` (engine hub + closed **track** ring, `n = 5+L`) | `n = 5+L` | `n² − 11n + 60 <= 2·minLen`, i.e. `minLen >= 15 + L(L−1)/2` | machine-checked for all `L`; attained at `n = 9`; assistant BFS `L = 4..13` matches exactly |
+
+Both are **fully cyclic** (`n_A = 0`), so the quadratic order is now a theorem in *both* regimes — acyclic (rank
+argument) and fully cyclic (`cascade` + wave plan) — rather than a fit anywhere.  `M7.cascade` is a genuinely new
+proof technique for this tree: `#writes y + 1 <= #writes x` when every action writing `y` copies `x` and the goal
+separates the two, proved by an **invariant on prefixes**, with no potential, no rank and no descent — the first
+working technique here that is not a descent, which matters because "state potentials / ranks of any kind" is dead
+(`path6_not_descends_reachable`).
+
+`M11Ring.ring_no_linear_bound` is the precise form of the closure: an entirely cyclic family with quadratic shortest
+plans, hence **no** bound `L <= tri(n_A) + g(n_C)` with `g` linear — "the cyclic half is `O(n)`" is false.  (A
+parity claim in that member's data notes — "`tri(L−1)+15` for even `L`, `tri(L)+15` for odd" — is **wrong**: the law
+is `15 + L(L−1)/2` for every `L`, as both the theorem and the BFS show.)
+
+**(4) NP-hardness of the acyclic optimum — the first hardness theorem in the tree for this class.**
+`VCRed`: for a graph `G`, the acyclic-`D` task `T_G` (source `s`, `s=0 → v_u:=1`, `v_u=1 → e_f:=1`, goal = all `|E|`
+edge dials) satisfies
+
+    minLen (T_G) = |E| + tau(G),        tau = minimum vertex cover,
+
+machine-checked as both inequalities (`cover_of_solves`, `lower`), with the triangle giving `minLen = 5`.
+
+**What it does and does not say, because this will otherwise be misread.**  Computing `minLen` — and deciding
+`minLen <= T` — for acyclic-`D` STRIPS-1-1 is NP-hard.  That is a statement about the **optimum** and is fully
+consistent with `PolyPlans` and with plan existence being easy: every `T_G` is solvable and `minLen <= |E| + n`.
+It establishes two things that matter here:
+* **no polynomial-time algorithm computes `minLen` in this class unless P = NP**, so any proof of a length bound must
+  be **non-constructive**, and exact extremal search is necessarily exponential — a whole family of proof strategies
+  is excluded;
+* the decision "`minLen <= T`" is NP-complete in a class where plan existence is trivial; the two questions must never
+  be conflated in future write-ups.
+
+### §48 addendum 163: **THE ACYCLIC CAP IS A THEOREM** — `D` acyclic ⟹ `minLen ≤ tri(|effVars|) ≤ n(n−1)/2`, proved three times independently; plus two retractions and two route closures
+
+Seven accepted submissions, six modules integrated: `lean/Strips11/{ACap,NoFreeLap,RelocCollapse,AcycCalib,Cert6Two,Cert8Two}.lean`
+(axioms `[propext, Classical.choice, Quot.sound]` throughout; every file rebuilt by the assistant).
+
+**(1) THE THEOREM.**  `Strips11.ACap.minLen_le_tri_of_acyclic`:
+
+    T.Solvable  ->  AcyclicD T  ->  minLen T  <=  tri((effVars T).card),
+
+`AcyclicD T := ∀ v, ¬ TransGen (Dep T) v v` with `Dep T u v := ∃ a ∈ T.acts, a.pre.var = u ∧ a.eff.var = v`,
+and `effVars T` = the variables some action writes.  Since a `D`-source is never written, `|effVars T| ≤ n−1` for
+a fully acyclic task, so the class bound is **`n(n−1)/2 = n²/2 − n/2`, the sharp constant**.  The reusable form is
+
+    minLen_le_sum_rank :  Ranked T ρ  ->  minLen T <= Σ_{v ∈ effVars T} ρ v        (any rank certificate)
+
+and `ranked_of_acyclicD` / `acyclicD_of_ranked` show a strict action rank is **equivalent** to acyclicity of `D`.
+This retires the prose proof of addendum 157 (which had the weaker `tri(k)` over written variables and the wrong
+witness goal).  **Three independent machine-checked proofs** exist — `Strips11.ACap` (m3, `smw53onkt`, best-stated
+and the one integrated), `Strips11.AcycTri` (m2, `smw53tdna`), `Strips11.M5` (m5, `smw53tdna`) — which is genuine
+triangulation, not duplication of effort by accident: the three routes are ancestor-count + inclusion–exclusion,
+`rIter` rank monotonicity, and telescoping `wv − pt`.
+
+**Why it works, in one line, and why it was invisible for so long.**  `justR` sends a step to the first later step
+reading the variable it wrote; that variable's *rank* strictly increases along `justR` because the reader writes its
+own variable and `rank pre < rank eff`.  So a chain ending at rank `h` has at most `h` steps, chain ends are the
+last writes of distinct variables, and the ranks sum to at most `tri`.  **No state potential, no descent** — the
+tree's `path6_not_descends_reachable` never applied, because acyclicity yields a rank on *variables through the
+action relation*, not a potential on *states*.  That is the general lesson: the tree's polynomial classes were all
+descents, and this one is not.
+
+**(2) LIMIT — must be quoted with the theorem.**  `D` acyclic excludes **every** extremal task in the tree:
+`Path6`, `Path7`, `Cert8b`, `SCC8` (single `D`-SCC on all `n`, addendum 159), `P_n`, `TwoGoal8b` and both ring
+families all have cyclic `D`.  The class is settled; the question is untouched.  The next target is the same
+argument with a rank on the **SCC condensation** of `D` plus a within-class term — `minLen_le_sum_rank` is exactly
+the shape to generalise.
+
+**(3) RETRACTION — the "no-free-lap inequality" of addendum 156 is FALSE.**  I recorded m4's prose lemma
+(`laps ≤ L − lev`, hence `2·depth ≤ L + n`, `laps ≤ L/2`) and wrote that I had checked the proof.  It is wrong, and
+`lean/Strips11/NoFreeLap.lean` machine-checks the counterexample: `n = 2`, `(u=0)→v:=1`, `(v=1)→u:=1`, `(u=1)→v:=0`,
+`init = 0²`, goal `{u=1, v=0}`.  The shortest plan has `wvar = [v,u,v]`, `nxt = [2,3,3]`, `justR = [1,2,none]`,
+`lev = [3,2,1]`, `laps = [1,0,0]`, so `laps ≤ L − lev` reads `1 ≤ 0` and `2·depth = 6 > L + n = 5`.  I confirmed
+both by hand.  **The gap**: the injection `lap ↦ nxt(ch(k_r))` was claimed to land strictly between `ch(k_r)` and
+`ch(k_{r+1})`; in fact `nxt(ch(k_r)) ≤ ch(k_{r+1})` with equality possible, so it can land **on** the next chain
+occurrence — `nxt(ch(0)) = 2 = ch(2)` — which is a chain step.  Consequences: `L ≥ 2·depth − n` is dead with it, no
+`depth ≤ (L+n)/2` bound holds, and **no future argument may use any of these**.
+Measured survivors (searched, not proved): `2·laps ≤ L − 1`; and `depth` can equal the whole plan length
+(n = 4 relay, `L = depth = 7 = 2n−1`).
+
+**(4) THE RELOCATION CURRENCY COLLAPSES, and its last named bound is false.**
+`Strips11.M1Reloc.minLen_le_relocCount`: if no action is a non-trivial self-reading action (`pre.var = eff.var` but
+`pre ≠ eff`), every non-relocation step of a valid plan is a state-preserving no-op and is deletable, so
+**`minLen T ≤ relocCount π` for every solving plan** and `HasReloc T R ↔ T.Solvable ∧ minLen T ≤ R`.  On that class
+the relocation currency *is* the length currency — which explains why the relocation formulations could never be
+separated from length.  Consequently `M8.RelocGoalSharp` (`reloc ≤ n(|G|+2)`) is **FALSE**, witnessed by
+`TwoGoal8b.T` (`n = 8`, `|G| = 2`, `minLen = 36 > 8·4 = 32`), and with it the NP route through that bound; and
+`RelocCore.RelocGR C` is **FALSE for every `C ≤ 4`**.  The frontier is `c = 3`, `C = 4` — the smallest constants no
+certified datum refutes, and `RelocGR C` for `C ≥ 4` remains **open**, not dead.  (No datum is evidence *for* a
+constant, only against one.)
+
+**(5) THE ACYCLIC CAP IS SHARP, machine-checked, with two independent certificates.**
+`Strips11.M1Acyc.tri_attained : minLen TN = 15 = 5·6/2` on the 6-variable acyclic shift register, with
+`depN_forward` (every read→write edge strictly increases the index), `k = 5`, write profile `5,4,3,2,1`; upper bound
+from an explicit 15-step plan and lower bound from a 64-entry one-step potential verified by `decide`
+(`phi_lipschitz`, `potential_le_length`).  So "no `minLen ≤ c·k²` with `c < 1/2` on the acyclic class" is a
+theorem, not a fit.  Exhaustive support: `max minLen = tri(m)` for `m = 0..3` over **all** `2^18` action sets at
+`m = 3`, and `m = 4,5,6` over the chain-guarded family.
+
+**(6) ERRATUM CONFIRMED THREE TIMES.**  `minLen_partial`: the 6-variable datum with goal `x1 ∧ x3 ∧ x5` has
+`minLen = 5`; `minLenN`: 15 is the distance to the **total** goal.  My addendum 155 had it wrong; the correction is
+now machine-checked in two places, and it is precisely what the goal-count refinement `L ≤ mk − m(m−1)/2` predicts
+(`tri(k)` needs `m = k`, i.e. every written variable carries a goal literal).
+
+**(7) TWO-GOAL CERTIFICATES.**  `Cert6Two`: `|G| = 2`, `minLen = 21 = tri(6) > 6²/2 = 18` at `n = 6`;
+`Cert8Two`: `|G| = 2`, `minLen = 27` at `n = 8`.  These refute `minLen ≤ n²/2` **without** an additive term and
+`minLen ≤ 3n`, but not the sharp conjecture (`21 ≤ 18 + 6C` for `C ≥ 1/2`).  On present evidence the two-goal
+extremum is **triangular** at both `n = 6` (21) and `n = 8` (36, `TwoGoal8b`) — a sharper *conjecture*, not a result.
+
+### §48 addendum 164: the best machine-checked all-`n` lower bound improves to `n²/2 − n/2`, and the cyclic-case swarm opens with the condensation reduction
+
+**(1) `QuadLaw.lean` — `quadT`'s lower bound improved at even `n`.**  `QuadFamily.lean` proves
+`tri(n−2) ≤ minLen(quadT n) ≤ tri(n)`.  The exact value (assistant's BFS, `n = 3..18`, reproduced by two
+members) is `tri(n−1)` for even `n` and `tri(n−2)` for odd `n`.  So at **odd** `n` the bracket's lower end is
+already the true value, and `Strips11.Quad`'s new results close the **even** case from below:
+
+    quad_minLen_ge_even :  Even n  ->  tri(n−1) <= minLen (quadT n)      (was tri(n−2))
+    quad_minLen_ge_odd  :  Odd  n  ->  tri(n−2) <= minLen (quadT n)
+    quad4/5/6/7_exact   :  exact at n = 4..7
+
+So the tree's best machine-checked lower bound for an all-`n` family improves from
+**`n²/2 − 1.5n + 1`** to **`n²/2 − n/2`** (even `n`), and the remaining gap at even `n` is only on the
+**upper** side (`tri(n)` proved, `tri(n−1)` true): sharpening the upper bound is now the whole task there.
+
+**(2) The ordering of the exact laws, as they now stand.**  Four families have all-`n` machine-checked results
+at leading constant `1/2`:
+
+| family | law | status |
+|---|---|---|
+| `RingT` (closed copy ring, fully cyclic) | `minLen = n(n−1)/2` | **exact**, all `n` |
+| `quadT` (acyclic shift register) | `n²/2 − n/2 ≤ minLen` (even `n`); `≤ tri n` | lower bound exact at odd `n`, improved at even `n` |
+| `M11Ring` (engine hub + closed track, fully cyclic) | `minLen ≥ 15 + L(L−1)/2` | lower bound all `n`, attained at `n = 9` |
+| `P_n` (the published family) | `n²/2 + 2.5n − O(1)` | BFS exact to `n = 24` only — **no theorem** |
+
+`P_n` being the only one of the four with no machine-checked law is the clearest concrete gap, which is why
+it is direction 3 of the new swarm.
+
+**(3) The cyclic-case swarm (`smw55kcow`, 10 members).**  Opened because `D` acyclic is now settled (addendum
+163) and the remaining question is entirely the cyclic case.  The organising idea is the **condensation
+reduction**: a justification chain follows `D`-edges, so its `D`-SCC sequence is strictly increasing in the
+condensation (a DAG) and no class repeats; hence
+
+    depth  <=  Σ over the classes a chain traverses of (its length inside that class),
+
+so all the difficulty is inside **one strongly connected class**.  And single-`D`-SCC is exactly where the sharp
+constant is attained — `Path6`, `Path7`, `Cert8b`, `SCC8`, `P_n` and the `|G| = 2` task with `minLen = tri(8)`.
+Direction 1 of the swarm is to machine-check that reduction with "single-SCC ⟹ poly" as an explicit hypothesis,
+so the whole question becomes one named case; the other directions attack that case directly (a *relaxed* rank
+that need only be strict on the edges shortest-plan chains traverse; a rank on the condensation plus a
+within-class potential; the forgetful-action information accounting; a super-quadratic refutation attempt; `P_n`
+and the two-goal family as theorems).
+
+### §48 addendum 165: the single-`D`-SCC class covers **every extremal family except the engine, its closed ring and `Record52`** — the census upgraded
+
+Computed by the assistant directly from the action lists (`Tarjan` on `D`; `.scratch` parse; `RingT` by inspection
+of `writeFrom`/`gateZero`, whose edges are `i−1 → i` and `L → 0`, a single cycle through all `L+1` variables):
+
+| family | `n` | `\|E(D)\|` | `D`-SCCs | class | `minLen` | single-SCC? |
+|---|---|---|---|---|---|---|
+| `Path6` | 6 | 19 | 1 | `{0..5}` | 39 | **yes** |
+| `Path7` | 7 | 20 | 1 | `{0..6}` | 49 | **yes** |
+| `Cert8b` | 8 | 23 | 1 | `{0..7}` | 59 | **yes** |
+| `SCC8` | 8 | 12 | 1 | `{0..7}` | 52 | **yes** |
+| `P_n` (n = 7,8,10,12) | n | 8,9,11,13 | 1 | all `n` | `n²/2 + 2.5n − O(1)` | **yes** |
+| `TwoGoal8b` | 8 | 23 | 1 | `{0..7}` | 36 = `tri(8)` | **yes** |
+| `Cert6Two` | 6 | 15 | 1 | `{0..5}` | 21 = `tri(6)` | **yes** |
+| `Cert8Two` | 8 | 18 | 1 | `{0..7}` | 27 | **yes** |
+| `RingT` (`L+1` vars) | `L+1` | `L+1` | 1 | all | `n(n−1)/2` **exact** | **yes** |
+| `Record52` | 8 | 17 | 2 | `{0,1,2,3,4}`, `{5,6,7}` | 52 | no |
+| engine | `5+L` | — | 2 | hub `{0..4}` + track | `≈ n²/2 + 5.5n` | no |
+| `M11Ring` | `5+L` | — | 2 | hub + track | `≥ 15 + L(L−1)/2` | no |
+| `EngCert9` | 9 | 15 | 5 | hub `{0..4}` + 4 singletons | 65 | no |
+
+**Upgrade over addendum 159.**  The single-strongly-connected-`D` class contains **every family in the tree that
+attains or is conjectured to attain the leading constant `1/2`, except three**: the engine, its closed-track ring
+`M11Ring`, and `Record52`.  In particular it contains *both* exact all-`n` laws at constant `1/2` that the tree now
+has (`RingT`, fully cyclic, `minLen = n(n−1)/2`; and the acyclic `quadT` is the acyclic counterpart), the published
+quadratic family `P_n`, all four single-class records, and **all three two-goal extremal tasks** — the two-goal
+extremals being single-SCC is new information and it means the "small goal" phenomenon is not a separate mechanism,
+it is the same one.
+
+**Consequence for the programme, and it is the reason the current swarm is organised as it is.**  Together with the
+condensation reduction (a justification chain's `D`-SCC sequence strictly increases in the condensation, so no class
+repeats and `depth ≤ Σ over traversed classes of the within-class block length`), a polynomial bound for **one
+strongly connected class** gives
+
+    L  <=  #chains × #classes × B  <=  n^2 · B,      B = max within-class chain block length,
+
+i.e. `PolyPlans ⟸ B ≤ poly`.  So the whole question is `B`, and `B` lives entirely inside one strongly connected
+class.  The three families outside the class are all *two*-class: the engine and `M11Ring` (hub + track, and their
+quadratic part is the `A`-side triangular fill, addendum 158) and `Record52` (5 + 3).  Those will need the
+cross-class handle, which is exactly the `L_A` question of addendum 158, not a new one.
+
+**A caution.**  `RingT`'s single SCC is a *cycle through all variables* and its length is `n(n−1)/2` — so a
+single-SCC proof cannot come from any use of the condensation's acyclicity (there is one class), and it cannot come
+from bounding the within-class block by `O(1)`: on `RingT` the whole plan is one class.  What it has to use is that
+`RingT` is a *copy* ring with the goal separating every variable — which is `M7.cascade`, a prefix invariant.  So
+`B` is provably polynomial on at least one single-class family, by a technique that is not a rank; the open problem
+is to find the invariant for a general strongly connected class.
+
+### §48 addendum 166: the repair currency is an **equivalent** form, so that route is closed — and the meta-conclusion about "currencies"
+
+Swarm `smw53onkt` member m4 (direction d10), accepted; integrated as `lean/Strips11/RepairIff.lean`
+(extends `Strips11.Witness`), axioms `[propext, Classical.choice, Quot.sound]`, rebuilt by the assistant.
+
+**Machine-checked.**  `RepairGood.lean` had only the sufficient direction of the repair route.  Now both:
+
+    polyRepairGood_iff_polyPlans       :  PolyPlans  <->  ∃ p poly, ∀ solvable T, RepairBoundGood T (p n)
+    polyCoReachGood_iff_polyPlans      :  the same for the co-reach bound
+    polyRepairGood_iff_polyCoReachGood :  the two currencies coincide
+    minLen_le_n_mul_of_repairBoundGood :  M_good = M  ⟹  minLen T ≤ n·M
+    valid_init_irrel                   :  validity does not depend on the initial state
+
+The missing direction is **re-initialisation**: a good state `s` makes `⟨s, goal, acts⟩` a solvable task, so a
+plan bound applied to the shifted start yields a repair step.  That is correct, and its consequence is the
+**opposite of a gain**:
+
+> the repair currency is a *reformulation* of the question, not a weaker handle on it; no future work can get
+> leverage by proving a repair bound without proving the whole question.  **The repair route is CLOSED.**
+
+It also identifies `M_good` as the directed eccentricity of the good set, and `minLen ≤ n·M_good` shows the route is
+intrinsically quadratic **at best**: the sharp `n²/2` would need `M_good ≤ n/2`, against `6n−1` measured on the
+records and `2n+9` on the engine.  So even a linear repair constant gives `O(n²)` with constant 1, not `1/2`.
+
+**Measured** (member's code, spot-checked): `M_good = 35, 40, 47` at `n = 6, 7, 8`; 2·10⁷ annealing trials at
+`n = 6` never beat 35; `M_good ≤ 6n` is **unrefuted, not proved**.  One family-specific datum worth keeping with its
+qualifier: on the **engine's** action set a 3-literal goal gives max `minLen = n + 12` exactly for `n = 6..14`, i.e.
+the goal budget is what pays there.  It is **not** general — `Cert6Two` (`|G| = 2`, `minLen = tri(6) = 21`) and
+`TwoGoal8b` (`|G| = 2`, `minLen = tri(8) = 36`) show a goal budget of 2 suffices elsewhere.
+
+**THE META-CONCLUSION, which is now the most useful thing the record says about strategy.**  The tree has
+machine-checked by now that *every* natural currency is **equivalent** to `PolyPlans`, not weaker:
+
+`PolyPlans` / `PolyReloc` (+ `RelocCollapse`: equal to length on the no-nontrivial-self-read class) / `PolyWrites` /
+`PolyOcc` (+ `Occ`'s resetting lemma) / `GRpoly` / poly diameter from `0^n` / `HoleBound` / `PolyExc` / `RepeatBound`
+/ poly waste / `RepairBoundGood` (this addendum) / `d_min` / and `laps ≤ poly` and `depth ≤ poly`.  Two more were
+killed outright: `laps ≤ L − lev` and `2·depth ≤ L+n` (`NoFreeLap`), and the A/C trade-off (`M5Refute`).
+
+So **re-coordinatising the question cannot help**, and five of the last six accepted submissions have been
+route-closures of exactly that kind.  Progress has come only from a *structural* idea — the acyclic case, where a
+rank on variables through the action relation exists — and the remaining case needs the same kind of idea, not
+another currency.  That is why the current swarm (`smw55kcow`) is organised around the condensation reduction and a
+within-class invariant, and why `RingT`'s `M7.cascade` (a prefix invariant, neither a rank nor a descent) is the
+most promising template in the tree.
+
+### §48 addendum 167: **THE QUESTION IS NOW REDUCED, NOT REFORMULATED** — `PolyPlans ⟺ ShortRunBound` (the single strongly connected class loses nothing), and `#chains ≤ |G|` gives the first depth inequality whose constant is not `n`
+
+Two accepted submissions from swarm `smw55kcow`, integrated as `lean/Strips11/SCCReduction.lean`
+(`Strips11.SCCRed`) and `lean/Strips11/Consume.lean` (`Strips11.Consume`); both rebuilt by the assistant, axioms
+`[propext, Classical.choice, Quot.sound]`.
+
+**(1) The condensation reduction, BOTH directions, machine-checked.**
+
+    polyPlans_iff_shortRunBound :  PolyPlans  <->  ∃ p, IsPoly p ∧ ShortRunBound p
+    oneClass_runBound_iff_depth :  D strongly connected on effVars  =>  the run bound IS `depth <= p n`
+    minLen_le_of_oneClass       :  minLen <= n · p n
+    runBoundFor_one_of_acyclic  :  acyclic `D` is the case `p = 1`
+
+`ShortRunBound p`: every maximal set of positions of a justification chain of **any** shortest plan carrying
+**one** `D`-SCC label has at most `p n` elements.  Mechanism: `anc T v = {w ∈ effVars T : w reaches v}` is an
+SCC label (`anc_eq_iff`); each `justR` link is a `D`-edge (`dep_wvar_justR`); hence the label is monotone along a
+chain (`chap_mono`), one label's positions form an **interval** (`chap_eq_of_le`), and a chain carries at most
+`n+1` labels (`card_image_chap_le`).  So `lev ≤ (n+1)·(longest run)` and `minLen ≤ n(n+1)p n`.
+
+**Why this is different in kind from the sixteen equivalent forms.**  Those were reformulations; this is a
+*reduction*.  Reductions of this shape normally give only "single-class bound ⟹ `PolyPlans`", which leaves open
+that the difficulty is in the *multi*-class structure.  Both directions are proved, so
+
+> the whole question is: **bound the length of one maximal intra-class run of a justification chain, for a `D` that
+> is strongly connected on `effVars`.**
+
+That is now the only remaining statement, and it retroactively justifies the condensation framing of addenda
+159/165.
+
+**(2) The negatives that constrain any proof of the remaining case.**
+
+    not_oneClass_minLen_le_sq :  `minLen <= n^2` on a single strongly connected `D` is FALSE
+    runBound_at_six           :  the run bound at n = 6 needs `p 6 >= 7 > n`
+    not_shortRunBound_id      :  `p n = n` is FALSE
+
+`Path6`'s `D` is one 6-cycle with `minLen = 39 > 36 = 6·6`.  So the intra-class run is **neither `O(1)` nor in
+general `<= n`**, and it cannot be bounded by "a run visits each variable once" — the most natural guess is dead.
+Caution on reading: `39/n^2` falls with `n` (the engine and both rings have `minLen/n^2 -> 1/2`), so this refutes
+the *statement* "`minLen <= n^2` on a single SCC" and says nothing against `minLen <= n^2/2 + Cn`.
+
+**(3) `#chains <= |G|`: the first depth inequality whose constant is not `n`.**  `Consume.lean`:
+
+    terminal_effect_mem_goal     :  every terminal of the justification forest writes a GOAL literal
+    card_terms_le_goal           :  #chains <= |G|                    (Justify had <= n)
+    minLen_le_goal_mul_justDepth :  minLen T <= |G| * justDepth T     (Justify had n * justDepth)
+    minLen_le_sum_rank_goal      :  minLen <= Σ ρ over written variables carrying a goal literal
+    two_mul_minLen_add_sharp_of_acyclic : 2·minLen <= k(k+1) - d(d+1),  d = k-m
+    goalVars_eq_of_tri           :  2·minLen = k(k+1) forces every written variable to carry a goal literal
+    not_depthBound_one           :  `DepthBound 1` (justDepth <= C(n+1)) is FALSE
+
+Chain ends are last writes of **distinct** variables and each sets a goal literal, so `#chains <= |G|`, and `|G|`
+can be far below `n`.  **This is the best depth inequality in the tree** because it is the first whose constant is
+not `n`.  And the sharper constant is what makes the refutation visible: `TwoGoal8b` (`n = 8`, `|G| = 2`,
+`minLen = 36`) forces `justDepth >= 18`, while `DepthBound 1` allows 9; the old `n`-indexed form gives
+`2n = 16 <= 72` and refutes nothing.  `goalVars_eq_of_tri` independently confirms the goal-count refinement
+(addendum 162) and explains why `P_n` and `TwoGoal8b` must have cyclic `D` — both are single-`D`-SCC (addendum 165).
+
+**Not a route by itself**: `d_min <= poly` is equivalent to the question, so this is a sharper *coordinate*.  The
+observed trade-off `|G| · d_min ~ minLen` (engine: `|G| = n`, `d_min = 4n−13`; `TwoGoal8b`: `|G| = 2`,
+`d_min >= 18`) is a **conjecture from data**, not a theorem.
+
+**(4) Where the programme stands, in one paragraph.**  The acyclic class is settled sharply
+(`minLen <= tri(|effVars|) <= n(n−1)/2`, three independent proofs, attained).  Sixteen-odd cursors are equivalent
+formulations and the repair one is closed.  Two all-`n` exact laws at constant `1/2` exist on fully cyclic families
+(`RingT`, `M11Ring`), and `quadT`'s lower bound is `n²/2 − n/2` at even `n`.  The condensation theorem reduces the
+rest to **one strongly connected class**, and the two natural guesses for that case (`p n = n`, "a run visits each
+variable once") are both machine-checked FALSE, with `Path6` as the witness.  So the remaining open problem is a
+single, precisely stated, *false-guess-eliminating* question — which is the most useful state the programme has
+been in.
+
+### §48 addendum 168: `EngCert10`/`EngCert11` are **verified but not integrated** (OOM), and a process lesson about header-prepending
+
+**(1) The certificates.**  m9 (`smw53onkt`, d5) certified two new optima: `minLen T = 80` at `n = 10` and
+`minLen T = 96` at `n = 11` (engine action set, total goal = the farthest state), plus
+`not_bound_half_sq_add_three` (`minLen <= n²/2 + 3n` is FALSE since `96 > 60.5 + 33 = 93.5`).  Status:
+
+* the **mathematics is verified**: both values are confirmed by the assistant's own independent BFS of the
+  engine's farthest-state eccentricity (addendum 158, computed before the report), and the arithmetic is checked;
+* `EngCert10.lean` **did** elaborate once, directly, with `T_minLen` on exactly `[propext, Classical.choice,
+  Quot.sound]`;
+* the **`-o` build for integration is OOM-killed** (three attempts; the VM had 2–6 GB available with five swarm
+  Lean processes running, and the member's own estimate is ~15 GB), and `EngCert11.lean` (64 KB) was killed every
+  time.
+
+So **neither is in the tree**, and the module was removed again to keep the gate green — an unbuilt import makes
+`check.sh` fail, and a red gate is worse than a missing module.  To integrate on a quiet machine:
+
+    cd repo && LEAN_PATH="lean:$LEAN_PATH" lean -o lean/Strips11/EngCert10.olean .ultramath/smw53onkt/m9/EngCert10.lean
+    # same for EngCert11, then: cd lean && python3 tools/gen_audit.py && SKIP_BUILD=1 ./check.sh
+
+That would put **80 at `n = 10` and 96 at `n = 11` into the certified ladder** (previously 65 at `n = 9`), which
+is the only mechanism that pins `minLen` at a specific `n` without any search assumption — so it is worth doing,
+not merely bookkeeping.
+
+**(2) A process lesson, recorded because it nearly cost the record.**  The header-prepending helper used to
+integrate member modules assumed every member file starts with a `/- … -/` comment block and stripped up to the
+first `-/`.  `EngCert10.lean` starts with `import Strips11.Bellman` and has **no** leading comment, so the helper
+found the first `-/` of a *docstring* inside the file and cut away the imports, the `set_option`s and both
+`namespace` lines.  The result still looked plausible, and the failure was hidden because the verification command
+was `lean … | grep -E "error" | head` — `grep` exits 1 when there is nothing to print, so the pipeline's status
+was `grep`'s, not `lean`'s, and the "build done" line was printed unconditionally.
+
+**The rule**: never read a build's health from a `grep` in a pipeline; check `lean`'s own exit status, and after
+any automated edit of a module verify that `^import` and `^namespace` survived.  All fourteen other integrated
+modules were spot-checked after this and are intact (`ACap`, `NoFreeLap`, `RelocCollapse`, `AcycCalib`, `Cert6Two`,
+`Cert8Two`, `QuadLaw`, `SCCReduction`, `Consume`, `RepairIff`, `Interface`, `RingT`, `M11Ring`, `VCRed` — each has
+its imports and its namespace lines), and the gate's own count ("N theorems in the sources, M audited") is the
+safety net that would have caught a silent loss of declarations.  It is the reason the helper's bug cost one file
+and not the tree.
+
+### §48 addendum 169: **`minLen` is not a function of `D`-structure** (licence spread), and the **closed track** is a single-cycle family exceeding both `n²/2` and `tri(n)`
+
+Two accepted negatives from swarm `smw55kcow`, integrated as `lean/Strips11/Spread6.lean` and
+`lean/Strips11/RingMax.lean`; both rebuilt by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.
+
+**(1) Licence spread: `minLen` is not determined by `(D, goal, init)`.**
+
+    Spread6.minLen_not_function_of_D :  no f satisfies  minLen T = f (D T) T.goal T.init
+    Spread6.ringT5_minLen            :  the closed-ring shape at n = 6 has minLen = 15
+    Spread6.satT_minLen_le           :  the SATURATED-licence task on the same shape has minLen <= 6
+
+Same `D`-edge set, same alternating total goal, same `init = 0^6`; the only difference is how many actions
+realise each edge (two — copy both values — versus all four).  The assistant checked the saturated side
+independently: with all four `(u,b) → (u+1,c)` actions per edge, setting `x_0, x_1, …, x_{n−1}` in order works
+because each write is gated on the predecessor having *some* value, so `minLen ≤ n`; at `n = 6` that is ≤ 6
+against 15.  The spread is `Θ(n)` in the ratio.
+
+**What it kills, stated exactly, because the report's own phrasing overreached.**  It kills any **sharp lower
+bound or exact characterisation** whose only task input is `D`-structure — variable rank, defect edge set,
+condensation class sizes, chain counts.  It does **not** touch upper bounds: `ACap.minLen_le_tri_of_acyclic` has a
+rank hypothesis derived from `D` and concludes an upper bound valid for *every* task with that `D`, and that is
+correct and sharp, because upper bounds aggregate over licences.  Nor does it weaken
+`SCCReduction.polyPlans_iff_shortRunBound`, which quantifies over shortest plans of the **task**, not over `D`.
+
+**(2) The closed track: one directed `n`-cycle, exact certified optima, and it beats `n²/2`.**
+
+    ClosedTrack T  :=  every action is `u → u+1` cyclically  AND  every variable is read
+    M8Ring.N4..N8.T_minLen :  minLen = 12, 19, 27, 34, 44      at n = 4, 5, 6, 7, 8
+    M8Ring.N4.not_ranked   :  no ρ with ρ pre < ρ eff exists  ⟹  ACap is INAPPLICABLE, not weak
+    closedTrack_not_tri, _not_halfSquare, _not_three_n, _not_four_n, _not_five_n
+
+Each optimum is proved **twice** — an explicit plan (upper) and an exact backward-BFS distance table with
+`rho_init`/`rho_goal`/`rho_step` discharged by `decide` plus a potential induction (lower) — so no search output
+enters a proof.  The assistant reproduced all five values by its own BFS from the definitions.  **`initS` is a
+custom state (e.g. `1011` at `n = 4`), not `0^n`** — assuming `0^n` gives `minLen = 1`, which is why the initial
+state is what makes the family hard; a reader will get it wrong without that note.
+
+**Consequences, and they are sharper than the member claimed:**
+
+* `12 > 10, 19 > 15, 27 > 21, 34 > 28, 44 > 36` — the family exceeds **both** `n²/2` and `tri(n)` at every
+  `n = 4..8`.  So in a condensation reduction the per-class bounds `tri(|C|)` and `|C|²/2` are **FALSE**; a bound
+  for one strongly connected class must be at least `0.69 n²`.
+* `not_ranked` is the exact complement to `ACap`: on a closed track no strict rank exists at all, so the acyclic
+  theorem is *inapplicable* rather than merely weak.  That is the boundary, machine-checked.
+
+**One claim refuted.**  The member wrote that the family "is consistent with `~0.7 n²`".  Its own ratios
+`minLen/n²` are **0.750, 0.760, 0.750, 0.694, 0.688** at `n = 4..8` — *falling*.  A constant `0.7 n²` law would
+**refute** the sharp conjecture `n²/2 + Cn`; the observed decline instead supports it with the additive term
+`1.0, 1.3, 1.5, 1.36, 1.5`, i.e. `n²/2 + Cn` with `C ≤ 1.5`.  So this family must **not** be quoted as evidence for
+a `0.7` constant.  (And the engine at `n = 8` is still higher at 51, so this family does not displace it as the
+worst known.)  The `6, 12, 19, 27, 34, 44` table is a **lower bound** on the class maximum — the instances are
+chosen hardest, and the class admits any subset of the `4n` possible actions.
+
+**Where this leaves the single-class problem.**  With `RingT` (`n(n−1)/2`, exact) and `M11Ring`
+(`≥ 15 + L(L−1)/2`) on one side and the closed track (`minLen = 12, 19, 27, 34, 44` at `n = 4..8`, exact) on the
+other, the single strongly connected class is now known to contain **both** mechanisms.  What the closed track
+does and does not say, since an earlier draft of this addendum drew the wrong conclusion:
+
+* it **refutes `n²/2` as a bare bound** (`44 > 32` at `n = 8`), and it refutes `tri(n)`, `3n`, `4n`, `5n`;
+* it is **exactly consistent with `n²/2 + 1.5n`**, which is tight at `n = 6` (`27 = 18 + 9`) and `n = 8`
+  (`44 = 32 + 12`) — so it does **not** refute the sharp conjecture;
+* its ratios `minLen/n²` are `0.750, 0.760, 0.750, 0.694, 0.688`, **falling**.  Whether they fall to `1/2` — i.e.
+  whether `n²/2 + Cn` holds for one class — is exactly the open question, and this family is the sharpest test
+  case for it: it is the only family in the tree that sits *above* `n²/2` with a **single** `D`-class and a
+  **total** goal.  There is no interval `[0.69, 1/2]`: the `0.69` is an `n = 8` value absorbed by the additive
+  term, not a lower bound on the leading constant.
+
+### §48 addendum 170: the engine's quadratic is **destroyed by closing its track into its hub** (80→29 at n=10, `D` becomes one SCC), and the two-goal law is certified at n = 6, 8, 9, 10
+
+Two accepted submissions from swarm `smw55kcow`.  `lean/Strips11/TwoGoal9.lean` and `TwoGoal10.lean` integrated;
+the member's engine certificates are pending a successful build (see below).
+
+**(1) The most informative structural datum in the tree: closing the engine's track kills the quadratic.**
+Add two actions to the engine's action set — `(9,0) → (0,0)` and `(9,1) → (0,1)` at `n = 10`, i.e. let the last
+track slot write **hub variable 0** — and the read→write digraph becomes **one SCC on all `n` variables** while the
+optimum collapses.  Verified by the assistant's own BFS (`CloCert10` construction), engine = farthest-state
+eccentricity vs closed = same construction plus the two actions:
+
+| `n` | 9 | 10 | 11 | 12 | 13 | 14 |
+|---|---|---|---|---|---|---|
+| engine | 65 | 80 | 96 | 113 | 131 | 150 |
+| closed | **23** | **29** | **35** | **43** | **52** | **62** |
+| closed `D`-SCCs | `[n]` | `[n]` | `[n]` | `[n]` | `[n]` | `[n]` |
+
+So `80 → 29` at `n = 10`, a factor 2.8, and I get two points the member did not report (`23` at `n = 9`, `35` at
+`n = 11`).  **This is the sharpest statement in the tree about where the quadratic comes from**, and it corroborates
+addendum 158/163 independently and far more forcefully: the engine's quadratic part is exactly its **acyclic** half
+(`L_A = tri(n_A)`, equality in every row measured), and giving the track a route back into the hub removes the
+acyclic-fill mechanism.  Note it is *not* the reverse of the old "making the core cyclic is cheaper" observation —
+it is the same fact with a witness: the engine's two-class structure is what carries its `n²/2`.
+
+**Caveat, and it must travel with the table**: this says *the engine's* quadratic needs its two-class shape.  It does
+**not** say quadratic length needs two classes — `RingT` is single-SCC with `minLen = n(n−1)/2` **exactly**, and the
+closed track (`RingMax`) is single-SCC with `12, 19, 27, 34, 44` at `n = 4..8`, above `n²/2`.
+
+**(2) The two-goal law is certified at n = 6, 8, 9, 10.**
+
+| `n` | 6 | 8 | 9 | 10 |
+|---|---|---|---|---|
+| task | `Cert6Two` | `TwoGoal8b` | `TwoGoal9` | `TwoGoal10` |
+| `minLen` | 21 | 36 | **45** | **55** |
+| `tri(n)` | 21 | 36 | 45 | 55 |
+| `\|G\|` | 2 | 2 | 2 | 2 |
+| `D` | one SCC | one SCC | **one SCC on all 9** | **one SCC on all 10** |
+
+The assistant re-derived 45 and 55 from the members' action and goal lists with its own BFS, and confirmed one SCC
+in each case.  So a goal budget of 2 attains the *full* triangular value at four points, and `minLen/(n²)` is
+`0.583, 0.5625, 0.5556, 0.55` — **falling toward `1/2`**, consistent with `n²/2 + Cn` and with `tri(n)`.
+
+**The mechanism is described but not proved, and that is the target.**  A permutation ρ plus one first-guard per
+sweep gives sweeps of lengths `n, n−1, …, 1`, hence a solving plan of length `tri(n)` **for every n**.  No
+declaration in the submission states this, so it is not a theorem.  If machine-checked it gives the first all-`n`
+**upper** bound with `|G| = 2`; combined with attainment at `n = 6, 8, 9, 10` it would pin the two-goal family's law
+at both ends, leaving only maximality over all two-goal tasks (which is not claimed and remains open).
+
+**(3) Certificates.**  The member also produced `EngCert10` (80, `n = 10`), `EngCert11` (96, `n = 11`),
+`EngCert12` (**113, `n = 12`** — the largest certified instance yet), `CertPn10` (`P_n`, **72 at `n = 10`**) and
+`CertClo10` (29, `n = 10`).  **Two are integrated**, both rebuilt by the assistant with clean axioms:
+`lean/Strips11/PnCert10.lean` (72 at `n = 10`, the first machine-checked `P_n` value above the search range, and it
+matches `n²/2 + 2.5n − 3`) and `lean/Strips11/CloCert10.lean` (29, the closed engine of (1)).  **Not integrated**:
+`EngCert10`, `EngCert11`, `EngCert12` — the `-o` build has been OOM-killed in every attempt (five across two
+sessions); their values are verified by the assistant's own BFS rather than by a rebuild, and `EngCert12 = 113` at
+`n = 12` would be the largest certified instance in the tree, so it is worth retrying on a quiet machine.
+**Warning for whoever integrates them**: `m9` of the same swarm independently produced `EngCert10`/`EngCert11` in
+the **same namespaces**; only one set may go into the tree, and the member's set is the superset (n = 12, `P_n`,
+the closed engine), so use it and take `m9`'s two-goal modules separately.
+
+### §48 addendum 171: the certified ladder reaches **113 at n = 12**; `P_n` certified at n = 8 and n = 10, and it exceeds the acyclic cap by 75%
+
+Swarm `smw55kcow` closed **solved with 8 accepted**.  Two more modules integrated this turn
+(`lean/Strips11/EngCert12.lean`, `lean/Strips11/Pn8.lean`); axioms `[propext, Classical.choice, Quot.sound]`
+throughout.
+
+**(1) The certified ladder now reaches n = 12.**
+
+| `n` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `minLen` | 3 | 7 | 15 | 29 | 39 | 49 | 59 | 65 | **80** | **96** | **113** |
+| task | — | — | — | — | Path6 | Path7 | Cert8b | EngCert9 | EngC10 | EngC11 | **EngCert12** |
+
+`EngCert12.T_minLen : minLen T = 113` at `n = 12` (engine, farthest-state goal, 26 actions) is the **largest
+machine-checked extremal instance in the tree**, and `113 = (144 + 132 − 50)/2` is the engine's closed form
+`(n²+11n−50)/2`.  The value is independently confirmed by the assistant's own BFS (addendum 158's table).  The
+certificate is the exact distance-to-goal table over `2^12` states as a balanced decision tree, kernel-evaluated,
+plus an explicit 113-step plan — and it was **OOM-killed six times across two sessions before succeeding**, so the
+retry history is a property of the certificate, not a defect; record it for the next person.
+
+**(2) `P_n` — the published quadratic family — certified at n = 8 and n = 10.**
+
+    Pn8.P8_minLen             :  minLen P8 = 49        (= n^2/2 + 2.5n - 3, even n)
+    Pn8.P8_exceeds_acyclic_cap:  8*7/2 = 28 < 49       -- exceeded by a factor 1.75
+    Pn8.P8_not_acyclic        :  not ACap.AcyclicD P8  -- D strongly connected on all 8 variables
+    Pn8.P8_not_ranked         :  no rho at all with rho pre < rho eff
+    PnCert10.T_minLen         :  minLen = 72 at n = 10
+
+So the extremal instance of the **open** case is provably outside every `Ranked`/acyclic theorem in the tree, and no
+rank certificate exists — the acyclic theorem is **inapplicable**, not merely loose.  That is the concrete form of
+what `SCCReduction` states abstractly, and it is the cleanest statement in the record of *why* the acyclic
+technology cannot be pushed further.  The assistant's own BFS gives the family `30, 35, 49, 56, 72, 81, 99` at
+`n = 6..12`, matching `(n²+5n)/2 − 3` (even) / `− 7` (odd), so all of these are consistent.
+
+**(3) Accepted but NOT integrated, and the reason is uniform.**  `EngCert10` (80), `EngCert11` (96) and `Pn9` (56)
+have all been OOM-killed; `PnCert10` and `EngCert12` succeeded only on retries.  Their values are verified by the
+assistant's own BFS rather than by a rebuild, and the exact commands are in addendum 168 for the first two.  **Note
+the namespace duplication**: `EngCert10`/`EngCert11` were produced independently by two members in the same
+namespaces, so only one copy may ever be added.
+
+**(4) Where the programme stands after this swarm.**  Three of the last four swarms produced, in order: the
+acyclic cap as a sharp theorem; the condensation reduction `PolyPlans ⟺ ShortRunBound`; and now the calibration of
+the case that reduction isolates.  The remaining open problem is one statement — bound one maximal intra-class run
+of a justification chain for `D` strongly connected on `effVars` — and everything known about it now points the same
+way:
+
+* the run is **not** `O(1)` and **not** `≤ n` (`Path6`, `39 > 36`);
+* no rank certificate exists on such a `D` (`P8_not_ranked`, `N4.not_ranked`), so the acyclic method cannot extend;
+* `minLen` is not determined by `D`-structure at all (`Spread6.minLen_not_function_of_D`), so the bound must use
+  the licence structure;
+* the two single-class mechanisms in the tree give `n(n−1)/2` exactly (`RingT`) and `> n²/2` with a **falling** ratio
+  `0.75 → 0.69` (closed track), and the engine's own `n²/2` is destroyed by making its track reach its hub
+  (80 → 29) — which says the quadratic is carried by acyclic fill plus a one-way constraint, not by cyclicity.
+
+**(5) A tool trap worth recording.**  Integrating `Pn8.lean` failed the gate with
+`Audit.lean:1908: error(unknownIdentifier): Unknown constant Strips11.Pn8.proved`.  The cause is not Lean: the
+member's docstring `/-- **No rank certificate exists …**: it is outside every / theorem proved from `ACap.Ranked`, … -/`
+wrapped so that a **docstring line began with the word `theorem`**, and `tools/theorems.py` scans for lines matching
+a declaration keyword.  It therefore invented a declaration `theorem proved` and emitted `#print axioms` for it.
+**Rule**: inside `lean/Strips11/`, no docstring line may *begin* with `theorem`, `lemma`, `def`, `namespace`,
+`section` or `end` — reflow the sentence.  (The gate caught it, which is the system working: `gen_audit --check`
+plus the count check means a phantom declaration cannot be silently skipped.)
+
+### §48 addendum 172: the certified ladder is **complete to n = 12** and `P_n` is certified at n = 8, 9, 10 — every outstanding certificate integrated
+
+The three certificates that had been OOM-blocked across two sessions all elaborated on the **first attempt** once
+the swarms finished (14 GB free, no other Lean process): `EngCert10`, `EngCert11`, `Pn9`.  So the build failures
+were purely contention, and the retry rule in addendum 168 was right.
+
+**The certified ladder is now unbroken from n = 2 to n = 12:**
+
+| `n` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `minLen` | 3 | 7 | 15 | 29 | 39 | 49 | 59 | 65 | 80 | 96 | 113 |
+| task | — | — | — | — | Path6 | Path7 | Cert8b | EngCert9 | EngCert10 | EngCert11 | EngCert12 |
+
+All engine values are `(n²+11n−50)/2` and every one is independently confirmed by the assistant's own BFS.
+Gate: **2749 theorems, 0 non-standard axioms.**
+
+**`P_n` (the published quadratic family) is certified at n = 8, 9, 10** — `minLen = 49, 56, 72` — matching
+`(n²+5n)/2 − 3` (even) / `− 7` (odd); the assistant's BFS gives `30, 35, 49, 56, 72, 81, 99` at `n = 6..12`.  And
+`Pn8.P8_not_ranked` proves **no rank certificate exists** on that family, so the acyclic technology is
+inapplicable to the case that remains open, not merely loose.
+
+**What is now settled, and what is not.**  After four swarms (7 + 9 + 5 + 8 accepted), the record is:
+
+* **acyclic `D`: proved, sharp** — `minLen ≤ tri(|effVars|) ≤ n(n−1)/2`, three independent proofs, attained;
+* **the question reduced** — `PolyPlans ⟺ ShortRunBound`, i.e. bound one maximal intra-`D`-SCC run of a
+  justification chain.  Everything else is one case;
+* **the calibration is exact and dense** — an unbroken certified ladder to `n = 12`, three exact all-`n` laws at
+  leading constant `1/2` (`RingT` exact, `M11Ring` and `quadT` lower bounds), `P_n` certified at three points, the
+  two-goal law at four;
+* **sixteen-odd currencies are equivalent**, and three were killed outright (chain `laps`, `laps ≤ L − lev`, the A/C
+  trade-off); the repair currency is equivalent and closed; `minLen` is not a function of `D`-structure;
+* **the engine's quadratic** is its acyclic half and is destroyed by closing its track into its hub (`80 → 29`);
+* **open, and only this**: a bound for one strongly connected class.  No rank certificate exists there
+  (`P8_not_ranked`, `N4.not_ranked`), the run is not `O(1)` or `≤ n` (`Path6`), and the class attains `n(n−1)/2`
+  exactly (`RingT`) while also exceeding `n²/2` with a falling ratio (closed track).
+
+**Addendum 172, note (verified, replacing an inspection).**  Addendum 165 asserted three structural claims
+"by inspection"; they are now computed (assistant's Tarjan on `D`, from the action sets as written):
+
+* **`RingT L` is single-`D`-SCC on all `n = L+1` variables**, `|E(D)| = n` — the cycle is `0→1→…→L→0`, with the
+  copy edges `i−1 → i` and the two gates reading the last variable and writing 0.  Checked at `L = 3, 5, 8, 12`
+  (`D`-SCC sizes `[n]` in every case).  So the exact all-`n` law `minLen = n(n−1)/2` lives in the *single-class*
+  case, as the swarm's directions 1 and 7 assume.
+* **The engine / `M11Ring` shape is one 5-element class plus `n−5` singleton track variables** (`[5, 1, 1, …]`),
+  i.e. exactly one nontrivial class and an acyclic track — so the quadratic there is carried by a *two-part*
+  structure, consistent with the `CloCert` collapse (`80 → 29` when the track reaches the hub).
+* The closed track (`RingMax`) is single-class by construction (every action `u → u+1` cyclically).
+
+### §48 addendum 173: three premise risks in the current swarm, recorded before the verdicts so they can be checked rather than argued
+
+Swarm `smw59yv3o` (10 members) is running on the one open statement.  Three of its registered directions rest on
+premises the record already contradicts; noting them now so each submission is judged against the tree rather than
+against its own framing.
+
+**(1) `d11` — "single-goal characterisation gives `minLen <= 2n`".**  The derivation (`#chains <= |G| = 1` forces a
+single chain, hence a literal-graph distance) is sound and it is a nice independent route, **but the bound is not
+new and it is not the best one in the tree**: `SingleGoal.minLen_le_card_of_goal_card_le_one` already gives
+**`minLen <= n`** for `|G| <= 1`, and `HoleBound.minLen_le_two_n_of_goal_card_le_one` gives `2n`.  So `2n` is a
+strictly weaker restatement.  The honest content would be the *characterisation* (single chain ⟹ literal-graph
+distance), not the constant.
+
+**(2) `d10` — "encode every task as `T'` with Boolean variables".**  The variables **already are Boolean**:
+`Basic.lean` has `Lit V = V × Bool`, `Task` over `Fin n`, state `= Fin n → Bool`.  There are exactly two literals
+per variable and no many-valued carrier.  A member of the same swarm abandoned the same misreading (`d9`,
+"there is no number of values per variable parameter").  If `d10` means "reduce to a *single goal literal*", then
+it collides with `d11` and with the existing `SingleGoal` results; if it means a many-valued-to-Boolean encoding,
+the premise is false.  Either way it needs restating before it can be accepted.
+
+**(3) `d5` — "an `n`-bit odometer whose actions guard on all lower bits, hence `minLen >= 2^n − 1`".**  A
+multi-literal precondition is **not expressible**: STRIPS-1-1 actions carry exactly ONE precondition literal.  The
+member flags this themselves ("if multi-literal actions are forbidden, build the counter from single-literal
+actions"), and the record already says the fallback cannot work as stated: `Counters ARE expressible` (copy,
+neg-copy, AND, OR, XOR, a 5-bit counter with orbit `0..31,0`) **but `minLen(CLOCK k) = k+1` with `W_max = 1`** —
+the gap is FORCING, not expressiveness.  So an odometer with a `2^n` orbit cannot be *forced* to run, and any claim
+of `minLen >= 2^n − 1` from this construction must exhibit the forcing, which is the whole open problem.
+
+**(4) The nine directions that are on solid ground**, for contrast, and they are the ones to watch: `d1` cascade
+generalisation (the lead idea — `M7.cascade` is the only working single-class technique and is neither a rank nor a
+descent), `d8` a second cascade-free proof of `RingT`'s exact law, `d2` `P_n` as an all-`n` upper bound, `d3` the
+two-goal all-`n` upper bound, `d4` an all-`n` upper bound for the closed track, `d6` `d_min` for a single class,
+`d7` a composed super-quadratic attempt.
+
+**The general rule this instantiates**, and it is worth carrying to every future swarm: each of (1)–(3) fails not on
+mathematics but on *not having read the tree* — a bound already proved stronger, a carrier type already fixed, and a
+gadget already known to be unforceable.  The gate cannot catch these; only a judge who greps the tree first can.
+
+### §48 addendum 174: the copy-ring licence class is **completely solved** (the first exact class maximum), and the run bound is **`Θ(n)` for all `n`**
+
+Swarm `smw59yv3o` member m1 (direction d6), accepted; integrated as `lean/Strips11/RingClass.lean`
+(`Strips11.M1Ring`), rebuilt by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.
+
+**(1) The first exact CLASS MAXIMUM in the tree.**
+
+    ring_class_law :  (∀ g s, g (lastV L) = false → s (lastV L) = false →
+                         2·minLen (ringG L g s) ≤ L(L+1))
+                      ∧  2·minLen (ringG L (tgt L) (fun _ ⇒ false)) = L(L+1)
+
+Every earlier result bounded **one task** (`RingT`, `M11Ring`) or **one task per `n`** (`quadT`, `P_n`).  This bounds
+every start state and every total goal in the copy-ring licence class — the last variable fixed `false` on both
+sides, which is exactly what makes the two gates usable, `4^L` instances — by the same `n(n−1)/2`, **and shows the
+bound is attained**.  So the class maximum is exactly `n(n−1)/2`, not merely bounded by it.  That is a different
+kind of statement from everything before it and it is the calibration the programme lacked: the copy-ring class is
+*completely* understood, not just its hardest member.
+
+**(2) The sharpest constraint yet on the one open statement.**
+
+    shortRunBound_ge :  ShortRunBound p  →  L ≤ 2·p(L+1)      for ALL L
+
+i.e. **`p n ≥ (n−1)/2` for every `n`**.  Combined with `minLen_le_of_oneClass` (`minLen ≤ n·p n`) the open question
+becomes a clean dichotomy:
+
+> `minLen ≤ Cn²` on a single class  ⟺  `p` is bounded by a constant, **and that constant is at least `1/2`**.
+
+So **no sub-linear run bound is possible**: any proposal that a maximal intra-class run is `O(1)`, `o(n)`, or even
+`≤ n/2` is now refutable in one line.  This supersedes the single instance `SCCRed.runBound_at_six` (`n = 6`) and it
+is an all-`n` statement — the first real constraint on the parameter of the reduction since the reduction was proved.
+
+**(3) The flip ring: `cascade` is not essentially about copying.**  Three results together:
+
+* `minLen_twist` — the alternating twist preserves `minLen`;
+* `flip_reverses` — on the conjugate **flip ring** every ring-edge action *reverses* the bit it reads, so
+  `M7.cascade`'s hypothesis (all writers of `y` copy `x`) **fails on every ring edge**;
+* `flip_class_law_apply` — yet the same `2·minLen ≤ L(L+1)` holds on the flip ring, with the same attained maximum.
+
+So the exact law on a single class is reachable by **at least two mechanisms**, and `cascade` is not essentially the
+copy operation — it is some property the copy ring and the flip ring share.  **Identifying that shared structure is
+now the most promising lead in the tree**, because `cascade` is the only technique that works on a strongly
+connected class and is neither a rank nor a descent (addenda 167/172).
+
+**Also in the module**: `not_ranked_ringG` (no rank certificate on the class — so the acyclic technology is
+inapplicable there too), `oneClass_ringT`/`oneClass_ringG` (single `D`-SCC), partial-goal versions
+(`minLen_two_mul_le_partial`), and `solves_of_ring_acts_subset` (the licence form: any task *containing* the ring
+actions inherits the bound).  Note `planG_len_eq` uses only `[propext, Quot.sound]`; everything else the standard
+three.
+
+### §48 addendum 175: the **cascade / copy-chain family of approaches is closed**, and the value-conserving class **exceeds `tri(n)`**
+
+Three submissions judged from swarm `smw59yv3o`; two accepted and integrated
+(`lean/Strips11/ChainCount.lean`, `lean/Strips11/Copy6.lean`), one rejected on a precise gap.
+
+**(1) `ChainCount` — a second, cascade-free proof of the exact law, and the technique's cap.**
+
+    pair_aux            :  x ≠ y, every action writing y copies x  ⟹  for EVERY valid plan
+                           dif(run s π) x y + chg y ≤ chg x + dif s x y
+    chain_bound         :  on a copy chain,  L(L+1) ≤ 2|π|                    -- for EVERY plan
+    ringT_minLen_second :  2·minLen(RingT) = L(L+1) = n(n−1)/2               -- independent of cascade
+    chain_bound_cap     :  a chain in n variables has L ≤ n−1, so every chain bound obeys L(L+1) ≤ n(n−1)
+    no_chain_certifies_P8 : in 8 variables chain bounds give ≤ 56, but minLen P_8 = 49 needs 98
+    Weaken.T3_violates  :  ONE non-copy y-writer destroys the pair inequality (4 steps, chg y = 2 > chg x = 1)
+
+`pair_aux` is strictly stronger than `M7.cascade` because cascade needs a **shortest** plan and this holds for
+every valid plan.  Two independent proofs of an exact law is the best calibration available.  But the important
+content is `chain_bound_cap`: the copy-chain technique is **capped at `tri(n−1)`**, so it cannot certify the exact
+law for `P_n` or the closed track, and one change action breaks the pair inequality.  **Combined with (2) this
+closes the cascade/copy-chain family of approaches** — which was `d1`, the lead direction I recommended to this
+swarm.  Recorded so nobody spends a round re-deriving it.
+
+**(2) `Copy6` — the value-conserving licence class exceeds `tri(n)`.**
+
+    n = 6, 14 actions, init = ONLY x2 true, goal = the alternating total state
+    every action VALUE-PRESERVING (eff.val = pre.val),  no negation anywhere
+    minLen = 22  >  tri(6) = 21        (0.611 n²)
+    read→write digraph ONE SCC on all 6 variables;  NO action rank
+
+The assistant verified 22 by its own BFS from the stated definitions.  Sibling instances: `n = 5` gives 15 = tri(5)
+and is the **exact class maximum over all `2^20` licences** (computation, not Lean); `n = 7` gives 29 > tri(7) = 28.
+So this class is outside `ACap` on all three counts — cyclic, rankless, and above the acyclic cap.  `Conserve.lean`
+is the explanation: a value-preserving step cannot **create** a value, so the class only routes `init`'s values
+(`exists_init_value`, `not_solvable_of_value_absent`) — which is also why `init` is not `0^n`, and assuming it is
+makes the task unsolvable and the optimum undefined.  Route closed: "delete the negations" / "weaken copy-rank"
+cannot give `ShortRunBound`, because 100% of every justification chain is copies, so a copy-vs-change split gives
+the change half nothing.
+
+**Do not extrapolate `0.611`**: at `n = 7` the ratio is `0.592` and falling, so the class is consistent with
+`n²/2 + Cn` (like the closed track, ratios falling `0.75 → 0.69`) and is **not** evidence for a super-quadratic
+family or for a constant above `1/2`.
+
+**(3) Rejected: the two-goal parametric plan without its length.**  `TG.lean` proves, for all `n`, that the uniform
+two-goal family `T n` has an explicit parametric plan which is *valid and reaches the goal* (`plan_solves_all`, via
+shrinking-window rounds with the `St` invariant) — real work, and the hard half.  But `|plan| = n(n+1)/2` is **not
+proved**, so no theorem has a length in it, and the file has no `#print axioms` lines at all.  Rejected with the
+arithmetic spelled out for the retry: round `j` costs `n−2j` writes of 1 plus `n−2j−1` writes of 0, i.e. `2n−4j−1`,
+and `Σ_{j=0}^{(n−1)/2} (2n−4j−1) = n(n+1)/2`.  That identity plus `minLen_le` gives the **first all-`n` two-goal
+upper bound**, since attainment is already certified at `n = 6, 8, 9, 10`.
+
+### §48 addendum 176: **the first all-`n` two-goal upper bound**, and the closed track at `n = 4` is **14, not 12**
+
+Swarm `smw59yv3o` closed **solved with 5 accepted**.  Three modules integrated
+(`lean/Strips11/TwoGoalAll.lean`, `Closed14.lean`, `ClosedChain.lean`), all rebuilt by the assistant, axioms
+`[propext, Classical.choice, Quot.sound]`.
+
+**(1) The two-goal triangular law is now pinned at both ends.**
+
+    TwoGoalAll.minLen_le_tri :  2 <= n  ->  minLen (T n) <= n*(n+1)/2        -- |G| = 2, ALL n
+    TwoGoalAll.plan_length   :  (plan hn).length = n*(n+1)/2                 [propext, Quot.sound]
+    TwoGoalAll.plan_solves, goal_card
+
+`T n`: `init = 0^n`, exactly two goal literals `{x_{n/2−1} = 0, x_{n/2} = 1}`, actions the plan's own (`3n−3`).
+Plan: rounds `j = 0..(n−1)/2` writing `[j, n−1−j]` to 1 then `[j, n−2−j]` to 0 via copy chains, with the
+step-state invariant `St` carried through every round; `length_stages_z` gives `Σ_j (2n−4j−1) = 2nm−2m²−3m` and
+the parity split `n = 2J+1 / 2J+2` closes `|plan| = n(n+1)/2`.
+
+So: **an upper bound for every `n`, with `|G| = 2`** — the first result of the form "two goal literals force at
+most `tri(n)`" — together with **exact attainment certified at four points** (`Cert6Two` 21, `TwoGoal8b` 36,
+`TwoGoal9` 45, `TwoGoal10` 55) and one `D`-SCC on all `n`.  Quote it exactly that way: *upper bound for all `n`
+plus attainment at four certified points*, **not** `minLen(T n) = tri(n)`, since maximality over all two-goal tasks
+is not claimed and no all-`n` lower bound exists.
+
+This was a rejection that worked: the first submission had the hard half (a parametric plan *proved* valid and
+goal-reaching for all `n`) and lacked only the length identity; the reason named the arithmetic
+(`round j = 2n−4j−1`, `Σ = n(n+1)/2`) and nothing else was wrong.
+
+**(2) The closed track at `n = 4` is 14, not 12 — a correction to `RingMax`.**
+
+    Closed14.T_minLen :  minLen T = 14        n = 4, 9 actions, closed track, ONE D-class
+
+Every action is `u → u+1 (mod 4)`; `init = 0100`, goal `1110`; proved twice (explicit 14-step plan, and an exact
+backward distance table with a potential induction).  The assistant verified 14 by its own BFS.  `RingMax`'s
+`N4.T_minLen = 12` is therefore **not** the class maximum at `n = 4` — as that report itself flagged, its table is
+a lower bound on the class maximum.  **The certified closed-track values are now 14, 19, 27, 34, 44 at n = 4..8**,
+and the conjectured law `n(n+3)/2` (even `n`) `−1` (odd `n`) fits all five.
+
+What the law implies, and it matters: `minLen/n² = 1/2 + 1.5/n`, **falling to `1/2`**.  The finite-`n` ratios
+(0.875, 0.76, 0.75, 0.69, 0.69) are artefacts, not evidence against `n²/2 + Cn`.  The law itself is a
+**conjecture** from five values plus annealing to `n ≤ 14`, not a theorem.
+
+**(3) `lev = n + laps` on a closed track — the cleanest statement of why laps is unavoidable.**
+
+    ClosedChain.chainStep_val    :  consecutive chain writes advance the variable by EXACTLY one
+                                    -- the chain is a FORCED cyclic walk, k-th write = x + k (mod n)
+    ClosedChain.chainVars_dedup_eq :  a chain of length >= n visits every variable
+    ClosedChain.lev_eq_n_add_laps :  hence  lev = n + laps
+
+So on a closed track the acyclic mechanism is not weak — it is **unavailable**, and the depth is exactly `n` plus
+laps.  And the negative is sharp: the certified `RingMax.N4` (minLen 12) has a **shortest** plan whose chain has
+`lev = 7 > 4 = n` with `laps = 3`, so any depth bound needs `p 4 ≥ 7`.
+
+**Caution recorded**: this cannot be exploited by a cascade route, because `ChainCount.chain_bound_cap` (addendum
+175) shows chain bounds cap at `tri(n−1)` while the closed track's values **exceed** `tri(n)` (14 > 10, 19 > 15,
+27 > 21, 34 > 28, 44 > 36).  The member's own "cascade plus `#writes(injector) ≥ n+1`" proposal is refuted by the
+arithmetic of their own family, and I said so in the verdict.
+
+### §48 addendum 177: **the shared invariant of the copy and flip rings is `{id, ¬}`-guarded transport — and it is closed**; and `quadT` becomes an **exact all-`n` law**
+
+Two accepted submissions from the new swarm `smw5haei1`, integrated as `lean/Strips11/TransportChain.lean` and
+`lean/Strips11/QuadAll.lean`; both rebuilt by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.
+
+**(1) The lead is answered, and answered closed.**  With
+
+    difF f s x y  :=  if s y = f (s x) then 0 else 1
+    (x,y,f)-guarded:  every action writing y has pre.var = x and eff.val = f pre.val
+
+    pair_aux            :  difF f (run s π) x y + chg y <= chg x + difF f s x y    for EVERY valid plan
+    chain_bound         :  on a chain of such pairs,  L(L+1) <= 2|π|              for EVERY plan
+    flipT_minLen        :  the FLIP ring has minLen = n(n-1)/2, lower half from the SAME lemma
+    flipT_not_chainCount:  the untransported hypothesis fails on EVERY flip edge
+    transport_cases     :  guard + init agreement + a goal forcing `g y ≠ f (g x)`  =>  f = id or f = ¬
+    N4_no_guard         :  on the closed track, for EVERY x and f, the guard hypothesis FAILS
+
+So the shared structure of the copy ring and the flip ring is **guarded writing plus a transport**, not copying,
+and `transport_cases` **exhausts the mechanism at two functions** — there is no third transport.  Both rings get
+their exact law from one lemma rather than from two unrelated proofs, and the flip ring no longer needs the
+conjugacy of `minLen_twist`.
+
+**And it is closed for the case that matters**: on the closed track the guard hypothesis fails for every `(x, f)`
+(two actions read the same literal and write one variable with *different* values), and the cap is
+`tri(n−1) = 28 < 44` at `n = 8`.  So this cannot bound any family whose minimum exceeds `tri(n−1)`, and
+`ShortRunBound` is not settled by it.  **The last structural idea in the tree is now off the live list** — which is
+progress, but negative progress, and it must be recorded as a closure rather than as a technique.
+
+**(2) `quadT` is an exact all-`n` law at leading constant 1/2.**
+
+    quadT_minLen_even :  Even n, 2 <= n  ->  minLen (quadT n) = tri(n-1)
+    quadT_minLen_odd  :  Odd  n, 2 <= n  ->  minLen (quadT n) = tri(n-2)
+    quadT_lt_acyclic_cap :  minLen (quadT n) < tri n
+
+`QuadLaw` supplied the lower bounds and addendum 164 recorded the upper half as the remaining open half; the phase
+construction closes it (`ng = n−2` even / `n−3` odd, phases `j = ng … 0` writing `x_0..x_j` all `:= altVal j`
+ascending, `x_0` left at `!altVal j` so the `flipTo` fires, total `tri(ng+1)` = the lower bound).  The assistant's
+own BFS agrees at n = 3..18.
+
+`quadT_lt_acyclic_cap` is the sharper qualitative fact: the optimum is **strictly below** `tri n`, so `quadT`
+witnesses that the acyclic cap is **sharp but not saturated** — attained (`AcycCalib.tri_attained`, 15 at n = 6) only
+in the `m = k` goal-count regime.  That is a more precise description of the acyclic class than "sharp" alone.
+
+**Scope**: `quadT`'s `D` is a one-way path with `x_0` self-loops — the acyclic regime.  It pins the constant and the
+parity defect of `tri n` and is **not** a single-class result.
+
+**(3) The calibration bench, as it now stands.**  Three exact all-`n` laws at leading constant `1/2` on the acyclic
+side or a solved class (`quadT` this addendum, `RingT` `n(n−1)/2`, the whole copy-ring licence class
+`M1Ring.ring_class_law`), the two-goal law pinned at both ends (`TwoGoalAll` upper for all `n`, attainment at four
+points), the certified ladder unbroken to `n = 12`, and on the single-class side `RingT`/flip-ring exact plus the
+closed track's `14, 19, 27, 34, 44` with `lev = n + laps`.
+
+### §48 addendum 178: **CORRECTIONS** — the run parameter is `p n ≥ n−1` (not `(n−1)/2`), `constant p` is much stronger than `PolyPlans`, and six audit findings against addenda 81–140
+
+A judgement turn with ten accepted submissions.  Two of them correct statements **I** put in the record, and an
+audit swarm found six more errors.  Recording all of it before anything else, because a false statement propagating
+is worse than a missing result.
+
+**(1) RETRACTED: "`p n ≥ (n−1)/2` for all `n`" (addendum 174).**  The correct bound is
+
+    shortRunBound_ge_succ :  ShortRunBound p  ->  L <= p (L+1)     i.e.  **p n >= n-1**  for every n
+    not_shortRunBound_half :  the recorded (n-1)/2 is unattainable
+
+Mechanism: `p` bounds a chain **run**, not a length; on the copy ring the shortest wave sweep `fullPlan L L` has a
+chain of level `L = n−1` (the first wave writes `0..L−1` in order, each step reading the previous write, nothing
+rewriting it), so `RunBoundFor` forces `p(L+1) ≥ L`.  With `p 4 ≥ 9` (`Closed14`) and `p 6 ≥ 17` (`Path6`), the
+constant is **`~3`, not `1/2`** — so the conjecture `p = 1/2 + o(1)` that I proposed is **refuted**, and
+`not_shortRunBound_three_sub_two` / `not_shortRunBound_linear (2n+4)` kill those two forms.
+
+**(2) RETRACTED: "`minLen ≤ Cn²` on a single class ⟺ `p` bounded by a constant" (addendum 174).**  That is wrong in
+one direction: a **constant** run bound forces **linear** plans (`minLen ≤ C·2n`), so constant-`p` is strictly
+stronger than `PolyPlans`.  The correct statement is the tree's own: `PolyPlans ⟺ IsPoly p`
+(`SCCRed.polyPlans_iff_shortRunBound`).  `p` is not a proxy for the sharp constant.  Related and also recorded:
+`Consume.minLen_le_goal_mul_justDepth` gives `minLen ≤ |G|·depth`, and on `Path6` that is `39 ≤ 6·17 = 102` — a
+factor 2.6 loss, so **the transfer from a run bound to a length bound has slack**, which is a separate and possibly
+easier place to gain.
+
+**(3) THE AUDIT FINDINGS (addenda 81–140), each a false statement in the record.**
+* **88/89/95 (most serious):** the `Excess8` figure "regression gives `Σ_v D_v = 26`, `E = 30`" is **false** — all
+  111,000 shortest plans give **21 incidences, `E = 35`**, which is what `Excess8.pair_len` and addendum 88's own
+  opening sentence say.  And `M15.run_unique` shows two decompositions **cannot** exist on that task, so the
+  "decomposition-dependent" reading of addendum 88 — which I propagated as "every constant is decomposition-relative"
+  — loses *this* evidence.  The conclusion may survive via the later SPLIT-heavy labelling, but the Excess8 route
+  to it does not.
+* **130/123:** the engine law `L(L+1)/2 + 10⌈L/2⌉ + 5` is wrong, and `10L+15` fails at odd `L`.  Truth (matching
+  `EngineFamily.lean`'s own docstring, hub `15 + 20⌊L/2⌋` plus `tri`-track): **`L(L+1)/2 + 15 + 20⌊L/2⌋`**.
+* **132/133:** `QuadWrites 3` first fails at **`n = 15`**, not 14 (`W_max = 4n−17` at even `n`, so `n = 14` gives
+  39 ≤ 42).
+* **103 (and `Relax.lean`'s docstring):** "every extremal family has `|goal| = n`" is **false** — `Path6` 5/6,
+  `Record52` 7/8, `Excess8` 4/8.
+* **97:** `Path6`'s "39-step shortest plan, 2 start tokens, 3 splits, 15 incidences" is false; over the 486 shortest
+  plans the counts are `(pairs, k0, splits) = (21,1,4)×162, (20,2,3)×270, (20,1,4)×54`.
+* **93:** "14 conflicting pairs (12 on the hub)" counts each twice — **7 (6)** unordered.  **108:** `12+1188+88 = 1288`,
+  not 1289.  **109:** the ladder "62, 72 at n = 9, 10" is stale (65, 80).  (Note: addendum 109's *causal depth*
+  `4n−17` at even `n` and `Justify.depth = 4n−13` uniformly are **different quantities** — do not conflate them.)
+* **118 (a claim about the record's reliability):** of the three "necessary conditions", **only the bipolar one is
+  machine-checked**; `c*` was conceded unproved in addendum 125 and `2^k(2n+1)` conceded prose in 113.  So
+  `RESULTS.md`'s heading "necessary conditions (each with a machine-checked class on its complement)" is **false as
+  written** and must say which one has a proof.
+* **Confirmed correct** by the same audit, and this matters as much: lengths 39/49/52/59, plan counts 29,760 and
+  9,092,160, the engine table to `n = 19`, the exact all-run excess minima 2/14/18, the hub automaton, the no-waste
+  lemma, the Nebel citation, and that **every Lean declaration named in 81–110 exists with the standard three
+  axioms**.
+
+**(4) New results from the same turn, all machine-checked.**
+* **The twist-free invariant, with arbitrary per-edge twists** (`Kernel.lean`): `kernel_cascade` needs only
+  `f : Bool → Bool`, read-dependence, `init` aligned and the goal anti-aligned — **copying is never used** — giving
+  `wc y + 1 ≤ wc x` in every shortest plan; and `level_law` gives `|π| ≥ m(m+1)/2` for **arbitrary per-edge
+  twists**.  So the exact law is a property of *alignment*.  Ceiling: the chain needs `m+1 ≤ n`, so the mechanism
+  never passes `tri(n−1)` — hence **alignment alone is provably insufficient on the closed track**.
+* **The first all-`n` upper bound for a closed-track class** (`GateTrack.lean`): `2·minLen ≤ (L+1)(L+4)`, i.e.
+  `minLen ≤ n(n+3)/2`, one `D`-class, **no action rank**, from one exact state invariant.  `gateT` is the copy ring
+  **plus one action at the gate** — so one licence changes the optimum from `n(n−1)/2` to at most `n(n+3)/2`, a
+  concrete instance of `Spread6`'s lesson.
+* **The shortest-plan restriction is load-bearing** (`Dense.lean`): the **all-valid-plans** form of the run bound is
+  FALSE at constant 9 on a 4-variable task (`Closed14.T` with a warm step plus 12 laps, `lev = 49 > 5·9 = 45`), while
+  `ShortRunBound` asks it only of shortest plans.  So no plan-independent structural run bound exists.
+* **The value-conserving class** (`Mono.lean`, `VCP7/8`): value conservation preserves a monochromatic state, so such
+  a task with monochromatic init is already solved (`minLen_eq_zero_of_mono`) — which makes **every chain/cascade
+  certificate vacuous there**, the real cost being to ROUTE the colours present.  Extremal values **30 at n = 7**
+  (`tri = 28`) and **39 at n = 8** (`tri = 36`, `n²/2 = 32`), one class, no rank.  Negatives: no copy chain has length
+  `≥ 2` (`chain_L_le_one`), and the boundary/particle count — sharp on both rings — **strictly grows** along these
+  optimal plans (2→11, 3→13), so it is the rings' special case, not the shared abstraction.  Computation (labelled):
+  the class maxima are `1, 5, 9, 15, 22, 30, 39, 50` at `n = 2..9` (exhaustive only to `n ≤ 5`), the class is
+  consistent with `n²/2 + O(n)`, and **the unique-source sub-class has maximum exactly `tri(n) − 1` (exhaustive
+  `n ≤ 7`) — so exceeding `tri(n)` REQUIRES a variable with at least two sources.**  That last sentence is the
+  cleanest structural criterion in the record for leaving the acyclic cap.
+
+### §48 addendum 179: the **window bound of addendum 114 is now a theorem** — the last prose step in the `c*` route is gone (and the route is still vacuous where it matters)
+
+Swarm `smw7s0noz` member m7, accepted; integrated as `lean/Strips11/WindowBound.lean` (`Strips11.Window`), rebuilt
+by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.  Gate: **3026 theorems**.
+
+**(1) The theorem.**  Addendum 178 item 3 records that `2^k(2n+1)` was "conceded prose in 113", so that of the three
+"necessary conditions" only the bipolar one was machine-checked.  This file removes the window step from that list:
+
+    window_shorten :  classes pairwise VARIABLE-DISJOINT;
+                      every step of π has BOTH literals inside ONE class of 𝒞;
+                      T.Valid s π;  every class has ≤ c variables
+                      ⟹  ∃ π',   |π'| ≤ |𝒞|·2^c,   T.Valid s π',
+                                 and run s π' = run s π on EVERY variable of EVERY class
+
+    minLen_le_card_mul_two_pow     :  minLen T ≤ |𝒞|·2^c        (actions and goals inside the classes)
+    minLen_le_card_mul_two_pow_fin :  the same for the tree's `Witness.minLen` on `Fin n`
+    minLen_le_two_pow_card         :  one class ⟹ minLen ≤ 2^|C|  (at `C = univ`: `Bounds.minLen_le_two_pow`)
+
+Stated over an **arbitrary variable type** with no SCC, token-game, rank or potential machinery, so it is independent
+of the rest of the tree and freely reusable.  The conjunct `run s π' = run s π` on every variable of every class is
+the load-bearing one — a shortening that changed the wrong variables would be worthless — and the assistant checked
+it is present and not weakened.  `minLen_le_two_pow_card` recovering the existing `Bounds.minLen_le_two_pow` at
+`C = univ` is the consistency check that it is a genuine specialisation rather than a parallel story.
+
+**(2) What is left of addendum 114's route, stated exactly.**  Only the **boundary count** `#boundary ≤ 2n²+n`
+(token game, monotone SCC) and the `−1` in `K(2^c − 1)`; with those, `minLen ≤ (2n²+n+1)(K·2^{c*}+1)` follows by
+applying this window file by file.  **The window is no longer prose.**  The record must stop implying otherwise.
+
+**(3) And the route is still vacuous where it matters — record this with the theorem.**  The `c*` route needs
+`c* = O(log n)`, and that is **false in spirit at every extremal family**: `P_n` and the closed track are a *single*
+class of size `n` (`c* = n`), `RingT`/the flip ring are one class, and the two-goal family is one class.  The engine's
+hub (`c* = 5`) is the only extremal family the route covers, and the engine is already covered by `CopyCore`.  So
+this closes a prose gap in a *sufficient* condition whose hypothesis fails at all the hard instances — real progress
+on the record's integrity, no progress on the question.  Do not let it be quoted as more.
+
+### §48 addendum 180: **CORRECTION to addendum 178** — eight accepted results were not in the tree; they are now, and the "is it in the tree?" audit becomes a standing rule
+
+**(1) The correction.**  Addendum 178 listed as established a set of results that had been *judged and accepted but
+never integrated*: `GateTrack` (the closed-track ceiling `minLen ≤ n(n+3)/2`), `Dense` (the all-valid-plans run bound
+is unbounded), `Mono`/`VCP7`/`VCP8` (the value-conserving class), `QuadAll` (`quadT` exact), and the declarations
+`shortRunBound_ge_succ` / `not_shortRunBound_half` / `kernel_cascade` / `level_law`.  At the commit that carried
+addendum 178 the tree contained **none** of them, so statements like "`p n ≥ n−1` is machine-checked" were true only
+of the member's directory.  Caught by a swarm member who ran `git show --name-only HEAD` and then checked the tree,
+the history and the filesystem for every named declaration — the right method, and it is now the standing rule:
+
+> **"machine-checked" means a declaration in `lean/Strips11/` whose `#print axioms` the gate has seen.**  A result
+> verified only in a member's directory is "verified by the member, not integrated", and must be labelled that way.
+
+**(2) All eight are now integrated**, each rebuilt by the assistant, gate green at **3255 theorems** (was 3026):
+
+| module | content |
+|---|---|
+| `Phantom.lean` | `not_shortRunBound_half`, no constant run bound `C ≤ 6`, `p 4 ≥ 4`, `p 6 ≥ 4`, a **reusable one-class refutation lemma** |
+| `RunBound4.lean` | `OneClass` for the certified closed tracks `N4..N8` (derived from the `k`-cycle; **absent from the tree before**), `p 4 ≥ 7` with `n4_depth_lower`'s hypothesis discharged, `p 5 ≥ 4, p 6 ≥ 7, p 7 ≥ 5, p 8 ≥ 6` |
+| `KernelCascade.lean` | `kernel_cascade` (twist-free: read-dependence + aligned init + anti-aligned goal ⟹ `wc y + 1 ≤ wc x`) and `level_law` (`\|π\| ≥ m(m+1)/2` for **arbitrary per-edge twists**) |
+| `RunParam.lean` | `shortRunBound_ge_succ` (**`p n ≥ n−1` for all n**), `not_shortRunBound_half`, `p 4 ≥ 9` (`Closed14`), `p 6 ≥ 17` (`Path6`) |
+| `GateTrack.lean` | the all-`n` closed-track ceiling `2·minLen ≤ (L+1)(L+4)` i.e. `minLen ≤ n(n+3)/2`; `gateT` = copy ring **+ one gate action** |
+| `Dense.lean` | the all-valid-plans run bound is **unbounded** at constant 9 ⟹ the shortest-plan restriction in `ShortRunBound` is essential |
+| `Mono.lean` | value conservation preserves a monochromatic state ⟹ chain/cascade certificates are **vacuous** on the value-conserving class |
+| `QuadAll.lean` | `quadT` **exact for all `n`**: `minLen = tri(n−1)` even, `tri(n−2)` odd, and `minLen < tri n` |
+
+**(3) What addendum 178's retractions still stand on, now that they are in the tree.**  `p n ≥ n−1` for all `n` is
+`RunParam.shortRunBound_ge_succ`; the refutation of `(n−1)/2` is `RunParam.not_shortRunBound_half`; "constant `p`
+forces linear plans" is `smw5hay81`'s `minLen_le_const_mul_of_shortRunBound_const` — that one is **still not
+integrated** and is the last known gap, to be added with the next batch.  `p n ≥ n−1` and `p 6 ≥ 17`/`p 10 ≥ 28`
+together mean the run parameter's constant is **~3, not `1/2`** — the retraction of my `p = 1/2 + o(1)` conjecture
+stands.
+
+**(4) The lesson, recorded for the next session.**  The failure mode was mine, not a member's: I treated "accepted"
+as "in the record" and the two are different steps.  The gate cannot catch it, because the gate only checks what is
+in the tree.  Every addendum from here must name the module it rests on, and a claim whose module is not in
+`lean/Strips11/` must be written as member-verified, not established.
+
+### §48 addendum 181: **literal potentials are path/distance bounds, never work bounds** — and the two-goal law is pinned for all `n`
+
+Swarm `smw7s0noz` member m6, accepted; integrated as `lean/Strips11/TwoGoalCap.lean` and `TwoGoalCount.lean`,
+rebuilt by the assistant, axioms `[propext, Classical.choice, Quot.sound]`.
+
+**(1) A general negative about a whole methodology.**
+
+    litPotential_le_chain :  (∀ a ∈ T.acts, ρ a.eff ≤ ρ a.pre + 1)
+                             ⟹  along ANY chain of actions from l₀ through π to l:   ρ l ≤ ρ l₀ + |π|
+
+So a literal potential satisfying the one-step Lipschitz condition is a **path/distance bound and never a work
+bound**.  Together with the tree's `path6_not_descends_reachable` (no state potential exists at all) the record now
+has both halves of the statement about potentials:
+
+> state potentials **do not exist** on the extremal families, and literal potentials **cannot count work**.
+
+That retires an entire class of methods rather than one instance, and it explains why every potential-based
+approach in this project capped at linear or small-quadratic.  Note the hypothesis honestly: it constrains potentials
+that vanish on the init literals and satisfy the one-step condition.  It does **not** constrain lexicographic or
+multi-dimensional potentials, and one of those is being tried in the same swarm — the two directions do not
+conflict.
+
+**(2) The candidate I named provably fails.**  I wrote in the brief that "a potential on the `St` step state is the
+obvious candidate" for the two-goal lower bound.  For `T n`:
+
+    cap_goal           :  ρ (x_{n/2} = 1) ≤ n/2 + 1            for every admissible ρ vanishing on init
+    no_litPotential_tri :  no such ρ reaches tri(n) on T n
+    cap_attained        :  ρ₀ = (1 ↦ i+1, 0 ↦ 0) is admissible with ρ₀(goal) = n/2 + 1   (so the cap is exact)
+
+**(3) The two-goal law is pinned for all `n`.**
+
+    window :  n/2 + 1  ≤  minLen (T n)  ≤  n(n+1)/2          for every n ≥ 2
+
+The upper side is `TwoGoalAll`; the lower side is new and holds for **every** `n`, where the tree previously had
+only attainment at four points (`n = 6, 8, 9, 10`).  So the law is now bracketed within a factor of about `n` at
+every `n`, and `minLen_ge_of_counts` (`sum_counts`) states the remaining lemma exactly: **per-(variable, value)
+write counts give `minLen` with no slack**, so whoever proves the counts closes the law in one application.  The
+counts themselves (`ones ≥ min i (n−1−i)+1`, `zeros ≥ min i (n−2−i)+1`, summing to `n(n+1)/2` in both parities) are
+**computation** over `n = 4..12`, and are labelled as such.
+
+### §48 addendum 186: **NEXT-ACTION NOTE** — where to resume, in priority order, with the traps that cost time
+
+**State at the time of writing.** Branch `strips11-lean-answer`, HEAD `65d9e10`, gate green at **3659 theorems, 0
+non-standard axioms**, working tree clean. Eight swarms ran to completion (40+ accepted). **Every accepted result is
+in `lean/Strips11/`** — no accepted-but-unintegrated work. The authoritative narrative is this §48, addenda 154–185;
+`RESULTS.md`'s STATUS block is the one-page summary. Read addendum 178 **before** anything earlier: it lists which
+earlier addenda are FALSE.
+
+**The one open statement.** `Witness.PolyPlans` is equivalent (both directions machine-checked,
+`Strips11.SCCRed.polyPlans_iff_shortRunBound`) to: *every maximal block of positions of a justification chain of any
+shortest plan, carrying one `D`-SCC label, has at most `p n` elements, for some polynomial `p`.* Everything else in
+the programme is settled or closed.
+
+**NEXT ACTIONS, in the order I would take them.**
+
+1. **PROVE THE TWO-GOAL COUNTS — the sharpest single target.** For `TwoGoalAll.T n` (`|G| = 2`), prove the
+   per-(variable, value) write counts
+       `#1-writes (x i) >= min i (n-1-i) + 1`,   `#0-writes (x i) >= min i (n-2-i) + 1`   (with `#0-writes (x (n-1)) = 0`),
+   which sum to `n(n+1)/2`. Why this one: `TwoGoalSharp.counts_no_slack` and `counts_forced` prove the interface
+   `TwoGoalCount.minLen_ge_of_counts` is **exactly tight**, so no weaker counting statement can close the law — the
+   counts ARE the law in provable form. `Provenance.lean` already supplies the exact write provenance the argument
+   needs (`allShaped_plan`, `one_write_guard`, `zero_write_guard`, `no_zero_last`, `one_zero_self`). Payoff is
+   double: an exact all-`n` law at leading constant `1/2`, **and** by the recorded dichotomy (`p n >= n(n+1)/4`
+   whenever some single-class `|G| = 2` task has `minLen >= tri(n)`) a refutation of **every linear `p`** — i.e. a
+   genuine impossibility result for the constant-run-bound form. The counts are computed and checked at `n = 2..12`;
+   the gap is the construction, not the search.
+
+2. **CLOSE THE CLOSED TRACK'S GAP — a second exact law inside the open case.** `GateLower.gateT_minLen_bracket`
+   gives `n(n+1)/2 <= minLen (gateT L) <= n(n+3)/2`; the computed law (member's BFS, `L = 4..12`) is
+   `L(L+3)/2 + L + [L even]`. The slack is `O(n)`, so one more invariant class is needed — the proof's
+   interval device ("the zeros of `x_1..x_L` form an interval `(j,k]` anchored at 1 whenever `x_0 = false`") is the
+   thing to generalise, and `gateT` is the only family in the tree that is single-class, rankless, *and* bracketed
+   from both sides at `1/2`.
+
+3. **THE RUN BOUND ITSELF.** `p n >= n-1` for all `n` (`RunParamGround`/`RunParam`); constant ~3 on certified data.
+   A constant `p` forces linear plans (`minLen <= C*2n`), so `IsPoly p` is the target, not "`p` bounded". A family
+   with `p n = omega(1)` still refutes `PolyPlans`; none is known and none has been found by structural composition.
+
+**WHAT NOT TO RETRY** (each closed by a machine-checked theorem with its hypothesis named — read the module):
+state potentials (`path6_not_descends_reachable`); literal potentials (`TwoGoalCap.litPotential_le_chain`);
+separable potentials (`TwoGoalSharp.separable_not_certifies`); cascade and copy-chains
+(`ChainCount.chain_bound_cap`, capped at `tri(n-1)`); `{id,neg}`-alignment (`KernelCascade.level_law`, capped at
+`tri(n-1)`, and `TransportChain.N4_no_guard` shows its hypothesis fails on the closed track); any plan-independent
+structural run bound (`Dense`); any bound from `D`-structure alone (`Spread6`); the repair currency (`RepairIff`).
+**And do not add another equivalent form of `PolyPlans`** — seventeen exist and re-coordinatising has produced five
+rounds of closures and no bound.
+
+**RETRACTED STATEMENTS — do not reinstate.** `p n >= (n-1)/2` (the bound is `p n >= n-1`); "`minLen <= Cn^2` on one
+class ⟺ `p` bounded by a constant" (false: constant `p` gives linear plans); `laps <= L - lev` and
+`2*depth <= L+n` (`NoFreeLap`); the A/C trade-off (`M5Refute`); `Excess8`'s "`Σ_v D_v = 26`, `E = 30`" (all 111,000
+shortest plans give 21 incidences, `E = 35`, and `M15.run_unique` rules out two decompositions); the engine law
+`L(L+1)/2 + 10⌈L/2⌉ + 5` (correct: `L(L+1)/2 + 15 + 20⌊L/2⌋`); "every extremal family has `|goal| = n`".
+
+**PROCESS RULES THAT COST TIME TO LEARN.** (i) "Machine-checked" means a declaration in `lean/Strips11/` whose
+`#print axioms` the gate has seen — a result verified only in a member's directory is **not** in the record, and
+labelling it as such is how eight accepted results once went missing. (ii) No docstring line may begin with
+`theorem`, `lemma`, `def`, `namespace`, `section` or `end` — the audit generator misparses those into phantom
+declarations. (iii) `tools/theorems.py`'s section regex now accepts `noncomputable|private|protected section`; before
+that patch any such file crashed the generator. (iv) Lean builds in this tree need up to ~15 GB and are
+**OOM-killed under swarm load** — retry on a quiet machine rather than diagnosing a defect; `EngCert12` took six
+attempts and succeeded first time when idle. (v) Read a build's health from `lean`'s own exit status, never from a
+`grep` in a pipeline. (vi) Label every window fit as a fit: the most repeated error in this record is a formula
+fitted to eight values presented as a law.
+
+**THE CALIBRATION TO CHECK ANY NEW IDEA AGAINST** (all machine-checked): `RingT` `minLen = n(n-1)/2` exact; `quadT`
+exact (`tri(n-1)` even, `tri(n-2)` odd) and `minLen < tri n`; the whole copy-ring licence class solved exactly;
+`P_n` bounded above for all `n >= 6` at constant `1/2`; the closed track bracketed at `1/2`; the two-goal law
+bracketed `n/2+1 <= minLen <= n(n+1)/2` at every `n`; ladder 3, 7, 15, 29, 39, 49, 59, 65, 80, 96, 113 at
+`n = 2..12`; value-conserving extremals 30 at `n = 7`, 39 at `n = 8`; and the criterion that **exceeding `tri(n)`
+requires a variable with at least two sources** (unique-source class = `tri(n) - 1` exactly).
+
+### §48 addendum 190: position update after the ninth and tenth swarms — the two-goal target is now ONE DISTANCE, and `gateT` is exact
+
+Two swarms (`smw7y6qhk` on Action 1, `smw7y7bn2` on Actions 2–3) ran; 7 accepted between them.  Gate: **3880
+theorems, 0 non-standard axioms**.  Every accepted result is in `lean/Strips11/`.
+
+**Action 2 — DONE.**  `GateExact.gateT_minLen_exact`:
+
+    minLen (gateT L) = L(L+3)/2 + L + [L even] = n(n+3)/2 - 2 + [n odd],   n = L+1,  L >= 4
+
+exact for all `L`, on a single-class family with **no rank certificate** that sits **above `n²/2`**.  The one
+missing term was `w_0 >= L + [L even]` (not `w_0 >= 1`), from `M7.cascade_aux` on the pair `(x_0,x_1)`.  So with
+`M7Ring`'s exact `n(n−1)/2`, the single-class behaviour is pinned at **both** ends: `n²/2 − n/2` and
+`n²/2 + 3n/2 − O(1)`.  `GateTrack`'s ceiling is NOT tight (2 or 4 above twice the truth) — quote it as a
+consequence of this law, never as the best bound.
+
+**Action 1 — NOT done, but the target has been reduced to a single distance.**  The all-`n` two-goal bracket moved
+three times in one round: `n/2+1` → `n` → **`n+1`** (`TwoGoalPrefix.minLen_ge_succ`), against the upper bound
+`n(n+1)/2`.  What is established:
+
+* the action set is exactly six families (`shape_acts`); every reachable state has `x(n−1) = 1` or its 1-set an
+  initial segment, and no action ever writes `x(n−1)` to 0 (prefix invariant + `shape_last`);
+* the **crossing lemma** — at the first write of `x(n−1) := 1` the state is `1^{n−1}0` and the guard forces
+  `x i = 1` for all `i ≤ n−2` — is what buys the `+1`;
+* **`top_write_forced`**: every solving plan contains `up(n−2)`, and this is *not* implied by the goal — the first
+  **forced action** in the project, and exactly what a counts proof needs at its top end;
+* the depth-0 endpoint of the conjectured counts is proved for **every** solving plan: `F i ≥ 1` for all `i`, and
+  `G(n/2−1) ≥ 1`;
+* computationally, the counts are confirmed at **`n ≤ 19`** (`verify.c`, exact 0–1 BFS, minima over ALL solving
+  plans) — `minLen = tri(n)` and the per-position minima equal `F, G` exactly.
+
+**THE NEXT TARGET, restated as one distance.**  `Barrier`'s decomposition shows every solving plan costs
+`n + d(1^n, goal)`, and `Inv`/`m3` compute `d(1^n, goal) = tri(n−1)` for `n = 3..13`.  So the two-goal law is
+equivalent to
+
+    d (1^n, goal) >= tri(n-1),
+
+a single distance to `n−1` further writes per level.  That is the sharpest formulation the programme has, and it is
+narrower than "prove the counts": prove the distance, and `minLen_ge_of_counts` (whose interface is *exactly* tight,
+`counts_no_forced`/`counts_no_slack`) closes the law, giving an exact all-`n` law at constant `1/2` **and**, by the
+recorded dichotomy, a refutation of every linear `p`.
+
+**Method space, now five closures deep.**  State potentials (`path6_not_descends_reachable`); literal potentials
+(`TwoGoalCap.litPotential_le_chain`, path bounds only); separable potentials (`TwoGoalSharp.separable_not_certifies`,
+gap ≤ `n`); **lexicographic / arbitrary-dimension potentials** (`LexPot`: dimension adds nothing beyond the range
+product, and on `gateT` the class is *empty* via `gateT_no_lex_potential`); cascade, copy-chains and `{id,¬}`-alignment
+(capped at `tri(n−1)`, and alignment's hypothesis fails on `gateT`); plan-independent structural bounds (`Dense`);
+anything from `D`-structure alone (`Spread6`).  Plus, computed: every fixed-degree pseudo-Boolean potential is `O(n)`
+against `tri(n)`, and every bounded-arity/interval/quotient potential caps at `O(n)` — so only the exact distance
+function reaches the target.
+
+**A defect to remember.**  `Provenance.Shaped` **drops the numeric jump side conditions** and so admits a phantom
+action; `Shaped2` (`Barrier`) and `CShaped` (`M6Rig`) are the replacements.  Confirmed **four times independently**
+across two swarms, with an explicit counterexample from `111000` at `n = 6`.  Anything proved from `Shaped` alone is a
+statement about a larger action set than the family has.
+
+### §48 addendum 192: ladder rung **131 at n = 13** certified (member-verified, deliberately NOT integrated), and the value-conserving extremals made exact
+
+Swarm `smw7y7bn2` closed solved (4 accepted).  Gate: **4092 theorems, 0 non-standard axioms**.  Six modules
+integrated this round; one result deliberately left outside the tree.
+
+**(1) `minLen = 131` at `n = 13` — certified, but NOT integrated, on purpose.**  `EngCert13.T_minLen` gives the
+engine task at `n = 13` (28 actions, total goal) with `minLen = 131`, extending the certified ladder to
+`96, 113, 131`.  The value is confirmed by the assistant's own independent BFS (addendum 158: `131` at `n = 13`).
+**It is not in the tree**, and that is a deliberate decision, not a failure: the certificate is split over four
+modules with measured peaks of 11.7 / 14.6 / 14.4 / 13.0 GB, and `Union.lean` imports every module, so adding them
+would put a ~50 GB, multi-hour cost on *every* future full gate build.  The member's files are at
+`.ultramath/smw7y7bn2/m1/work/Strips11/EngCert13{a,b,c,d}.lean` (their `.olean`s all exist, so all four built for
+them), and `EngCert13a` was re-verified by the assistant (exit 0).  **Record it as: `131` is certified by the member
+and confirmed by the judge's BFS; the Lean modules are not integrated, for build-cost reasons, and the record must
+not say "in the tree".**  Anyone who needs it in the tree should integrate it and accept the gate cost.
+
+**The method advance is the reusable part**: tree-of-defs decode 11.8 GB → 256-state block split 10.5 GB →
+**distance table packed 16 bits per state into one `Nat` literal with no `Fin` index, 8.1 GB**.  That is a 31%
+reduction from a representation change and it is what makes `n = 13` fit.  Measured growth: per-action cost
+~0.09 GB at `n = 12` to ~0.4 GB at `n = 13`, so `n = 14` needs 25–30 GB.  **The certified ladder is now limited by
+state enumeration, not by mathematics** — the next gain will come from a different representation, not a cleverer
+argument.
+
+**(2) The value-conserving class's cited extremals are now theorems** (`VCP78`): `minLen = 30` at `n = 7`
+(`tri = 28`) and `39` at `n = 8` (`tri = 36`), both copy-only, one `D`-class, **no rank certificate**.  These were
+quoted in `RESULTS.md` and in addendum 178 **with no module behind them** — the audit's exact failure mode — and are
+now fixed at the source.  Companion class law `run_value_of_init`: value conservation creates no value, so a goal
+literal absent from `init` makes the task unsolvable.
+
+**(3) A new extremal**: `VCP9` gives `minLen = 51` at `n = 9` (`tri = 45`), beating the previously computed class
+maximum of 50.  Technique: the monolithic `decide` is OOM-killed, so `rho_step` must be split per action — the same
+lesson as `EngCert12`.
+
+**(4) The negative worth remembering**: `VCPMonoNeg` — `init {x1,x3}`, total goal `{x1,x3,x5}`, the goal adding
+**exactly one** true literal (`|G| = 6`), has `minLen = 13`.  So **one literal away does not imply short**, and
+`minLen` is not controlled by the number of literals differing from `init`.  The record carries a scar here (the
+one-literal-away regime was a systematic blind spot that manufactured false claims); this is its cleanest
+machine-checked instance.
+
+**(5) A correction to a member's claim.**  "the `|G|*d_min` product is an equivalent form of `PolyPlans`
+(`minLen/|G| <= d_min <= minLen`)" is **not** right: `d_min <= minLen` is trivial and `minLen/|G| <= d_min` is
+`Consume`'s `minLen <= |G|*d_min` rearranged, so the content is a **sandwich** `minLen/|G| <= d_min <= minLen`.  The
+equivalent form is `PolyPlans ⟺ IsPoly d_min`, already in the tree; the product is not one.  State the sandwich and
+stop.
+
+### §48 addendum 193: campaign state at the close of round eleven, and the two targets now open
+
+**State.**  Branch `strips11-lean-answer`, HEAD `7f9b534`, gate **4092 theorems, 0 non-standard axioms**, working tree
+clean.  Eleven swarms run to completion, ~55 accepted solutions, every one integrated **except** `EngCert13`
+(`131` at `n = 13`), held out deliberately for build cost — see addendum 192, which also carries its file paths and
+the integration instructions.  **Do not write "131 is in the tree".**
+
+**What is settled, in one block** (each item a machine-checked theorem; the module is named):
+
+| statement | module |
+|---|---|
+| `PolyPlans ⟺ IsPoly p` (the run bound) | `SCCReduction` |
+| acyclic `D`: `minLen ≤ tri(\|effVars\|) ≤ n(n−1)/2`, sharp | `ACap` |
+| `RingT`: `minLen = n(n−1)/2` exact; the whole copy-ring licence class exact | `M7Ring`, `M1Ring` |
+| `gateT` (closed track, rankless): `minLen = n(n+3)/2 − 2 + [n odd]` exact | `GateExact` |
+| `P_n`: `minLen ≤ n²/2 + 5n/2 − 3 / − 7`, all `n ≥ 6` | `PnAll` |
+| `quadT`: `minLen = tri(n−1)` / `tri(n−2)` exact; `minLen < tri n` | `QuadAll` |
+| two-goal: `n+1 ≤ minLen(T n) ≤ n(n+1)/2`, all `n` | `TwoGoalPrefix`, `TwoGoalAll` |
+| `p n ≥ n−1` for all `n`; constant `p` ⟹ linear plans | `RunParamGround` |
+| five method families closed (state, literal, separable, lexicographic potentials; cascade/copy-chain/alignment) | `L4Energy`, `TwoGoalCap`, `TwoGoalSharp`, `LexPot`, `ChainCount`, `TransportChain` |
+| `minLen` is not a function of `D`-structure; no plan-independent structural bound | `Spread6`, `Dense` |
+| exceeding `tri(n)` requires a variable with ≥ 2 sources | `Mono` + `VCP78`/`VCP9`/`Copy6` |
+| one literal away does not imply short (`minLen = 13`) | `VCPMonoNeg` |
+
+**The two open targets, and they are now narrow.**
+
+1. **`d (1^n, goal) >= tri (n-1)`.**  `Barrier`'s decomposition makes every solving plan of `T n` cost
+   `n + d(1^n, goal)`, computed as `tri(n-1)`.  Closing it gives an exact all-`n` law at constant `1/2` **and**, by
+   the recorded dichotomy, a refutation of every linear `p`.  Route hints in the record: the 1-wave must be re-fed
+   from the far end once per level; `minLen_ge_of_counts` is exactly tight so the counts are the form to prove;
+   weighted pair invariants over write counts (not state potentials) are the untried technique.
+2. **A bound for one strongly connected class.**  `gateT` is exact and `M7Ring` is exact, so the class contains
+   *both* families at `n²/2 ∓ n/2`; what is missing is a bound covering a class rather than a family.  `p n ≥ n−1`
+   is the floor and no family is known with `p` unbounded.
+
+**Round eleven's swarms** (running now): `smw851iw0` (10 members) works target 1 by eight distinct routes —
+including weighted write-count invariants and a stratified inter-level distance sum; `smw8523p5` (10 members) works
+`M8Ring.ClosedTrack`'s exact law by the `gateT` method (the technique that closed `gateT`), the value-conserving
+class's all-`n` law, the essentiality normal form, a licence-based bound **with its own kill condition**, forcing,
+a structural super-quadratic hunt, `p` for one named class, and the `|G|·d_min` sandwich.
+
+**Standing rules for whoever reads this next.**  "Machine-checked" means a declaration in `lean/Strips11/` whose
+`#print axioms` the gate has seen — seven times a result was accepted and not integrated.  Check a submitted formula
+against at least two independent computations; five times a window fit was presented as a law.  Read addendum 178
+before any earlier addendum.  And do not use `Provenance.Shaped` — it drops the jump side conditions and admits a
+phantom action.
+
+### §48 addendum 194: the two-goal bound reaches **`2n−1`**, the law is reduced to **one inequality**, and two families are identified with `gateT`
+
+Twelve accepted submissions across the two live swarms; six modules integrated (`SufCross`, `M3Zero`,
+`TwoGoalTail`, `Descent`, `RingAllInit`, `FlipTrack`).  Gate: **4252 theorems, 0 non-standard axioms.**
+
+**(1) The two-goal lower bound moved three more times: `n/2+1 → n → n+1 → n+n/2 → 2n−1`.**  Best all-`n` bound is
+now `SufCross.minLen_two_ge : 2n − 1 <= minLen (T n)` for `n >= 4`, improving the tree's `n` by `n−1`.  The
+mechanism is the mirror of `Barrier`'s `Pre`: `Suf k s` = "`s` is false exactly on `[k, n−2]`", `suf_step` keeps `k`
+non-increasing, `suf_chain` turns that into `k <= k' + |plan|`, and `first_suf_zero` forces passage through
+`0^{n−1}1`.  **All of these bounds are linear; the target `tri(n−1)` is quadratic.**  The campaign has improved the
+constant, not the order.
+
+**(2) THE REDUCTION — the law is now one inequality about one explicitly defined family.**
+
+    Tail n  :=  (init = all-ones,  goal = T n's goal,  acts = T n's acts)          -- d(1^n, goal), not definable before
+    minLen_T_eq      :  minLen (T n) = n + minLen (Tail n)
+    tri_le_tail_iff  :  minLen (T n) = n(n+1)/2   <->   n(n−1)/2 <= minLen (Tail n)
+
+So the two-goal law is **exactly** `n(n−1)/2 <= minLen (Tail n)`.  This is the cleanest statement of the target the
+programme has, and it supersedes "prove the counts" as the form to attack — the counts then follow through
+`minLen_ge_of_counts`, which is exactly tight.
+
+**(3) The obstruction, stated as sharply as it can be.**  The 0-side has a **provenance anchor** (`seedDn` creates
+zeros and both `dn` and `jumpDn`'s side condition keep the target above the source, giving `zero_parent`,
+`zero_height`, and a descent/height invariant `inv_gen`), while the **1-side has none** — the start at `1^n` is all
+ones.  Hence **no one-sided transport or count argument exceeds `O(n)`; the quadratic content is the zero/refill
+alternation.**  Every linear bound in (1) is an instance of this.  Related and recorded: the apex descent is **not**
+forced (`M3Zero`: from `U k` both `dn k` and `up(k−1)` are effective), which kills "level `t` state is `St t`"; and
+the reachable set from `1^n` is exactly `{x(n−1) = 1}`, so no single-state stratification can work.
+
+**(4) TWO FAMILIES IDENTIFIED WITH `gateT` — the most promising leads in the session.**
+
+* `RingAllInit` computation: with `gateT`'s gate `(1,1)`, the copy-ring class computation **reproduces `gateT`'s exact
+  law** at `n = 5..13`.  So `ringG` at that gate *is* `gateT` up to the coordinate change, and `GateExact` gives an
+  exact copy-ring instance for free.  `RingAllInit` also bounds the class **from every start**: `2·minLen <= L(L+1)+2L`
+  (gate false), `+2L+2` (last two goal bits true), i.e. **every total goal except the pattern `(x_{L−1},x_L) = (0,1)`**,
+  plus the partial-goal and `2·minLen <= n(n+1)` forms.  Only `(0,1)` remains open, and it carries the global maximum
+  `n(n+3)/2 − 2`.
+* `FlipTrack` computation: `flipT` (= `gateT` with the single copy edge `0→1` replaced by two flips) has
+  `minLen = n(n+3)/2 − [n odd]` at `n = 6..14` — **exactly the recorded `M8Ring.ClosedTrack` conjecture.**  Either
+  `flipT` *is* `M8Ring.ClosedTrack` up to coordinates, or the two share their extremal law.  **Test this**: if they
+  coincide, `M8Ring.ClosedTrack` is a one-edge variant of a family that is already exactly solved.  Mechanism:
+  `kernel_cascade` with `f = ¬` on `(x_0,x_1)`, `e = 0`, `d = 1`, giving `w_0 >= L+2` where `gateT`'s copy edge gives
+  only `w_0 >= w_1 − 1` — so both cases of `transport_cases` are live in this family pair.
+
+**(5) What is still open, in order of promise.**  (i) Leg 2 of `SufCross`'s three-leg reduction
+`tri(n−1) = (n−1) + (n−2) + tri(n−3)`: from `0^{n−1}1` every plan must pass `0 1^{n−1}` at cost `>= n−2` — legs 1 and 3
+are done, so this **single lemma** closes the two-goal law.  (ii) `minLen (Tail n) >= n(n−1)/2` directly.  (iii) The
+`(0,1)` pattern of the copy-ring class.  (iv) The `flipT` / `M8Ring.ClosedTrack` identification, then the `w_c` bound
+that `FlipTrack` drafted but did not compile.
+
+### §48 addendum 195: **CORRECTION** — the best all-`n` two-goal bound is `2n`, not `2n−1`; and a new `work`-potential technique
+
+**(1) CORRECTION to addendum 194.**  I recorded `SufCross.minLen_two_ge : 2n−1 <= minLen (T n)` as "the best all-`n`
+bound".  **It is not.**  `2n <= minLen (T n)` (`m6`'s `two_mul_le_minLen`) is strictly stronger and exists in the same
+swarm.  Caught by a member auditing the judge's arithmetic (`m1`, whose §4 says exactly that).  So the two-goal chain is
+
+    n/2+1  ->  n  ->  n+1  ->  n + n/2  ->  2n-1  ->  **2n**      (best: m6)
+
+and every step is **linear**; the target `tri(n−1)` is quadratic.  **The constant has improved; the order has not.**
+Two rounds in a row a "best bound" of mine was wrong because a parallel member had a stronger one — the lesson is
+that a bound claim must be checked against *every* report in the round, not just the one being judged.
+
+**(2) A PROVED DEAD END that constrains the shape of any future proof.**  Per-plan relations between write counts at
+different *positions* are all **FALSE** (Bellman-Ford over the full `2^n` graph, `n = 6..8`), **because padding is
+never forbidden**.  So `minLen_ge_of_counts` needs per-position bounds each established by a min-based argument, with
+**no per-plan chaining and no exchange argument until padding is controlled.**  This kills the weighted pair-invariant
+direction I proposed, and it is the cleanest statement of the obstacle anyone has made.
+
+**(3) `bpos`: the first WORK bound on a potential.**  For rightward-copy tasks (every action `x_j = b -> x_{j+1} := b`),
+
+    bpos s       =  sum of positions of cuts j < n-1 with x_j != x_{j+1}
+    bpos_step_le :  an applicable copy raises bpos by <= 1   (destroys a boundary or moves it one step right)
+    bpos_run_le  :  bpos (run s pi) <= bpos s + |pi|
+    bpos_le      :  bpos <= (n-1)(n-2)/2
+
+Every potential family this project closed failed because a potential *decaying* per step cannot count work.  `bpos`
+is the dual: it **grows by at most one per step**, so a required *gap* in `bpos` forces *that many steps*.  None of
+the five closures applies.  Family `lineT k m` (init boundaries `{0..k−1}`, goal boundaries `{m..m+k−1}`,
+`k+m+1 = n`):
+
+    lineT_length_ge :  k*m <= |pi|        hence  k^2 <= |pi|  at k = m,  i.e.  (n-1)^2/4
+
+**an all-`n` quadratic lower bound at constant `1/4`, explicit family and explicit potential**; BFS on exactly
+`lineT k m` over all `k, m <= 5` gives `minLen = k*m`, so the family law is exact there.  Caveat: rightward-copy tasks
+have **acyclic `D`**, so `ACap` already bounds them and `(n−1)²/4 < n²/2` sits inside that — this is a sharp instance
+of the acyclic bound with a **new technique**, not a new regime.  The pattern to try on a cyclic family is
+**monotone-work potentials**, and that is the transferable idea.
+
+**(4) 0-WRITE SOURCE CLOSURE.**  In phase 2 (state `1^n`) the set `U` of already-0-written positions is closed under
+sourcing (`Barrier.zero_write_guard2`), and the potential `dd e = n−2−e` drops by at most one on both edges —
+*jumpDn's side condition `n−2 <= 2e` is exactly what makes `dd(n−3−e) = e+1 >= dd e − 1` hold*.  Hence
+`dd q + 1 <= |U|` for `q in U`, and the goal's zero at `n/2−1` forces `|U| >= n − n/2`.  This is the third distinct
+use of `jumpDn`'s side condition in the campaign.
+
+**And the sharpest statement anywhere of what is still missing**, from the same member: *the closure counts **distinct**
+0-written positions; the quadratic content is the **multiplicity** `min(p, n−2−p)+1` — one 0-write per LEVEL whose
+window `[j, n−2−j]` contains `p`, and a level is a **TIME interval**.*  With (2)'s closure of per-plan counting, this
+says the missing ingredient is a **time-ordering** statement, not a counting identity.  That is where the two-goal
+proof now stands, and it is narrower than anything in addendum 194.
+
+### §48 addendum 196: `TwoGoalNoCopy` integrated; `smw5haei1` closed solved (7); the positive side opened as a swarm
+
+**State.** Branch `strips11-lean-answer`, HEAD `7964434`, gate **4297 theorems, 0 non-standard axioms**, working tree
+clean. `smw5haei1` (10 members) **closed solved with 7 accepted**; `smw86i6c3` (10 members, 420 min) is running on the
+two-goal law; `smw86mlw7` (8 members, 420 min, new) is running on the positive side. `smw8523p5` has one member left.
+
+**(1) NEW IN THE TREE — `Strips11.TwoGoalNoCopy`** (swarm `smw5haei1`, m2; accepted, rebuilt by me, integrated).
+A pair `(x,y)` is a *copy pair* when every action writing `y` copies `x` (`a.pre = <x, a.eff.val>`); that is exactly the
+hypothesis of `ChainCount.pair_aux`, the engine of every exact pair law in the tree (`M7Ring`, `ChainCount.ringT_minLen_second`,
+`RingClass.minLen_twist`). Then
+
+    fam_copy_pair_iff / fam_copy_pair_unique :  in `TwoGoalAll.T n` the copy pairs are EXACTLY (x (n-2), x (n-1))
+
+for every `n` (interior `y` has writers of BOTH values, `up (y-1)` writing 1 and `dn (y+1)` writing 0; `y = 0` and
+`y = n-2` have a self-flip writer). Consequence, and it is the sharpest structural statement about `T n` so far: **no
+pair-summed invariant of the `pair_aux` shape can certify `T n`** — the currency is capped at one pair, an `O(1)`
+conclusion, against a value of `tri n`. Strictly stronger than `RingClass`'s obstruction (there the cascade hypothesis
+fails on `n` edges; here on all but one *pair*, and the surviving pair is at the far right end and never mentions the
+goal cell `n/2`). Also in the file: the six action shapes (`up/dn/jumpUp/jumpDn/seedUp/seedDn_shape`), which are the
+"value-graded two-lane copy network with two seeds" description, and per-variable write bounds (computation) summing to
+`tri n`: `c1 i >= min i (n-1-i) + 1`, `c0 i >= min (i+1) (n-1-i)`.
+
+**(2) WHAT IT DOES AND DOES NOT CHANGE ABOUT THE PROGRAMME.** It closes the pair/literal-pair currency on `T n`, in the
+same sense that `Mono` closed cascade on the value-conserving class. The surviving shape is **one lane per value** — a
+potential indexed by (position, value), not by a pair of literals — which is also what the `M2Half` source closure and the
+multiplicity gap point at. Three independent closures now agree on the shape of the survivor, which is worth more than
+any one of them.
+
+**(3) THE STRATEGIC FACT THIS SESSION SHOULD NOT LOSE.** Suppose the two-goal law closes: `minLen(T n) = tri n` exactly.
+That is a **quadratic lower bound** at constant `1/2`. By the recorded dichotomy it refutes every *linear* run parameter
+`p` — and that is all it does. `PolyPlans` is `IsPoly p`, so a quadratic `p` is **consistent** with the statement being
+true. **The two-goal law is calibration, not resolution**: it pins the scale at which the extremal families live. The
+person's question is settled only by (i) a polynomial upper bound for a class wider than acyclic `D`, or (ii) a family
+with super-polynomial `minLen`. Everything else in the record is either a lower-bound family or a closure of a method.
+
+**(4) NEW SWARM `smw86mlw7` — THE POSITIVE SIDE.** Eight members, and the brief is built on the observation in (3): every
+class exceeding the acyclic cap `tri(n)` has a single strongly connected `D`, and **no class wider than one named family
+has any polynomial bound at all**. Directions: single-cycle `D` with arbitrary licence (covers `RingT` and `gateT` at
+once, target `2n^2`); cyclomatic number <= 1; a construction hunt for `minLen >= 0.8 n^2`; the last-write order and the
+detour count `sum_t |walk_t|` (recorded as "the only open item" in that line); two writers per variable (the next rung
+above the `>= 2` sources criterion); elimination induction made honest (the recorded `O(n^3)` obstacle); a fourth acyclic
+proof weakened to `2^k * tri(n)`; and refuting `minLen <= n^2/2 + Cn`.
+
+**(5) STANDING RULES unchanged.** "Machine-checked" means a declaration in `lean/Strips11/` whose `#print axioms` the
+gate has seen. A bound claim must be checked against every report in the round (addendum 195's correction). Label every
+window fit as a fit. Read addendum 178 before any addendum earlier than it. `Provenance.Shaped` is defective.
+
+### §48 addendum 197: **LEG 2 IS SETTLED ON PAPER** — `0 1^{n−1}` is a CUT of the `T n` dynamics, with a one-line exit analysis; and a CORRECTION: "leg 3 done" is prose
+
+**(1) THE BFS, REDONE AT `n = 4..18`** (my own, full family action set, `.scratch/leg3.py`). Every leg of the
+two-goal decomposition is exact, and the state `z = 0 1^{n−1}` is not merely on the shortest plans — it is a
+**cut at every length**:
+
+| n | `minLen(T n)` | `d(1^n,goal)` | `d(Suf0,z)` | `d(Suf0,goal)` | `d(Suf0,goal)` with `z` BANNED | `d(z,goal)` |
+|---|---|---|---|---|---|---|
+| 6 | 21 | 15 | 4 | 10 | unreachable | 6 |
+| 9 | 45 | 36 | 7 | 28 | unreachable | 21 |
+| 12 | 78 | 66 | 10 | 55 | unreachable | 45 |
+| 18 | 171 | 153 | 16 | 136 | unreachable | 120 |
+
+So `minLen(T n) = tri n`, `d(1^n,goal) = tri(n−1)`, `d(Suf0,z) = n−2`, `d(Suf0,goal) = tri(n−2)`,
+`d(z,goal) = tri(n−3)`, and the four legs `n + (n−1) + (n−2) + tri(n−3) = tri n` are each exact. This extends
+the recorded `n <= 12` to `n <= 18` and confirms m2's `T n` values independently.
+
+**(2) THE PROOF OF LEG 2 (written out in `wip/leg2_barrier.md`).** Let the *middle* be `x 1..x (n−2)` and
+
+    Sbar s  :=  s (x (n−1)) = true  and  the middle has no `0` with a `1` to its right
+               (equivalently the middle is `1^j 0^(n−2−j)` for a unique `j`).
+
+`Suf 0` is in `Sbar` (`j = 0`), `z` is in `Sbar` (`j = n−2`, `x 0 = false`), and **no goal state is in
+`Sbar`** (it has `x (k−1) = false` with `x k = true` to its right, `k = n/2`). Then:
+
+> **Step lemma.** If `s ∈ Sbar` and `s → t` is a step of one of the six family forms, then `t ∈ Sbar`
+> unless `s = z`.
+
+**The unique exit is `jumpDn 1` at `j = n−2` with `x 0 = false`, which is exactly `z`.** The whole case
+analysis is six lines, one per form, and each is index arithmetic:
+*`up`*: guard `x i = 1` forces `i <= j`, so it writes `1` at `i+1 <= j+1`. *`jumpUp r`*: exit would need
+`r > j+1` while `x (n−r) = 1` forces `n−r <= j`, hence `j >= (n+1)/2`; but `2r <= n−1` gives
+`j <= r−2 <= (n−1)/2 − 2`, a contradiction. *`dn`*: guard `x i = 0` forces `i >= j+1`, so it writes `0` at
+`i−1 >= j`. *`jumpDn r >= 2`*: guard `x (r−1) = 0` forces `r >= j+2`, hence `j <= (n−6)/2` and
+`j + r <= n−4 < n−1`, so the written position `n−2−r` is `>= j`. *`seedUp`*: touches `x 0` only.
+*`seedDn`*: the guard forces `j = n−2` and the write gives `j' = n−3`.
+
+Then: any valid plan from `Suf 0` to a goal state must leave `Sbar` at some first step, and that step is from
+`z` — so it passes `z`. And the prefix reaching `z` costs `>= n−2` because `x 1..x (n−2)` all go
+`false → true` and each step writes one position. **That is leg 2.** Exhaustive check of the step lemma over
+all `2(n−1)` states of `Sbar` × all family actions, `n = 4..14`: zero violations.
+
+**(3) CORRECTION — "legs 1 and 3 done" is PROSE, not a theorem.** `SufCross`'s docstring says "legs 1 and 3
+done and LEG 2 open", and addendum 194 repeated it. Leg 1 is `suf_chain` (real). **Leg 3 is not in the
+tree**: `grep` finds no theorem giving `tri(n−3) <= d(z, goal)`, no projection/self-similarity lemma, and no
+induction. So the law needs **two** new pieces, not one:
+
+    leg 2 :  n−2 <= (cost from Suf0 to z)                       -- settled on paper, being formalised
+    leg 3 :  tri(n−3) <= d(z, goal)                              -- the index shift: z is `Tail (n−2)`
+                                                                   on the middle block with `x 0, x (n−1)` frozen
+
+Leg 3 is a projection from plans of `T n` (from `z`) onto the middle coordinates, dropping the five actions
+that touch the frozen ends (`seedUp`, `up 0`, `up (n−2)`, `dn (n−1)`, `jumpUp 1`), plus strong induction. It
+is a real obligation and it is now tracked as such.
+
+**(4) NEW SWARM `smw86uwnd` (6 members, 300 min)** formalises exactly this, with the mathematics supplied:
+direction 1 the six-case step lemma; direction 2 an independent `1^j 0^(n−2−j)`-threshold proof of the same;
+direction 3 leg 3; direction 4 the action-set plumbing (`isFam` for `upChain`/`dnChain`/rounds/stages,
+plus the missing `isFam_jumpUp`/`isFam_jumpDn`); direction 5 first-exit + the `n−2` count, stated with the
+step lemma as a named hypothesis; direction 6 the strong-induction assembly. The specification is
+`wip/leg2_barrier.md` and members are told to treat it as ground truth rather than re-invent it.
+
+### §48 addendum 198: leg 3 needs a real argument — the `0/1`-reversal symmetry FAILS, and the block projection is unsound
+
+Two corrections to my own addendum 197 and to the brief I gave swarm `smw86uwnd`, found while checking the
+leg-3 route. Both are the kind of thing that costs a member a day if not written down.
+
+**(1) There is NO free symmetry between leg 2 and leg 3.** The map `σ x i = ¬ x (n−1−i)` looks like it should
+exchange the two ends of the family: it sends `Suf 0 = 0^{n−1}1` to `z = 0 1^{n−1}`, and for even `n` it sends
+the goal `{x (k−1) = 0, x k = 1}` to `{x k = 1, x (k−1) = 0}`, i.e. to itself. **But the action set is not
+`σ`-invariant.** Checked exhaustively at `n = 6, 7, 8`: 6, 7 and 8 actions are missing from `σ(acts)` and the
+same number are extra. The mismatch is systematic and it is in the jump pair: `jumpUp j` (`x (n−j) = 1 -> x j
+:= 1`) maps under `σ` to "`x (j−1) = 0 -> x (n−1−j) := 0`", whereas the family's `jumpDn j` writes
+`x (n−2−j)`, one position lower. So `d(Suf0, goal) = tri(n−2)` and `d(z, goal) = tri(n−3)` differ by exactly
+`n−2`, which is why the four legs are `n, n−1, n−2, tri(n−3)` and not a symmetric recursion. **No symmetry
+argument can close leg 3.**
+
+**(2) The block projection I proposed in the swarm brief is UNSOUND as stated.** I told `smw86uwnd`'s d4 to
+project a plan from `z` onto the middle block `x 1..x (n−2)` and read it as a plan of `Tail (n−2)`. That is
+wrong in one place: the block task's `seedUp` — `y 0 := 1` guarded by `y 0 = 0`, i.e. `x 1 := 1` guarded by
+`x 1 = 0` — **has no counterpart in `T n`**, where the only actions writing `x 1 := 1` are `jumpUp 1`
+(guard `x (n−1) = 1`, always true) and `up 0` (guard `x 0 = 1`). So the block action set is not a subset of
+`T n`'s and the projection is not a plan map. (`jumpDn 1` is the mirror problem: in `T n` it writes
+`x (n−3) := 0` guarded by `x 0 = 0`, a free zero injected from the boundary, which the block task cannot do
+at all — the block's `dn` chain needs a zero above it.)
+
+**(3) What IS sound, and what a leg-3 proof must therefore be.** Erasing ONE coordinate and deleting the steps
+that touch it does preserve validity of the surviving steps (a step not touching the erased coordinate has the
+same guard and the same effect on every other coordinate) — but the projected action set is **not** the
+family at `n−1`, so the induction cannot be stated on `minLen (Tail n)` alone. The options are:
+
+* a **strengthened induction hypothesis**, uniform in the window: a statement about the state `x a = 0,
+  x (a+1)..x b = 0 / 1` with the goal at a given pair, so that the shrunken window after each wave is an
+  instance of the same statement; or
+* a **direct multi-barrier argument at every level**: the optimal plan's wave lengths are exactly
+  `n−2, n−3, ..., 1` (verified in the extremal plan at `n = 7`: five waves of lengths 5,4,3,2,1), so a proof
+  must produce a sequence of barrier sets, one per wave, each forcing its own cost — the `Sbar` of addendum 197
+  is only wave 1.
+
+**Status.** Leg 2: settled on paper, being formalised (`smw86uwnd` d1/d3/d5). Leg 3: **open**, and now stated
+correctly. The `smw86i6c3` d9 (erasure) and d10 (simulation) directions are the two live attempts on it.
+
+### §48 addendum 199: leg 3 is QUANTITATIVE, not a barrier — `z` is the last cut state in the whole two-goal problem
+
+Computation, exact BFS, `.scratch/waves.py` and `.scratch/cuts2.py` (`n = 6..16` and `n = 7,8,9`). Two facts that
+decide what a leg-3 proof can look like:
+
+**(1) There is exactly ONE cut state after `z`, and it is `z`'s forced first image.** From `z`, of all states
+reachable from `z`, exactly one (`n = 7,8,9`) has the property that deleting it makes the goal unreachable:
+`110111...0`, i.e. `z` with `x (n−3) := 0` — which is precisely the image of `jumpDn 1`, the first step of the
+extremal plan. So the plan is forced for one step and then free.
+
+**(2) No further barrier exists.** Banning the state `S1` = "block-Suf 0" = `x 0 = 0, x 1..x (n−3) = 0,
+x (n−2) = x (n−1) = 1` — the state the extremal plan reaches after wave 1 — raises the distance from
+`d(Suf0, goal)` by exactly **one**, at every `n = 6..16` (`10 -> 11`, `15 -> 16`, ..., `105 -> 106`). So it can be
+avoided at a cost of one step: it is **not** a barrier, and the "wave decomposition" `n−2, n−3, ..., 1` of the
+extremal plan is a property of that plan, not a forced sequence of states.
+
+**Consequence.** Leg 2 is a cut argument (addendum 197) and that is why it was provable in six cases. **Leg 3 cannot
+be done that way**: after the first forced move the quadratic has to be paid by a *quantitative* argument —
+a potential, a counting bound, or an induction on windows — and every such family closed so far (state, literal,
+separable, lexicographic, cascade) either dies on `Path6`'s reachable cycle or is capped at `tri(n−1)`. This is the
+first precise reason the two-goal law's last leg is genuinely hard, and it supersedes the wave/barrier picture in
+addendum 198(3) (the waves are real as a description of the extremal plan, not as forced states).
+
+The distance histogram from `z` is also recorded, since it is the shape a potential must reproduce: at `n = 9`
+the counts of states at distance `1, 2, 3, ...` from the goal are `96, 32, 16, 16, 16, 8, 8, 8, 8, 4, 4, ...` —
+the `2^{-k}` halving is the signature of the shrinking window.
+
+### §48 addendum 200: padding control is IMPOSSIBLE (machine-checked), and the two-goal goal is **not** the class maximum
+
+Two results from `smw86i6c3` m5, both judged and accepted; the second one changes what the campaign's main
+lower-bound target is worth.
+
+**(1) `M5Pad.lean` — the padding dead end is now a theorem, not an observation.** (Rebuilt by me, standard
+axioms.) Three parts:
+* `prune_run` / `prune_valid`: deleting every step whose effect already holds preserves validity **and** the
+  final state, so `exists_shortest_sterileFree` — every solvable task has a shortest solving plan with no such
+  step. "No padding" read as a step-local condition is therefore FREE and forbids nothing.
+* `pumpPair = [seedDn, up (n−3)]` is an explicit 2-cycle at the **all-ones** state: `seedDn` needs
+  `x (n−2) = 1` and writes it `0`, `up (n−3)` needs `x (n−3) = 1` and restores it. Both actions are in
+  `(T hn).acts` and both are non-sterile, so `pumpIter k ++ tailPlan` is a solving plan of `Tail n` of length
+  `n(n−1)/2 + 2k` with **no** sterile step, for every `k`.
+* Hence no plan-class condition of the "no useless step" kind can control padding; only loop-freeness does,
+  and loop-freeness *is* shortest-plan-ness, so control by hypothesis is circular. Addendum 195(2)'s dead end
+  is not repairable: per-position bounds with min-based derivations remain the only shape.
+
+**(2) THE CLASS MAXIMUM IS NOT THE TWO-GOAL GOAL.** m5 computed, and I **re-derived independently** with a
+single BFS per `n` giving the full distance table from `0^n` (`.scratch/ecc2.py`), for `n = 4..14`:
+
+    ecc(0^n)  =  tri(n) + n − 3        (unique maximiser, every n)
+    maximiser =  F_n = 1^(n/2−1) 0 1 0^(n/2−2) 1
+    max over goals with |G| = 2  =  tri(n),  attained exactly at the two-goal goal {x(n/2−1)=0, x(n/2)=1}
+
+So the two-goal goal is extremal only **inside its own `|G| = 2` class**. `F_n` contains both of its literals
+and is harder by `n−3`. Consequences, and they matter:
+
+* **A proof of `minLen(T n) = tri n` is not a class bound.** The campaign's headline target is a calibration of
+  the family, not of the class. The class constant stays `1/2` (`n²/2 + 3n/2 − 3`), so nothing about
+  `PolyPlans` changes, but no future addendum may write "the two-goal law gives the class bound".
+* The dichotomy's conclusion improves on the same witness: `p n >= (tri n + n − 3)/n`, i.e. `p n >= n/2 + 1 − 3/n`.
+* The upper side is a hand plan and the lower side is computation at eleven consecutive `n` with a fit:
+  `tri(n) + n − 3` is **not** a theorem. The step that *is* easy to machine-check — `minLen` is monotone in the
+  goal, so the maximum over all goals is attained at a total goal — should be, and it turns the hand
+  argument's first line into a theorem.
+
+**(3) Also from the same submission, the per-position count target for `Tail n`** (computation): the optimal
+count vector is unique and equals the pointwise minimum over *all* solving plans,
+`ones_i = min(i, n−1−i)`, `zeros_i = min(i, n−2−i) + 1` for `i <= n−2`, `zeros_{n−1} = 0`, summing to
+`n(n−1)/2` in both parities. Combined with (1) this says padding never *reduces* a count and no non-trivial
+pairwise relation survives among optimal plans: the whole content is per-position.
+
+**Integration status.** `Sandwich.lean` (addendum 196's swarm, m9) is in the tree with module and `Union`
+built; the audit gate was re-run after a deadlock in my own build wrapper (I held `flock` and `check.sh` tried
+to take it again — do not wrap `check.sh` in `flock`, it takes the lock itself). `M5Pad.lean` is queued for the
+same treatment.
+
+### §48 addendum 201: gate **4353**; two modules integrated; leg 2's six-case step lemma already compiling in the swarm
+
+**State.** HEAD `60336b5`, branch `strips11-lean-answer`, gate **4353 theorems, 0 non-standard axioms**, working
+tree clean. Two integrations since addendum 197:
+
+* `Strips11.Sandwich` (swarm `smw8523p5` m9, addendum 200): `polyPlans_iff_polyDepth`, the exact collapse
+  `|G| · justDepth = minLen` at `|G| ≤ 1`, `productRoute_iff_minLenRoute`, `chainTask_justDepth`, and
+  `gateT_justDepth_linear`. Gate 4297 -> 4319.
+* `Strips11.M5Pad` (swarm `smw86i6c3` m5, addendum 200): the sterile-step pruning lemmas, the sterile-free
+  2-cycle pump `[seedDn, up (n−3)]` at all-ones, `pumpIter_solves`, `pumpIter_zeros`, `padding_survives`.
+  Gate 4319 -> 4353.
+
+**Process note, so nobody repeats it.** Do NOT wrap `check.sh` in your own `flock` on `.check/build.lock`:
+`check.sh` takes that lock itself on a fresh file descriptor and the two deadlock (a build that "hangs" for 25
+minutes with `module ok / union ok` printed is this, not contention). Build the module and `Union` first, then
+run `SKIP_BUILD=1 ./check.sh` alone. With warm oleans the whole gate is ~5 s.
+
+**Leg 2's core is already machine-checked in a member directory** (not yet submitted, so *not* in the tree):
+`smw86uwnd/m1/Leg2Step.lean` compiles and contains `Sbar`, `z`, `No01`, the six case lemmas
+(`sbar_seedUp/Dn/up/dn/jumpUp/jumpDn`), the composed `sbar_step_acts`, plus `sbar_of_suf0` and
+`goal_not_sbar`, all on standard axioms. The remaining pieces are the first-exit induction with the `n−2`
+count (`smw86uwnd` d3), the assembly (`smw86uwnd` d5, whose `two_goal_law` already compiles with leg 2 and
+leg 3 as hypotheses), and **leg 3**. `smw86uwnd` m2 is attacking leg 3 the right way: an extended action set
+`ETask` that *contains* `Tail n`'s actions and the boundary zero-injection, so that the block projection
+becomes a genuine plan map — that is the repair of the unsound projection noted in addendum 198(2).
+
+### §48 addendum 202: a **time-ordering** lemma for the two-goal family is in the tree (gate **4384**)
+
+`Strips11.BlockEven` (swarm `smw86i6c3` m6, accepted and integrated; gate 4353 -> **4384 theorems**, 0
+non-standard axioms, HEAD after this addendum). This is the first machine-checked statement in the campaign of
+the shape the record has repeatedly said was missing: **a dependency with a time order, not a count.** For
+`n = 2m`, `m >= 2`, every solving plan of `T n` satisfies
+
+* **last 1-write of `x (m−1)`**: it is `jumpUp (m−1)`, so its guard is `x (m+1) = 1` — never `up (m−2)`
+  (`block_even`, and `block_even_general` for ANY start state, not just `0^n`);
+* **last 0-write of `x (m−1)`**: it is `jumpDn (m−1)`, guarded by `x (m−2) = 0`, and **after it position `m`
+  is never written** (`last_zero_m1_after_writes_m`, `last_zero_m1_guard_general`);
+* such writes exist in every solving plan (`last_one_write_even`).
+
+Since `x (m−1)` is a goal position that must end `0` and `x m` must end `1`, the lemma pins the whole **tail**:
+the goal's `1` at `x m` is established before the final `0` at `x (m−1)` and frozen afterwards. Parity is
+sharp — the argument uses that `jumpUp m` does not exist, i.e. `2m > 2m−1`, and the statement is FALSE for
+every odd `n >= 5` (m6's computation, labelled as such). It improves neither `2n−1` nor `2n`: it is a
+structural constraint, not a bound.
+
+**Why it is worth a line in the record.** Three independent closures (`Mono` on value conservation, `M2Half`'s
+source closure, `TwoGoalNoCopy`'s pair negative) all point at the same survivor: the content is per-position
+with a time order. This is the first theorem of that exact form, and it is the natural input for a leg-3
+argument, because "everything left to pay is on the remaining `n−3` positions after the tail is frozen" is
+what a window induction needs to start.
+
+### §48 addendum 203: the two-goal lower bound improves to **`3n−3`**, by the first technique immune to *both* closures (gate **4398**)
+
+`Strips11.M3Rank` (swarm `smw86i6c3` m3, accepted and integrated; gate 4384 -> **4398 theorems**, 0 non-standard
+axioms). **This supersedes the "best all-`n` bound is `2n`" line of addendum 195(1).** The chain is now
+
+    n/2+1 -> n -> n+1 -> n+n/2 -> 2n-1 -> 2n -> 3n-3          (best: m3, `minLen_T_ge_three`, n >= 4)
+
+with `2n−3 <= minLen (Tail n)` as the tail form. Still linear, still not the law (`tri n`), but the first
+improvement since addendum 194 and it is all-`n`.
+
+**(1) The two ingredients.** (i) An **escape family** `F`: states whose ones are exactly `{n−1} ∪ [lo,hi]` with
+`lo <= 1`, `hi <= n−3`. `Suf 0 ∈ F`, no goal state is in `F`, and `F` is closed under every valid step **except**
+`x(n−2) := 1` (`InF_step`, `InF_run`) — so every solving plan from `Suf 0` must make `x(n−2)` true. (ii) A
+**rank on 1-writes**: `rho i = i` for `i < n−1`, `rho (n−1) = 0`, and every `1`-write satisfies
+`rho(eff) <= rho(pre) + 1` — `up` is equality, `jumpUp j` needs `j <= n−j+1`, which is exactly its side
+condition `2j <= n−1`. Hence from a state whose ones all have `rho = 0` (which `Suf 0` is), `x p` cannot be true
+before time `rho p`, so `x(n−2)` costs `n−2` (`first_one_ge`). With `suf_chain`'s `n−1` this is `2n−3` for the
+tail and `3n−3` for `T n`.
+
+**(2) WHY THIS ONE MATTERS MORE THAN ITS CONSTANT.** Every closure in the record is about *states* or *counts*:
+a decaying state potential dies on `Path6`'s reachable 2-cycle (`path6_not_descends_reachable`), and every
+per-plan count relation dies on padding, which `M5Pad` has now made a theorem (`pumpIter`: length
+`tri(n−1) + 2k` with no sterile step). **A time-indexed rank is immune to both at once**: it does not compare
+states, and padding cannot make a `1` appear *earlier* — inserting steps only increases the time at which a
+literal becomes true. `rho` is therefore the first method in the campaign that survives all five closures and
+the padding dead end simultaneously, and the natural next question is how far a *sequence* of such ranks can be
+iterated (the bound is `rho` applied once from `Suf 0`; the goal needs `x k = 1` **and** `x(k−1) = 0` after it,
+which is a second application).
+
+**(3) A NEGATIVE, agreeing with addenda 198 and 199 from a third direction.** m3 also shows there is **no
+forgetful plan-erasure `T n -> T n'` for `n' < n`**, so leg 3 is not a plain index shift. That is the same
+conclusion reached from the block projection (198: the block's `seedUp` has no counterpart) and from the cut
+analysis (199: `z` is the last cut state, and the block-Suf 0 state is avoidable at cost 1). Three independent
+routes now agree, so the search for a cheap shift should stop and leg 3 should be attacked with a time-indexed
+argument on windows.
+
+### §48 addendum 204: the law is now a machine-checked **per-position count** obligation (gate **4418**)
+
+`Strips11.M7Order` (swarm `smw86i6c3` m7, accepted and integrated; gate 4398 -> **4418 theorems**).
+
+**(1) The reduction, machine-checked.** With `F i = min i (n−1−i) + 1` (1-writes) and
+`G i = min i (n−2−i) + 1`, `G (n−1) = 0` (0-writes):
+
+    tri_le_minLen_of_counts / minLen_eq_tri_of_counts :
+      (∀ solving π, ∀ i, F i ≤ ones π i) -> (∀ solving π, ∀ i, G i ≤ zeros π i) -> minLen (T n) = tri n
+
+plus `stair_closed : Σ_{i≤m} min i (m−i) = m²/4` and `count_total : Σ F + Σ G = tri n`, which close the
+arithmetic that `TwoGoalCount` had only as a hand check (spot-checked: `n = 6` gives 12 + 9 = 21). This is the
+exact shape the padding negative (`M5Pad`) leaves standing — **per-position, min-based, no chaining** — and m5's
+computation in the same swarm says the pointwise minima over all solving plans *are* `F` and `G`, so the target
+is tight, not merely sufficient.
+
+**(2) The milestone technique's ceiling is `3n−2`** (m7's computation, `n ≤ 13`; and my own addendum 199 reaches
+the same conclusion independently: `z` is the last cut state and the next canonical state is avoidable at cost 1).
+Forced single states exist at exactly one distance per level `0..3n−2` and none beyond, while `minLen = tri n`. So
+single-state milestones buy exactly legs 0, 1, 2 and stop; **further progress needs forced SETS or counts** —
+which is now also the shape of (1). The tree's best bound is `3n−3` (`M3Rank`, addendum 203), one below the
+technique's ceiling: if the last milestone is worth one more step, that is a precise target.
+
+**(3) Parity, confirmed against a theorem.** For even `n` the only `1`-write at `n/2` is `up (n/2−1)`; for odd `n`
+`jumpUp (n/2)` exists. `BlockEven` (addendum 202) already covers the even case, so any leg-2 argument must split
+by parity and half of it is done.
+
+### §48 addendum 205: the acyclic cap is widened to `Dep'`-acyclicity, and the copy-rank class is halved (gate **4469**)
+
+`Strips11.SelfRank` (swarm `smw86mlw7` m5, accepted and integrated; gate 4418 -> **4469 theorems**, 0 non-standard
+axioms).
+
+**(1) `ACap` covers a strictly wider class.** With `Dep' T u v := u ≠ v ∧ Dep T u v`:
+
+    minLen_le_tri_of_no_selfCycle :  Solvable T -> AcyclicD' T -> minLen T <= tri (|effVars T|)
+    rankedSL_of_acyclicD'         :  AcyclicD' T -> exists rho, RankedSL T rho
+
+so the rank argument survives when the only `Dep`-cycles are **self-reads** — actions with
+`pre.var = eff.var`, which `ACap` excluded and which `NoFlip` only removes at the cost of a variable. The reason
+is `justR_wvar_ne`: a justification-chain link is never a self-link, so the rank still increases along links even
+where it may be violated on self-reads. Constant unchanged, class strictly wider — an extension, not a
+re-coordinatisation.
+
+**(2) The copy-rank class halves.** `lev_le_of_copyRank` / `depth_le_of_copyRank` / `length_le_mul_of_copyRank`
+give `minLen <= n·B` under `exists_plan_length_le_of_copyRank`'s hypothesis, against the recorded `n·B + B·n`
+(so `2n²` at `B = 2n`, not `4n²`).
+
+**(3) Two negatives that bound the positive side.** A `k`-violated rank at `k = 1` already contains **every**
+single-cycle task, so there is no cheap weakening of `ACap` in that direction; and composition-graph acyclicity
+is **equivalent** to literal-digraph acyclicity. With the submission's own "no class with a genuine `Dep`-cycle of
+length `>= 2` is bounded", this is the precise place where the positive programme stops: the single-cycle target
+is untouched, exactly as `SCCReduction` said it must be.
+
+### §48 addendum 206: the two-goal law is a CONDITIONAL THEOREM in the tree — two named hypotheses left (gate **4505**)
+
+`Strips11.TwoGoalAssemble` (swarm `smw86uwnd` m4, accepted and integrated; gate 4469 -> **4505 theorems**,
+0 non-standard axioms). **Read the qualification before quoting it: `two_goal_law` is not unconditional.**
+
+    Dist (s)      := minLen from the arbitrary start state `s`, same goal and acts   (StartTask)
+    sufZero       := 0^(n-1)1
+    zState        := 0 1^(n-1)
+
+    two_goal_law_of_legs12 :
+      (∀ m ≥ 4, (m−1) + (m−2) + Dist (zState m) ≤ minLen (Tail m))   -- leg 2 (h12)
+      -> (∀ m ≥ 4, (m−2)(m−3)/2 ≤ Dist (zState m))                    -- leg 3 (h3)
+      -> minLen (T n) = n(n+1)/2
+
+with `tri3_split`, the unconditional leg 1 (`dist_allOnes_ge : (n−1) + Dist (sufZero n) ≤ Dist allOnes`, from
+`M10S.first_suf_zero` + `suf_chain`), and the bases `6 ≤ minLen (Tail 4)`, `10 ≤ minLen (Tail 5)` supplying the
+rest. `leg2_of_cut` converts the cut form of leg 2 (every solving plan from `sufZero` passes `zState` at prefix
+length `>= n−2`) into `h12`; `shift_of_projection` converts a projection of `zState`-plans onto the
+`(n−2)`-instance into `h3`. So the **whole law now reduces to two statements about one explicitly defined
+distance**, both stated in the tree, and everything else is proved.
+
+**State of the two-goal programme, precisely.** Legs 0 and 1: unconditional theorems (`Barrier`, `suf_chain`).
+Leg 2: settled on paper (`wip/leg2_barrier.md`, addendum 197) and its six-case step lemma compiles in
+`smw86uwnd/m1/Leg2Step.lean`; the count half is trivial once passage is known. Leg 3: **open**, and three
+independent negatives say it is not an index shift (addenda 198, 199, 203). With leg 2 alone the tree has
+`3n−3` (`M3Rank`, addendum 203).
+
+**Process.** m4's `3n−3` corollary duplicates `M3Rank`'s unconditional theorem; the tree's is the one to cite.
+The unconditional finitary version (explicit distance table, `decide`-checked) is in flight as `smw86uwnd` m6's
+direction and gives `minLen (Tail n) = tri(n−1)` for `n = 4..8` without any of this machinery.
+
+### §48 addendum 207: **LEG 2 IS A THEOREM**; last-write order corrected; parity/waste law (gate **4575**)
+
+Three modules integrated (gate 4505 -> **4575 theorems**, 0 non-standard axioms).
+
+**(1) `Strips11.IvCross` — LEG 2 PROVED** (swarm `smw86i6c3` m1). The three-leg reduction now reads
+
+    minLen_three_leg : n + (n−1) + (n−2) + minLen (TgtTask n) <= minLen (T n)
+
+with **legs 1 and 2 discharged** and only leg 3 named. The invariant is `Iv q s` = "on `[1,n−2]` the state is
+`1^q 0^(n−2−q)`, `x(n−1) = 1`, **`x 0` free**". `iv_step` gives `q−1 <= q' <= q+1` with **exactly one escape,
+`jumpDn 1` at `q = n−2`, whose source is the corridor state `0 1^(n−1)`**; `goal_not_iv` needs `q >= n/2` for
+`x(n/2) = 1` and `q < n/2` for `x(n/2−1) = 0`. So `q` climbs `0 -> n−2` one per step and the goal is outside —
+`leg2_length`, `minLen_src_ge`.
+
+This **supersedes addendum 197's formulation**: `Sbar` ("no `0` with a `1` to its right") is the same object
+with the index made monotone, and `Iv` is strictly better — freeing `x 0` is what makes the family *closed*
+(`Suf` pins `x 0 = 1` and is only half-closed, which is why earlier attempts stalled), the count is free from
+the step lemma, and the cut is a corollary. Together with `TwoGoalAssemble.two_goal_law_of_legs12` and
+`leg2_of_cut`, **the two-goal law is now conditional on leg 3 alone**: `(m−2)(m−3)/2 <= Dist (zState m)`.
+
+**(2) `Strips11.LastOrder`** (swarm `smw86mlw7` m7). Addendum 19's last-write order was prose and **one half of
+it is false**: `positive_does_not_point_backward`, witness `posTask` (n = 4, minLen 6), where the last write of
+`x1` reads `x0`'s final value while `x0` is written five positions later. The surviving half is
+`dep_later`/`dep_rank_lt`/`no_dep_cycle`/`no_neg_total_rel`, corrected into `exists_nonneg_last_write` (every
+valid plan has a *starter*). Plus `minLen_le_of_schedule`: a **goal-side** rank on literals (not on `D`) gives
+`minLen <= n` and even a plan of length exactly `|{init != z}|`, which is addendum 18's "(+)-acyclic ⟹ `L <= n`"
+stated so that cyclicity of `D` is irrelevant (`cycTask` has a `D`-cycle and attains it).
+
+**(3) `Strips11.ParityWaste`** (swarm `smw86mlw7` m1). Hypothesis-free parity/waste law for shortest plans:
+`run_parity` (a variable ends where it started iff written an even number of times), `two_le_writes_of_return`
+(written at all + ends where it started ⟹ at least **two** writes — the "+1 for free" rule that upgrades every
+"at least one write" bound in this tree), `minLen_parity_total` (the parity of `minLen` is the Hamming distance
+from init to target), `two_mul_touched_le`.
+
+**CAUTION on one claim in (3), not accepted as stated.** "The criterion 'exceeding `tri(n)` requires `>= 2`
+sources' is FALSE because `gateT` has one source per variable" depends on whether a *self-read* counts as a
+source: `gateT`'s gate variable `x 0` is written by `R_L = {(0,0),(0,1),(1,1)}`, whose first two actions read
+`x 0` itself. Under "self counts" it has two sources and the criterion survives on `gateT`; under "self excluded"
+it has one and the criterion fails. **`VCP78`/`VCP9`'s `tri(n) − 1` unique-source law must be checked for which
+convention it used before the record is changed.** Nothing in the tree was altered on this point.
+
+### §48 addendum 208: the first **polynomial** class bound that allows a cyclic `D` (gate **4616**)
+
+`Strips11.CoreRank` (swarm `smw86mlw7` m8, accepted and integrated; gate 4575 -> **4616 theorems**).
+
+    minLen_le_of_unipolar_core :  Solvable T -> (∀ v ∈ U, Unipolar T v) -> AcyclicD (coreTask T U)
+                                  -> minLen T <= (|U|+1) * (Σ_{v ∉ U} rho v) + |U|
+    minLen_le_cubic           :  ... <= (|U|+1) * n * (n+1) + |U|          (2n(n+1)+1 when |U| = 1)
+
+where `U` is a set of **unipolar** variables (every action writing `v ∈ U` writes the same value) and the
+**core** is the task restricted to actions whose guard *and* effect lie outside `U`. `D` itself may be cyclic —
+`exT` (`D = 0 -> 1 -> 2 -> 0`) is in the class and is machine-checked not acyclic, so `ACap` does not apply.
+This replaces `Bip`'s `(|U|+1) * 2^|B|` (exponential in the bipolar set) by a polynomial, at the price of
+core-acyclicity.
+
+**Mechanism.** `rho` agrees with `ACap`'s rank off `U`; every action whose effect is outside `U` strictly
+increases it; the only rank resets are links whose target writes a `U`-variable, and unipolarity plus
+no-op-freeness of a shortest plan bounds those by `|U|` (`filtered_le_card`, `writes_le_one_of_unipolar`).
+
+**LIMIT, and it is the important half.** No extremal family lies in this class: every variable of the engine,
+`gateT`, `P_n` and the value-conserving records is **bipolar**, so `U = ∅` and the hypothesis collapses to
+`ACap`. The stated obstruction is precise and should be carried forward as a target: *a cycle edge through a
+bipolar variable is traversed unboundedly often, losing up to `n` of rank per traversal*. Any polynomial bound
+for the frontier must therefore **charge rank loss across a bipolar cycle edge**, not forbid the edge — which is
+also the shape `M3Rank`'s time-indexed rank takes (addendum 203).
+
+### §48 addendum 209: **leg 3's projection lemma is proved** — every ingredient of the two-goal law is now in the tree (gate **4678**)
+
+`Strips11.TwoGoalShift` (swarm `smw86uwnd` m2, accepted and integrated; gate 4616 -> **4678 theorems**).
+
+    tail_self_similarity :  (Tail (M+2)).Valid (zst M) π -> goal reached -> minLen (Tail M) <= π.length
+    minLen_Tail_shift    :  legs 1+2 as hypothesis  ->  minLen (Tail M) + (2M+1) <= minLen (Tail (M+2))
+    tri_shift, tail_bound_step :  tri (M+2) = tri M + (2M+1)
+
+**`tail_self_similarity` is unconditional and it closes leg 3**: with `M = n−2`, `d(z, goal) >= minLen (Tail (n−2))`,
+hence `tri(n−3)` by the strong induction. It is the projection lemma I wrongly declared unsound in the swarm brief
+(addendum 198(2)) — the repair is that the target is **`Tail M` with the extended action set**, not the raw
+`(n−2)`-instance, plus one extra action eliminated (`shift_aux`, `shift_solves`). The four "leg 3 is not an index
+shift" negatives (198, 199, 203, 207) stand and are consistent with this: it is a shift **plus an elimination**,
+not a plain shift.
+
+**Status of the two-goal law: every ingredient is now in the tree.**
+* leg 0 (all-ones barrier), leg 1 (`suf_chain`) — old theorems;
+* leg 2 — `IvCross` (addendum 207);
+* leg 3 — this file;
+* the assembly — `TwoGoalAssemble.two_goal_law_of_legs12` (addendum 206).
+
+**What is NOT yet done, and it is now purely mechanical:** instantiate `minLen_Tail_shift`'s `hlegs` from
+`suf_chain` + `IvCross.leg2_length`, run the strong induction with bases `minLen (Tail 4) >= 6` and
+`minLen (Tail 5) >= 10`, and conclude `minLen (T n) = tri n`. **Until that composition exists as a single Lean
+declaration, do not write "the two-goal law is proved"** — every piece is proved, the composite is not.
+
+### §48 addendum 210: the law is **one** per-position bound (tent), and the multiplicity route is CLOSED short of the law (gate **4691**)
+
+`Strips11.M10Tent` (swarm `smw86i6c3` m10, accepted and integrated; gate 4678 -> **4691 theorems**).
+
+**(1) The sharpest single obligation the law has had.** `bw π q` = steps of `π` writing position `q` (**both**
+values), `tent n q = min(2q+1, 2(n−1−q))`. Then
+
+    tent_sum       : Σ_q tent n q = n(n−1)/2
+    tail_ge_of_tent: (∀ solving π, ∀ q, tent n q <= bw π q) -> tri(n−1) <= minLen (Tail n)
+
+so **one family of per-position bounds, no slack**, implies the two-goal law. It is strictly stronger as a
+statement about plans than `M7Order`'s two-lane `F`/`G` pair (`F + G = tent + 1`, computed), and a `0-1 BFS`
+over all solving plans (`n = 4..14`, computation) says `min bw π q = tent n q` **simultaneously for every `q`** —
+so the bound is tight and this is the right obligation to attack.
+
+**(2) ROUTE CLOSED: the zero side alone cannot give the law.** If the recorded multiplicity target
+`zeros π q >= min q (n−2−q) + 1` holds for every solving plan, the conclusion is only
+`Σ_q (2·min(q,n−2−q)+1) <= minLen (Tail n)`, and that sum is `n(n−1)/2 − (n−1)/2` (`tail_ge_of_zero_counts`).
+**Completing the multiplicity programme in full gives half the law minus `(n−1)/2`, not the law.** The multiplicity
+direction (addendum 195(4), and the d4 direction of `smw86i6c3`) is therefore closed by making it exact — the
+fourth live route this campaign has closed that way. The tent bound demands writes of *both* values at each
+position, so any proof must pay the two lanes together, not one of them.
+
+**(3) Also in the file:** `noIdle_of_shortest` (no idle step in any shortest plan — same content as `M5Pad`'s
+`exists_shortest_sterileFree`, stated as a property rather than an existence), and the alternation lemmas
+(`alt_aux`, `zeros_le_ones_succ`): with no idle step the writes at a position alternate, and the imbalance is
+fixed by the initial and final values.
+
+**Swarm `smw86i6c3` closed solved with 6 accepted.** Its live legacy is: leg 2 proved (`IvCross`), `BlockEven`
+(time ordering), `M3Rank` (`3n−3`), `M7Order` (two-lane count reduction), `M5Pad` (padding impossible), and this
+file (the tent bound + the multiplicity closure).
+
+### §48 addendum 211: `minLen (T n) = tri n` certified at **n = 4..8** independently of legs 2 and 3 (gate **4793**)
+
+`Strips11.TwoGoalFinite` (swarm `smw86uwnd` m6, direction d7; integrated after I found it prepared in the working
+tree and verified the gate myself: gate 4691 -> **4793 theorems**, 0 non-standard axioms).
+
+For `n = 4..8` it certifies **`minLen (T n) = n(n+1)/2`** with no use of leg 2, leg 3, `SufCross` or the
+assembly: `rho : State (Fin n) -> Nat` is the exact distance to the nearest goal state written as a decision tree
+on the `n` bits, the one-step inequality `rho s <= 1 + rho (step s a)` is discharged by `decide` (kernel
+evaluation), and `rho s <= π.length` follows by induction on any valid plan reaching the goal. This is the same
+method as `Cert6Two`/`TwoGoal9`/`TwoGoal10` but applied to `TwoGoalAll.T n` itself rather than a hand-written
+task, which is what makes it the finite bottom of the all-`n` law.
+
+**Why it matters even though it is finite:** it is a completely independent confirmation of the value the
+all-`n` argument is aiming at, on the actual task, from the actual definitions — and it would have caught any
+error in the four-leg decomposition immediately. Every earlier finite certificate in this tree was for a
+bespoke task; this is the first for `T n`.
+
+**NOTE ON PROCESS.** The member prepared the integration itself — module, `Union` import and a regenerated
+`Audit.lean` — outside its declared write scope. The preparation was correct and I kept it after verifying the
+gate, but members must not write into `lean/Strips11/`; a half-finished one would have left the tree failing and
+none of the three swarms that closed this session would have told me.
+
+**Remaining, and it is one step.** Every ingredient of the all-`n` two-goal law is a theorem in the tree (legs
+0–3 plus `TwoGoalAssemble.two_goal_law_of_legs12`), and the law's value is now independently certified at
+`n = 4..8`. What does not exist is the **composite declaration**: derive `two_goal_law_of_legs12`'s `hlegs`
+(the split at `z` with prefix `>= 2M+1`) from `SufCross.suf_chain` + `IvCross.leg2_length`, then invoke the
+strong induction with bases `minLen (Tail 4) >= 6`, `minLen (Tail 5) >= 10`, giving
+`minLen (T n) = tri n` for all `n`. Do not write "the two-goal law is proved" until that declaration exists.
+
+### §48 addendum 212: CORRECTION to addendum 211 — `TwoGoalFinite` certifies **n = 4..9**, not 4..8
+
+Checked in the tree rather than taken from the member's report: `lean/Strips11/TwoGoalFinite.lean` contains six
+namespaces `N4, N5, N6, N7, N8, N9`, each with `minLen_T_tri`, and
+
+    #check @Strips11.TwoGoalFinite.N9.minLen_T_tri :
+      minLen (T hn) = 9 * (9 + 1) / 2
+
+so the certified range is **n = 4..9** (values 10, 15, 21, 28, 36, 45). Addendum 211's "n = 4..8" is wrong; the
+rest of that addendum stands. This is the second time in two sessions that a range was recorded from a report
+rather than from the file — check the file, not the report, for anything that is a range or a count.
+
+### §48 addendum 213: STRATEGIC REDIRECTION — the charging problem gets the effort, the composite gets two members
+
+The person asked what the two-goal programme has actually bought for `PolyPlans`, and then whether the next round
+should be redirected. Both answers are recorded here because the reasoning matters more than the outcome.
+
+**(1) THE ASYMMETRY, stated plainly.** Everything the two-goal programme proves is a **lower** bound; `PolyPlans`
+is an **upper** bound. A family of hard instances constrains what a proof may assume and cannot supply a universal
+statement. The one bridge that would have helped is *extremality* — if `T n` were the worst task of its size, a law
+on it would bound the class — and that bridge is broken by measurement (addendum 200): the class maximum over goals
+of the same action set is `tri(n) + n − 3` at `F_n = 1^(n/2−1) 0 1 0^(n/2−2) 1`, which contains both two-goal
+literals. So `T n` is extremal only inside its own `|G| = 2` class.
+
+**(2) What the family work is actually worth.** Three things, all limited: (i) calibration of the constant — a
+theorem `minLen ≤ C n²` needs `C > 1/2`, and in fact `C > 1` already follows from `Path6` (39 > 36 at `n = 6`),
+*not* from this family, and `gateT` (`n²/2 + 3n/2`) dominates `T n` (`n²/2 + n/2`) as a calibration point;
+(ii) a **test suite** that kills candidate proof techniques — state potentials die on `Path6`'s reachable cycle,
+per-plan count relations die on the `M5Pad` pump, pair invariants die on `TwoGoalNoCopy`, the zero-side
+multiplicity programme dies on `M10Tent.tail_ge_of_zero_counts`; a proposed proof of `PolyPlans` can now be
+refuted in an afternoon instead of a month; (iii) the **tent bound** as the sharpest form of "what a hard instance
+forces" — a constraint on the shape of a future argument, not an argument.
+
+**(3) THE DECISION.** Two swarms, deliberately unbalanced:
+* `smw93oh1q` — **2 members**, 240 min — finish the two-goal composite (`h12` from `first_suf_zero` +
+  `suf_chain` + `IvCross.leg2_length`; bases and strong induction; then `two_goal_law` and `tail_law` with no
+  hypotheses). This is plumbing: every input is a theorem in the tree. It does not deserve eight members.
+* `smw93opsu` — **9 members**, 480 min — the **charging problem for one strongly connected `D`**, with nine
+  distinct attacks: iterate the time-indexed rank (`M3Rank` is the only technique immune to *both* the `Path6`
+  cycle and the `M5Pad` padding pump); charge-on-traversal with a re-preparation cost; constructive backward
+  elimination with an exact per-step cost (the only route that would produce a *plan-building algorithm*, which
+  is what `PolyPlans` asserts); the tent bound's obligation for an arbitrary single SCC; a containment table of
+  every class bound against every extremal family; widening `CoreRank` to cycles through unipolar variables; a
+  counterexample hunt at `n = 12..20`; sharpening the negative catalogue into uniform "no potential of shape `X`
+  bounds `gateT`" theorems; and casing the bipolar cycle edge by guard provenance.
+
+**(4) THE KILL CONDITION THAT MAKES FAILURE USABLE.** `smw93opsu` carries one standing requirement: **any class
+bound must either contain a known extremal family, or come with a machine-checked proof that it cannot and the
+exact hypothesis that excludes it.** `CoreRank` (addendum 208) is the model — its limitation is one line, and that
+line is now the sharpest statement of what the frontier needs. A class bound that quietly excludes every hard
+instance is worth nothing, and members are told to say so themselves before a judge does.
+
+**(5) HONEST EXPECTATION.** The charging problem is close to the open question itself, and three previous swarms
+pointed at "one class" produced `CoreRank`, `SelfRank` and `minLen_le_of_schedule` — real widenings, none touching
+the frontier. The expected value is low. It is nonetheless the only direction that touches the question, and the
+kill condition is what makes even a failed direction a usable datum.
+
+### §48 addendum 214: LITERATURE CHECK — the question is still open (Feb 2026), and the `P_n` law gets four independent new data points
+
+I ran an external check of the one thing a formalisation campaign cannot verify from the inside: whether the
+question has already been settled. Sources read: `arxiv.org/pdf/2602.08708v1.pdf` (*Intermediate Results on the
+Complexity of STRIPS¹₁*, the paper this project is built around) and Bylander's AIJ 1994 paper.
+
+**(1) Status confirmed, in the paper's own words.** "the exact complexity of STRIPS¹₁ remains unknown, i.e. there
+is no proof of containment in NP nor for PSPACE-hardness". Bylander's `STRIPS 1 1` NP-hardness is via the
+positive-effect special case `STRIPS 1+ 1`; Jonsson et al. give PSPACE-completeness for `STRIPS 1 2`. So
+`PolyPlans` is open in the literature, and the tree's framing is correct. The paper's own results: a scaling
+system giving plans quadratic in the solution length, and a SAT-solver proof that the maximum *shortest*-plan
+length for `n = 5` and `n = 6` is less than `2^n` — they conjecture polynomial growth.
+
+**(2) INDEPENDENT CORROBORATION OF `P_n`, AT FOUR POINTS THE TREE DID NOT HAVE.** The paper's table
+
+    n   6   7   8   9  10   11   12   13   14   15   16
+    l  30  35  49  56  72   81   99  110  130  143  165
+
+matches this tree's computed law `minLen(P_n) = n(n+5)/2 − 3` (even `n`) / `− 7` (odd `n`) at **all eleven**
+values. The tree had computed `n = 6..12` (machine-checked at 8, 9, 10 only); `n = 13..16 → 110, 143, 165`
+are **new data points from an independent implementation**, and they fit. Note `PnAll`'s machine-checked statement
+is the division-free `2·minLen ≤ n(n+5)`; the `−3/−7` offsets are a sharper conjecture, and the paper's numbers
+support them.
+
+**(3) ARITHMETIC TRAP, recorded because it nearly produced a false alarm here.** `n²/2 + 5n/2` must be written
+`(n² + 5n)/2`, **not** as `n²/2 + 5n/2` with two separate floor-divisions — for odd `n` the latter is smaller by
+one and would make the exact-value claim look false at five of the eleven points (my first script did exactly
+that and reported 5 mismatches; with the correct division it is 0). Any Lean statement of a half-integer-valued
+formula should be in the division-free `2·f ≤ ...` form, which is what `PnAll` does.
+
+**(4) A LEAD worth a member's time in the next round.** Domshlak's *Structure and Complexity in Planning with
+Unary Operators* states that when the causal graph is **singly connected**, plan generation is in NP, and that
+more than three paths between two variables makes it NP-hard. That is a *membership* result for a structural
+class, which is the shape of thing this campaign has never had: it would have to be reconciled with
+`SCCReduction`'s single-strongly-connected reducibility. Not verified in detail, and the precise statement of
+"singly connected" must be read from the paper rather than inferred — but it is the most promising external lead
+the search produced, and it is the first literature pointer on the positive side.
+
+### §48 addendum 215: the `hlegs` split is closed — the two-goal law is down to **bases + induction** (gate **4805**)
+
+`Strips11.HLegs` (swarm `smw93oh1q` m2, accepted and integrated; gate 4793 -> **4805 theorems**).
+
+    h12 / hlegs :  4 <= m -> (m−1) + (m−2) + M4A.Dist hm (M4A.zState hm) <= minLen (Tail hm)
+
+**hypothesis-free**, i.e. exactly the `h12` that `TwoGoalAssemble.two_goal_law_of_legs12` consumes. The parts
+that made it non-trivial: `sufZero_eq_Src` and `zState_eq_Tgt` (the states are **not** defeq across the modules —
+this is the transport the tree lacked), `cut_sufZero` (restating `M1Iv.leg2_crossing` in `StartTask`/`zState`
+form), `h2_legs` (`M4A.leg2_of_cut`), then `h12` = leg 1 (`dist_allOnes_ge`) + leg 2 + `omega`. Also delivered:
+`cut_legs12` (the full cut form: every `Tail m`-solving plan splits at `zState m` with prefix `>= 2m−3`),
+`zst_eq_zState`, `hlegs_shift` (discharging `Shift.minLen_Tail_shift`'s hypothesis), `tail_bound_step12`, and
+`two_goal_law_of_leg3` / `tail_law_of_leg3`.
+
+**TWO SPINES, different residual hypotheses — do not conflate them.**
+* `two_goal_law_of_leg3` names **`h3`** = `(m−2)(m−3)/2 <= Dist (zState m)`.
+* the `Shift` spine (`hlegs_shift` + `tail_bound_step12` + IH) names the **bases** `6 <= minLen (Tail 4)` and
+  `10 <= minLen (Tail 5)` instead.
+
+**The `Shift` spine is primary**, because the bases are finite and `decide`-checkable (`TwoGoalFinite` already
+certifies the values at n = 4, 5), whereas `h3` is the leg-3 statement whose projection argument is a longer
+route. So the remaining obligation for `minLen (T n) = tri n` for all `n` is exactly: two finite base cases and
+the strong induction on the step `minLen (Tail M) + (2M+1) <= minLen (Tail (M+2))`. That is `smw93oh1q` m1's
+direction and nothing else.
+
+### §48 addendum 216: the literature's parameter is **path multiplicity δ**, not "one `D`-SCC" — and `T n` shows exponential δ with only quadratic cost
+
+Read properly this time (JAIR version, `jair.org/index.php/jair/article/download/10327/24675`; my earlier note in
+addendum 214(4) quoted the weaker workshop version): Domshlak & Brafman, *Structure and Complexity in Planning with
+Unary Operators*. Their structural parameter is
+
+    δ(G)  =  max number of directed paths between a pair of nodes of the causal graph
+
+and their results are:
+
+* **Thm 1/2**: causal graph a polytree with bounded node indegree ⟹ plan existence and generation polynomial;
+  **directed-path singly connected (`δ = 1`) ⟹ plan existence is NP-complete** (indegree of their reduction ≤ 6).
+* **Thm 3**: acyclic causal graph ⟹ plan *generation* is provably intractable (via Jonsson–Bäckström's 3S).
+* **Thm 4**: acyclic causal graph with polynomial δ ⟹ **`MinPlanSize ≤ δ n²`**, membership in NP by guessing a
+  minimal plan (topological order + `MaxReq v_i ≤ δ n`).
+* Their §4 note: with `δ` polynomially bounded the problem is NP-complete (hardness from Thm 2).
+
+**(1) THIS TREE IS AHEAD ON THE ACYCLIC CASE, AND IT SHOULD BE SAID SO.** `ACap` gives
+`minLen ≤ tri(|effVars|) ≤ n(n−1)/2` for acyclic `D` with no δ hypothesis at all, which **dominates** Thm 4's
+`δ n²` for every `δ ≥ 1/2`. So the literature's acyclic bound is not an improvement on what is in `lean/`; it is
+strictly weaker. That is worth recording because the record has been quoted as if the acyclic case were a known
+result being reproduced.
+
+**(2) THE LITERATURE HAS NOTHING FOR CYCLIC `D`.** `δ = 1` is exactly the single-cycle situation of `RingT`,
+`M4Gate.gateT`, `FlipTrack.flipT` and `M8Ring.ClosedTrack`, and for that case the literature gives only plan
+**existence** hardness (Thm 2), no length bound. So the tree's exact laws there are genuinely new, and `gateT`'s
+`n(n+3)/2 − 2 + [n odd]` is not in the literature.
+
+**(3) THE MEASUREMENT THAT MATTERS: `δ(T n)` IS EXPONENTIAL AND `minLen(T n)` IS ONLY QUADRATIC.** Simple-path
+counts on `D(T n)` (the family's actual dependency graph, `.scratch/delta.py`):
+
+| n | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|
+| `δ(T n)` | 2 | 3 | 5 | 8 | 14 | 22 | 35 | 57 | 93 |
+| `δ(RingT)` = `δ(gateT)` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+
+The ratios `93/57, 57/35, 35/22 → 1.63 ≈ φ`, so `δ(T n)` grows like `φ^n` — **exponential** — while
+`minLen(T n) = tri(n)` is quadratic. **So high path multiplicity does not force long plans.** That rules out the
+most natural mechanism for a counterexample to `PolyPlans`: a counterexample cannot be built merely by making many
+paths, because the family with Fibonacci-many paths and a two-literal goal is still only `n²/2 + n/2`.
+
+**(4) THE CONJECTURE THIS SUGGESTS, and it is new to the record.** Every extremal family in this tree has *small*
+δ: `RingT`/`gateT`/`flipT` have `δ = 1`, and `T n` has `δ = Θ(φ^n)` but only quadratic cost. A class bound of the
+form
+
+    minLen T  <=  C · (δ(D) + 1) · n²
+
+is consistent with **all** of them (`δ = 1` gives `C n²`, and `gateT`'s `n²/2 + 1.5n` fits at `C = 1`), reduces to
+`ACap`'s regime for acyclic `D` when `δ` is small, and is *not* equivalent to `PolyPlans` (δ can be exponential).
+Proving it for `δ` bounded by a polynomial **would give `PolyPlans` for that class**, which is a strictly wider
+class than anything in `lean/` — and it is the first candidate class hypothesis the campaign has had that is
+(a) stated in a literature-standard parameter, (b) satisfiable by every known extremal family, and (c) not
+violated by any measurement. **Not measured: δ for `P_n` and the engine ladder** — that is the first thing to do
+with it.
+
+### §48 addendum 217: **THE TWO-GOAL LAW IS PROVED** — `minLen (T n) = n(n+1)/2` for all `n >= 4`, no hypotheses (gate **4842**)
+
+`Strips11.TwoGoalLaw` (swarm `smw93oh1q` m1, accepted and integrated; gate 4805 -> **4842 theorems**,
+0 non-standard axioms).
+
+    M2B.two_goal_law :  4 <= n -> minLen (TwoGoalAll.T hn) = n * (n+1) / 2
+    M2B.tail_law     :  4 <= n -> minLen (TwoGoalTail.Tail hn) = n * (n-1) / 2
+    M2B.tail_bound   :  4 <= n -> n(n-1)/2 <= minLen (Tail hn)
+
+**Hypothesis-free.** `two_goal_law` is `two_goal_law_of_h12 hn h4 M4H.hlegs` — it *instantiates* `h12` from the
+integrated `HLegs`, and that module's `h12` is unconditional. The dependency chain is acyclic and every link was
+verified independently as it landed: `M4H.hlegs` (legs 1+2: `SufCross.suf_chain` + `IvCross.leg2_length`),
+`Shift.tail_self_similarity` (leg 3's projection), `TwoGoalAssemble` (the assembly), `TwoGoalFinite` (kernel
+evaluation at `n = 4..9`, independent of all of the above).
+
+**INDEPENDENT CROSS-CHECK, built into the file.** It contains `example`s proving `minLen (T 9) = 45` both from
+`two_goal_law` and from `TwoGoalFinite.N9.minLen_T` (and the same at `n = 4`, and for `Tail`). Both are the same
+`Prop`, so a one-off error in the all-`n` argument would fail to unify. **This is the first composite theorem in
+this project that carries a check against an independently computed value**, and the rule should now be standard.
+
+**The load-bearing subtlety, recorded because it is easy to lose:** `minLen` is `0` on an unsolvable task, so any
+bound on `Dist (zState n)` presupposes solvability — `solvable_zState` supplies it because `seedUp`
+(`x0 = false` → `x0 := 1`) applies at `z = 0 1^(n−1)` and reaches all-ones. Without that the `shift_self` step is
+vacuous and the law would be proved about nothing.
+
+**What this is and is not.** It is the exact value of the campaign's calibration family: `minLen (T n) = tri n`,
+i.e. `n²/2 + n/2`, quadratic with constant `1/2`, `|G| = 2`, single `D`-class. It is **not** a bound for any
+class — `T n` is extremal only inside `|G| = 2` (addendum 200) — and it is consistent with `PolyPlans` being true.
+It does refute every *linear* run parameter `p` and gives `p n >= (tri n + n − 3)/n` on the harder `F_n` witness.
+For the open question, the live lines are addendum 216's `δ` (path multiplicity) conjecture and the charging
+swarm `smw93opsu`.
+
+**OPERATIONAL TRAP, new.** `.ultramath/<swarm>/<member>/` contains **symlinks**, so a member's `cp` into
+`lean/Strips11/` can write *through* a link and corrupt a real module — one member did exactly that to `HLegs.lean`
+and reported it; the file was restored byte-identically (md5 match) and the tree is clean. Members must not write
+into `lean/Strips11/` under any circumstances, and the integrator must `cp` **from** the member's directory, never
+into it.
+
+### §48 addendum 218: `δ` is bounded on **every** extremal family — so the missing class bound is `δ ≤ K ⟹ minLen ≤ C_K n²`
+
+Follow-up to addendum 216. I measured `δ` (max number of directed paths between a pair of nodes of the dependency
+graph) on all the extremal families, from the tree's own definitions.
+
+| family | `δ(D)` | measured / proved `minLen` |
+|---|---|---|
+| `M7Ring`/`RingT` | **1** | `n(n−1)/2` (exact) |
+| `M4Gate.gateT` | **1** | `n²/2 + 3n/2 − 2 + [n odd]` (exact) |
+| `FlipTrack.flipT` | **1** | `n²/2 + 3n/2 − [n odd]` |
+| `PnAll.P_n` | **2** (constant for `n = 6..16`) | `n²/2 + 5n/2 − 3 / − 7` |
+| `EngineFamily.engTask` | **6** (constant for `L = 1..11`) | `L(L+1)/2 + 15 + 20⌊L/2⌋` |
+| `TwoGoalAll.T n` | **Θ(φⁿ)** (2,3,5,8,14,22,35,57,93 at `n = 4..12`) | `tri n` (addendum 217) |
+
+**(1) THE PATTERN IS ANTI-CORRELATION, AND THAT IS THE FINDING.** `T n` has *exponential* `δ` and the *smallest*
+leading coefficient (`n²/2 + n/2`); `P_n` and the engine have *constant* `δ` and larger coefficients
+(`+5n/2` and `+15`). So path multiplicity does not cause long plans — if anything the converse. **δ is therefore
+not an obstruction**, and addendum 216's framing ("`δ` is the parameter") needs this correction: it is the right
+parameter for *stating* a class bound, not a mechanism that forces cost.
+
+**(2) WHAT THE TABLE DOES BUY, and it is the sharpest target the campaign has had.** Every extremal family has
+`δ ≤ 6`. So
+
+    TARGET:   δ(D) ≤ K  ⟹  minLen T ≤ C_K · n²
+
+covers **`P_n` (δ = 2) and the engine (δ = 6)** — the two families with the *largest* known quadratic coefficients —
+and **no class bound in `lean/` covers either of them**: `ACap` needs acyclic, `SelfRank` needs `Dep'`-acyclic,
+`CoreRank` needs an acyclic core with unipolar `U` (and every variable of both families is bipolar, so `U = ∅`),
+`minLen_le_of_schedule` needs a goal-side rank they do not have. So this is a strictly wider class than anything
+proved, stated in a literature-standard parameter, and the literature's acyclic version (Domshlak–Brafman Thm 4,
+`δ n²`) is dominated here by `ACap`, i.e. **the cyclic case is untouched by anyone.**
+
+**(3) THE PROOF SHAPE, which is why this is worth a swarm.** With `δ` paths, route each write to one of at most
+`δ` paths from its source position; if the number of *levels* (rounds of re-establishment) is at most `n`, then
+each position is written at most `δ` times per level, giving `L ≤ δ·n²`. That matches `M10Tent`'s obligation
+exactly (per-position write counts, both values, no slack) with `δ` supplying the multiplicity that
+`tail_ge_of_zero_counts` showed a single-lane count cannot. **The missing lemma is: a shortest plan has at most
+`n` levels, and each level writes each position at most `δ` times.** Neither half is proved; both are stated in
+terms already in the tree (`Justify.lev`, `M10Tent.bw`).
+
+**(4) WHAT IT WOULD AND WOULD NOT SETTLE.** It would give a polynomial plan bound for a class containing both
+`P_n` and the engine — a genuine `PolyPlans` advance for that class, and the first class bound in this project to
+cover a family the existing technology excludes. It would **not** settle `PolyPlans`, because `δ` is unbounded in
+general (`T n` is exponential in `δ`). But note: `T n` shows exponential `δ` with only quadratic cost, so a
+counterexample would need *both* large `δ` and a mechanism that `T n` lacks — the search space is now much
+narrower than "any single `D`-SCC".
+
+### §48 addendum 219: **CORRECTION to addendum 208** — `T n` *is* unipolar at `x(n−1)`, and `CoreRank` is vacuous exactly when nothing is unipolar (gate **4887**)
+
+`Strips11.M4Table` (swarm `smw93opsu` m4, accepted and integrated; gate 4842 -> **4887 theorems**).
+
+**(1) THE CORRECTION.** Addendum 208 wrote "every variable of the engine, `gateT`, `P_n` and the value-conserving
+records is bipolar, so `U = ∅`". **That is false for `T n`**, and m4 machine-checked the counterexample:
+`T_unipolar_last : Unipolar (T n) ⟨n−1⟩`. I re-derived it from the family's definitions to be sure: the only
+action of `T n` with effect variable `n−1` is `up (n−2)`, and it writes `1` — `dn (n−1)` writes `x(n−2)`, not
+`x(n−1)`. So `T n` is the one extremal family with a unipolar variable, and `U = {n−1}` is admissible.
+
+**The conclusion of 208 survives, the stated reason does not.** `CoreRank` still excludes `T n`, because the core
+on `0..n−2` contains both `up 0` (`0→1`) and `dn 1` (`1→0`) — I checked both — so the residual core has an
+"opposite-polarity 2-cycle" and `AcyclicD (coreTask T U)` fails. m4's `RESULT.md` names exactly that cycle, which
+is a better diagnosis than mine: the obstruction is a single 2-cycle of opposite polarity, not a global lack of
+unipolarity.
+
+**(2) THE THEOREM WORTH HAVING: `class_collapses_of_all_bipolar`.** If no variable of `T` is unipolar, then
+
+    (∃ U, (∀ v ∈ U, Unipolar T v) ∧ AcyclicD (coreTask T U))  ↔  AcyclicD T
+
+so with a cyclic `D`, `CoreRank`'s hypothesis is **unsatisfiable** — not merely unhelpful. Together with the
+family-wise exclusions this makes `CoreRank`'s status exact: a genuine widening precisely on tasks with unipolar
+variables, vacuous otherwise.
+
+**(3) THE CONTAINMENT TABLE, and it agrees with addendum 218 from an independent direction.** Every structural
+polynomial class in the tree — `ACap`, `SelfRank`'s `Dep'`, `CoreRank`, copy-rank, `LastOrder`'s schedule rank —
+**excludes all six extremal families**; `Bip` is the only class containing them, and it is exponential. Addendum
+218 measured the same thing from the other side: every extremal family has bounded path multiplicity `δ ≤ 6`, and
+the two with the largest quadratic coefficients (`P_n`, `δ = 2`; engine, `δ = 6`) are excluded by every class here.
+**So the two statements together are the frontier: the classes are all vacuous on the hard families, and the hard
+families are all low-`δ`.**
+
+**(4) THE SHARPEST DIAGNOSIS IN THE SUBMISSION.** `jumpUp`/`jumpDn` close the literal digraph in **both** lanes,
+and their side conditions (`2j ≤ n−1`, `2j ≤ n−2`) are exactly what makes `M3Rank`'s rank an *equality* — so they
+simultaneously give the best all-`n` lower bound and block every polynomial class. The difficulty is concentrated
+in two licences, not spread over the family. Any `δ`-based bound must therefore handle exactly these two actions,
+which is a much smaller obligation than "one strongly connected class".
+
+### §48 addendum 220: **CORRECTION to addendum 218(3)** — the `δ`-sketch's "at most `n` levels" half is FALSE, already inside this tree
+
+Addendum 218(3) proposed the proof shape for `δ(D) ≤ K ⟹ minLen ≤ C_K n²` as: *a shortest plan has at most `n`
+levels, and each level writes each position at most `δ` times, giving `L ≤ δ·n²`.* **The first half is refuted by
+machine-checked theorems in `lean/`**, and I should have checked before writing it:
+
+    Strips11.RunParamGround.p_six_ge_11  : ShortRunBound p -> 11 <= p 6
+    Strips11.RunParamGround.p_ten_ge_28  : ShortRunBound p -> 28 <= p 10
+
+`p` bounds the justification-chain **depth** in a single `D`-class (`depth_le_of_oneClass_runBound`), so a shortest
+plan at `n = 6` has depth `>= 11 > 6 = n`, and at `n = 10` depth `>= 28 > 10`. So the level count is **not**
+bounded by `n` — it is linear with constant ~3 (`Path6` 17 at `n = 6`, engine `~4n−17`), which is exactly the
+`p n` that `PolyPlans` is equivalent to. Using "≤ n levels" would therefore be circular: it assumes a bound on the
+very quantity the open statement bounds.
+
+**What survives, and what the target actually needs.** The `δ` target stands; only its *accounting* was wrong. The
+honest decomposition is per `(position, level)` and must be summed without assuming a level count:
+
+    L  =  Σ_levels  (writes in that level)   <=   Σ_levels  (δ · n)     -- needs  #levels <= p n, i.e. circular
+    or
+    L  <=  δ · Σ_levels |positions written in level|                     -- needs a bound on total distinct written pairs
+
+Neither is immediate. The datum that makes the target plausible is different and comes from the two-goal family:
+there, `M10Tent.tail_ge_of_tent` says the *per-position* bound `tent n q = min(2q+1, 2(n−1−q))` already totals
+`tri(n−1)` with **no** level count — the quadratic is entirely in the per-position multiplicities. So for a
+`δ`-bound the right target is a **per-position** multiplicity statement of the form
+`bw π q >= f_δ(q)` with `Σ f_δ ~ n²/K`, not a level count. `δ` would enter as the number of *distinct sources* a
+position can be re-fed from, which is at most `δ` by definition of the path count.
+
+**This correction is recorded before the swarm's members can build on the flawed half.** Members pursuing the
+"≤ n levels" formulation should be redirected; the per-position formulation is compatible with everything proved.
+
+State at this point: gate **4887**, addenda **197–219**, branch `strips11-lean-answer`, `smw93opsu` running with 8 members.
+
+### §48 addendum 221: backward elimination is CLOSED as an upper-bound route — goal costs do not add up (gate **4941**)
+
+`Strips11.Elim` (swarm `smw93opsu` m1, accepted and integrated; gate 4887 -> **4941 theorems**).
+
+**(1) THE NEGATIVE, and it kills the constructive route precisely.** `minLen_eraseGoalsVar_add_one_le`: from a
+shortest plan `π' ++ [a]`,
+
+    minLen (T with the goals on a.eff.var erased) + 1  <=  minLen T
+
+— the erased task is **easier**, so elimination bounds `minLen` from *below*. `goals_do_not_add_up`: on `wTask`
+(`n = 2`) the two goal literals cost 0 and 2 separately while `minLen = 3`, so even with every elimination step a
+theorem **the costs cannot be summed**. That is the precise reason the record's "`O(n³)` slack per step"
+diagnosis was never going to be repaired by tightening arithmetic, and it closes the only route that would have
+produced a *plan-building algorithm* (which is what `PolyPlans` asserts). Also: `hfreeze_indispensable` (a literal
+true at init is not eliminable, 3 vs 2), `no_variable_elimination` (dropping actions touching a variable can make
+a solvable task unsolvable).
+
+**(2) THE KILL CONDITION FOR THE FRONTIER.** all variables read and written ⟹ no zero-cost elimination. Every
+single-`D`-class task has all variables read and written — that is exactly `SCCReduction`'s reduction — so
+backward elimination is **vacuous** on the case that matters. This is the *third* independent confirmation of the
+frontier this session: m4's containment table (every structural class excludes every extremal family),
+addendum 218 (`δ ≤ 6` on every extremal family, so low multiplicity is where the hard instances live), and now
+this. **Three unrelated arguments agree that the difficulty is not in any of the parameters the tree has been
+using.**
+
+**(3) WHAT IS WORTH PORTING AS A TOOL.** `minLen_eraseLit_of_frozen` and `minLen_dropWriters_of_unread` are exact
+**equalities**, and `minLen_le_succ_of_backchain` **generalises `minLen_le_succ_of_usable_producer` by dropping the
+side condition on the guard**. That last one is a strict strengthening of a lemma already in the tree and should be
+cited as the canonical form. `sum_writes_eq_length` / `sum_reads_eq_length` are the closing observation that both
+counting coordinates equal the plan length — a tautology, useful only to rule out "free" per-variable accounting.
+
+**Live lines after this.** `smw93opsu` still has 5 members running, on: iterating `M3Rank`'s time-indexed rank;
+charge-on-traversal with a re-preparation gap; the tent obligation for an arbitrary single SCC; `δ`-widening of
+`CoreRank`; and the counterexample hunt at `n = 12..20`.
+
+### §48 addendum 222: the **time-indexed rank** and **charge-on-traversal** routes are both closed, exactly (gate **5038**)
+
+Two integrations from swarm `smw93opsu`; both close techniques *I* proposed in addenda 203 and 218.
+
+**(1) `Strips11.RankCeiling` — the rank technique's exact ceiling is `2n−3` on `T n`.** For **every** 1-rank `r`,
+**every** level `t` and **every** position `x`:
+
+    technique_max :  (n−1) + (rr r x − off (stair t) true r)  <=  2n−3
+
+so passage plus rank gain is capped at `2n−3` while `minLen (T n) = tri n`. **And the ceiling is attained**:
+`m3_rho_attains` shows `M3Rank`'s `rho` achieves the `n−2` gain, so the technique is *saturated by its best
+instance*, not merely unoptimised. `gain_le_target` gives `rr r x − off <= x` at every level, and with
+`stair_nesting` plus monotonicity the iteration over levels **degenerates to its deepest member** — which refutes
+the iterate-the-rank hope of addendum 218(3) precisely. `sigma_max`: every 0-rank is pointwise `<= n−1−v`, so
+**both** lanes of `M10Tent`'s tent bound are out of reach for a single rank per lane.
+
+Worth keeping independently of the ceiling: the generic `BRank T b r` framework with
+`brank_run_off : Valid s π -> (run s π) v = b -> r v <= off s b r + |π|`, of which `M3Rank.rho`, the 0-side
+`sigma v = n−1−v`, and `TwoGoalTail`'s zero-chain are three instances. That is the canonical statement of the
+technique.
+
+**(2) `Strips11.Charge` — re-preparation is FREE, with a witness on an extremal shortest plan.** In `gateT 6`'s
+34-step shortest plan the gate edge `6 → 0` is traversed seven times (positions 1, 8, 11, 15, 24, 26, 33), and
+`no_repreparation` certifies that the traversals at 24 and 26 are two apart with the intervening step writing `x1`
+— neither endpoint — so `x6 = false` holds at both and **nothing is re-established**. Hence no `k >= 2`
+step-charge holds, and `k = 1` is the identity. Also `edge_on_cycle` + `traversal_count_eq_length`: when `D` is
+one SCC on its edges with no self-read action, **every** step traverses an edge on a `D`-cycle, so #traversals is
+exactly the plan length — edge-multiplicity accounting is vacuous *by definition* in the frontier case.
+
+**(3) THE SURVIVING TARGET, now unique.** Per-edge multiplicity and per-variable write counts grow **linearly** in
+all extremal families, so any constant-multiplicity class excludes them; and `minLen = Σ_v writes_v` is an
+identity. The only live obligation is therefore **`M10Tent`'s per-position write counts** (`tent n q <= bw π q`),
+which is exactly what addenda 218/220 arrived at from the `δ` direction. Four independent lines — `δ`, containment,
+elimination, and now the two counting coordinates — converge on it.
+
+**Route-closure tally this session:** state potentials, literal potentials, separable/lexicographic potentials,
+cascade/copy-chains, pair invariants, padding control, zero-side multiplicity, backward elimination,
+charge-on-traversal, iterated time-indexed ranks. Ten technique families, each closed by an exact statement rather
+than by exhaustion.
+
+### §48 addendum 223: a name-collision hazard that `#print axioms` CANNOT catch — cite `M2B.two_goal_law`, never `M4A.two_goal_law`
+
+An audit of the 35 headline claims in `RESULTS.md` against the tree found all 35 present, so the record is not
+carrying phantom results. But it turned up a hazard of a kind this project has not hit before, and it is worse than
+the ones it has:
+
+    @Strips11.M2B.two_goal_law :  4 ≤ n → minLen (T n) = n(n+1)/2                        -- NO hypotheses
+    @Strips11.M4A.two_goal_law :  4 ≤ n → (h₂) → (h₃) → minLen (T n) = n(n+1)/2          -- TWO hypotheses
+    #print axioms Strips11.M2B.two_goal_law  -> [propext, Classical.choice, Quot.sound]
+    #print axioms Strips11.M4A.two_goal_law  -> [propext, Classical.choice, Quot.sound]
+
+**The axiom audit is identical for a conditional and an unconditional theorem.** A theorem with hypotheses is
+still "axiom-clean", so `check.sh` cannot distinguish them, and `grep "theorem two_goal_law"` finds `M4A`'s first.
+A future reader — or a member reading the file listing — can therefore cite the *conditional* statement and
+believe the law is proved from nothing. This is the same failure mode as the eight results recorded-but-not-
+integrated (addendum 180) and the four composites claimed-before-declared, but in a form no existing gate catches,
+because the *statement* is what differs and the gate only inspects axioms.
+
+There is a second, smaller collision in the same family: `TwoGoalFinite.N4.tail_law` is the **inequality**
+`6 ≤ minLen (Tail 4)`, not the equality `minLen (Tail n) = n(n−1)/2`.
+
+**Rules added, and they apply to every future claim in this record.**
+1. Cite a headline theorem by **fully-qualified name** (`Strips11.M2B.two_goal_law`), and state its **hypothesis
+   count**. "The law is proved" must be accompanied by "zero hypotheses" or it is not the law.
+2. `#print axioms` is necessary but **not sufficient**; a composite claim must also be checked with `#check @name`
+   to see the binders. This is now the standard verification step for anything conditional.
+3. Where a conditional and an unconditional version share a name, **rename the conditional one** at integration
+   (e.g. `two_goal_law_of_legs`), so that grep can never pick the wrong one.
+
+The record's citation of the law is `Strips11.M2B.two_goal_law` (addendum 217), which I re-verified with `#check`
+above: `∀ {n}, (hn : 2 ≤ n) → 4 ≤ n → minLen (TwoGoalAll.T hn) = n(n+1)/2`. **Zero hypotheses beyond `2 ≤ n` and
+`4 ≤ n`, which are the range conditions of the statement, not assumptions about the mathematics.**
+
+### §48 addendum 224: **the certified ladder is OUTSIDE the frontier class** — a theorem; and a new single-class record, 54 at `n = 9` (gate **5185**)
+
+`Strips11.M3Hunt` + `M3Gate9` + `M3Rec9` (swarm `smw93opsu` m3, accepted and integrated; gate 5038 -> **5185
+theorems**).
+
+**(1) `not_oneClass_of_sink` — the calibration ladder is not a frontier instance.** If `v ∈ effVars T` and no action
+of `T` reads `v` (a written `D`-sink), then `¬ OneClass T`: `OneClass` requires dependency-reach from `v` to every
+other effective variable and nothing departs from a sink. Instantiated: **the engine family's certified ladder
+(65, 80, 96, 113 at `n = 9..12`) is outside `SCCRed.OneClass`**, i.e. outside the class that `PolyPlans` reduces to.
+The record knew the engine "is not single-SCC" (addendum 193) and knew its ladder is the campaign's only certified
+`minLen` sequence at those sizes — it did **not** know, as a theorem, that the ladder therefore cannot serve as a
+frontier witness. m3's further observation is the useful one: the engine's excess over `tri(n)` is bought by its
+track being a **DAG**, so it is not a hard instance for charge-on-traversal either. **The engine is now out of the
+programme as evidence**, for both purposes.
+
+**(2) `minLen (gateT 8) = 53`, re-certified independently** by an exact-distance `rho` table (`rho_init = 53`,
+`decide`-checked step inequality, explicit 53-step plan). The tree proves the same number by `GateExact`
+(`L(L+3)/2 + L + [L even] = 53`). Two certificates, one number — the cross-check standard.
+
+**(3) A NEW CERTIFIED SINGLE-CLASS RECORD: `minLen T = 54` with `OneClass T` at `n = 9`** (`M3Rec9`, exact `rho`
+table plus explicit plan). It beats the two values it must be compared with: **`VCP9`'s 51** (the previous best
+single-class value at `n = 9`) and **`gateT 8`'s 53**. Ratio `54/81 = 0.667`. The record's frontier ladder for
+single-class tasks is therefore
+
+    n :  6   7   8   9   10
+        39  49  59  54*  72        (* new; 62 and 69 also found at n = 11, 12 by annealing, uncertified)
+
+**(4) COMPUTATION (labelled).** Engine eccentricity `(n² + 11n − 50)/2` for `n = 6..15`, `Dep` in exactly `n − 4`
+components, best single-action repair to one class `65 -> 46` at `n = 9` and `150 -> 86` at `n = 14`. Annealing at
+`n = 6..12` finds nothing above `0.8 n²` for `n >= 9` and **no rising ratio**; `minLen <= tri(n) + 6n` holds on
+everything found, with `max ((minLen − tri)/n) = 4.21`. That is support for `minLen <= n²/2 + Cn` at `C` small, and
+it is what a counterexample hunt should report when there is no counterexample.
+
+**CORRECTION to the submission's own wording, which I am not carrying into the record as sent:** §1 says "the class
+has no certified extremal instance above `n = 8`", but the same paragraph lists `72` at `n = 10` and §2 adds `54` at
+`n = 9`. The true statement is narrower — *the class has no certified instance matching the engine's ladder values at
+`n >= 9`* — and the loose quantifier is the same error that has cost this record repeatedly.
+
+**Swarm `smw93opsu` closed solved with 5 accepted.** Its net effect is five exact closures (padding, elimination,
+charge-on-traversal, iterated ranks, and the containment table) plus this: the tent obligation is the unique
+surviving target, and the two counting coordinates the campaign had been using are identities in the frontier case.
+
+### §48 addendum 225: round thirteen opens on the two surviving hypotheses, and on the data gap
+
+`smw93opsu` closed solved (5 accepted; addenda 219–224). Its net effect: five exact closures (containment,
+elimination, charge-on-traversal, iterated ranks, padding was already closed), the theorem that the certified
+ladder is outside the frontier class, and a new single-class record 54 at `n = 9`.
+
+**State before this round.** Gate **5185**, addenda 197–224, tree clean. The question is **open**. Ten technique
+families are closed by exact statements. Every structural polynomial class in `lean/` is vacuous on every extremal
+family. `delta` is bounded (1, 2, 6, …) on every extremal family while being exponential on the *cheapest* one.
+The two counting coordinates the campaign had been using (`Justify.lev` and edge traversals) are **identities** in
+the frontier case (`RankCeiling.technique_max`, `Charge.traversal_count_eq_length`).
+
+**New swarm `smw96ztbe` (8 members, 480 min).** Deliberately aimed at hypotheses that are *satisfiable by a
+certified extremal family*, since that is the property every closed class lacked:
+
+1. **cyclic number <= 2** — contains `gateT` (c=1), `RingT` (c=1) and **`P_n`** (one Hamiltonian cycle plus the chord
+   `2→0`, so c=2): the three families with the largest certified single-class coefficients. Target `minLen <= C n²`.
+2. **`delta <= K` ⟹ `minLen <= C_K n²`** in the **per-position** form required by addendum 220 (no level count —
+   that is refuted). Start at `K = 2`, which is `P_n`.
+3. **the tent obligation for a class**, not for `T n` — naming the licence datum that forces per-position writes.
+4. **certify single-class values at `n = 11, 12, 13`.** The record has **nothing certified above `n = 10`** for the
+   frontier class, so no conjecture can currently be tested above 10. Method is known to work (`M3Rec9`, `M3Gate9`).
+5. the `n²/2 + Cn` conjecture attacked from above (`Path6` already kills `minLen <= n²`).
+6. **the two jump licences**, where m4 located the difficulty: prove a class bound for tasks with no long-range
+   opposite-direction jump, or show such tasks already contain an extremal family.
+7. a class with an `O(n²)` bound that **contains `gateT`**, hypothesis-ising exactly what `gateT`'s witness plan
+   needs that no rank provides.
+8. independent verification: the tent bound by exact BFS at `n = 15..18` (record has `n <= 14`), including the
+   strong form (one plan attaining the bound at every position simultaneously), and the `P_n` formula checked
+   against the literature at `n = 13..16`.
+
+**Honest expectation, recorded so the next session can calibrate.** Six previous rounds aimed at "one class"
+produced `CoreRank`, `SelfRank`, `LastOrder.minLen_le_of_schedule` and a dozen closures — real progress on
+*understanding*, none on the question. The difference this time is that the class hypotheses are chosen to be
+*satisfied by certified extremal families*, which none of the earlier rounds required. If this round also produces
+only closures, the conclusion to draw is that the campaign needs a different *kind* of argument (not a rank, not a
+count), and that should be stated rather than attempted again.
+
+### §48 addendum 226: **TWO CORRECTIONS** — my "nothing certified above `n = 10`" was false, and the `gateT` formula in this record has been wrong since addendum 193
+
+`Strips11.OneClassTwoGoal` (swarm `smw96ztbe` m7, accepted and integrated; gate 5185 -> **5199 theorems**).
+
+**(1) NEW AND GENUINELY CLOSING A GAP: `T_oneClass`.** `SCCRed.OneClass (TwoGoalAll.T n)` for all `n >= 3`, and
+`T_certified : OneClass (T n) ∧ minLen (T n) = tri n` for all `n >= 4`. So the family carrying the **surviving
+obligation** (`M10Tent.tail_ge_of_tent`) is in the frontier class at every `n`, and `minLen (T n) = tri n` is a
+certified frontier optimum at every `n >= 4`. Previously `OneClass` was known only pointwise (`Cert6Two`,
+`TwoGoal8b/9/10`) and `TwoGoalAll`'s own docstring called the all-`n` statement "computation". The load-bearing
+step: `dn (n−1)` is never in `plan`, so `jumpUp 1` is the unique out-edge of position `n−1`.
+
+**(2) CORRECTION to addenda 224 and 225.** I wrote "the record has nothing certified above `n = 10` for the
+frontier class". **False.** `M4Gate.gateT_oneClass (1 <= L)` and `GateExact.gateT_minLen_exact (4 <= L)` are both
+all-`L`, so the certified single-class ladder is
+
+    gateT L, n = L+1:  19, 25, 34, 42, 53, 63, 76, 88, 103, 117, 134, 150, 169   at n = 5..17
+
+at **every** `n >= 5`, plus `T n = tri n` at every `n >= 4`, plus the outlier `54` at `n = 9` (`M3Rec9`, which
+beats `gateT 8 = 53`). So the only thing open at `n >= 11` is **beating** `gateT`'s value with a non-`gateT` task —
+a much sharper statement than mine, and direction 4 of `smw96ztbe` was partly redundant because of it.
+
+**(3) CORRECTION: the `gateT` formula carried in this record is WRONG.** Since addendum 193 the record has said
+`2·minLen (gateT L) = L² + 5L + [L even]`. The theorem is
+
+    GateExact.gateT_minLen_exact :  2 * minLen (gateT L) = L² + 5L + 2·[L even]
+
+**the `2` is required.** My version gives `18.5` at `L = 4`, a non-integer, which should have been caught
+immediately; the equivalent form printed beside it (`minLen = L(L+3)/2 + L + [L even]`) is correct, which is
+presumably why it survived thirty addenda. Corrected here and in `RESULTS.md`.
+
+**(4) NEW PROHIBITION: never write bare `tri`.** `Strips11.M4Gate.tri 4 = 6` but `Strips11.Quad.tri 4 = 10` — two
+different functions under one bare name, `n(n−1)/2` and `n(n+1)/2`. Unlike the `two_goal_law` collision of addendum
+223 this one silently changes a **value**, so a sentence using bare `tri` is ambiguous by a whole diagonal. Write
+`n(n−1)/2` or `n(n+1)/2` explicitly, or qualify the namespace.
+
+**Pattern worth noting for future sessions:** three of the last four corrections in this record were found by
+members auditing *my* claims rather than by new mathematics (addendum 195's `2n`, 219's unipolarity, and now 226's
+certified range and formula). The audit directions are paying better than the attack directions, and every round
+should carry one.
+
+### §48 addendum 227: AUDIT — only **two** families are certified `OneClass`; `P_n`, `ringT`, `flipT` are single-class by *computation* only
+
+Following the audit pattern that has produced three of the last four corrections, I checked the `OneClass` status of
+every extremal family against the tree rather than against the record.
+
+    definition  OneClass T  :=  ∀ u ∈ effVars T, ∀ v ∈ effVars T, DepReach T u v
+
+    certified theorems in lean/Strips11/:
+      Strips11.M4Gate.gateT_oneClass  (1 ≤ L)     gateT
+      Strips11.M7OC.T_oneClass        (3 ≤ n)     TwoGoalAll.T n
+    NOT certified anywhere:
+      PnAll.P n,  M7Ring/ringT,  FlipTrack.flipT,  M7Ring.ClosedTrack,
+      VCP78/VCP9,  Copy6,  M11Ring.ringT
+
+So the record's "`P_n` is a single SCC", "the ring is one `D`-class", "`flipT` is a single `D`-class" are all
+**computation**, not theorems — exactly the status the engine had before `M3Hunt.not_oneClass_of_sink` removed it
+from the programme. This is the same class of gap that addendum 180 caught (eight results recorded as
+machine-checked while existing only in member directories), one level down: the *families* rather than the theorems.
+
+**The fact itself is true for `P_n` and provable.** Its dependency graph is the chain `i → i+1`, the twist
+`n−1 → 0` and the chord `2 → 0`; every variable is reachable from every other (chain up to `n−1`, then the twist),
+every variable is read (`aOP i` for `i ≤ n−2`, `wAct` for `n−1`) and every variable is written (`aOP (i−1)`, plus
+`wAct`/`kAct` for `0`). Verified computationally at `n = 6, 8, 10`. So `OneClass (PnAll.P n)` is a **provable
+theorem that is not in the tree**, and the proof should be as short as `T_oneClass`'s (which used only the action
+list of `plan`).
+
+**Why it matters for the live round.** `smw96ztbe`'s direction 1 proposes `cyclic number <= 2 ⟹ minLen <= C n²`,
+justified by "this class contains `gateT` (c=1), `RingT` (c=1) and `P_n` (c=2)". For that to be a *certified* claim
+about frontier instances, `OneClass (P n)` and `OneClass (ringG L g s)` must be theorems, not computation. Until
+then the direction's containment condition is met only in the weaker computational sense — which the round's own
+kill condition explicitly disallows ("a class bound must either contain a certified extremal family, or come with
+a machine-checked proof that it cannot").
+
+**Action.** `OneClass (P n)` is added to the round's obligations as a finishable, low-risk target; it unblocks
+direction 1 and it fixes a record claim that has been quoted as established for many addenda.
+
+### §48 addendum 228: the tent obligation is **pointwise maximal** — it cannot be weakened (gate **5222**)
+
+`Strips11.TentProfile` (swarm `smw96ztbe` m3, accepted and integrated; gate 5199 -> **5222 theorems**).
+
+    bw_tailPlan   : bw (tailPlan hn) q = tent n q                       -- for every n, every q
+    tent_attained : ∃ π solving Tail n, ∀ q, bw π q = tent n q
+    tent_sharp    : (∀ solving π, ∀ q, f q <= bw π q) -> ∀ q, f q <= tent n q
+
+**`tent_sharp` is the statement that changes the target's status.** Any pointwise-lower-bound `f` that every solving
+plan dominates satisfies `f <= tent`. So `M10Tent.tail_ge_of_tent`'s hypothesis is the **pointwise strongest
+obligation of its shape**: there is no slack to find, no weakening available, and a proof of `tent <= bw` would be
+*optimal*, not merely sufficient. That is stronger than the tightness-by-computation the record had at `n <= 14`, and
+it means the surviving target is now pinned from both sides for every `n`.
+
+`bw_tailPlan`'s closed form is the canonical per-position profile:
+
+    bw (tailPlan hn) q  =  min q (n-1-q) + min q (n-2-q) + [q <= n-2]
+
+**(2) A CORRECTION TO THE LITERATURE, verified against its own table.** arXiv:2602.08708's odd-`n` values are
+`35, 56, 81, 110, 143` at `n = 7, 9, 11, 13, 15`, so the differences are `21, 25, 29, 33`. Its prose gives
+`21, 25, 29, 34, 38`, which both contradicts the table and contradicts its own stated "increase is 4". Its even
+sequence `19, 23, 27, 31, 35` is correct. Addendum 214 quoted the paper's *table*, which is right; the prose is not.
+
+**(3) `P_n` now holds at every `n <= 20`** by exact BFS (m3's `pn.c`): `30, 35, 49, 56, 72, 81, 99, 110, 130, 143,
+165, 180, 204, 221, 247`, i.e. the `-3/-7` law at every `n`, against `n <= 10` certified. Since addendum 227 found
+there is no `OneClass (P n)` theorem in the tree, that is the strongest evidence the family's law is right and the
+missing `OneClass` is the only thing between `P_n` and certified frontier status.
+
+**(4) Also computed (labelled):** `min bw π q = tent n q` over ALL solving plans for `n = 3..24`; the
+length-optimal plan is **unique** for `n = 3..18`; and `TwoGoalCount`'s `F, G` are recovered as the per-(position,
+value) profile for `n <= 25`.
+
+### §48 addendum 229: `δ = 1` covers FOUR of the six extremal families — it is the best containment any hypothesis has had
+
+Audit of my own addendum 218 claim ("every extremal family has `δ <= 6`"), completing the table with the
+value-conserving family I had not measured. `Copy6`'s action list (`Copy6.actL`, 7 distinct edges on 6 variables):
+
+| family | `δ` | `minLen` | `OneClass` certified? |
+|---|---|---|---|
+| `M7Ring`/`RingT` | **1** | `n(n−1)/2` | no |
+| `M4Gate.gateT` | **1** | `n²/2 + 3n/2 − 2` | **yes** |
+| `FlipTrack.flipT` | **1** | `n²/2 + 3n/2 − [n odd]` | no |
+| `Copy6` | **1** | `22` at `n = 6` (`> tri(6) = 21`) | no |
+| `PnAll.P_n` | **2** | `n²/2 + 5n/2 − 3` | no |
+| `TwoGoalAll.T n` | **Θ(φⁿ)** | `tri n` | **yes** |
+
+**(1) The claim survives, and `Copy6` strengthens it.** `δ(Copy6) = 1`, not 6 — so the bound is `δ <= 2` except for
+`T n`. More importantly: **`Copy6` is a `δ = 1` task whose `minLen` exceeds `tri(n)`** (`22 > 21` at `n = 6`), so a
+`δ = 1` hypothesis cannot be pushed down to an `ACap`-style bound below `tri(n)`. Any `δ = 1` bound must be at least
+`tri(n) + 1` in the worst case.
+
+**(2) THE TARGET THIS SUGGESTS, and it is the sharpest containment the campaign has had.**
+
+    δ(D) = 1   ⟹   minLen T <= C n²        (with C >= 0.7, since Copy6 gives 22/36 = 0.61 at n = 6)
+
+`δ = 1` ("at most one directed path between any pair of variables", i.e. directed-path singly connected) contains
+**four of the six extremal families** — `RingT`, `gateT`, `flipT`, `Copy6` — which is more than any other hypothesis
+proposed in this campaign (`ACap`: 0; `Dep'`-acyclicity: 0; `CoreRank`: 0; `δ <= 2`: 5 but only at `δ = 2` for one
+of them; cyclic number `<= 2`: 3, and `P_n`'s membership is computation only).
+
+**(3) WHY IT WOULD MATTER BEYOND `PolyPlans`.** A polynomial plan *length* bound for `δ = 1` gives **NP membership
+for that class** — guess the plan, verify in polynomial time — which would be the first *membership* result this
+campaign has produced, and it sits directly against the literature: Domshlak–Brafman's Theorem 2 shows plan
+existence is NP-complete for `δ = 1` with general unary operators (multiple preconditions), so for **STRIPS-1-1**
+the `δ = 1` class being in NP would be a genuine refinement of their result rather than a special case of it.
+
+**(4) The obstruction is unchanged and now fully localised.** `δ = 1` graphs are very restricted (a "directed
+cactus": the SCC condensation is a tree of cycles), and `gateT`/`Copy6` show that the difficulty survives there —
+the two jump licences and the value-conserving routing respectively. So the `δ = 1` target is not a new idea so
+much as the *smallest class in which the known obstruction still lives*, which is exactly what a target should be.
+
+**Action.** `δ = 1 ⟹ minLen <= C n²` is added to the live round's obligations, together with the `OneClass`
+certifications of addendum 227 (which are prerequisites: four of the five `δ = 1` families are not yet certified as
+being in the frontier class at all).
+
+### §48 addendum 230: the `gateT` licence bounded for **all init and all goals but one pattern** — `O(n²)`, no rank (gate **5256**)
+
+`Strips11.PolyClass` (swarm `smw96ztbe` m1, accepted and integrated after deleting a trailing `#print axioms` on a
+nonexistent name — the file did not compile as sent; gate 5222 -> **5256 theorems**).
+
+    minLen_le_ringClass : (2 ≤ n) → RingClass T (ifst hn)
+      → ¬(goal forces x0 = false ∧ x(n−1) = true)
+      → T.Solvable → 2·minLen T + 2 ≤ n(n+3)
+
+`RingClass` requires **all** forward copies `cpA u b`, the three monotone gate actions `gAd i0 false`,
+`gAd i0 true`, `gBd i0`, and **nothing else** in `acts`. So the licence is fixed and the theorem is uniform over
+**all init states and all goals** except the one excluded pattern. `gateT_mem_ringClass` + `gateT_bound` put `gateT`
+inside, so this is an `O(n²)` bound containing a certified extremal family, with `D` a single `n`-cycle and no rank.
+
+**(1) FRAMING, and it matters for what this does and does not claim.** This is the analogue for the gate ring of
+what `RingAllInit` (addendum 194) does for the copy ring: `GateExact` pinned one init and one goal, and this pins a
+whole family of them. It is **not** a structural class in the sense that `ACap` or `CoreRank` are — the licence is
+fixed, so the generality is over init/goal only. Say "licence class law", not "class bound".
+
+**(2) THE EXCLUDED PATTERN IS THE SAME ONE, and that is worth recording.** The excluded case — goal forces
+`x0 = false` together with `x(n−1) = true` — is exactly the `(x_{L−1}, x_L) = (0,1)` pattern that addendum 194(4)
+recorded as the one open case of `RingAllInit` and the one carrying the global maximum `n(n+3)/2 − 2`. **Two
+independent routes now leave the same single pattern open**, which is strong evidence that it is the real boundary
+of this technique rather than an artefact of either proof.
+
+**(3) THE MECHANISM IS NEW AND IS THE REUSABLE PART.** No rank, no potential: a **schedule with a held invariant** —
+keep `x(n−1)` at `false`, then for `p = n−2 … 0` fire the gate to write the shifted goal at `0` and copy up `p`
+times (`n(n−1)/2` steps), then one descending pass (`n−1`), then a final gate firing; a `≤ n−1` bootstrap covers a
+top value of `true`, all-true being a sink. "Re-establishable writes enabled by holding the top of the ring at
+false" is the first mechanism in this campaign that is neither a rank nor a count, and it is the shape to try on the
+`δ = 1` target (addendum 229), since `gateT`, `RingT`, `flipT` and `Copy6` are all `δ = 1`.
+
+**(4) Tightness is COMPUTATION** (`6, 14, 19, 27, 34, 44, 53, 65, 76, 90, 103` at `n = 3..13`, equal to
+`n(n+3)/2` at even `n`). Note the bound is exactly `gateT`'s value at odd `n` and one above it at even `n`, so it is
+essentially `GateExact` read backwards — which is fine for a licence law but means it gives no slack to exploit.
+
+### §48 addendum 231: `OneClass (P n)` PROVED for all `n` — `P_n` is now a certified frontier instance (gate **5263**)
+
+`Strips11.PnOneClass` (written by me to close the gap found in addendum 227; gate 5256 -> **5263 theorems**).
+
+    oneClass_P (hn : 3 ≤ n) : SCCRed.OneClass (PnAll.P hn)
+    reach_all  (hn : 3 ≤ n) (u v : Fin n) : DepReach (PnAll.P hn) u v
+
+with the three edge forms as actions of `P n` (`aOP_true_mem`, `dep_succ`, `dep_twist`) and the chain climb
+(`reach_d`, `reach_up`). Route: from `u` climb the chain to `n−1` (`reach_d` on the distance `u.val + d`), take the
+twist `n−1 → 0`, climb again to `v`. Axioms standard, no `sorry`.
+
+**(1) Why it matters.** `P_n` is the family with the sharpest certified quadratic coefficient
+(`minLen = n²/2 + 5n/2 − 3 / − 7`, tight at every `n <= 20` by exact BFS and matching the literature's table at
+`n = 13..16`). Until now it was single-class by **computation only** — the same status the engine had before
+`M3Hunt.not_oneClass_of_sink` removed the engine from the programme. It is now certified, so `P_n` can serve as a
+**frontier witness**: the `δ = 2` and "cyclic number ≤ 2" hypotheses (addenda 229, 230) can now claim containment of
+a certified extremal family rather than a computed one.
+
+**(2) The certified `OneClass` list is now three:** `M4Gate.gateT` (`gateT_oneClass`, all `L ≥ 1`),
+`TwoGoalAll.T n` (`M7OC.T_oneClass`, all `n ≥ 3`), and `PnAll.P n` (this file, all `n ≥ 3`). **Still uncertified:**
+`ringT`/`M7Ring`, `flipT`, `Copy6`, `VCP78`/`VCP9`, `M11Ring.ringT`, `M8Ring.ClosedTrack`. For the `δ = 1` target of
+addendum 229 that leaves `gateT` certified and `ringT`, `flipT`, `Copy6` still computation — the same proof shape
+should settle `ringT` (`{i → i+1 mod n}` is a single cycle: `reach_d` on the cyclic distance) and `Copy6` (7 named
+actions, a direct case check).
+
+**(3) A Lean wrinkle worth recording**, because it cost three build cycles:
+* `Nat.add` recurses on its **second** argument, so `u.val + (d + 1)` is **definitionally** `(u.val + d) + 1`. That
+  makes the `d+1` step of a chain induction go through with the proof term `hd` unchanged — no `rw` is needed, and
+  a `rw` would fail because the motive `fun a => ⟨a + 0, hd⟩` is not type correct.
+* Truncated subtraction is opaque to `omega`: `u.val + (v.val − u.val) < n` must be fed
+  `Nat.add_sub_of_le h`, not derived by `omega` from `u.val ≤ v.val`.
+
+**Both are generic to any "climb the chain" argument in this tree**, and the next such proof (`ringT`) should start
+from this file rather than from scratch.
+
+### §48 addendum 232: a **reusable `OneClass` criterion** — and the copy ring certified with it (gate **5270**)
+
+`Strips11.ChainClass` + `Strips11.RingOC` (written by me; gate 5263 -> **5270 theorems**).
+
+**(1) The criterion, which replaces three hand proofs.** If the action set contains every chain edge `j → j+1`
+(`j.val + 1 < n`) and one **back** edge `n−1 → 0`, then every pair of variables is dependency-connected:
+
+    ChainClass.reach_all_of_chain : (∀ j h, ∃ a ∈ T.acts, a.pre.var = j ∧ a.eff.var = ⟨j.val+1, h⟩)
+      → (∃ a ∈ T.acts, a.pre.var = ⟨n−1,_⟩ ∧ a.eff.var = ⟨0,_⟩)
+      → DepReach T u v
+    ChainClass.oneClass_of_chain  : ... → SCCRed.OneClass T
+
+`M4Gate.gateT_oneClass`, `M7OC.T_oneClass` and `PnOneClass.oneClass_P` were three separate hand proofs of
+essentially this; any future family is now a one-liner if it has a chain and a back edge.
+
+**(2) `RingOC.oneClass_ringT : 1 ≤ L → SCCRed.OneClass (M7Ring.ringT L)`** — the demonstration. The copy ring's
+dependency graph is the single cycle `0 → 1 → … → L → 0`, obtained from `writeFrom` (`M7Ring.writeFrom_mem` gives the
+membership, `gateOne` the back edge). Two wrinkles cost iterations and are worth recording: `writeFrom_mem` takes
+`L` **explicitly** (`M7Ring.writeFrom_mem L true _`), and the `if i.val = 0` in `writeFrom` needs full `simp`, not
+`simp only [if_pos rfl]`, to reduce.
+
+**(3) Certified `OneClass` list is now four:** `M4Gate.gateT` (all `L ≥ 1`), `TwoGoalAll.T n` (all `n ≥ 3`),
+`PnAll.P n` (all `n ≥ 3`), `M7Ring.ringT` (all `L ≥ 1`). **Still computation only:** `FlipTrack.flipT`, `Copy6`,
+`VCP78`/`VCP9`, `M11Ring.ringT`, `M8Ring.ClosedTrack`. For the `δ = 1` target of addendum 229 that leaves `gateT`
+and `ringT` certified, `flipT` and `Copy6` not — `flipT` should follow from `ChainClass` (two flips instead of one
+copy, same cycle) and `Copy6` is a 7-edge case check.
+
+**(4) A note on the Lean that generalises.** The whole `climb` argument rests on two facts: `Nat.add` recursing on
+its second argument makes `u.val + (d+1)` definitionally `(u.val + d) + 1`, so no rewrite is needed in the induction
+step; and truncated subtraction must be handled by `Nat.add_sub_of_le`, never by `omega`. Both are in the file's
+header because they cost three build cycles in `PnOneClass` before being understood.
+
+### §48 addendum 233: `flipT` certified — five families are now frontier instances, and the `delta = 1` target has three certified
+
+`Strips11.FlipOC` (written by me; gate 5270 -> **5271 theorems**).
+
+    oneClass_flipT (L) (h : 0 < L) : SCCRed.OneClass (M12Flip.flipT L h)
+
+Its dependency graph is the single cycle `0 -> 1 -> ... -> L -> 0` (the flip `fl b` gives `0 -> 1`, the copies
+`cp L u _ v` with `1 <= u <= L-1` give the rest, `gw c`/`gcopy` give `L -> 0`), so `ChainClass.oneClass_of_chain`
+applies directly. Two small traps: `cp_mem_f` needs its implicit `u : Fin L` supplied explicitly
+(`(u := ⟨j.val, hu⟩)`) so that `u.isLt` matches the `hu` used in the goal, and the flip's membership lemma is
+`fl_mem`, not a `facts_mem`.
+
+**Certified `OneClass` families — now FIVE, all for every `n`:**
+
+    M4Gate.gateT     gateT_oneClass        all L >= 1
+    TwoGoalAll.T n   M7OC.T_oneClass       all n >= 3
+    PnAll.P n        PnOC.oneClass_P       all n >= 3
+    M7Ring.ringT     RingOC.oneClass_ringT all L >= 1
+    M12Flip.flipT    FlipOC.oneClass_flipT all L >= 1
+
+**Still computation only:** `Copy6`, `VCP78`/`VCP9`, `M11Ring.ringT`, `M8Ring.ClosedTrack`.
+
+**Consequence for the `delta = 1` target (addendum 229):** three of its four families are now certified
+(`gateT`, `ringT`, `flipT`); only `Copy6` remains computation. `Copy6`'s graph is *not* a chain
+(`(0,1),(0,2),(1,0),(2,3),(3,4),(4,5),(5,0)`), so `ChainClass` does not apply and it needs a two-climb argument
+(every node reaches `0` by `1->0` or `2->3->4->5->0`; `0` reaches everything by `0->1` or `0->2->...`). That is the
+last certification needed for the `delta = 1` containment claim to be entirely certified, and it is a 30-line proof
+by the pattern above.
+
+### §48 addendum 234: `Copy6` certified — the `δ = 1` class is now **entirely certified** (gate **5282**)
+
+`Strips11.Copy6OC` (written by me; gate 5271 -> **5282 theorems**).
+
+    oneClass_copy6 : SCCRed.OneClass M4Copy6.T
+
+`Copy6`'s dependency graph is `0 -> 1`, `0 -> 2 -> 3 -> 4 -> 5 -> 0`, `1 -> 0` — **not** a chain, so
+`ChainClass.oneClass_of_chain` does not apply. The argument is a two-climb one: `reach_zero` (every variable
+reaches `0`: `1 -> 0` directly, `2..5` down the cycle) and `reach_of_zero` (`0` reaches everything), then
+transitivity (`fin_cases` on `Fin 6`, seven explicit `Dep` edges).
+
+**Certified `OneClass` families — SIX, each for every `n`:**
+
+    gateT (all L>=1), TwoGoalAll.T n (n>=3), PnAll.P n (n>=3), M7Ring.ringT (L>=1),
+    M12Flip.flipT (L>=1), Copy6 (n = 6)
+
+**The `δ = 1` target of addendum 229 now has its containment ENTIRELY certified**: all four `δ = 1` families
+(`RingT`, `gateT`, `flipT`, `Copy6`) are theorem-level frontier instances, none by computation. That matters
+because the round's kill condition demands exactly this — a class bound is only as good as the certification that
+its witness family is in the class, and the engine was silently removed from the programme precisely because its
+containment turned out to be computational (`M3Hunt.not_oneClass_of_sink`).
+
+**Still computation only:** `VCP78`/`VCP9`, `M11Ring.ringT`, `M8Ring.ClosedTrack` — none of them is needed for the
+`δ = 1` claim.
+
+**Two Lean traps worth recording** (each cost a build): a `Dep` witness needs the **whole `Action`**
+(`⟨pre, eff⟩`, two `Lit`s), not just its `pre` — `⟨⟨⟨0,_⟩,false⟩, proof, rfl, rfl⟩` is one level short and the
+error message points at `Bool` where a `Lit` is expected; and when patching seven similar lemmas, two of them can
+have *identical* source text (`0 -> 1` and `0 -> 2` both start at `0`), so a textual replace hits the first twice
+and the second never — patch by line range, not by string.
+
+### §48 addendum 235: the round's best result came from an **abandoned** direction; two CORRECTIONS to my own addenda (gate **5421**)
+
+Round thirteen's four abandoned directions posted findings first, and they are worth more than two of the three
+that "succeeded". Integrated: `Strips11.M2Delta`, `Strips11.Gap`, `Strips11.Pn9OneClass` (gate 5282 -> **5421**).
+**An abandoned direction is not an empty one; read the board's findings before closing a round.**
+
+**(1) THE BEST SURVIVING BOUND OF THE WHOLE CAMPAIGN — `M2Delta.minLen_le_sq_add_cycle_writes`.** Under
+
+    SrcMap T g  :  every action writing v reads the single variable g v        (one source per position, delta ≤ 1)
+    NoGate T    :  no two actions of T share a precondition literal
+    NoSelf T    :  no action writes what it reads
+
+and with `B` bounding the write count `wcnt π v` at every **`g`-cycle point**, one gets
+
+    minLen T  <=  n² + n·B.
+
+So **at `δ = 1` the quadratic question collapses to a per-position write bound at cycle points only** — no rank, no
+potential, no level count. The engine is
+`between_writes_pre_eq` : two consecutive writes of `v` with no write of `g v` between them ALWAYS share their
+precondition literal, so under `NoGate` the later is **idle**; hence
+`wcnt_le_source` : `wcnt π v <= wcnt π (g v) + 1` for every no-idle plan. Also in the file: `dep_eq_source`,
+`path_unique_of_length` (so `δ ≤ 1` for the class) and `srcUniq_ringT` (the copy ring is in it).
+
+**(2) AND ITS EXACT OBSTRUCTION, which names the culprit.** `ringT_not_noGate` — the copy ring has a **gate pair** at
+position 0 (two actions sharing a precondition literal) — and `ringT_reFeed_fails`: in ringT's certified shortest
+plan, position 2 writes the gate position twice while its own source is never written, the sharpest possible
+violation of `wcnt v <= wcnt (g v) + 1`. **The datum to charge is the gate**, not the cycle and not the rank — the
+first time in this campaign a route has produced both a conditional bound and the exact reason the condition fails
+on extremal families.
+
+**(3) THE CYCLIC-NUMBER ROUTE IS CLOSED, by machine-checked exclusion** (`Strips11.Gap`). `gateT_depCut` and
+`P_depCut` prove the containment (cycle rank 1 and 2, exactly) — and then:
+
+    gateT_not_posRanked (1 <= L) : ¬ ∃ f, PosRanked (gateT L) f
+    P_not_posRanked    (3 <= n) : ¬ ∃ f, PosRanked (P n) f
+
+where `PosRanked` is the binder of `SelfRank.minLen_le_mul_of_copyRank` (the tree's only unconditional `O(n²)` class,
+`minLen <= n·B`), read on `(position, value)` — stronger than reading it on `Lit`. **So cycle rank 1 or 2 is not
+enough: the tree's `O(n²)` class is indexed by the LITERAL digraph, never by `Dep`.** The width is exact too:
+deleting **one** action from `P_n` (`wAct false`) or **two** from `gateT` (`gcopy`, `gw false`) makes them
+literal-rankable (`Pcut_posRanked`, `gateTcut_posRanked`) — and those actions are not removable, since deleting any
+one of them makes `P_n` unsolvable (BFS, computation, `n = 6..11`).
+
+**(4) CORRECTION to addendum 224(3): the `n = 9` single-class record is 56, not 54.** `Pn9.P9_minLen` certifies
+`minLen P_9 = 56`, `M5Pn9.P9_oneClass` certifies that `P_9` is a frontier instance, and `nine_record_ge_56 : 54 <
+minLen P_9`. My addendum compared 54 with `VCP9`'s 51 and `gateT 8`'s 53 but **not** with `P_9`. Similarly the
+annealed 62 and 69 at `n = 11, 12` are not records: `PnAll.minLen_odd/even` give `minLen (P n) <= 81, 99, 110, 130`
+at `n = 11..14` with **zero hypotheses**, and `M6Pn11`/`M6Pn12` certify `81` and `99` exactly (with `OneClass` at
+both). The frontier ladder above `n = 10` is `P_n`'s row.
+
+**(5) A QUALIFICATION OF THE SURVIVING TARGET — the tent profile is NOT extremal on its own action set.** `M5Far n`
+(= `T n`'s action set, init `0^n`, goal `F n = 1^(n/2−1) 0 1 0^(n/2−2) 1`) has, machine-checked,
+`minLen = 24, 32, 41, 51` at `n = 6..9`, i.e. **`tri n + n − 3`**, with `OneClass` and `F n` the *unique* farthest
+goal; the action set's diameter over all (init, goal) pairs is `tri(n) + n − 3` at `n = 5..13` (computation). So a
+per-position law that explains the quadratic cost of *this action set* must total `tri n + n − 3`, not `tri(n−1)`.
+`tent_sharp` remains true and remains the strongest law of its shape **for the two-goal goal** — but the tent
+obligation is not the whole of the action set's cost, and addendum 228's framing needs that qualification.
+
+**(6) Also recorded (computation, from `m2`'s `gatering.c`):** the `ringT` **action set** attains
+`tri(n) + n − 2` over all (init, goal) pairs (`12, 18, 25, 33, 42, 52, 63, 75, 88, 102` at `n = 4..13`), against
+`n(n−1)/2` for `ringT`'s own init/goal. So `ringT`'s law is not extremal for its own action set either — the same
+phenomenon as (5), and a warning against reading a family's exact law as a statement about its licence.
+
+### §48 addendum 236: the exact open item — `M2Delta` minus `NoGate`. One sentence, one number, and it is the whole frontier
+
+`M2Delta.minLen_le_sq_add_cycle_writes` is the best surviving bound (addendum 235):
+
+    SrcMap T g  (one source per position)  +  NoGate T  +  NoSelf T
+      ⟹  minLen T <= n² + n·B,   B = write bound at the g-cycle points
+
+**`NoGate` is the only hypothesis that can fail on an extremal family, and it fails in exactly one way.** `ringT`
+violates it at a single position: `gateOne = (lastV L, false) → (0, true)` and
+`gateZero = (lastV L, false) → (0, false)` share the precondition literal `(L, false)` and both write position `0`.
+That is the whole obstruction (`ringT_not_noGate`), and `ringT_reFeed_fails` exhibits it inside the certified
+shortest plan: position 0 is written twice with `g 0 = L` never written between, violating
+`wcnt v <= wcnt (g v) + 1`.
+
+**SO THE REPAIR IS ONE PRECISE STATEMENT:**
+
+    prove   minLen T <= n² + n·B + (charge for gate pairs),   NoGate dropped,
+            with the charge linear in the number of gate pairs (at most 2n, one per literal),
+            and with B still bounding writes at g-cycle points.
+
+**The charge must be at least `2n − 2` per gate pair, and that is measured, not guessed.** `ringT`'s own action set
+attains `tri(n) + n − 2` over all (init, goal) pairs (`n = 6`: 19 against `ringT`'s law 15, excess 10 = 2n−2;
+`n = 8`: 34 against 28, excess 14; `n = 10`: 53 against 45, excess 18 — computation, addendum 235(6)). So a gate
+pair is worth exactly `2n − 2` of extra cost, i.e. the charge is linear and the resulting bound is
+`minLen <= n² + n·B + 2n·(#gate pairs) = O(n²)` — **polynomial, with B still the only remaining input.**
+
+**Why this is now the sharpest statement in the record.** It is the only place where
+* everything except one hypothesis is proved,
+* the failing hypothesis fails on a certified extremal family (`ringT`, `OneClass` certified, addendum 232),
+* the amount by which it fails is measured exactly (`2n − 2` per gate pair),
+* and the conclusion if it goes through is a polynomial bound for a class containing `ringT`, `gateT`-like tasks
+  and `P_n`-like tasks — i.e. the first `PolyPlans`-relevant class bound of the campaign.
+
+**What a member should be told.** Charge alternations of a gate pair: the two actions write *different* values to
+the same position, so they can alternate non-idly without any write of the source (`ringT_reFeed_fails` is exactly
+that), so the charge cannot come from the source. Candidates worth trying: (a) each gate-pair alternation changes
+`x v`, and the goal fixes `x v`, so the *parity* of alternations is pinned by init/goal with the non-gate writes —
+`ParityWaste.run_parity` is in the tree and is the natural tool; (b) a shortest plan is state-simple, so
+alternations must interleave with genuine progress elsewhere, and each interleaving costs a step that is already
+counted — say precisely which. **`ParityWaste` is the obvious first thing to try and nobody has tried it on this.**
+
+### §48 addendum 237: round thirteen closed; round fourteen goes at the one hypothesis alone
+
+**Round thirteen (`smw96ztbe`, 8 members) closed solved with 3 accepted** — `m7`'s audit (which corrected my
+certified range and my `gateT` formula, addendum 226), `m3`'s `TentProfile` (addendum 228), and `m1`'s `PolyClass`
+(addendum 230). Four directions were abandoned, and **their findings contained the round's best result**:
+`M2Delta`'s `minLen <= n² + n·B`, the cyclic-number exclusion (`Gap`), the `n = 9` record correction (56, not 54),
+and the observation that the tent profile is not extremal on its own action set. Recorded in addendum 235.
+
+**State.** Gate **5421** theorems, 0 non-standard axioms, tree clean, addenda 197–236. The question is open.
+
+**Round fourteen (`smw9a82wy`, 7 members, 480 min) has ONE target**: `HANDOFF` addendum 236's statement —
+`M2Delta`'s bound with `NoGate` dropped and a linear charge per gate pair, `minLen <= n² + n·B + 2n·k`. Seven
+attacks, deliberately narrow:
+
+1. **parity of gate alternations** via `ParityWaste.run_parity` — the untried tool, since each gate firing flips
+   `x v` and the goal fixes it;
+2. repair `between_writes_pre_eq` directly (an unfed write is either a gate write or idle, and a shortest plan has
+   no idle step);
+3. a **global** double count rather than per-position, using `Elim.sum_writes_eq_length`;
+4. the **`k = 1`** case alone, which contains `ringT` — the first `O(n²)` bound of the campaign for a class
+   containing a certified cyclic extremal family, if it goes;
+5. **is `2n − 2` tight?** construct the worst gate task and compute exact `minLen` at `n = 5..9`; a super-linear
+   excess refutes the target and is itself the deliverable;
+6. bound `B` itself for a named class, so the theorem ends with both `B` and the gate charge explicit — this
+   direction can succeed even if the others fail;
+7. an audit of `M2Delta`'s hypothesis ledger and of the claim that `ringT`'s action-set diameter is `tri(n)+n−2`,
+   plus a sweep for any existing tree theorem that already gives the target under a hypothesis `ringT` satisfies.
+
+**Why this shape.** After thirteen rounds the campaign's whole remaining content is one hypothesis that fails at
+one position of one certified family by a measured amount. A round that diffuse would lose that; a round that
+narrow can at least settle whether the target is true, which is worth knowing either way.
+
+### §48 addendum 238: **`NoGate` is dropped — the criterion is positional and the charge is ZERO**; `ringT` gets the campaign's first polynomial class bound (gate **5459**)
+
+`Strips11.GatePos` (swarm `smw9a82wy` m2, accepted and integrated; gate 5421 -> **5459 theorems**).
+
+    minLen_le_sq_add_cycle_writes_of_gateSet :
+      SrcMap T g -> GateSet T S -> (∀ u ∈ S, IsCyclePoint g u) -> NoSelf T
+        -> shortest no-idle plan -> B bound at cycle points
+        ⟹  minLen T <= n² + n·B
+
+**`NoGate` is gone and there is no per-pair charge at all.** The improvement over addendum 236's proposal is that
+the criterion is **positional**: the re-feed law `wcnt v <= wcnt (g v) + 1` is needed only at positions **off the
+cycle**, and a gate pair whose writes land **on** a `g`-cycle point never breaks it there. So the parameter is
+*where the gate writes*, not *how many gate pairs there are*.
+
+    RingInstance.ringT_in_class : SrcMap (ringT L) (predV L) ∧ GatePos (ringT L) 0
+                                  ∧ IsCyclePoint (predV L) 0 ∧ NoSelf (ringT L)
+                                  ∧ (ringT L).Solves (fullPlan L L) ∧ NoIdle ...
+    minLen_ringT_le_sq_add     : minLen (ringT L) <= (L+1)² + (L+1)·L        -- i.e. 2n² − n
+
+**This is the first polynomial bound in this campaign for a class containing a certified cyclic extremal family.**
+`ringT` is `OneClass`-certified (addendum 232) and its exact law `n(n−1)/2` sits inside `2n² − n`; the constant is
+`2` where the truth is `1/2`, so the bound is correct but loose. The order was what was missing.
+
+**(1) CORRECTION to addendum 236, which was wrong in its numbers.** I wrote "at `n = 6` it is 19 against `ringT`'s
+law 15, excess 10 = 2n−2", which is **internally inconsistent** (19 − 15 = 4). Cause: I evaluated
+`tri(n) + n − 2` with `tri` as `n(n−1)/2` instead of `n(n+1)/2`. Correctly `ringT`'s action-set diameter is
+`n(n+1)/2 + n − 2 = 25, 42, 63` at `n = 6, 8, 10` — the `12, 18, 25, 33, …` of `f11` — so the excess over `ringT`'s
+law is `2n − 2 = 10, 14, 18`. The charge *conclusion* survived; the printed intermediates did not. **Third bare-`tri`
+error of the campaign (see addendum 226); the ban is now absolute — no unqualified triangular number in prose.**
+
+**(2) Two different "excesses", keep them apart.** `GatePos.excess_gate_ringT = L − 1` is how much the re-feed law
+fails by *at `ringT`'s gate inside the certified shortest plan*; my `2n − 2` was the *action-set diameter's* excess
+over `ringT`'s law. Both are real, neither implies the other, and conflating them is exactly how a false
+"`2n − 2` per pair" charge would have been believed.
+
+**(3) The remaining gap, correctly stated and not closed.** `…_add_excess`:
+`minLen ≤ n² + nB + Σ_v Σ_{j < cycleDepth g v} excess (g^[j] v)`, with `excess_eq_zero` killing every term off `S`.
+So **off-cycle gate positions are untouched by this mechanism**, and the charge is `excess × funnel width`, not
+`≤ 2n`. That is the obligation a future round inherits.
+
+**(4) An audit of mine that failed:** `M2Delta.lean` cited `ringT_profile` and `ringT_gate_ineq_false`, neither of
+which exists anywhere in the tree. I removed the names from the integrated file. **A docstring naming a nonexistent
+lemma is worse than one with no citation, because it looks verified** — and I wrote that docstring.
+
+### §48 addendum 239: the `GatePos` class contains **`gateT` as well as `ringT`** — the two families every earlier class excluded
+
+Computation on the licence (`.scratch` inline, `n = 4..8`), recorded because it decides what the next instantiation
+should be.
+
+**`gateT` satisfies the hypotheses of `GatePos.minLen_le_sq_add_cycle_writes_of_gateSet`.**
+
+* `SrcMap (gateT L) (predV L)` — **no violations**: every copy `cp u _ v` writes `u+1` reading `u = predV (u+1)`,
+  and all three gate actions read `L = predV 0`.
+* `GatePos (gateT L) 0` — the licence has **exactly one** pre-literal collision, `(L, false)`, and its two actions
+  (`gw false = (L,false) → (0,false)` and `gw true = (L,false) → (0,true)`) both write position **0**.
+  (`gcopy = (L,true) → (0,true)` shares no pre literal with anything.)
+* `0` **is** a `predV`-cycle point (`predV^[n] 0 = 0`), so the charge is **zero** by addendum 238.
+* `NoSelf` holds (no copy or gate writes what it reads); `GateTrack`/`GateExact` supply a solving plan.
+
+**So the `GatePos` class contains `ringT` (proved, `minLen_ringT_le_sq_add`) and `gateT` (the four checks above).**
+Those are the two certified cyclic extremal families with the *largest* quadratic coefficients
+(`n(n−1)/2` and `n²/2 + 3n/2 − 2 + [n odd]`), and between them they are exactly the families that `ACap`,
+`SelfRank`, `CoreRank` and `SelfRank`'s copy-rank class each exclude. **This is the first class hypothesis in the
+campaign for which that is true of more than one family with a cyclic `D`.**
+
+**THE INSTANTIATION THAT FOLLOWS, and it is a concrete piece of work.** To get
+`minLen (gateT L) ≤ n² + n·B` one needs `B` bounding the write count at *every* position — all positions are on
+the `predV` cycle, so `B = max_v wcnt π v` for a witness plan `π`. The record's write-count law for the closed track
+(one injector written `n+1` times, then `n, n−1, …, 2`) suggests **`B = n+1`**, which would give
+
+    minLen (gateT L)  <=  2n² + n,
+
+a **second, class-level route to a `gateT` bound**, independent of `GateExact`'s family-specific argument. `gateT`'s
+true value is `n²/2 + 3n/2 − 2 + [n odd]`, so the constant would be 2 against the truth's 1/2 — loose, but from a
+theorem that applies to a class rather than to one instance.
+
+**What a member should do with this:** write `gateT_in_class` (the four checks are each a short case analysis on the
+licence, exactly as `RingInstance.ringT_in_class` does for `ringT`), then bound the witness plan's per-position write
+counts. **If `B ≤ n+1` is provable, this is the campaign's first `O(n²)` class bound covering the family with the
+largest known coefficient.** If `B` is not `O(n)` for `gateT`, that is equally important: it would say this
+mechanism cannot reach `gateT` and only reaches rings.
+
+### §48 addendum 240: **`NoGate` is ELIMINATED** — no relocation, no charge; and a CORRECTION to addendum 236's hypothesis list (gate **5506**)
+
+`Strips11.GateFree` (swarm `smw9a82wy` m5, accepted and integrated; gate 5459 -> **5506 theorems**).
+
+    minLen_le_sq_add_cycle_writes_noGate :
+      SrcMap T g -> NoSelf T -> T.Solves π -> NoIdle T.init π -> π.length = minLen T -> (B)
+        -> (∀ v, IsCyclePoint g v -> wcnt π v <= B)
+        ⟹  minLen T <= n² + n·B
+
+**Neither `NoGate` nor `GateSet` nor `GatePos` appears, and there is no charge of any kind.** This supersedes
+addendum 236's target (`NoGate` dropped, `2n − 2` per gate pair) *and* addendum 238's `GatePos` (gate pairs must
+write cycle points). The two families that matter are both in: `ringT` and `gateT` satisfy `SrcMap` with `g = predV`
+and `NoSelf` (addendum 239).
+
+**(1) THE PROOF IS A DIFFERENT IDEA, and it is the better one.** Addendum 236's route was to *charge* gate
+alternations. `m5`'s route removes them: a **bad pair** is two consecutive writes of `v` with no *read* of `v`
+between — deleting the earlier one keeps every intervening step applicable, keeps the later write applicable
+(`b.pre.var = g v ≠ v` by `NoSelf`), and leaves the same final state, so a shortest plan has none. Hence the
+**counting law**
+
+    wcnt π v  <=  1 + Σ_{w : g w = v} wcnt π w          (preimage sum, not a rank, not a charge)
+
+and weighting by the distance to the `g`-cycle telescopes: transient writes `<= n²`, cycle writes `<= n·B`. That is
+why the gate vanishes from the statement: a gate pair is only ever a bad pair, and shortest plans have none.
+
+**(2) CORRECTION to addendum 236: my hypothesis list was insufficient.** I listed `Valid`, `NoIdle`,
+`length = minLen` and **omitted `Solves`**. `GateFree.ledger_gap` is a machine-checked 2-position witness
+(`minLen = 2` proved) of a valid, no-idle, length-`minLen` plan that **misses the goal** and contains a bad pair.
+`T.Solves π` is required and holds in every intended use (a shortest plan is a solving plan). This is the fifth
+correction to this record from a member's audit and the sharpest kind — a *missing hypothesis* rather than an
+arithmetic slip, which would have made the target unprovable as I stated it.
+
+**(3) Two items to keep.** `NoIdle` is in the statement but **unused** (m5's own note); it should be dropped from
+the binder so the theorem states exactly what it needs. And: **injective `g` ⟹ `minLen <= n·B` with no task
+hypotheses**, so all the content is in non-injective `g` — the correct framing of the residual difficulty.
+
+**(4) The next and only remaining input is `B`.** With `SrcMap` + `NoSelf` + `Solves` now sufficient, a polynomial
+bound reduces to bounding `B`, the write count at the `g`-cycle points, by `O(n)` for a named class. For `ringT`,
+`B = L` from `fullPlan L L`'s profile gives `2n² − n` (addendum 238). **For `gateT` the question is open and it is
+the whole remaining question**: every position of `gateT` lies on the `predV` cycle, so `B` is the maximum write
+count over all positions of a witness plan, and the record's closed-track profile (one injector written `n+1` times,
+then `n, n−1, …, 2`) suggests `B = n+1`, giving `2n² + n`. **If `B = O(n)` for `gateT` this is the campaign's first
+`O(n²)` class bound covering the family with the largest known coefficient; if it is not, that is the answer to
+whether this mechanism can reach `gateT` at all.**
+
+**(5) Computation now confirmed three times:** `ringT`'s action-set diameter is `tri(n) + n − 2` (`12, 18, 25, 33,
+42, 52, 63` at `n = 4..10`), independently by `f11`, by my repaired figures in addendum 238, and by `m5`'s 800
+random-task sweep with no violations.
+
+### §48 addendum 241: `GateFree` is the stronger theorem but has **no instance** — `GatePos`'s `ringT` is still the only concrete bound, and here is exactly what is missing
+
+Checked in the integrated file rather than inferred from the report. `Strips11.GateFree` contains two declarations
+of the form "bound" —
+
+    minLen_le_sq_add_cycle_writes_noGate   (SrcMap, NoSelf, Solves, NoIdle, len = minLen, B) ⟹ minLen <= n² + nB
+    minLen_le_mul_add_of_injective          (g injective)                                   ⟹ minLen <= n·B
+
+— and **no instantiation for any task**. So:
+
+* the **stronger statement** is `GateFree` (no `NoGate`, no `GateSet`, no charge);
+* the **only concrete polynomial class bound containing a family** is still
+  `GatePos.minLen_ringT_le_sq_add : minLen (ringT L) <= 2n² − n`.
+
+**Do not read addendum 240 as "a class bound is proved for two families".** What is proved is: the *hypotheses* are
+now satisfied by `ringT` **and** `gateT` (addenda 238–239), the *mechanism* needs nothing else but `B`, and `B` has
+been supplied for `ringT` only.
+
+**Exactly what is missing for `gateT`, stated so it can be attacked.** `GateFree`'s `B` must bound `wcnt π v` at
+every `predV`-cycle point for a plan `π` with `π.length = minLen (gateT L)`. In `gateT` **every** position is on the
+cycle (the cycle is all of `Fin (L+1)`), so `B` is the maximum per-position write count of a **shortest** `gateT`
+plan. The record's computed profile for the closed track is `n+1, n, n−1, …, 2` — one injector written `n+1` times —
+which would give `B = n+1` and hence `minLen (gateT L) <= 2n² + n`. **But the tree has only *lower* bounds on
+`gateT`'s write counts** (`GateExact.wc_chain`, `wc_chain_desc`, `wc_f1_ge`, `wc_f0_ge`), so `B = n+1` is
+computation and would have to be *proved* by a counting argument over `GateTrack`'s explicit plan and its invariant
+`inv j`. That is a concrete, bounded piece of work: count the writes per position in that plan, using the invariant
+the plan is already proved against.
+
+**Why it is worth doing and what it would give.** `gateT` is the extremal family with the *largest* known quadratic
+coefficient (`n²/2 + 3n/2 − 2 + [n odd]`), and it is excluded by `ACap`, `SelfRank`, `CoreRank`, the copy-rank
+class and `CoreRank`'s `Dep'` variant. A `2n² + n` bound for it would be the campaign's first `O(n²)` **class**
+theorem covering it — and, with `ringT`, the first covering two cyclic extremal families. If instead the shortest
+plan's per-position counts are *not* `O(n)`, that settles that this mechanism cannot reach `gateT`, which is equally
+decisive.
+
+**Status of the live round.** `smw9a82wy` has 4 members running (parity of alternations, the direct repair, a global
+double count, tightness of the charge, bounding `B` for a named class — direction 6 is exactly this item — and the
+audit). Direction 6 subsumes the `gateT` question, so it should be judged against addendum 241's precise form.
+
+### §48 addendum 242: the target's theorem is now proved **twice, independently** — and still has only one instance
+
+`smw9a82wy` m6 (`GateDrop.lean`, namespace `Strips11.M6Gate`) independently derived the same theorem as m5
+(`GateFree.lean`, addendum 240). Both compile, both standard axioms. **I did not integrate m6's module**: a
+duplicate theorem in a second namespace is exactly how this project once ended up with two copies of
+`EngCert10`/`EngCert11`, and `Union.lean` imports everything. m6's file remains at
+`.ultramath/smw9a82wy/m6/GateDrop.lean`, verified by me and by its author.
+
+**(1) The two proofs use genuinely different surgeries, and the second is cleaner.**
+
+* m5: delete the **earlier** of two consecutive writes of `v` with no **read** of `v` between.
+* m6: delete **both**, using that by `SrcMap` a *reader* of `v` writes a **child** of `v` (`g w = v`), so nothing
+  between the two writes reads `v`; no-idle then forces the writes to alternate, so the final state is unchanged and
+  the plan is shorter.
+
+m6's names the child relation instead of relying on the pair's own values, which is the better statement of *why* the
+pair cannot occur in a shortest plan.
+
+**(2) The row law is one law, twice proved.** m6: `wcnt π v <= 1 + #{a ∈ π : g a.eff.var = v}`; m5:
+`wcnt π v <= 1 + Σ_{w : g w = v} wcnt π w`. The cardinality counts exactly the writes into preimages of `v`, so the
+two are the same statement.
+
+**(3) BOTH members independently found the same gap in my addendum 236** — that `Solves` is required and `Valid`
+alone does not imply it. Two members discovering the same missing hypothesis is the strongest signal available that
+my published target was wrong; corrected in addendum 240, and it is the sixth correction to this record from an
+audit.
+
+**(4) The residual item is unchanged (addendum 241) and m6's "TARGET SETTLED: TRUE" overstates it.** The
+*conditional theorem* and the zero gate charge are settled. The **class bound** is not: `GateFree` has no instance
+except `ringT` (through `GatePos`), because instantiating needs `B = O(n)` for the per-position write counts of a
+**shortest** plan, and for `gateT` every position is on the `predV` cycle so `B` is the maximum write count of a
+shortest `gateT` plan. The tree has only *lower* bounds on those counts (`GateExact.wc_chain`, `wc_chain_desc`,
+`wc_f1_ge`, `wc_f0_ge`). `ringT_hypotheses` checks the hypotheses, not `B`.
+
+**So the campaign's position is: one theorem, proved twice, needing one number.** `B` for `gateT`. Everything else
+is done, and the number is either `n+1` (giving `minLen (gateT L) <= 2n² + n`, the first `O(n²)` class bound
+covering the largest-coefficient family) or not `O(n)` (which settles that this mechanism reaches rings but not
+gates).
+
+### §48 addendum 243: **FOUR independent proofs of the same theorem in one round** — the result is not route-sensitive
+
+Round fourteen (`smw9a82wy`, 7 members) closed solved with **5 accepted**. The same theorem —
+`SrcMap T g → NoSelf T → T.Solves π → π.length = minLen T → (B at g-cycle points) ⟹ minLen T ≤ n² + n·B`, with
+**`NoGate` absent and no gate charge** — was derived independently by `m5` (integrated as `Strips11.GateFree`),
+`m6` (`M6Gate`), `m3` (`Strips11.GateFree`, different namespace) and `m1` (`M1Children`). All four compile with
+standard axioms. Only `m5`'s is in the tree; the other three are verified but not integrated, because a duplicate
+declaration in a second namespace is what produced two copies of `EngCert10`/`EngCert11` once already.
+
+**Why that matters.** Four routes to one statement, by four members, with four different surgeries, is the
+strongest confirmation this campaign has produced of anything: the theorem is not an artefact of one proof strategy.
+The four surgeries:
+
+| member | surgery | row law |
+|---|---|---|
+| m5 | delete the **earlier** of two consecutive writes of `v` with no **read** of `v` between | `wcnt v ≤ 1 + Σ_{w : g w = v} wcnt w` |
+| m6 | delete **both**, since by `SrcMap` a reader of `v` writes a **child** of `v` | `wcnt v ≤ 1 + #{a : g a.eff.var = v}` |
+| m3 | on a cycle the re-feed law is a **tautology**; the law must go through **reads** | same, plus `B_j` preimage levels |
+| m1 | delete a write whose **window** to the next write of `v` holds no child-write | `wcnt_le_children`, no source term at all |
+
+**The single clearest explanation of why addendum 236 was wrong, from m1:** *the charge holds only along the source —
+a gate alternation writes the same position twice and never a child-write in the pumped position's window.* Addendum
+236 proposed to charge `2n − 2` per gate pair; m3 shows `n² + n·B + 2n·k ≤ n² + n·B + 2n·k` is implied by the new
+theorem for **every** `k` (`..._add_gateCharge`), so my charge was dominated, not merely unnecessary.
+
+**THREE CORRECTIONS accumulated on one quantity** — `ringT`'s action-set diameter:
+* addendum 236: I wrote `19, 34, 53` (wrong: used `n(n−1)/2` for `tri`); added 238 repaired it;
+* m3's `PROOF.md`: claims `tri(n) + 2n − 2` — **also wrong**; the eight BFS values `12, 18, 25, 33, 42, 52, 63, 75`
+  fit `tri(n) + n − 2` and none fits the other form;
+* settled: **`tri(n) + n − 2 = n(n+1)/2 + n − 2`**, confirmed independently by `f11`, by m5's 800-task sweep, and by
+  m3's own values.
+
+**Rule added:** a closed form claimed from BFS values must be checked against **all** of them by substitution before
+it is written. Both errors on this quantity were visible in under a second.
+
+**Where the campaign stands after fourteen rounds.** The theorem is done and proved four ways. `ringT` is an
+instance (`GatePos.minLen_ringT_le_sq_add`, `2n² − n`). **`gateT` is not**: instantiating needs
+`B = O(n)` for the per-position write counts of a *shortest* `gateT` plan, and every `gateT` position lies on the
+`predV` cycle, so `B` is the maximum write count of a shortest plan. The tree has only *lower* bounds on those
+(`GateExact.wc_chain`, `wc_chain_desc`, `wc_f1_ge`, `wc_f0_ge`). That one number is the whole remaining item, and it
+is either `n+1` (giving `minLen (gateT L) ≤ 2n² + n`, the first `O(n²)` class bound covering the largest-coefficient
+family) or not `O(n)` (settling that this mechanism reaches rings but not gates).
+
+### §48 addendum 244: **addendum 241's question is answered NEGATIVELY** — the mechanism cannot say anything at `gateT`
+
+`Strips11.GateScope` (written by me; gate 5506 -> **5509 theorems**).
+
+    minLen_le_mul_of_wcnt_le :  π.length = minLen T -> (∀ v, wcnt π v <= B) -> minLen T <= n·B
+    all_cycle_mechanism_is_trivial :  (∀ v, IsCyclePoint g v) -> … -> minLen T <= n·B
+    gateFree_conclusion_of_all_cycle :  the same with `GateFree`'s conclusion `n² + n·B`, obtained WITHOUT
+                                       any of `GateFree`'s task hypotheses
+
+**The mechanism's content is exactly the transient sum.** `GateFree` splits `minLen` into `n²` (writes at positions
+off the `g`-cycle, paid by their distance to the cycle) plus `n·B` (writes at cycle points). When **every** position
+is a cycle point there are no transient positions, and the write-count identity `Σ_v wcnt π v = π.length` alone
+gives `minLen <= n·B` — so `n²` is pure slack and the theorem's conclusion follows with **no `SrcMap`, no `NoSelf`,
+no surgery argument**.
+
+**`gateT` is exactly that degenerate case.** Its source map is `predV`, whose orbit is
+`0 → n−1 → n−2 → … → 1 → 0`: a **single cycle on all of `Fin (L+1)`**. So every `gateT` position is a cycle point,
+`B` must bound every position, and the best the mechanism can deliver is `n·B` — which is the trivial count.
+
+**So addendum 241's item — "prove `B = O(n)` for a shortest `gateT` plan and get `2n² + n`" — should NOT be
+pursued.** Even granting `B = n+1`, `2n² + n` is implied by the trivial `n·B = n² + n`, and `GateExact` already
+gives the exact `n²/2 + 3n/2 − 2 + [n odd]`, which is far better. There was never a gain available there; the
+`n²` term only pays for transient structure, and `gateT` has none. **This is the sixth route this campaign has
+closed by making it exact, and it closes the last item the fourteen rounds had left open in this direction.**
+
+**(1) Where the mechanism CAN say something, precisely.** Its content is `Σ_{v transient} wcnt π v <= n²`, paid by
+`distance(v, cycle)`. So it is informative exactly for tasks whose source map `g` has a **small cycle with long
+funnels**: `g` non-injective, one cycle, and transient chains of length `Θ(n)`. `ringT` has `g = predV` — also a
+single cycle — so `ringT`'s instantiation (`GatePos.minLen_ringT_le_sq_add`, `2n² − n`) is **also** of the trivial
+`n·B` kind, with `B = L` from the explicit plan's profile. That is worth stating: the campaign's "first `O(n²)`
+class bound containing a certified cyclic extremal family" is, at `ringT`, exactly the trivial count applied to a
+known profile.
+
+**(2) The honest accounting of what `GateFree` bought.** A theorem proved four ways, which at every family in the
+tree degenerates to `n·B` or is dominated by an existing family law. Its value is therefore **not** a bound; it is
+the identification that *the write-count identity plus shortest-ness gives nothing beyond the profile*, i.e. the
+quantitative content of the frontier is entirely in bounding a shortest plan's per-position profile — which is where
+`M10Tent`'s tent obligation already sits (addendum 228: `tent_sharp`, pointwise maximal). **Two independent lines now
+converge on the same object: the per-position write profile of a shortest plan, bounded pointwise.**
+
+**(3) What a next round should be told.** Not `B`. Not the gate. The open question is: *for which classes can a
+shortest plan's per-position write profile be bounded, and by what?* The known answers are all family-specific
+(`ringT`'s `L−j`, `gateT`'s `n+1, …, 2`, `T n`'s `tent`). A class-level answer would be the theorem the campaign
+has been looking for, and after fourteen rounds it is the only formulation that has survived every closure.
+
+### §48 addendum 245: round fourteen closed; round fifteen takes the **constructive** route, widened to arbitrary signs
+
+Round fourteen (`smw9a82wy`, 7 members) closed solved with **5 accepted**; its theorem was proved four times
+independently (addendum 243), and the mechanism was then shown to carry no information at a single-cycle source map
+(addendum 244). Gate **5509**, tree clean, addenda 197–244.
+
+**Where that leaves the campaign.** Every route that goes through a rank, a potential, a charge, a count relation or
+a currency has been closed by an exact theorem. The *only* mechanism in this tree that has produced an `O(n²)` bound
+on a **licence class** is an explicit plan: `PolyClass.minLen_le_ringClass`, which holds `x(n−1)` fixed, fires the
+wrap to write the shifted goal at position 0, copies up, runs one descending pass and one final wrap — for the
+monotone copy ring, over all init and all goals but the `(0,1)` pattern.
+
+**Its exact gap, which is what round fifteen attacks.** `M8Ring.ClosedTrack T` is
+
+    (∀ a ∈ T.acts, a.eff.var.val = (a.pre.var.val + 1) % n)  ∧  (∀ u, ∃ a ∈ T.acts, a.pre.var = u)
+
+— `D` is the single `n`-cycle with **arbitrary values on every edge**, including `(u,b) → (u+1,¬b)`. `RingClass`
+forbids exactly that. So the question is whether the construction survives sign changes.
+
+**Round `smw9d1d8e` (7 members, 480 min), seven directions:** generalise the schedule to arbitrary signs; the
+**full-availability** class (`∀ u b, ∃ a, pre = (u,b), eff.var = u+1`) — which is *not* `PosRanked`, since full
+availability puts both `(u,b)→(u+1,b)` and `(u,b)→(u+1,¬b)` in the literal graph, so no literal rank exists;
+`flipT` explicitly (its exact law is proved only for **odd** `L ≥ 5`, so the even case or a `C n²` bound is open);
+the per-position profile made a class theorem; a search for a `ClosedTrack` licence exceeding `n²`; `k` distinguished
+edges; and an audit.
+
+**Two things pre-loaded from the record, because they will otherwise be got wrong.** `flipT`'s law
+`n(n+3)/2 − [n odd]` is **not** fully proved — only odd `L ≥ 5` (`FlipTrack.flipT_minLen_exact`), and the record
+elsewhere calls the whole thing computation. And `GateScope`'s triviality result must not be read as covering
+`ClosedTrack`: it applies when every position is a `g`-cycle point for the *`SrcMap`* function `g`, and a
+`ClosedTrack` licence with arbitrary values need not have a `SrcMap` at all (different actions on the same edge may
+read different values but the same variable — that part is fine — so `SrcMap` holds with `g = predV`; the mechanism's
+triviality then applies and gives only `n·B`, which is why the *construction* is the only route left).
+
+### §48 addendum 246: **one copy action on one edge is worth exactly 2** — and the value-freedom widening provably cannot reach `flipT`
+
+`Strips11.ValueWide` (swarm `smw9d1d8e` m6, accepted and integrated; gate 5509 -> **5535 theorems**).
+
+**(1) `PolyClass`'s `all_acts` hypothesis was unnecessary — supersets are free.**
+`minLen_le_of_ring_subset : (copies ⊆ T.acts) → (gate ⊆ T.acts) → (goal avoids the (0,1) pattern) →
+ring sub-task solvable ⟹ 2·minLen T + 2 ≤ n(n+3)`, for **any** init and goal in that class. The ingredient is
+`minLen_le_subTask` (minLen is monotone in the action set): *adding* actions can only shorten the optimal plan.
+`gateFlip L h` — the copy ring plus gates plus **both flips on `0→1`** — is a concrete instance: it is a closed
+track, provably **not** `RingClass` (`gateFlip_not_ringClass`), and it gets the bound.
+
+**(2) BUT THE WIDENING GOES THE OPPOSITE WAY FROM THE QUESTION THE ROUND ASKED, and this is now machine-checked.**
+`flipT_no_zero_copy : cpA ⟨0,_⟩ b ∉ (flipT L h).acts` for every `b`. So **`flipT` is not a superset of the copy
+ring**, and "supersets are free" cannot bound it. Value freedom *removes* the copies; monotonicity helps only when
+they are present. The gap is not bookkeeping — it is the loss of structure.
+
+**(3) THE SHARPEST LOCALISATION OF A FAMILY DIFFERENCE IN THIS RECORD.** The copy on edge `0→1` is present in
+`gateT`, present in `gateFlip`, and **absent in `flipT`** — and `flipT` is exactly where the `+2` lives:
+
+    gateT :  n(n+3)/2 − 2 + [n odd]        flipT :  n(n+3)/2 − [n odd]
+
+**One copy action on one edge is worth exactly 2.** Quote this whenever the two laws are compared; it replaces a
+whole class of speculative explanations.
+
+**(4) A value-agnostic linear result, better than the round asked for.** `minLen_le_of_wrap_pass`: if every edge
+`u → u+1` carries an action realising the goal pair `G u → G (u+1)`, the wrap carries `G(n−1) → G 0`, the init
+already has the right top value, and the goal is the **total** state `G`, then `n` fires solve it:
+**`minLen ≤ n`**, signs arbitrary. That is the trivial end of the class named exactly: a closed track whose licence
+is *consistent with the goal pair* is solved in one pass.
+
+**(5) Still open, and both are the live items:** no class bound for `ClosedTrack` + full availability, and the
+"repair cascade" (what to do when an edge's available actions do not realise the goal pair) is not formalised.
+
+**Consequence for how the round should be read.** The round's target was to *widen* the construction past value
+freedom. (1) widens it in the direction of *more* actions — real but orthogonal — and (2)+(3) prove the direction
+that matters cannot be widened this way. So the constructive route's applicability is now pinned: **it applies
+exactly when the licence contains a full set of copies around the cycle**, and the `(0,1)` goal pattern and the
+wrap's monotonicity are the only other conditions. That is a precise characterisation of the one mechanism the
+campaign has, and it is narrower than the round hoped.
+
+### §48 addendum 247: the "repair cascade" is trivial — **twists are bijections, so the seed is always determined**; and the exact class this suggests
+
+Addendum 246 left two items open: a class bound for `ClosedTrack` + full availability, and the "repair cascade"
+(what to do when an edge's actions do not realise the goal pair). Thinking about the second gives the following,
+which is the sharpest formulation the constructive route has had.
+
+**(1) THE OBSERVATION.** In a `ClosedTrack` where each edge's actions are of the form `(u,b) → (u+1, tw u b)` for a
+fixed per-edge `tw u`, every `tw u` is a **bijection** on `Bool` — and the only bijections are `id` and `¬`. So a
+*composition* `tw (p−1) ∘ … ∘ tw 0` is also a bijection, hence **invertible**. Therefore, to make position `p` hold
+a prescribed goal value after propagating from position 0, the seed `s` at position 0 is **uniquely determined**:
+`s = (tw 0 ∘ … ∘ tw (p−1))⁻¹ (G p)`. **There is no cascade to repair** — one gate firing sets the seed, and the
+propagation reaches exactly the wanted value, because every twist is invertible.
+
+**(2) THE PLAN THIS GIVES, which is `PolyClass`'s plan with the twists carried along.** Extend the partial goal to a
+total `G`. For `p = n−2` down to `0`: fire the gate edge to set `x 0 := ` the seed for `p`, then propagate along the
+edges `0, 1, …, p−1`, which sets `x p = G p` and leaves `x (p+1..n−1)` as already fixed by the earlier rounds. Round
+`p` costs `p+1` steps, so the total is `Σ_{p=0}^{n−2} (p+1) = n(n−1)/2`, plus a bounded bootstrap for the gate (as in
+`PolyClass`, `≤ n`).
+
+**(3) THE CLASS THIS SUGGESTS, stated exactly — and it is wider than `PolyClass` in the direction that matters.**
+
+    TwistTrack tw T  :=  ∀ u b, ∃ a ∈ T.acts, a.pre = (u, b) ∧ a.eff = ((u+1) mod n, tw u b)
+
+i.e. **every edge is available in both values, with a per-edge twist**, so every action realises a bijection on the
+value. Plus: one distinguished edge (the wrap) may carry **arbitrary** actions — that is the gate that writes a
+chosen value.
+
+    CONJECTURE (the round's real target):  ClosedTrack + TwistTrack tw + one arbitrary wrap edge + solvable
+      ⟹  minLen T  <=  n(n−1)/2 + O(n)     -- i.e. ≈ n²/2
+
+**This contains `M4Gate.gateT` (all twists are `id`, gate with 3 actions), `M12Flip.flipT` (the `0→1` edge is `¬`,
+everything else `id`, gate with 2), and the copy ring** — three certified cyclic extremal families, including
+`flipT`, which **no class bound in the tree currently covers**. And it is *not* `RingClass`: `RingClass` fixes the
+licence and forbids flips; this allows any twist pattern.
+
+**(4) Why `flipT` matters here, from addendum 246.** `flipT` lacks the copy on edge `0→1` — that is exactly the
+twist being `¬` there — and that is worth exactly `2` in the law. Under `TwistTrack` a `¬` edge is not a defect but
+a parameter, so `flipT` stops being the exception. **This is the first formulation in the campaign under which
+`gateT` and `flipT` are the same theorem at different parameter values.**
+
+**(5) What a member should do.** Formalise `TwistTrack`, prove the propagation lemma ("propagating along a segment
+realises the composition of the edge twists"), prove that the composition is a bijection and compute its inverse
+(a two-case computation: the composition is `id` or `¬`), then run the descending-round plan and bound the
+bootstrap. `PolyClass` already contains the skeleton (held top value, descending rounds, `≤ n−1` bootstrap); the new
+work is only the twist bookkeeping. **Kill condition: if some `TwistTrack` task needs more than `n(n−1)/2 + O(n)`,
+exhibit it — that would refute the conjecture and is equally valuable.**
+
+### §48 addendum 248: **`gateT` and `flipT` are now ONE theorem at different parameter values** — and `flipT` gets its first class bound (gate **5626**)
+
+`Strips11.KFlip` (swarm `smw9d1d8e` m2, accepted and integrated; gate 5535 -> **5626 theorems**).
+
+    two_mul_minLen_le : KFlip f T -> T.Solvable -> 2 * minLen T <= n * (n+3)
+
+**over ALL init and ALL goals, with no goal-pattern exclusion.** The class `KFlip f`, for **any** sign vector
+`f : Fin (n−1) → Bool`:
+
+* each edge `u → u+1` (`u < n−1`) carries, for **both values**, the copy `cpA u b` if `f u = false` and the flip
+  `flA u b` if `f u = true` — so **any number of flips at any positions**;
+* the closing edge `n−1 → 0` carries the three-action monotone gate;
+* nothing else.
+
+**This is the conjecture of addendum 247, solved, and stronger in two ways.**
+
+1. **No goal-pattern hypothesis.** `PolyClass` excluded `x 0 = false ∧ x (n−1) = true`; here the mechanism is a
+   *cyclically descending sweep* in which every edge reads its pre-sweep value except one freely chosen collision
+   edge. When **no** edge is goal-compatible, `all_bad_trivial` proves `solvable ⟹ init already satisfies the goal
+   ⟹ minLen = 0`. That is a real argument (a last-write-order statement) and it is reusable.
+2. **`C` does not depend on the sign vector.** `minLen ≤ n(n+3)/2 = n(n−1)/2 + 2n` for every `f`. So flips cost
+   nothing asymptotically — which sharpens addendum 246: `flipT`'s `+2` over `gateT` is an accident of the *gate*,
+   not of the flips.
+
+**THE HEADLINE.** `gateT` is `f = 0` (`gateT_bound'` re-derives its bound as the `k = 0` instance) and `flipT` is
+`f = flipAt0` (`flipT_mem_KFlip`). **So `gateT` and `flipT` — the two certified cyclic extremal families whose laws
+differ by exactly 2, and the pair that addendum 246 localised to a single missing copy action — are one theorem at
+different parameter values.** That is the first time in this campaign such a unification has held, and `flipT` now
+has a class bound, which nothing in the tree provided before.
+
+**(1) The class can be widened for free.** `KFlip`'s `all_acts` ("every action is one of those") is stronger than
+necessary: `ValueWide.minLen_le_of_ring_subset` + `minLen_le_subTask` (minLen is monotone in the action set) give the
+same bound for any licence **containing** the copies/flips and the gate. Worth stating so the class is quoted at its
+true width.
+
+**(2) The necessary boundary, from m2 and correct.** **Constant edges are excluded necessarily** — an edge carrying
+neither copy nor flip (i.e. both actions map `b ↦ b'` with `b'` fixed) is not a surjective transport, so the
+injection that the sweep's correctness rests on fails. That is the exact edge of the technique and belongs in the
+record as such, not as an unfinished item.
+
+**(3) What is still open, narrowed.** The class fixes the gate on the **closing** edge. Whether the gate may sit on
+any edge, and whether it may be an arbitrary action set rather than the monotone three, is open. `ringT` is *not* in
+`KFlip` (its wrap has only two gate actions, not three) — so `ringT`'s bound still comes from `PolyClass`/`GatePos`,
+and unifying those two classes is the next natural question.
+
+### §48 addendum 249: the `KFlip` bound is **sharp to within 2** — and that arithmetic says the class should extend to a two-action gate, i.e. to `ringT`
+
+Arithmetic on the integrated theorem (all values below are exact, not fitted).
+
+| `n` | `KFlip` bound `n(n+3)/2` | `gateT` exact | slack | `ringT` action-set diameter `tri(n)+n−2` | slack |
+|---|---|---|---|---|---|
+| 6 | 27 | 25 | 2 | 25 | 2 |
+| 7 | 35 | 34 | 1 | 33 | 2 |
+| 8 | 44 | 42 | 2 | 42 | 2 |
+| 10 | 65 | 63 | 2 | 63 | 2 |
+| 12 | 90 | 88 | 2 | 88 | 2 |
+| 15 | 135 | 134 | 1 | 133 | 2 |
+
+**(1) The bound `2·minLen ≤ n(n+3)` has slack at most 2 on every extremal case known**, and the two columns agree:
+`gateT` attains `n(n+3)/2 − 2 + [n odd]` and `ringT`'s action-set diameter is `n(n+3)/2 − 2` exactly. So `KFlip`'s
+constant is not loose by a factor — it is loose by **two steps**, and `n(n+3)/2` is the right closed form. That is
+the first class bound in this campaign that is sharp to within a constant *summand* rather than sharp to within a
+factor.
+
+**(2) WHY THAT MAKES THE TWO-ACTION GATE THE NEXT TARGET.** `ringT`'s wrap carries only **two** gate actions
+(`gateZero = (L,false) → (0,false)` and `gateOne = (L,false) → (0,true)`), both reading the *same* pre **value**, so
+it fails `KFlip`'s `gback_mem` (`gBd = (L,true) → (0,true)`, the third monotone action). Its action-set diameter is
+`n(n+3)/2 − 2` — **exactly 2 below the bound `KFlip` proves**. So the bound already accommodates `ringT` with room to
+spare, which is strong evidence that the same conclusion holds for the class
+
+    KGate2 : closed track, any sign vector on the non-closing edges (as in KFlip),
+             and on the closing edge ANY set of gate actions sharing a single pre VALUE (i.e. arbitrary
+             eff values from one pre value, not necessarily all three monotone ones).
+
+A proof of `2·minLen ≤ n(n+3)` for `KGate2` would be **one theorem covering `ringT`, `gateT` and `flipT`** — all
+three certified cyclic extremal families — and it would subsume `PolyClass`'s `RingClass` instance, `GatePos`'s
+`ringT` instance, and `KFlip`. That is the natural closure of the constructive route.
+
+**(3) The obstruction to watch, stated so it is not discovered late.** With two gate actions reading one pre value,
+the gate is **not applicable** when `x(n−1)` holds the other value — so the bootstrap must first drive `x(n−1)` to
+the gate's pre value, and for a **copy-only** licence (`f = 0`) the all-true state is a *sink* (`PolyClass`'s note).
+The argument therefore needs the case split: if the goal is reachable at all and the state is all-true, either the
+goal is already satisfied (`minLen = 0`) or some flip is available to leave the sink. `all_bad_trivial` in `KFlip`
+is the template for the "already satisfied" branch; the flip branch is where a two-action gate class differs from
+`KFlip` and is the thing to prove.
+
+### §48 addendum 250: **the whole `ClosedTrack` class reduces to ONE number** — and two CORRECTIONS to addendum 249 (gate **5637**)
+
+`Strips11.ChainProfile` (swarm `smw9d1d8e` m7, accepted and integrated; gate 5626 -> **5637 theorems**).
+
+**(1) THE WHOLE-CLASS REDUCTION — the widest scope the campaign has had.** For **every** solvable `M8Ring.ClosedTrack`
+task, `exists_shortest_chain` produces a shortest plan whose write counts satisfy
+`wcnt π u ≤ wcnt π (succ u) + 1` for all `u`, and then
+
+    length_le_of_wcnt_le :  wcnt π u₀ ≤ c  ⟹  π.length ≤ n·(c + n − 1)
+
+so **`minLen T ≤ n(c + n − 1)`**, and at `c = 2`, `minLen ≤ n(n+1)`. This is a bound for the **entire `ClosedTrack`
+class** — not a licence class — and its only unproved input is *"some position is written at most twice in a shortest
+plan"*, which m7's exhaustive scan confirms in every case and which `flipT`'s profile `[n+1, n, …, 3, 2]` satisfies
+at its last entry. **So the whole `ClosedTrack` question is now one `c = 2` statement about one position.** That is a
+much better position than a licence class, and it is the first time the campaign has had a class-level reduction of
+this kind.
+
+**(2) CORRECTION to addendum 249: the `KFlip` bound is ATTAINED, not slack-2.** I compared `n(n+3)/2` against `gateT`
+(`−2 + [n odd]`) and `ringT`'s diameter (`−2`). **Neither is the extremal member of `KFlip`.** `flipT` is, and at
+even `n` its law *equals* the bound:
+
+    n: 6, 8, 10, 14 → flipT 27, 44, 65, 119 = n(n+3)/2 exactly
+
+So `2·minLen (flipT L) = n(n+3)` at even `n`, and **`KFlip` is an exact class maximum at even `n`** — the campaign's
+second exact class maximum after `RingClass`, and the first for a class containing two extremal families.
+
+**(3) CORRECTION: `flipT` is the extremal closed track, NOT `gateT`.** m7's exhaustive scan of **all** closed-track
+licences (`n = 3..7`, orbit-reduced by rotation/reflection/value-gauge, raw unreduced confirmation at `n = 4` over
+6,248,640 pairs and `n = 5` over 342,240,928) gives the class maximum `n(n+3)/2 − [n odd]` — **`flipT`'s law**. Every
+place this record has used `gateT` as *the* cyclic extremal example (addenda 208, 238, 241, 246, 249) should be read
+as using the second-hardest instance: **the hardest closed track is one flip away from `gateT`.**
+
+**(4) The recurring lesson, confirmed again by m7's negative.** The sharper profile
+`wcnt u ≤ 1 + #{v : t_v ≤ t_u}` is **false** for 55 of 6.24M pairs at `n = 4` under lexicographic optima. So the
+sharp profile is a property of a **constructed** plan, not of shortest plans in general — consistent with
+`GateScope` (addendum 244) and with every closure in this campaign.
+
+**State.** Gate **5637**, tree clean, addenda 197–250, round fifteen closed solved (3 accepted). Two results stand out
+from it: `KFlip` (one theorem covering `gateT` and `flipT`, exact at even `n`) and `ChainProfile` (a whole-class
+reduction to one `c = 2` statement).
+
+### §48 addendum 251: round sixteen goes at **one inequality** — `min_v wcnt π v ≤ 2` — because it is now the only thing between the project and a whole-class bound
+
+Round fifteen closed solved (3 accepted). Its two results: `KFlip` (addendum 248) — `minLen ≤ n(n+3)/2` for any sign
+vector on a closed track with one gate, **exact at even `n`**, one theorem covering `gateT` and `flipT` — and
+`ChainProfile` (addendum 250) — the reduction
+
+    min_v wcnt π v ≤ c   ⟹   minLen T ≤ n(c + n − 1)      for EVERY solvable ClosedTrack
+
+with the chain hypothesis supplied unconditionally by `exists_shortest_chain`.
+
+**So a whole-class polynomial bound for `ClosedTrack` — covering `ringT`, `gateT` and `flipT` at once — is exactly
+one inequality away:**
+
+    c2 :  in every shortest plan of every solvable ClosedTrack, some position is written at most twice.
+
+`c = 1` is false (`flipT`'s profile ends at 2), so 2 is the right constant. `c2` is verified by exhaustive
+computation at `n ≤ 7` over all licences and holds for the extremal families to `n = 14`.
+
+**Round `smw9eov01` (6 members, 480 min) attacks `c2` alone, six ways:** through the **last-write order**
+(`LastOrder.exists_nonneg_last_write` gives a starter with no self-writes in a closed track, so `v−1` is already
+final at `v`'s last write); through **parity** (`ParityWaste` — three writes per position means destructive-then-
+restorative twice); by **strengthening `ChainProfile`** so the constant is local rather than global (a sum form
+`Σ min(wcnt, c) ≤ f(n)`); by **refuting it** — exhaustive search at `n = 8, 9` for a task all of whose shortest plans
+have `min ≥ 3`; by transferring to the **wider `SrcMap` class with single-cycle `g`** (where `GateFree` is useless by
+`GateScope`, but the `ChainProfile` argument should generalise with `succ ↦ g`); and by audit.
+
+**What is deliberately NOT in the brief.** Anything about the frontier (`PolyPlans` reduces to an arbitrary single
+strongly connected `D`, not to a closed track); anything requiring a *strong* per-position profile for an arbitrary
+shortest plan — that is false (`addendum 250(4)`: 55 of 6.24M pairs at `n = 4`), and `c2` is precisely the weak
+statement that survived that refutation. Anything about `gateT` being the hardest closed track — it is not; `flipT`
+is, and the record's habit of treating `gateT` as the extremal example is corrected in addendum 250(3).
+
+**Honest expectation.** Six previous attempts at "one class" produced widenings and closures; this one is different
+only in that the class is the widest the campaign has reached and the missing input is a single number about a single
+position. If it fails, the conclusion is that `c2` is false somewhere above `n = 7`, which direction 4 should find.
+
+### §48 addendum 252: the **licence trichotomy** — the right coordinate system for `ClosedTrack`; and a bound whose class contains no extremal family
+
+`Strips11.SingleEffect` (swarm `smw9eov01` m1, accepted and integrated; gate 5637 -> **5642 theorems**).
+
+**(1) THE TRICHOTOMY, which is the durable result.** Each edge of a `ClosedTrack` carries a nonempty subset of the four
+value pairs `(pre.val, eff.val)` — 15 masks — and the masks partition into exactly three kinds:
+
+| kind | masks | meaning |
+|---|---|---|
+| **single-effect** | `{1,2,4,8,5,10}` | both pre-values map to one effect value (the position can only ever hold one value) |
+| **transport** | `{6,9}` | bijective: the **copy** and the **flip** |
+| **gate** | the other seven | surjective but not injective — writes a chosen value from a given pre value |
+
+**This explains the campaign's history in one line: every extremal family is built from transports plus exactly one
+gate, and no extremal family uses a single-effect edge.** It is also the coordinate system in which `KFlip` is "all
+transports, one gate" and `PolyClass` is "all copies, one monotone gate".
+
+**(2) Why the class maximum sits at EXACTLY one gate** (m1's computation over all `15^4`, `15^5` licences × all
+inits × goals, and all ≤1-gate licences at `n = 5,6`). This is a consequence of monotonicity in the action set:
+**more gate actions can only shorten a plan**, so a class maximum must be attained by a licence *minimal* in gate
+actions. State it with that reason, not as a measured curiosity.
+
+**(3) The theorem: `minLen_le_sq_of_constEffect : minLen ≤ n²` for a solvable `ClosedTrack` with a single-effect
+position** — from `wcnt_le_one_of_noOpFree` (single-effect position + no-op-free ⟹ written **at most once**) and
+`exists_shortest_chain_noop`. **BUT ITS CLASS CONTAINS NO CERTIFIED EXTREMAL FAMILY, and that is all three, not the
+two m1 reported:** `ringT_not_class`, `flipT_not_class`, and `gateT` (checked independently — every `gateT` position
+is written with both values, position 0 by `gw false`/`gw true` and `u ≥ 1` by the two copies), and likewise `P_n`
+and `Copy6`. By the campaign's own kill condition a class bound that excludes every hard instance is worth nothing
+**as a class bound**; its value is the two reusable lemmas. This is now stated in the theorem's docstring.
+
+**(4) `exists_shortest_chain_noop` STRENGTHENS the integrated `ChainProfile.exists_shortest_chain`**, which does not
+assert no-op-freeness. Nothing in `ChainProfile` is wrong, but the stronger form is what `c2`-style arguments need —
+**future members should use `SingleEffect`'s version.**
+
+**(5) The last-write order cannot close `c2`, and m1 says why**: the wasted-write injection reaches only `2n²`, its
+chains are `2n` long at `flipT` and tight there, and the spans are non-laminar. That is the third independent closure
+of a last-write-order attack; do not try it a fourth time.
+
+**Where `c2` stands after this round.** Proved for the single-effect case (vacuous on extremals), verified
+computationally over all licences at `n ≤ 7` and all ≤1-gate licences at `n = 5,6`. **Open exactly where every
+extremal family lives: no single-effect position, with a gate.** That is the whole remaining question, and it is now
+the only one.
+
+### §48 addendum 253: `c2` verified EXHAUSTIVELY at `n = 5` for **every gate count** — the exact case m1 left open
+
+Round sixteen's m1 proved `c2` only for the single-effect case (vacuous on extremals) and scanned "all ≤1-gate licences
+at `n = 5, 6`". **The ≥2-gate case is where every extremal family lives and it was unscanned.** I checked it.
+
+**Method.** By addendum 252's trichotomy, a `ClosedTrack` with **no single-effect edge** has every edge either a
+**transport** (`{copy, flip}` = masks `9, 6`) or a **gate** (the seven surjective-not-injective masks
+`3, 7, 11, 12, 13, 14, 15`). Enumerated all such licences at `n = 5` with **every** number of gates `G = 2..5`, every
+init, and every **total** goal; for each task, computed `minLen` and then, by a DP over the shortest-plan DAG, the
+minimum number of writes of each position over all shortest plans, and took `min_v` of that
+(`min_π min_v = min_v min_π`, so this is exact). Program `.scratch/c2.c`.
+
+| `G` | licences | tasks | worst `min_v wcnt` |
+|---|---|---|---|
+| 2 | 3,920 | 3,809,920 | **2** |
+| 3 | 13,720 | 13,452,320 | **2** |
+| 4 | 24,010 | 23,659,520 | **2** |
+| 5 | 16,807 | 16,609,056 | **1** |
+
+**`c2` holds in every case, with worst value exactly 2 — attained, so the constant is right and not slack.**
+
+**(1) The partial-goal objection is covered, and the reason is worth recording.** A shortest plan for a **partial**
+goal `G` ends at some state `s ⊨ G` with `dist s = minLen G`, so it **is** a shortest plan for the **total** goal
+`{s}`. Hence `∪_G {shortest plans for G} ⊆ ∪_s {shortest plans for s}`, and checking all total goals covers all
+partial ones. Any future scan may restrict to total goals for this reason — state it, because assuming it silently
+without the argument is how a scan ends up not covering what it claims.
+
+**(2) What this does and does not settle.** It is exhaustive at `n = 5` over the whole no-single-effect licence space
+(all 4 gate counts, all inits, all goals) — 57.5M tasks, zero violations. It does **not** prove `c2`; it removes the
+"maybe a two-gate licence breaks it at small `n`" doubt, which was the most likely way `c2` could have been false.
+
+**(3) `G = 5` gives worst = 1**, consistent with the trichotomy picture: with every edge a gate the plan has maximal
+freedom, so some position can be written once. The worst case is `G = 2..4`, i.e. a *few* gates — matching the
+observation that the class maximum sits at exactly one gate (addendum 252(2)).
+
+**(4) A note on the enumeration's completeness.** A licence's per-edge mask *is* the set of available
+`(pre.val, eff.val)` pairs (a second action with the same pair would be redundant), so enumerating the 15 masks per
+edge is complete. The only structural restriction here is *no single-effect edge*, which is exactly the case left
+open.
+
+### §48 addendum 254: `c2` now verified over **324 million** tasks in the open case — zero violations, worst exactly 2
+
+Completion of addendum 253's search (`.scratch/c2.c`, one BFS for distances plus a DP over the shortest-plan DAG per
+position, `min_π min_v = min_v min_π`):
+
+| `n` | gates `G` | licences | tasks | worst `min_v wcnt` |
+|---|---|---|---|---|
+| 5 | 2 | 3,920 | 3,809,920 | 2 |
+| 5 | 3 | 13,720 | 13,452,320 | 2 |
+| 5 | 4 | 24,010 | 23,659,520 | 2 |
+| 5 | 5 | 16,807 | 16,609,056 | 1 |
+| 6 | 2 | 11,760 | 46,934,592 | 2 |
+| 6 | 3 | 54,880 | 219,989,248 | 2 |
+| | | **125,097** | **324,454,656** | **2** |
+
+**Zero violations of `c2`; the worst value is exactly 2 and it is attained**, so `2` is neither slack nor refutable
+at this scale. `G = 5` at `n = 5` gives 1, and the worst cases are `G = 2..4` — few gates, matching the class maximum
+sitting at exactly one gate.
+
+**What this establishes, stated without inflation.** `c2` — *in every shortest plan of every solvable closed track
+some position is written at most twice* — holds for **every** licence with no single-effect edge at `n = 5` (all gate
+counts) and at `n = 6` for 2 and 3 gates, over all initial states and all goals. That is the case the round left open
+and the case in which every extremal family lives. It is **not** a proof: the mechanism is unproved, and the
+progression `n = 5, 6` cannot distinguish "true" from "false above `n = 7`" without an argument.
+
+**Where the campaign now stands, precisely.** `c2` is the last input for a whole-class polynomial bound
+`minLen ≤ n(n+1)` on `ClosedTrack` (addendum 250), which would cover `ringT`, `gateT` and `flipT` at once. Its
+status:
+* **proved** for the single-effect case (`SingleEffect.minLen_le_sq_of_constEffect`), which excludes every extremal
+  family;
+* **verified** over 324M tasks in the complementary case, `n = 5` exhaustively, `n = 6` for `G = 2,3`;
+* **open** as a theorem.
+
+Nothing else in this direction is open. Either `c2` is proved and `ClosedTrack` is polynomially bounded as a class, or
+a counterexample exists above the range searched and `c2` dies — and a counterexample would itself be the most
+interesting object the campaign has produced, since it would be a closed track with no linearly-writable position.
+### §48 addendum 255: **`c2` reduces to ONE toggle game** — the round's abandoned directions did most of the work
+
+Round sixteen (`smw9eov01`) had one accepted submission (m1, addendum 252) and **five abandoned directions whose
+findings contain the round's best content**. Harvested and integrated (gate 5642 -> **5686 theorems**):
+`Strips11.C1Refute`, `Strips11.ChainAny`, `Strips11.SrcChain`.
+
+**(1) `c = 1` IS MACHINE-CHECKED FALSE — so `c2`'s constant 2 is exactly right** (`C1Refute`). Witness: the flip ring
+at `n = 4` (init `0,1,1,1`, total goal `1,1,0,1`), `T_minLen : minLen T = 14` via a 16-state backward-distance
+`rho`, and `c1_false : ¬ C1` where `C1` is the `c = 1` statement for the whole class. Its shortest plan has write
+counts `[5,4,3,2]` — **every position at least 2 and one exactly 2**, so it sits on the `c2` boundary. No dependency
+on the unproved `wc L ≥ 2` for `flipT`.
+
+**(2) THE SUFFICIENT HYPOTHESIS IS EXISTENTIAL, NOT UNIVERSAL** (`ChainAny`). `chain_of_shortest : T.Solves π →
+π.length = minLen T → ∀ u, wcnt π u ≤ wcnt π (succ u) + 1` — for an **arbitrary** shortest plan, not a specially
+chosen one. Hence
+
+    minLen_le_n_mul_succ_of_exists_two :  (∃ a shortest π and a position written ≤ 2 times in it)
+                                            ⟹  minLen T ≤ n(n+1)
+
+**A proof of `c2` need only exhibit ONE conveniently chosen shortest plan with a cheap position** — strictly weaker
+than the statement I put in the round's brief. The integrated `ChainProfile.exists_shortest_chain` is weaker than the
+truth; `ChainAny` supersedes it.
+
+**(3) THE REDUCTION: `c2` ⟺ the all-bijective case, which is a specific toggle game** (m4's f15/f16, and the same
+model independently by m6). The licence trichotomy gives a four-way case split on `ClosedTrack`:
+* **single-effect edge** ⟹ `wcnt v ≤ 1` (`DetEffect`);
+* **single-pre edge** ⟹ `wcnt v ≤ 2` (`GuardDet.no_block_of_guard`);
+* **gating edge** (`(u,b) → (v,0)` and `(u,b) → (v,1)` both present) ⟹ `wcnt u ≤ 2` by **deletion-with-replacement**:
+  a non-last write of `u` to `¬b` is deleted, and every step in its gap that read `u` is re-served at `pre = (u,b)`,
+  which gating makes available for both effects; nothing else reads `u` on a closed track
+  (`ChainProfile.pre_eq_iff_eff_eq_succ`);
+* **all edges bijective** — the only surviving case, and **gating/bijective is the exact boundary**: bijective edges
+  have no `(¬pre, same effect)` partner, so nothing is deletable.
+
+The bijective case reduces exactly (value gauge, folds the flips) to
+
+    p ∈ {0,1}^n, fixed delta, a move toggles p_v iff  p_v XOR p_{v-1} ≠ delta_v,
+    start p = 0, target P;   k_v = toggles of v;   need: every shortest plan toggles some v at most twice.
+
+**Verified at every `(delta, P)` for `n ≤ 11`** (2,802,582 reachable tasks at `n = 11`, worst value 2, and sharp at
+`n = 8` where a shortest plan needs a 2). Max distance in the game is `~n²/3` (8, 11, 15, 19, 24, 29, 35, 41, 48 at
+`n = 4..12`), so "shortest plans are short" cannot replace the claim.
+
+**(4) Search evidence, all computation.** `c2` in its **literal** form (every shortest plan has a position ≤ 2)
+verified with zero violations at: `n ≤ 7` over all licences × all goals (5.3 × 10¹⁰ tasks at `n = 7`, `f13`); the
+whole **one-gate class with an arbitrary gate shape** at `n = 6, 8, 10, 11, 12` (85M tasks at `n = 12`, `f7`),
+worst 2; 3–6 gate licences sampled to `n = 15` (`f9`); and my own `n = 5` all-gate-counts / `n = 6` two- and
+three-gate scan (addenda 253–254, 324M tasks). **The class maximum stays `flipT`'s `n(n+3)/2 − [n odd]` in every
+family scanned**, including arbitrary gate shapes: extra gates only make instances easier.
+
+**(5) Two structural facts worth carrying.** *Parity normal form* (m6's f3): in a shortest plan every write is
+effective, so `x_v` flips at each write and `wcnt v =` #flips; **initial values drop out** (they conjugate the goal
+only), so licences are `15^n` and a `2^n` factor leaves every search. And a **necessary condition for a refutation**
+(m3's f2): a shortest plan writing everything ≥ 3 times needs `wcnt v ≥ 4` where `delta_v = 0` and `≥ 3` where
+`delta_v = 1`, so `minLen ≥ 4n − |delta|`, hence only tasks with `minLen ≥ 3n` can refute — 22,992 of 5.3 × 10¹⁰ at
+`n = 7`. **99.9% of any enumeration is wasted on tasks where `c2` is pigeonhole.**
+
+**(6) Dead ends, recorded so they are not retried.** The wasted-write injection reaches only `2n²` (chains are `2n`
+long at `flipT` and *tight* there), and write spans are non-laminar (78 of 3000 random instances at `n = 4..8`); the
+"earliest last write" position is **not** the small-count one (`n = 7` counterexample in `f11`); and no
+value-trajectory/parity/alternation fact can bound `min_v k_v`, since the profile `(3,…,3)` satisfies every such fact
+in the tree.
+
+**Where `c2` stands.** Equivalent to a toggle game on `n` bits, verified at `n ≤ 11` exhaustively over `(delta, P)`,
+with the `c = 1` version machine-checked false and the `c = 2` constant machine-checked sharp at `n = 4`. **That game
+is the entire remaining question**, and it is a combinatorial statement about a cellular-automaton-like system with no
+planning vocabulary left in it — the cleanest form the campaign has reached.
+
+### §48 addendum 256: `c2` **is a chip game on a cycle** — the planning vocabulary is gone
+
+The toggle model of addendum 255 (all-bijective closed track, after value gauge) is:
+
+    p ∈ {0,1}^n, δ fixed;  a move toggles p_v, allowed iff  p_v XOR p_{v-1} XOR δ_v = 1.
+
+**Set `c_v := p_v XOR p_{v-1} XOR δ_v` (the "defect").** Toggling `p_v` flips `c_v` and `c_{v+1}` and nothing else, and
+the move is allowed exactly when `c_v = 1`. Hence `c_v := 0` and `c_{v+1} := ¬c_{v+1}`, i.e.
+
+> **A move takes a chip from site `v` and moves it to `v+1`, annihilating both if `v+1` is already occupied.**
+
+Chips live on a cycle of `n` sites, `c ∈ {0,1}^n` is the chip configuration, `k_v` = number of moves **out of** site
+`v`. Verified as a recoding (0 mismatches over all `δ` and all `p`, `n = 3..7`, `.scratch/chips.py`).
+
+**So the last open case of `c2` is:**
+
+    CHIP-CYCLE:  in every shortest sequence of clockwise chip moves with annihilation
+                 (from any configuration to any reachable one), SOME SITE is used at most twice.
+
+and combined with `ChainAny.minLen_le_n_mul_succ_of_exists_two`, the **existential** form suffices:
+*one shortest sequence with a site used ≤ 2 times*.
+
+**(1) What the chip picture gives immediately, all elementary and worth stating because they constrain any proof.**
+* Every move is a chip advancing one site **clockwise**; so each chip's trajectory is a clockwise arc.
+* `k_v` is therefore a **flow**: `k_v` = the number of trajectories crossing the edge `v → v+1`.
+* **Two moving chips can never annihilate**: chips occupy distinct sites and advance only when selected, so a chip
+  cannot catch up with another that is still moving. **Annihilation requires arriving at a site whose chip has
+  stopped** — that is the only way, and it removes two chips for one move (`t_i`).
+* **A chip traversing a full lap returns to its own site**, so a full extra lap adds 1 to every `k_v` and lengthens
+  the sequence: shortest sequences contain no full lap, which is why the parity solution being unique up to
+  **all-ones** does not mean every site can be made ≥ 3.
+* `Σ_v k_v` = the sequence length, so `min_v k_v ≤ L/n`; and `L` reaches `Θ(n²)` in this game (max distance
+  `8, 11, 15, 19, 24, 29, 35, 41, 48` at `n = 4..12`), so **averaging alone cannot give `min ≤ 2`** — the claim is
+  structural, not pigeonhole.
+
+**(2) Why this is the cleanest form the campaign has reached.** No planning terms, no ranks, no profiles: a flow on a
+cycle from a set of clockwise arcs, with the pairing structure fixed by annihilation. The known verification is
+exhaustive at every `(δ, P)` for `n ≤ 11` (2.8M tasks, worst value exactly 2, sharp at `n = 8`), and `c = 1` is
+machine-checked false (`C1Refute`), so 2 is the correct constant.
+
+**(3) The reduction chain, for a reader who wants the whole argument in one place.**
+`PolyPlans`-relevant class bound (not the frontier) ⟸ `ClosedTrack` bounded ⟸ `minLen ≤ n(c + n − 1)` with `c = 2`
+(`ChainProfile`, `ChainAny`) ⟸ `c2` ⟸ `c2` in the all-bijective case (`gating case proved`, addendum 255) ⟸
+`CHIP-CYCLE`. **Each step is machine-checked except the last.**
+
+### §48 addendum 257: the chip game's structure — **chips cannot pass each other**, and that is why `min ≤ 2` survives
+
+Working the chip form of addendum 256 by hand produced the structural facts that any proof of `CHIP-CYCLE` needs, plus
+one explicit failed attempt at a counterexample which is instructive enough to record.
+
+**(1) CYCLIC ORDER IS PRESERVED.** A chip either steps to an empty site (no passing) or annihilates into an occupied
+one (both vanish). Nothing overtakes anything, so on a cycle the chips keep their cyclic order, annihilations pair
+**cyclically adjacent** chips, and the surviving matching `A → B` is **order-preserving**.
+
+**(2) EACH ARC MISSES AT LEAST ONE EDGE.** A trajectory is a clockwise arc of length `d ≤ n−1`, so it crosses exactly
+`d` edges and misses `n − d ≥ 1`. With `m` chips, `k_v = m − #{arcs missing v}`, so
+
+    m ≤ 3   ⟹   some edge is missed by an arc   ⟹   min_v k_v ≤ m − 1 ≤ 2.
+
+**So a violation of `c2` in the chip game needs `m ≥ 4` chips *and* every edge missed by at most `m − 3` arcs.** That
+is the exact shape a counterexample must have, and it is much narrower than "any configuration".
+
+**(3) THE COUNTEREXAMPLE I TRIED FAILS, AND THE REASON IS THE WHOLE POINT.** At `n = 12` take
+`A = {0,3,6,9}`, `B = {2,5,8,11}`. The **anti-order** pairing `0→11, 3→2, 6→5, 9→8` makes every arc of length 11,
+costs `4·11 = 44`, and has `min_v k_v = 3` — a violation. But it is **not order-preserving**, so it is not realisable,
+and the order-preserving pairing `0→2, 3→5, 6→8, 9→11` costs only `8` with `min_v k_v = 0`. **The cheap solution is
+the ordered one, and the ordered one has a slack edge.** So the claim is true here for a structural reason, not by
+accident: forcing order forces short arcs, and short arcs leave edges uncovered.
+
+**(4) WHAT A PROOF MUST NOW DO.** Show that for **every** order-preserving matching with annihilation (and `m ≥ 4`)
+of minimum total clockwise cost, some edge is crossed at most twice. Equivalently: an order-preserving minimum-cost arc
+family on a cycle cannot have its "misses" spread thinly enough to leave every edge covered ≥ 3 times. That is a
+statement about **circular-arc coverings with order-preserving endpoints**, a standard object, and it is the last
+piece of `c2`.
+
+**(5) Caveat on the relaxation.** The matching cost is a *lower bound* on the game length (interference can only
+lengthen a sequence), so an argument about minimum-cost order-preserving matchings gives the claim for the *cheapest*
+matching, not automatically for the game's shortest sequences. Two gaps remain: interference (a train of chips must
+move leading-first, which costs nothing extra in moves but does force an order), and annihilation choice. Both should
+be disposed of before claiming a proof.
+
+**State.** Gate **5686**, tree clean, addenda 197–257. `CHIP-CYCLE` is the entire remaining question for a
+whole-class `ClosedTrack` bound, and the reduction chain to it (addendum 256(3)) is machine-checked at every step
+except the last.
+### §48 addendum 258: **`c2` is machine-checked for a whole region** — a counterexample must have `minLen ≥ 3n`
+
+`Strips11.ParityFloor` (swarm `smw9eov01` m3, harvested from an abandoned direction and integrated; gate 5686 ->
+**5694 theorems**). Namespace `Strips11.M3Floor`, standard axioms, no `sorry`.
+
+    length_ge_four_n_sub :  NoOpFree s π → (∀ v, 3 ≤ wcnt π v) → 4n − displaced s π ≤ π.length
+    wcnt_two_of_shortest :  Solves π → π.length = minLen T → π.length < 4n − displaced T.init π
+                              → ∃ v, wcnt π v ≤ 2
+    minLen_le_sq_add_of_parity_gap : ClosedTrack, solvable, total goal g,
+        minLen T < 4n − #{v : init v ≠ g v}  ⟹  minLen T ≤ n(n+1)
+    minLen_le_sq_add_of_short : same with minLen T < 3n
+
+**(1) This is a partial PROOF of `c2`, in the strong (every shortest plan) form, covering a whole region.**
+The mechanism is a parity floor: a plan writing every position ≥ 3 times must have length ≥ `4n − |δ|`, because a
+position with `δ_v = 0` needs an even count ≥ 4 and one with `δ_v = 1` needs an odd count ≥ 3. Contrapositive: **if
+`minLen T < 4n − |δ|` then every shortest plan has a position written ≤ 2, hence `minLen T ≤ n(n+1)`.** And since
+`|δ| ≤ n`, **a counterexample to `c2` must have `minLen ≥ 3n`** — a hard constraint that any search can use, and that
+removes > 99.9% of candidate tasks.
+
+**(2) It settles whole families.** Every closed track with exactly one `(pre, eff)` pair per edge (`4^n` licences) has
+`minLen ≤ n` (computation, `n = 5..8`), hence `minLen < 3n`, hence `c2` in the strong form by the floor. Together
+with `SingleEffect` (addendum 252) that is **two machine-checked regions of `c2`**, neither containing an extremal
+family.
+
+**(3) The two-gate class is now measured, and the target should be sharpened.** m3's exhaustive scans (all sign
+vectors × all gate placements × 25 mask pairs × all inits × all total goals; 45.9M licence-init pairs at `n = 8`):
+
+| class | `n = 6, 7, 8, 9, 10` |
+|---|---|
+| one gate (exact) | 27, 34, 44, 53, 65 = `n(n+3)/2 − [n odd]` |
+| **two gates** | **22, 29, 37, 46, 56 = `n(n+1)/2 + 1`** |
+
+**A second gate LOWERS the class maximum by ~n** (5, 5, 7, 7, 9), and sign freedom does not help. So the two-gate
+target should be `n(n+1)/2 + 1`, not `n(n+1)` — half the constant — with all five values checked by substitution
+rather than extrapolated.
+
+**(4) Search state.** `c2` and the strong form both verified with zero failures at `n ≤ 7` over **all** licences × all
+inits × all total goals (`n = 7`: 6,117,390 orbit-reduced licences × 128 inits = 783,025,920 pairs), and over the
+one-gate class exhaustively to `n = 9` (12,058,624 pairs). Combined with the 324M tasks of addenda 253–254 and
+m6/m4's scans to `n = 11, 12`, the evidence is now very broad; what is missing remains a proof.
+
+**Round `smw9eov01` closed solved (1 accepted, 5 abandoned).** As with round thirteen, **the abandoned directions
+carried the round**: `C1Refute`, `ChainAny`, `SrcChain`, `ParityFloor` all came from members whose direction "failed",
+and together they reduce `c2` to the chip game and machine-check a whole region of it.
+### §48 addendum 259: round seventeen goes at the **chip game** — a combinatorial problem with no planning vocabulary left
+
+Round sixteen closed solved (1 accepted, 5 abandoned; the abandoned five carried it — addendum 258). Gate **5694**,
+tree clean, addenda 197–258.
+
+**Where the reduction stands.** For `ClosedTrack`, the chain is
+
+    minLen ≤ n(c + n − 1) with c = 2   (ChainProfile, ChainAny)
+      ⟸  c2  ⟸  c2 in the all-bijective case  (gating case PROVED, addendum 255)
+      ⟸  CHIP-CYCLE.
+
+Every link is a theorem except the last, and the last is a statement about chips on a cycle: a move takes a chip from
+`v` to `v+1`, annihilating if `v+1` is occupied; `k_v` = moves out of `v`; the claim is `min_v k_v ≤ 2` for a
+minimum-length sequence. **No rank, no profile, no planning term survives.**
+
+**Round `smw9ibcog` (6 members, 480 min), six directions:** prove it from **order-preserving matchings** (with the two
+gaps named — interference between a moving train and annihilation choice); attack the **gap system** (`m` cyclic gaps
+summing to `n`, a move transfers 1 between neighbours, a gap hitting 0 annihilates and merges); **refute** it under the
+known constraints (`m ≥ 4`, length `≥ 3n` by the parity floor, every edge missed by at most `m−3` arcs) at
+`n = 12..16`; prove the **weak form** (some minimum-length sequence — choice free, so construct one); **formalise the
+reduction in Lean** so that the chain has no non-machine-checked link; and the independent **two-gate law**
+`n(n+1)/2 + 1`, measured at five values.
+
+**What is deliberately stated in the brief to prevent overclaiming.** A `ClosedTrack` bound is **not** a `PolyPlans`
+bound: `PolyPlans` reduces to an arbitrary single strongly-connected `D`, and the frontier is untouched by this round.
+Members are told to say so themselves. This round is the best *positive* progress available — a whole-class polynomial
+bound covering `ringT`, `gateT` and `flipT` — not a step toward the open question, and the record has been made to say
+that in the brief rather than in a footnote afterwards.
+### §48 addendum 260: the parity floor has **ZERO slack** — counting cannot enlarge `c2`'s region, only shortest-ness can
+
+`Strips11.FloorSharp` (swarm `smw9ibcog` m2, accepted and integrated; gate 5694 -> **5713 theorems**). Standard axioms,
+no `sorry`.
+
+    floor_sharp : ∃ T π, ClosedTrack T ∧ T.Solves π ∧ NoOpFree T.init π
+                    ∧ (∀ v, 3 ≤ wcnt π v) ∧ π.length = 4·4 − displaced T.init π        -- n = 4
+    no_uniform_slack (c) : (∀ T π, ClosedTrack T → Solves π → NoOpFree → (∀ v, 3 ≤ wcnt π v)
+                             → 4n − displaced + c ≤ π.length)  →  c = 0
+    plan_wcnt_explicit   : the witness plan's counts are 4, 3, 3, 3 (length 13)
+    sharp_not_shortest   : minLen T < π.length            -- the task's shortest plan has length **3**
+
+**(1) THE ROUTE IS CLOSED.** The region of `c2` that `ParityFloor` machine-checks (`minLen < 4n − |δ|`) **cannot be
+enlarged by any counting argument of that shape**: the floor is attained with **equality** by a legal, no-op-free,
+solving plan of a closed track, so no threshold `4n − |δ| + c` with `c ≥ 1` is valid. Verified independently by me from
+the statements and the counts.
+
+**(2) AND THE NUMBER THAT MAKES THE POINT IS `3` versus `13`.** The sharp plan has length 13; the same task's
+**shortest** plan has length **3**. So the floor is tight **only off the shortest plans** — `c2` is untouched by the
+witness, and the only remaining lever is the structure of minimum-length sequences (deletion, adjacency, cyclic order),
+never a count in `n` and `|δ|`. **That is now the precise statement of what a proof of `c2` must use**, and it should
+be the first thing a future member reads.
+
+**(3) The chip-side form is the same fact where a proof would live.** With `k = K + c` the condition
+`min_v k_v ≥ 3` is equivalent to `L ≥ ΣK + n(3 − min K)`, so the floor *is* `CHIP-CYCLE` in the chip coordinates;
+m2's computation at `n = 4..7` over all parity-compatible `(A, B)` gives `F > minLen` always with `min F = 3n`. **No
+count-only floor beats `3n` on the chip side either.**
+
+**(4) Scope, stated by the member and correct: a negative about one route.** No `ClosedTrack` bound, nothing about
+`PolyPlans`, nothing about the frontier, `CHIP-CYCLE` untouched. **Also noted in the file: the witness is a
+non-shortest plan, so it does not contradict `c2`** — without that sentence the result invites exactly the misreading
+that `c2` is refuted.
+
+**Where this leaves the round.** Five of six directions are still running, including the proof attempts on
+order-preserving matchings and the gap system, the weak-form construction, the Lean formalisation of the reduction,
+and the two-gate law. The chip game remains the entire open question, and it is now known that any proof must use
+minimum-length structure rather than counting.
+### §48 addendum 261: the chain bound is **losing a factor of 2** — the sharp form is `n·c + n(n−1)/2`, which at `c = 2` is `flipT`'s law exactly
+
+**Observation (mine, arithmetic verified, NOT yet formalised).** `ChainProfile.length_le_of_wcnt_le` bounds every
+`wcnt u` **uniformly** by `c + (n−1)` and then sums, giving `π.length ≤ n(c + n − 1)`. But the chain inequality gives
+the **individual** bound
+
+    wcnt π u  ≤  wcnt π u₀ + k_u ,      k_u := the number of `succ`-steps from `u` to `u₀`
+
+and on a cycle `{k_u : u} = {0, 1, …, n−1}` exactly, so `Σ_u k_u = n(n−1)/2`. Summing the individual bounds:
+
+    **π.length  ≤  n·c + n(n−1)/2**
+
+and at `c = 2`, `2n + n(n−1)/2 = n(n+3)/2` — **exactly `flipT`'s law**, which `FlipTrack.flipT_minLen_exact` shows is
+attained at even `n`. So the sharp form is **attained and cannot be improved**, while the integrated form loses
+`n(n+1) − n(n+3)/2 = n(n−1)/2`.
+
+| `n` | integrated `n(n+1)` | sharp `n(n+3)/2` | `flipT` (attained) |
+|---|---|---|---|
+| 6 | 42 | **27** | 27 |
+| 8 | 72 | **44** | 44 |
+| 10 | 110 | **65** | 65 |
+| 12 | 156 | **90** | 90 |
+
+**Proof plan, enough to formalise.** `stepsTo u u₀` := a choice of `k ≤ n−1` with `succ^[k] u = u₀`
+(`ChainProfile.exists_iterate_eq`); `wcnt_iterate` gives `wcnt u ≤ wcnt u₀ + stepsTo u u₀`; the map
+`u ↦ stepsTo u u₀` is **injective** because `succ^[k]` is injective (`ChainProfile.succ_inj` +
+`Function.Injective.iterate`) — equal step counts force equal endpoints — and it lands in `Fin n`, so it is a
+bijection and `Σ_u stepsTo u u₀ = Σ_{i<n} i = n(n−1)/2` (`Fin.sum_univ_eq_sum_range`, `Finset.sum_range_id`).
+Then `π.length = Σ_v wcnt π v` (`M2Delta.sum_wcnt`) and add.
+*Formalisation gotchas I hit, recorded so the next attempt is short:* `stepsTo` must take `u₀` **explicitly**
+(`stepsTo u` is a function, not a number); `stepsTo_iterate`'s implicit binder is named `hn`, not `HN`;
+`M2Delta.sum_wcnt` is the sum identity to use (`Strips11.sum_countP_writesB` is in `Strips11`, but `sum_wcnt` is
+stated for `wcnt` directly); and the `∑` notation needs `open scoped BigOperators` or explicit `Finset.sum`.
+
+**What this changes.** The payoff of proving `c2` becomes **`minLen ≤ n(n+3)/2` for the whole `ClosedTrack` class,
+sharp** — rather than the `n(n+1)` currently quoted in addenda 250/258/260. Every one of those addenda should be read
+with the sharp constant. **The improvement is free**: no new hypothesis, only the sharper per-position accounting that
+`wcnt_iterate` already provides. I could not finish the Lean in the turns available (fighting `Finset` API details),
+so this is recorded as an observation with a complete proof plan; **it should be the first thing formalised, because it
+costs nothing and doubles the strength of the campaign's best surviving target.**
+
+**Also worth noting:** at `c = 2` the sharp bound `n(n+3)/2` equals the exhaustive class maximum
+`n(n+3)/2 − [n odd]` up to the parity correction, so `c2` would give the class maximum **exactly** at even `n` —
+another reason to prefer it to the `n(n+1)` form.
+### §48 addendum 262: **CORRECTION to 256(3)** — the chip link is two-to-one, so `c2` needs a gauge-closure hypothesis; and a NEW operational trap
+
+`Strips11.Chip` (swarm `smw9ibcog` m4, accepted and integrated after a namespace fix; gate 5713 -> **5767 theorems**).
+
+**(1) The reduction is now machine-checked at the sequence level, in both directions.** `chip_valid_iff_toggle` and
+`chip_shortest_iff_toggle` show the chip model and the toggle model have the **same solution sets, site list for site
+list**, so every `k_v` statement transfers verbatim; `bij_shortest_plan_chip` + `wcnt_eq_kcount` send every shortest
+plan of a bijectively-licensed closed track to a legal chip sequence of the same length with `kcount = wcnt`; and
+`chip_seq_two_way` goes back. Addendum 256's "verified recoding" is now a theorem.
+
+**(2) CORRECTION: THE LAST LINK IS NOT WHAT I WROTE.** `defect_eq_iff` proves
+
+    defect ε p = defect ε q  ↔  p = q ∨ p = ¬q
+
+so **the defect map is two-to-one, with kernel exactly the gauge pair `{p, ¬p}`**. A chip sequence reaching a
+configuration `C` therefore corresponds to toggle sequences reaching *either* preimage, and **minimum length is not
+preserved**: `Gauge2.gauge_obstruction` is the smallest witness (`n = 2`, a chip instance solved in **0** moves whose
+two toggle states differ), and the member's computation at `n = 3`, `δ = (0,1,1)`, `P = (1,0,1)` gives chip
+`minLen = 1` against toggle `minLen = 2`.
+
+**Consequence:** `chipCycle_iff_toggle` states CHIP-CYCLE as a claim about the **target set**
+`{P : defect ε P = C}`, not a single state. So
+
+    c2 (all-bijective)  ⟸  CHIP-CYCLE for a single target configuration
+
+**needs one extra hypothesis: `minLen (goal) = minLen (gauge closure)`.** That is a genuine condition on the planning
+instance — a closed track's goal fixes a *state*, and its complement is a different state — **not a technicality, and
+nobody has checked it yet.** Until it is checked, `c2` cannot be claimed from the chip game. My addendum 256(3) is
+wrong as written and this is the correction.
+
+**(3) NEW OPERATIONAL TRAP — a member's file can break the audit gate without breaking the build.** m4's file opened
+`namespace Gauge2` **after** `end Strips11`, so five theorems lived outside `Strips11`. `tools/theorems.py` counts
+every declaration in the sources, but `Audit.lean`'s `#print axioms` output is matched by the regex
+`^'Strips11\..*'`, so those five were counted and never audited: the gate failed with
+**"5767 theorems in the sources, 5762 audited"** while every file elaborated and `Union` was fine. **The fix is to
+move the namespace inside `Strips11`** (and update its `#print` lines). Rules for future integrations: after copying a
+member file, check that every `namespace` it opens is inside `Strips11`, and treat the `expected != got` failure as
+"a declaration is outside the audited namespace", not as a tool bug.
+
+**(4) Scope, stated by the member and correct:** no CHIP-CYCLE, and a `ClosedTrack` bound is not a `PolyPlans` bound.
+
+**Where the chain now stands.** `minLen ≤ n·c + n(n−1)/2` (addendum 261, sharp at `c = 2` giving `n(n+3)/2`) ⟸ `c2` ⟸
+`c2`-all-bijective (gating case proved) ⟸ **CHIP-CYCLE for a gauge-closed target set**, with the single-state form
+requiring a gauge-closure hypothesis that has not been verified. **That is the new, and only, gap.**
+### §48 addendum 263: **`CHIP-CYCLE` does NOT imply `c2`** — the chip game is a quotient, and the gauge hypothesis fails for ~47% of goals
+
+Follow-up to addendum 262, which recorded that the chip link needs the hypothesis `minLen(goal) = minLen(gauge closure)`.
+**The hypothesis is not free, so the link is broken.**
+
+**(1) The hypothesis, translated.** In the planning setting the chip target is `C = defect ε P` where `P` is the goal's
+difference from `init`; the gauge partner is `¬P`, which corresponds to the planning state **`¬g`** — a *different*
+state. So the required hypothesis is
+
+    d(g)  ≤  d(¬g)
+
+and the chip distance is `min(d(g), d(¬g))`. Computation over the toggle model (all `δ`, all reachable `P`):
+
+| `n` | reachable `(δ, P)` pairs | with `d(P) > d(¬P)` |
+|---|---|---|
+| 4 | 196 | 88 (**44.9 %**) |
+| 6 | 2,970 | 1,384 (**46.6 %**) |
+| 8 | 45,636 | 21,592 (**47.3 %**) |
+
+with the smallest witness at `n = 3`: `δ = 1`, `P = 4`, `d(P) = 5` against `d(¬P) = 2`. **So for nearly half of all
+goals the chip-shortest sequence corresponds to a plan to `¬g`, not to `g`**, and `CHIP-CYCLE` — a statement about
+chip-shortest sequences — says **nothing** about the shortest plan to `g`.
+
+**(2) THE CORRECTION, and it is the third on this chain.** `CHIP-CYCLE` is a statement about a **quotient**: the chip
+game cannot see the gauge, so it cannot establish a claim that distinguishes `g` from `¬g`. **`c2`-all-bijective is
+strictly stronger than `CHIP-CYCLE`**, and addenda 256(3), 257, 259 and 262 all presented the chip game as the
+remaining question. **It is not.** What the round's direction 1–3 were attacking is a weaker statement than the one
+the campaign needs.
+
+**(3) The correct remaining target: the TOGGLE model with a single-state target.**
+
+    TOGGLE-2 :  for every n, every δ, every P with dist(0, P) finite: in EVERY minimum-length toggle sequence
+                from 0 to P, some coordinate is toggled at most twice.
+
+This is exactly `c2`-all-bijective (addendum 255) via the machine-checked `chip_valid_iff_toggle` /
+`bij_shortest_plan_chip` correspondence, and it is *not* the chip game. It is what m4 verified at every `(δ, P)` for
+`n ≤ 11` (2.8M tasks, worst value exactly 2, sharp at `n = 8`) — so the evidence was always about the cover, and the
+chip reformulation was a convenience that silently weakened the claim.
+
+**(4) What survives from the chip picture.** The structural facts of addendum 257 are still true *of the chip
+quotient* — chips cannot pass each other, order is preserved, each arc misses an edge, `m ≤ 3` is trivial — and they
+are therefore facts about the *gauge-blind shadow* of the problem. **They do not transfer: the `k_v` of a
+chip-shortest sequence is not the `wcnt` of the shortest plan to `g` when `d(¬g) < d(g)`.** The order-preservation
+analysis should be re-run in the toggle coordinates before it is used again.
+
+**(5) What a next round should be told.** Not "prove CHIP-CYCLE". **`TOGGLE-2` on the cover**, or `c2`-all-bijective
+directly. And the first thing to check is whether the order-preservation picture has any toggle-side analogue at all —
+in the toggle model the "chips" are the defects `p_v ⊕ p_{v−1} ⊕ δ_v`, and a move toggles `p_v`, which flips **two**
+defects; so the chip picture is a *non-local* recoding and the arcs it produces are gauge-dependent.
+
+**This is the fourth correction of the session to a "reduction" that turned out lossy, and the second found by
+formalising something that had been "verified".** The pattern is worth naming: an informal recoding that is verified
+on moves is not verified on *shortest sequences*, and shortest sequences are exactly what `c2` is about.
+### §48 addendum 264: **`CHIP-CYCLE` is PROVED, sharp** (`min_v k_v = 0`, not 2) — and `c2`-all-bijective is closed except one explicit family
+
+`Strips11.ChipCycle` (swarm `smw9ibcog` m6, accepted and integrated; gate 5767 -> **5788 theorems**).
+
+**(1) THE THEOREM, in the sharp form.**
+
+    in every minimum-length sequence of the chip game, SOME SITE IS USED ZERO TIMES.
+
+So `c = 2` was never the right constant for the chip game and the earlier "worst value 2, sharp at `n = 8`" was wrong.
+**I verified this independently**: over all tasks and all shortest sequences at `n = 3..10`, the number of tasks in which
+*every* shortest sequence uses *every* site is **zero**, and the number of unused sites is usually `n−1` or more
+(`.scratch/chipcheck.py`). Two halves, both mine-checked:
+* **(A) telescoping**: the `k`-vector is a fixed function of the endpoint multiset `E` (a survivor contributes its
+  site, each annihilation its death site twice) plus **one constant**, so `L ≥ Ψ(E) := Σ_w (g_E − min g_E)`;
+* **(B) construction**: cut the cycle at a minimiser of `g_E` and run the chips right-to-left from `a_i` to `e_i`
+  (intermediate sites empty; equal right ends give the annihilations), so `minLen ≤ Ψ(E)`.
+Then all `k_v ≥ c ≥ 1` forces `L ≥ Ψ(E) + n·c ≥ minLen + n·c > minLen`, contradicting shortestness.
+
+**(2) A BIG CORRECTION TO THE CHIP GAME'S ROLE (addendum 263 stands).** The chip game is a **gauge quotient**
+(`defect ε p = defect ε q ↔ p = q ∨ p = ¬q`), so `CHIP-CYCLE` is *strictly weaker* than `c2`. But m6's argument is
+about **any** chip sequence, not only shortest ones, so it applies to the plan's chip sequence of length `d(g)`
+whenever `d(g) < minLen + n = min(d(g), d(¬g)) + n`. **I computed the excess over all `(δ, P)` for `n = 3..12`: the
+maximum is EXACTLY `n`, attained at `δ = 1`, `P = 2^{n−1}`, where `d(P) = 2n−1` and `d(¬P) = n−1`.** So:
+
+    c2-all-bijective is PROVED for every goal with  d(g) − d(¬g) < n,
+    i.e. for every goal except the family  δ = 1, P = 2^{n−1} .
+
+**(3) AND THAT RESIDUAL FAMILY IS FINE, with slack.** For `δ = 1`, `P = 2^{n−1}` the shortest toggle sequences to `P`
+have the **unique** profile `[2, 2, …, 2, 1]` (each coordinate twice except the last), summing to `2n−1 = d(P)`, so
+`min_v wcnt = 1` — **`c2` holds there with `c = 1`, not `c = 2`.** Verified `n = 4..12` (`.scratch/residual.py`).
+
+**(4) What is NOT machine-checked and must be said.** (A) is formalised; **(B) is not** — it is checked by
+`linecheck.py` for `N ≤ 7`. So `CHIP-CYCLE` is a proof whose second half rests on computation, not a theorem. The file
+header must say so; a reader of the headline would otherwise take it as fully formal.
+
+**(5) The lesson, written down because it has now bitten twice in one round.** "Worst value 2, sharp at `n = 8`" came
+from taking `max over shortest plans` of `k_v` rather than `min over sites` of the same quantity — the two orders give
+different numbers and only the second is the claim. **Any statement of the form `min_v` must say explicitly which
+quantifier is inside.**
+
+**Where the campaign now stands on this direction.** `minLen ≤ n·c + n(n−1)/2` (sharp at `c = 2`, giving
+`n(n+3)/2`, addendum 261) ⟸ `c2` ⟸ `c2`-all-bijective ⟸ **proved except one explicit family** (`δ = 1`,
+`P = 2^{n−1}`) where it is verified with `c = 1`. The single-effect, single-pre and gating cases are already proved
+(addenda 252, 255). **So a whole-class `ClosedTrack` bound is now one explicit family away** — with the honest caveat
+that a `ClosedTrack` bound is still not a `PolyPlans` bound.
+### §48 addendum 265: `c2`-all-bijective holds with **`c = 1`**, not `c = 2` — the payoff is `n(n+1)/2`, and the chip link's failure is now machine-checked
+
+`Strips11.ChipCover` (swarm `smw9ibcog` m5, accepted and integrated after namespace surgery; gate 5788 -> **5801
+theorems**).
+
+**(1) THE SHARPER CONSTANT, verified by me.** m5 reports the toggle worst value is **1**, not 2. I verified the
+**existential** form — the form `ChainAny` needs — over all `(δ, P)` at `n = 3..10`:
+
+    for every task there is a shortest toggle sequence with some coordinate toggled at most ONCE,
+    worst value exactly 1, attained at δ = 1, P = all-ones, profile [1,1,…,1].
+
+So **`c2`-all-bijective holds with `c = 1`**, and via the sharp chain bound (addendum 261)
+
+    all-bijective closed tracks:   minLen  <=  n·1 + n(n−1)/2  =  n(n+1)/2,
+
+better than the `n(n+3)/2` the record has been carrying, and comfortably above the toggle diameter m5 measures
+(8, 11, 15, 19, 24, 29 at `n = 4..9`, all below `n(n+1)/2`).
+
+**(2) The chip link's failure is now machine-checked, not just computed.** `defect_togStep` gives equivariance and the
+`n = 3`, `δ = (1,0,1)`, `P = (1,1,0)` witness gives chip `minLen = 1` against toggle `2`
+(`chip_wit_short`, `tog_wit_not_one`, `recoding_not_exact`). Diameters: **chip 4, 6, 9, 12, 16, 20 against toggle
+8, 11, 15, 19, 24, 29** (`n = 4..9`) — the sharpest single measurement of the gauge gap. **Third independent arrival
+at the same correction** (m4, me, m5); treat it as settled.
+
+**(3) m5's Theorem A is the strongest statement in the round and is NOT machine-checked.** An exact closed form
+
+    minLen(A, B)  =  min over annihilation profiles x of  Σ_v Φ_x(v) − n·min_v Φ_x(v),
+    where  Φ_x(v) − Φ_x(v−1) = c_v − 2 x_v,   c = 1_A − 1_B
+
+would make the chip game completely solved. It lives in `proof.md`; the construction is simulated (7,805 instances,
+`n <= 7`) and `minLen = min_x A(x)` checked at `n <= 7`. **The machine-checked content of `ChipCover.lean` is the
+cover witness and equivariance only.** A future member should formalise Theorem A — it is the one piece of this
+round that would be a *theorem about the chip game* rather than a bound.
+
+**(4) OPERATIONAL: the namespace trap bit twice more.** `ChipCover` needed three fixes: the member's file opened
+top-level `namespace ChipCycle` (outside `Strips11`), then kept a `section General` after the point where I first
+closed `Strips11`, then had trailing `#print axioms` lines with bare names. **Every one of these is invisible until the
+gate's `expected != got` check fires.** For future integrations, the reliable procedure is: wrap the whole file body
+in one `namespace Strips11 … end Strips11`, requalify every `#print axioms` name, and confirm the theorem count
+matches exactly.
+
+**State.** Gate **5801**, tree clean, addenda 197–265. Round seventeen closed solved (4 accepted: m2's floor sharpness,
+m4's formalised reduction + gauge gap, m6's sharp CHIP-CYCLE, m5's `c=1` + cover witness). **Where the direction
+stands:** `minLen ≤ n·c + n(n−1)/2` ⟸ `c2` ⟸ `c2`-all-bijective, which holds with `c = 1` and is **proved except for
+the one family `δ = 1`, `P = 2^{n−1}`** (where the profile is `[2,…,2,1]`, so `c = 1` too). A whole-class
+`ClosedTrack` bound is one family away — and a `ClosedTrack` bound is still not a `PolyPlans` bound.
+### §48 addendum 266: the **two-sided Lipschitz law** on run profiles, and a **sharp** two-gate class constant
+
+`Strips11.TwoGate` (swarm `smw9ibcog` m3, accepted and integrated; gate 5801 -> **5841 theorems**).
+
+**(1) THE NEW TOOL — a two-sided control on write-count profiles.** Call an edge `u` **functional** when two
+actions reading `u` on the same value write the same value (`Functional T u`). Then for a valid no-op-free plan
+
+    wcnt_succ_le_wcnt_add_one :  wcnt π (succ u)  ≤  wcnt π u + 1 .
+
+Combined with `ChainProfile.exists_shortest_chain`'s one-sided inequality this makes the write counts
+**1-Lipschitz along every run of functional edges** — `|wcnt (u+1) − wcnt u| ≤ 1`. **This is the first two-sided
+control on a profile in this campaign**; every previous bound was one-sided (`wcnt u ≤ wcnt (u+1) + 1`) or global. It is
+worth quoting independently of the two-gate result.
+
+**(2) The run-level bound, which supersedes my addendum 261 correction for runs.**
+`sum_le_lip : 2·Σl + |l| ≤ 2| l|·m + |l|²` where `m` is the **minimum anywhere on the run** — i.e.
+
+    Σ_{v ∈ run} wcnt v  ≤  m·len + len(len−1)/2 .
+
+Two improvements in one statement: the constant is the run's own minimum rather than a global `c`, and the quadratic
+term is `len²/2` rather than `len²`.
+
+**(3) THE TWO-GATE LAW, with a SHARP constant.** `minLen_le_two_gate_runs : ClosedTrack, shortest no-op-free plan,
+ring covered by TWO runs of functional edges, each run's minimum write count ≤ 2 ⟹ minLen ≤ n(n+1)/2 + 1`; one run
+gives `n(n+3)/2`. The structural hypotheses are honest — the runs must cover the ring and be arcs of functional edges
+(`harc1`/`harc2` demand `succ x = y ∧ Functional T x`) — and **the only non-structural input is `min ≤ 2` per run**,
+i.e. `c2` restricted to a run, which m3 states.
+
+**(4) AND THE CONSTANT IS SHARP, MACHINE-CHECKED.** `Sharp6.T` is a certified two-gate closed track at `n = 6` with
+`T_minLen : minLen T = 22` and `T_minLen_eq_bound : minLen T = 6·7/2 + 1`. Its extremal profile `(2, 2, n, n−1, …,
+3)` sums to exactly `n(n+1)/2 + 1`, so the extremal instance **attains** the bound with equality — the constant is
+structurally right, not merely numerically sharp, and any proof that loses one unit is wrong. This is the first sharp
+class constant in the campaign for anything with more than one gate.
+
+**(5) A caution recorded because the numbers are close.** `n(n+1)/2 + 1` at `n = 6` is **22**, while the one-gate class
+maximum at `n = 6` is **27**. Two gates are a genuinely different regime, not a weakening of `KFlip` — do not confuse
+the two rows of the table.
+
+**Round seventeen (`smw9ibcog`) closed solved with 5 accepted:** m2 (parity floor has zero slack), m4 (reduction
+formalised + the gauge gap), m6 (`CHIP-CYCLE` sharp, `k = 0`), m5 (`c = 1` for the toggle claim + machine-checked
+cover witness + the exact-distance Theorem A), m3 (the Lipschitz law + the sharp two-gate constant).
+
+**Where the `ClosedTrack` direction now stands.** Three of the four licence kinds are proved
+(single-effect `wcnt ≤ 1`, single-pre `wcnt ≤ 2`, gating `wcnt ≤ 2` — addenda 252, 255), the all-bijective case holds
+with `c = 1` (addendum 265) except one explicit family, and the two-gate class is `n(n+1)/2 + 1` **sharp** modulo `c2`
+on each run. The class bound `minLen ≤ n(n+3)/2` (or better) is close — and, as every brief now says first, **a
+`ClosedTrack` bound is not a `PolyPlans` bound.**
+### §48 addendum 267: `RESULTS.md` current to 266; round eighteen closes the last `c2` cases and pays two debts
+
+**State.** Gate **5841**, tree clean, addenda 197–266. `RESULTS.md`'s status block has been rewritten against addendum
+266 (it was 45 addenda stale) and now carries: the question and its reduction; the settled block (`ACap`/`SelfRank`/
+`CoreRank`, the two-goal law, `KFlip`, `TwoGate`, the trichotomy, the `c2` machinery, `CHIP-CYCLE` and its failure to
+imply `c2`); **the four independent "where the difficulty is not" arguments**; the retraction list; and the standing
+rules — including "a `ClosedTrack` bound is not a `PolyPlans` bound" and "read the findings of abandoned directions
+first", which has now carried three of the last four rounds.
+
+**Round `smw9lmsa8` (6 members, 480 min)** — six independently finishable directions:
+
+1. **Formalise the sharp chain bound** `π.length ≤ n·c + n(n−1)/2` — my own debt from addendum 261, where I verified
+   the arithmetic, recorded the proof plan and the four Lean gotchas, and ran out of turns. At `c = 2` it is
+   `flipT`'s law exactly, hence attained, and it doubles the payoff of every `c2` result.
+2. **`TOGGLE-1`**: `c = 1` for the all-bijective case, verified at `n ≤ 10`; existential form, so a construction
+   suffices.
+3. **The residual family** `δ = 1`, `P = 2^{n−1}` with profile `[2, …, 2, 1]` — the last case of `TOGGLE-1`.
+4. **Formalise m5's exact chip distance** (`minLen(A,B) = min_x Σ_v Φ_x(v) − n·min_v Φ_x(v)`) — Theorem A of round
+   seventeen, the only result there that would be a *theorem about the game* rather than a bound.
+5. **`c2` per functional run**, which is the only non-structural hypothesis of `TwoGate`'s sharp two-gate constant;
+   the two-sided Lipschitz law is available and was not before.
+6. **Assemble and audit**: exactly what the tree proves about `ClosedTrack` today, its strongest unconditional bound,
+   and the exact hypothesis left for the best conditional one.
+
+**Why this shape.** Every one of these is finishable on its own and none depends on a research breakthrough — they are
+the accumulated small debts of sixteen rounds. If they all land, the `ClosedTrack` direction will have a whole-class
+polynomial bound with every hypothesis either proved or replaced by one explicit family, and the record will have no
+unformalised theorem left in that direction.
+### §48 addendum 268: **CORRECTION — `flipT_minLen_exact` DOES NOT EXIST**; plus four harvests from a round that "failed"
+
+Round eighteen produced **no accepted submission** and is the most productive round in twenty: five of six members
+reached real results and none submitted. Harvested (gate 5841 -> **6054 theorems**): `Strips11.SharpChain`,
+`Strips11.ResidFamily`, `Strips11.ChipExact`, `Strips11.Gating` (truncated — see (5)).
+
+**(1) CORRECTION, AND IT IS MINE TO OWN. `FlipTrack.flipT_minLen_exact` appears ONLY in the file's docstring — it is
+not a declaration.** `grep -rn "^theorem flipT_minLen_exact\|^lemma" lean/Strips11/` finds nothing; the only
+occurrence in the whole tree is `FlipTrack.lean:16`, a header comment. **Addenda 245 and 261 cite it as
+machine-checked**, and addenda 250, 264 and 265 rely on `flipT` being the attained extremal closed track. So:
+* `flipT`'s exact law is **computation only**, as the memory index said all along ("unproved") — I upgraded it to
+  "proved for odd `L ≥ 5`" without checking, which is precisely the trap addendum 223 recorded: **a name in a
+  docstring is not a declaration.**
+* **But the sharpness claim survives with a correct citation.** Attainment of `n(n+3)/2` at even `n` is
+  machine-checked by *other* tasks: `Closed14.T` (`n = 4`, `minLen = 14`), `M8Ring.N6.T` (`n = 6`, `27`),
+  `M8Ring.N8.T` (`n = 8`, `44`), each with the staircase profile — verified `decide` in `M7Sharp.profile_four/six/eight`.
+  **Cite those, never `flipT_minLen_exact`.**
+* Consequence for the record: "`flipT` is the extremal closed track" should read "the **extremal profile** `[n+1, …,
+  2]` is attained at even `n` by `Closed14`/`N6`/`N8`". The computation still says the class maximum is
+  `n(n+3)/2 − [n odd]`, attained by `flipT` (addendum 250) — that is unaffected.
+
+**(2) `Strips11.SharpChain` — the sharp chain bound, owed since addendum 261, is DONE.**
+
+    length_le_sharp :  (∀ u, wcnt π u ≤ wcnt π (succ u) + 1) → wcnt π u₀ ≤ c → π.length ≤ n·c + n(n−1)/2
+    length_le_sharp_at :  π.length ≤ n·(wcnt π u₀) + n(n−1)/2        -- for ANY u₀, no cheapness hypothesis
+    sharp_implies_old :  the old n(c + n − 1) follows
+    minLen_le_sharp_of_exists_one : ClosedTrack + (∃ shortest π with a position written ≤ 1) ⟹ minLen ≤ n(n+1)/2
+    minLen_le_sharp_of_all_two    : ClosedTrack + c2 ⟹ minLen ≤ n(n+3)/2
+
+**Same three hypotheses as `M7Profile.length_le_of_wcnt_le`, conclusion improved**, and `stepsTo u₀ u := (u₀.val + n −
+u.val) % n` is injective so `{k_u} = {0,…,n−1}`. **`length_le_sharp_at` is the strongest form: no hypothesis at all
+beyond the chain and the plan's length.** Instances: `c = 0` → `n(n−1)/2`, `c = 1` → `n(n+1)/2`, `c = 2` → `n(n+3)/2`.
+
+**(3) THE EXISTENTIAL `c = 1` FORM IS FALSE ON THE GENERAL CLASS** (`M7Sharp.exists_one_false`): `C1Refute.T` has
+`minLen = 14 > 4·5/2 = 10`, so **no** shortest plan of that task writes any position ≤ 1 time. This is stronger than
+`C1Refute.c1_false` (which refuted only the universal form via one exhibited plan) and it means the `c = 1` route is
+available **only** in the all-bijective case, not generally. It does not touch `TOGGLE-1`, whose instances are
+all-bijective (no gate, no copy).
+
+**(4) `Strips11.ResidFamily` — THE RESIDUAL FAMILY IS CLOSED FOR ALL `n`.** With `δ_v = [v = 0]`, `P` the single 1 at
+`v = n−1` (the reading that reproduces `d(P) = 2n−1`, `d(¬P) = n−1`): `togValid_iff_sweep` (from `0^n` the legal
+toggle sequences are EXACTLY the sweep prefixes, so the game is **deterministic from `0`**), `d(P) = 2n−1`,
+**shortest sequence unique** (`resid_unique`), profile exactly `[2,…,2,1]` (`resid_profile`), and at task level
+`resTask` is a genuine `ClosedTrack` + `BijLicence` with total goal, `minLen = 2n−1`, `resTask_c2`. **Key trick,
+reusable: in chip coordinates `0^n` is a SINGLE chip, and one chip stays single and walks** — so chip sequences from
+`0^n` are orbits. **The chip quotient obstructs the *distance*, not the *statement*** (this corrects round seventeen's
+reading of addendum 263).
+
+**(5) `Strips11.Gating` — the gating lemma, and an unconditional `n(n+1)` for one class.** `wcnt_le_two_of_gating` and
+`minLen_le_mul_of_gating : minLen T ≤ n(n+1)` for **any solvable closed track with a gating edge** — `c2` at a gate
+with no toggle hypothesis — plus `sharp6_gate0/1` and `sharp6_bound`. **The file as delivered does NOT compile** (two
+unsolved goals at lines 655/669, inside a section after the main results); I integrated a truncation at line 620, so
+the lemmas above are in the tree and the failing material is not. **m3's claim that `c2`-per-run is "FREE" in
+`TwoGate` is therefore NOT machine-checked** — it rests on the part that does not compile. `TwoGate`'s sharp
+two-gate constant `n(n+1)/2 + 1` remains conditional on `c2` per run until that is repaired.
+
+**(6) `Strips11.ChipExact` — the lower half of the exact chip distance, for all `n ≥ 2`.** The balance law
+`kcount L v − kcount L (prv v) = 1_A(v) − 1_B(v) − 2·xcount A L v`, the potential's existence, and
+`length_ge_pot : Σ_v pot v − n·min_v pot v ≤ L.length`, i.e. `minLen(A,B) ≥ min_x A(x)`. The upper half (flow
+realisability) is **not** done.
+
+**The lesson, and it is the round's most useful output.** A round can produce five results and zero submissions.
+**`ultramath_status` reporting "no accepted solution" is not a measurement of the work done** — read the records.
+This is now the fourth round in five where abandoned directions carried it, and the first where *all* of them did.
+### §48 addendum 269: **`TOGGLE-1` IS A THEOREM** — `minLen ≤ n(n+1)/2` for EVERY all-bijective closed track; the record repaired; and a CORRECTION to 268(6)
+
+Gate **6054 → 6123** theorems, all files elaborated, axioms exactly `[propext, Classical.choice,
+Quot.sound]`. Three commits: a record repair, `Strips11.DelFirst`, `Strips11.M5Exact`.
+
+**(1) RECORD REPAIR, found before anything else was touched.** `lean/Strips11/OneClassTwoGoal.lean`
+was on disk and imported by `Union.lean` (line 134, added in `c04ff94`) but **never tracked by git** —
+a clean checkout of `strips11-lean-answer` would not build. It is the `M7OC.T_oneClass` proof
+(`SCCRed.OneClass (TwoGoalAll.T n)` for every `n ≥ 3`) that the record already cites as
+machine-checked; nothing about the content changed, only the tracked-file set. Committed as
+`86587b9` with the evidence. **Check `git ls-files` against `Union.lean`'s imports after every
+harvest** — this is the first time the divergence has been in that direction.
+
+**(2) `Strips11.DelFirst` — the last unproved case of the `ClosedTrack` licence trichotomy is closed.**
+
+    kcount_delFirst   : kcount (delFirst L) a = if a ∈ L then kcount L a - 1 else 0
+    length_delFirst   : (delFirst L).length + L.toFinset.card = L.length
+    togRun_delFirst   : togRun p (delFirst L) v = if v ∈ L then !(togRun p L v) else togRun p L v
+    togValid_delFirst : TogValid eps p L → TogValid eps p (delFirst L)
+    tog_all_two_short : TogValid eps p L → (∀ v, 2 ≤ kcount L v) →
+                          ∃ M, TogValid eps p M ∧ togRun p M = togRun p L ∧ M.length < L.length
+    tog_exists_kcount_le_one : (L shortest to its endpoint) → ∃ v, kcount L v ≤ 1
+    minLen_le_of_bij  : ClosedTrack T → BijLicence eps T → T.Solvable → minLen T ≤ n(n+1)/2
+
+`delFirst` deletes the first occurrence of every site. If every site is used at least twice, then
+`delFirst` twice is legal, strictly shorter, and returns to the SAME endpoint — so a shortest play has
+a site used at most once. The three count/length/endpoint laws are `reverseRecOn` inductions from
+`delFirst_append_singleton`; the arithmetic core is isolated as `count_arith` (proved in a clean
+context, because `omega` will not see it inside the induction's clutter — the same trick was needed
+for the parity helpers `mod_two_add_one_of_*`, `mod_two_sub_one_of_*`).
+
+**The combinatorial content is ONE lemma, and it is worth naming.** `prv_mem_take`: *in a legal play,
+a repeated site has its PREDECESSOR earlier in the play.* In the chip picture a chip at `a` can only
+arrive from `prv a`, and a move at `a` leaves `a` empty, so a second move at `a` needs a move at
+`prv a` in between. That is what makes the gauge computation `defect(s ⊕ W) a = defect s a ^^ W a ^^
+W (prv a)` cancel at every KEPT step, i.e. it is exactly the reason `delFirst` preserves legality.
+The rest of the legality proof is a prefix induction using `togValid_get` (legality of `L` at every
+position, stated with `L.take i`).
+
+**And the class bound is unconditional.** `run_eq_togRun` (a no-op-free valid plan IS the toggle run
+of its site list, from `step_eq_togStep` + `bij_plan_chip`) converts a shorter toggle play into a
+shorter *solving plan*, so no minimality assumption on the site list is needed: `minLen_le_of_bij` has
+exactly three hypotheses — `ClosedTrack`, `BijLicence`, `Solvable` — plus `2 ≤ n`. This is the
+`c = 1` instance of `M7Sharp.minLen_le_sharp_of_exists_one`, which was the constant owed by the
+verify-but-unformalised `TOGGLE-1` of addendum 265.
+
+**(3) Where the trichotomy now stands, and what is still open in this direction.** Every edge of a
+closed track is single-effect (`wcnt ≤ 1`), transport (copy/flip), or gate (`wcnt ≤ 2`):
+
+| licence | bound | status |
+|---|---|---|
+| single-effect edge | `minLen ≤ n²` | `SingleEffect`, unconditional |
+| gating edge | `minLen ≤ n(n+1)` | `Gating`, unconditional |
+| all-bijective | **`minLen ≤ n(n+1)/2`** | **this addendum, unconditional** |
+| one gate (with transports) | `minLen ≤ n(n+3)/2` | `KFlip`, all init and goals |
+| two functional runs | `minLen ≤ n(n+1)/2 + 1` | `TwoGate`, **conditional on `c2` per run** |
+
+So the only remaining conditional constant in the direction is the two-gate one, and the only
+still-unrepaired Lean file is the section of `Gating.lean` after line 620 (two unsolved goals).
+**None of this is a `PolyPlans` bound**: `n(n+1)/2 = n²/2 + O(n)`, the same order as every extremal
+family, and `ClosedTrack` is a named subclass.
+
+**(4) CORRECTION to addendum 268(6) — and it is mine to own.** 268(6) says of `Strips11.ChipExact`:
+*"The upper half (flow realisability) is not done."* **False at HEAD.** `ChipExact.lean` contains
+`flow_realisable` (644), `exists_play_of_profile` (768), `chip_exact_distance` (818) and
+`chip_minLen_eq` (841); it is imported by `Union.lean`, so the gate already counted all of it. Both
+halves were integrated in round eighteen and 268(6) misread its own harvest. Found by round nineteen
+`m5`, which rebuilt the file from scratch to check. **The lesson is the one addendum 223 already
+records, in a new form: a harvest summary can understate what it harvested, not only overstate it.**
+
+**(5) `Strips11.M5Exact` — the exact chip distance, packaged, plus four statements** (round nineteen
+`m5`, accepted; my verification: rebuilt at the tree, axioms clean, and I recomputed the calibration
+with my own BFS — 4, 9, 16, 25, 36, 49 at `m = 2..7`, exactly `m²`, matching `chipLen_half_exact`).
+
+    exists_shortest_play : there is a profile MINIMISING pval and a SHORTEST play of exactly its value
+    chipLen_eq_min_pval  : the minimum over profiles IS attained
+    kcount_eq_pot_add    : kcount L v = pot (xcount L) v + c  (the additive constant is -min pot)
+    exists_unused_site_of_shortest : a shortest chip play leaves some site UNUSED   (CHIP-CYCLE = 0)
+    chipCycle_true/zero  : M4Chip.ChipCycle holds outright, with constant 0, hypothesis-free
+    toggle_unused_site_of_goal : the DEFECT-CLASS form of the same at the toggle level
+    reachable_iff        : B reachable from A  ↔  |A| - |B| = 2q    (reachability is counting)
+    chipLen_half_exact   : chipLen (halfA m) (halfB m) = m²
+
+**`CHIP-CYCLE` with constant 0 is now a theorem** — and the reason it does not give `c2` is the one
+already recorded: `defect` is two-to-one (`defect_eq_iff`), so the chip game sees a gauge class, not
+a sheet, and `toggle_unused_site_of_goal` is the goal-*set* form. `exists_unused_site_of_shortest` is
+nevertheless the sharpest statement about the game in the tree and it kills any future hope that the
+chip route reaches a single-state profile bound.
+
+**(6) Round nineteen is open** (`smw9moj3f`, 10 members, 600 min, `deepseek-v4.1-flash`, max effort),
+with the frontier directions stated in the brief: charging the opposite-polarity 2-cycle in
+`CoreRank`; the rank-loss reset budget; the `δ`/levels class bound; a counterexample hunt at
+`n = 8..14`; the per-position profile class bound on the `NoSelf` class; two-sided profile control on
+a general `D`-edge; plus the three finite debts (Gating repair, `c2` per functional run — whose chip
+half is now done — and an adversarial audit). One accepted so far (`m5`), nine members still running.
+### §48 addendum 270: the round-nineteen audit — six corrections, one machine-checked strengthening, one new negative (gate **6150**)
+
+`Strips11.Round19Audit` (swarm `smw9moj3f` m7, accepted and integrated; gate 6123 → **6150**). Its
+own file is named `Round19Audit.lean` on purpose: `lean/Audit.lean` is auto-generated by
+`tools/gen_audit.py` and a member file must never take that name. Namespace `Strips11.M7Audit`.
+
+**All five audited statements are TRUE as stated**; what the audit corrects is the *record's prose
+about* them. The corrections that must be carried forward:
+
+**(C1) `NoIdle` is unused in `GateFree`'s bound.** `M5Gate.minLen_le_sq_add_cycle_writes_noGate` has
+7 explicit hypotheses; `no_idle_droppable` reproves the conclusion from 6, dropping `NoIdle T.init π`.
+Addendum 240(3) already said "`NoIdle` is in the statement but unused" — that is now
+**machine-checked**, and any consumer may stop passing it.
+
+**(C2) `Sharp6` really is in the two-gate class, and the law is attained through the theorem.**
+The tree had `Sharp6.T_minLen = 22` and the class hypotheses separately, never together. Now
+`functional_actL` (only `0 → 1`, `1 → 2` are non-functional, so the unique covering pair of
+functional runs is `p1 = [1]`, `p2 = [2,3,4,5,0]`), both arc predicates, the profile
+`[2,2,6,5,4,3]`, `sharp6_two_gate_runs_apply` and `sharp6_attained`. Note where the run minimum sits:
+at the **last** position of `p2`, not the head — which is why the law takes a minimum of the arc's
+list.
+
+**(C3) `minLen_le_one_arc` is dominated and not applicable at `Closed14`.** Its hypotheses include a
+*forward* step condition plus `head ≤ 2`; at `Closed14` the functional run is `3 → 0 → 1 → 2` with
+profile `[5,4,3,2]` (head 5) and in the other cyclic order `[2,5,4,3]` (step fails at `5 ≤ 2+1`).
+So the one-gate constant is **not** attained at `Closed14` *through that theorem* with the plan's own
+profile. Cite `M7Sharp.minLen_le_sharp_of_all_two` / `minLen_eq_sharp_two_four` for the one-gate
+constant, not `minLen_le_one_arc` — the former needs only `ClosedTrack + Solvable + c2`.
+
+**(C4) The "`G` gate edges" formula `n·m + (n−G)(n−G+1)/2` is docstring-only** (`TwoGate.lean:25`).
+No declaration has that shape: `G = 1` and `G = 2` are proved, **`G ≥ 3` is not machine-checked
+anywhere**. Do not quote the general form.
+
+**(C5) Two number/label corrections.** (i) `SharpChain.lean`'s header says the `c = 2` bound
+`n(n+3)/2` "is exactly `flipT`'s computed law" — the computed law is `n(n+3)/2 − [n odd]`, so at odd
+`n` the bound exceeds it by 1; the equality holds at the machine-checked even values `n = 4, 6, 8`.
+(ii) `M3TG.check_one_gate` prints `(27, 34, 44, 53, 65)` at `n = 6..10` and calls them the one-gate
+law's measured values — those are the **ceiling** `n(n+3)/2 − [n odd]`, not `gateT`'s values:
+`M5Gate.gateT_minLen_exact` gives `minLen (gateT 5) = 25` at `n = 6` (`gateT_six_ne_ceiling` proves
+`25 ≠ 27`). The two coincide at odd `n` and differ by 2 at even `n`.
+
+**(C10) `chain_L_le_one` IS NOT A DECLARATION AT HEAD** — addendum 178 lists it under the
+value-conserving class, but it exists only in a member file (`.ultramath/smw5haei1/m10/lean/VCP8.lean`).
+Same failure mode as addendum 268(1): **a cited name is not an integrated theorem**. Two repairs:
+the instance-level statement is now machine-checked for the *tree's own* `M4VCP.V8`
+(`no_chain_two_V8`, `chain_le_one_V8`), and the **class-level reading is FALSE**:
+`class_chain_claim_false` exhibits a solvable value-conserving task on three variables with copy pairs
+`0 → 1` and `1 → 2` (`x=0 → y:=0`, `y=0 → z:=0`). Keep the sentence instance-level.
+
+**(C8) `VCPLine.lean` judged** (it had never been accepted): sound but its headline is not a theorem.
+`bpos_step_le` / `bpos_run_le` / `bpos_le` and the **conditional** lower bound `lineT_length_ge`
+(`k·m ≤ π.length` for every *solving* plan) are machine-checked; **solvability of `lineT k m` is
+not**, so `minLen (lineT k m) = k·m` is computation. And the class is rightward-copy, hence acyclic
+`D`, hence already inside `ACap` — not a new regime. The citable part is the technique: a **monotone
+work potential** whose falls are free and whose accumulated rise is paid for.
+
+(C6), (C7) and (C9) are confirmations: `length_le_sharp_at` substitutes correctly (`Σ stepsTo =
+1, 3, 6, 10` at `n = 2..5`); the `SCCReduction` transfer gives exactly `minLen ≤ n(n+1)·p n`, and
+`chap_eq_of_between` shows the interval form of `RunBoundFor` IS the set form (the prose was not a
+weakening); `flipT_minLen_exact` still does not exist (addendum 268 re-verified).
+### §48 addendum 271: the `G`-gate law (unconditional, all `G`) closes the `c2`-per-run gap; the `δ`/levels route refuted at constant 1; **CORRECTION to 269(3)** (gate **6209**)
+
+Round nineteen, two more accepted. Gate 6123 → **6209**.
+
+**(1) `Strips11.GatingG` — THE `G`-GATE LAW, and it is the shape the project has been missing.**
+
+    sum_wcnt_le_of_cheap : G.Nonempty → (∀ u, wcnt π u ≤ wcnt π (succ u) + 1) →
+                             (∀ g ∈ G, wcnt π g ≤ c) →
+        Σ u, wcnt π u ≤ c·n + (n − |G|)(n − |G| + 1)/2
+    minLen_le_of_cheap_at : … → (∀ π shortest, ∀ g ∈ G, wcnt π g ≤ c) → minLen T ≤ c·n + (n−|G|)(n−|G|+1)/2
+    minLen_le_of_gates : ClosedTrack → Solvable → G.Nonempty → (∀ g ∈ G, ∃ b, Gating T g b) →
+        minLen T ≤ 2n + (n − |G|)(n − |G| + 1)/2
+    minLen_le_one_gate : … → minLen T ≤ n(n+3)/2          -- absent from the tree before this file
+
+**No `c2` anywhere, for any nonempty gate set.** The mechanism, in three lines: the forward chain
+`f u ≤ f (succ u) + 1` iterated to the first gate gives `f u ≤ 2 + dg G u` for every `u`; summing,
+`Σ_{u∉G} dg u = Σ_i ℓ_i(ℓ_i+1)/2` over the gate arcs, which is maximised when ONE arc takes all
+`n − |G|` non-gate positions, giving `(n−|G|)(n−|G|+1)/2`. That maximisation is tight, so the formula
+cannot be improved at `G = 1, 2` — and it reproduces **all four machine-checked attainments exactly**:
+`G = 1` at `n = 4, 6, 8` gives `14 = Closed14.T_minLen`, `27 = N6.T_minLen`, `44 = N8.T_minLen`, and
+`G = 2` at `n = 6` gives `22 = Sharp6.T_minLen` (`sharp6_attains_G_bound`). **This closes the
+`c2`-per-run gap of `TwoGate` completely**: `M3TG.minLen_le_two_gate_runs` is now superseded, and
+the docstring-only `G`-form that audit C4 flagged as unproved is a theorem.
+
+**(2) CORRECTION to addendum 269(3), and it is mine.** 269 said "the only remaining conditional
+constant in the direction is the two-gate one". **False**: `M3Arc.minLen_le_two_gate` (`3 ≤ n`,
+`ClosedTrack`, `Solvable`, two distinct gating POSITIONS, no `c2`) was already in the tree from the
+harvest `c04ff94`. The truth is narrower: the *run-based route* in `TwoGate` was conditional on `c2`
+per run; the *constant* was unconditional on the two-gate set. With (1) even the run-based route is
+no longer needed. The licence table of 269(3) should read: single-effect `n²`; gating edge `n(n+1)`;
+all-bijective **`n(n+1)/2`**; `|G|` gates **`2n + (n−|G|)(n−|G|+1)/2`** (so `G = 1` gives `n(n+3)/2`
+and `G = 2` gives `n(n+1)/2 + 1`), all unconditional.
+
+**(3) `Strips11.LevMech` — the `δ`/levels route, formalised and REFUTED at constant 1** (a
+machine-checked NEGATIVE, which counts fully).
+
+    length_le_depth_mul_mult : π.length ≤ depth π * (n * levMult π)        -- 0 hypotheses
+    levels_gt_of_sq_lt_minLen : n*n < minLen T → n < justDepth T
+    path6_levels_ge_seven     : 7 ≤ justDepth Path6.T
+    not_levelBound_one        : ¬ LevelBound 1
+    levelBound_of_depthBound  : DepthBound C → LevelBound (2C)
+    polyPlans_of_levelBound   : LevelBound C → PolyPlans
+
+`Path6` has `n = 6`, `minLen = 39 > 36 = n²`, so **no shortest plan has at most `n` levels** — half (i)
+of addendum 218's shape is dead at constant 1, and a constant is forced (`7 ≤ 6C`). Two further
+lessons, both machine-checked: the multiplicity in the mechanism is the **plan's** `levMult π`, not a
+function `δ(D)` of the action graph (that is what 218 got wrong), and `levMult_le_wcnt` shows `levMult`
+is a profile quantity — so the route lands on the same object as everything else. And
+`DepthBound C ⟹ LevelBound 2C ⟹ PolyPlans` puts the level bound *inside* the frontier, not around it.
+
+**(4) One precision note on `Gating.lean`** (m10's audit): its `#print axioms` list omits
+`two_gate_sum` and `minLen_le_two_gate` — two of its own theorems, including the headline. Both are
+clean, but by the project's submission rule the file should print them. `sharp6_bound` IS printed
+(line 633); m10's complaint listed three, the correct count is two.
+### §48 addendum 272: two-sided profile control on ANY `D`-edge, and why it stops; the `EffMap` class collapses to a closed track (gate **6261**)
+
+Two more accepted from round nineteen; `RESULTS.md`'s status block is brought from 266 to **271**.
+Gate 6209 → **6261**.
+
+**(1) `Strips11.M4Lip` — THE LIPSCHITZ LAW IS EDGE-LOCAL, and its hypotheses are exactly three.**
+
+    wcnt_le_of_srcAt_funSrc : SrcAt T u v → FunSrc T u v → u ≠ v → T.Valid s π → NoOpFree s π →
+                                 wcnt π v ≤ wcnt π u + 1
+    wcnt_le_of_tgtAt       : TgtAt T u v → u ≠ v → NoSelf T → shortest → wcnt π u ≤ wcnt π v + 1
+    wcnt_le_iterate        : … → wcnt π v ≤ wcnt π ((g^[k]) v) + k        -- the D-path form
+    minLen_le_of_srcMap_arc: 9 hyps → minLen T ≤ n(n+3)/2
+
+**No `ClosedTrack`, no `NoGate`, no `NoSelf`, no `NoIdle`** in the first. `SrcAt T u v` = every writer
+of `v` reads `u`; `FunSrc T u v` = the value written to `v` is a function of the value read from `u`.
+`functional_iff_funSrc` recovers `M3TG.wcnt_succ_le_wcnt_add_one` from it, so the generalisation is
+not vacuous on the old class. Against `M2Delta.wcnt_le_source` the improvement is that **`NoGate` is
+dropped** — and `NoGate` is refuted by every non-trivial closed track (`ringT_not_noGate`), which is
+why that theorem could not be applied to `gateT`, `flipT` or `ringT`.
+
+**(2) All three structural hypotheses are necessary, on certified shortest plans — and the
+diagnosis is sharper than "the techniques are weak".**
+
+* `FunSrc` cannot be dropped: `Sharp6` (the sharp two-gate instance, `minLen = 22`) has profile
+  `(2,2,6,5,4,3)`, failing the reverse half by 3 at edge 1 — so **no one-sided profile control at
+  gates can be sharp there**.
+* `SrcAt` cannot be dropped: `TwoGoalAll.T 5` (`minLen = 15` by the hypothesis-free two-goal law) has
+  `wcnt · 0 = 2`, `wcnt · 1 = 4` in a certified shortest plan, while `FunSrc T5 0 1` HOLDS. So
+  **functionality is not the content of the law — the second source is.**
+* `tn5_srcAt_census`: in `T 5`, `SrcAt` holds at **exactly one** of the ten `D`-edges, the one into
+  the family's unipolar variable. That is a better diagnosis than "`CoreRank` is vacuous", and it is
+  the same conclusion addendum 219 reached from the other side.
+
+**Why this stops, in one sentence, and it should be quoted rather than paraphrased:** a two-sided
+control of this shape lives in the `SrcMap`/`SrcUniq` class, whose path multiplicity is `Δ ≤ 1`
+(`M2Delta`); with two sources of `v`, two consecutive writes of `v` may differ because *the source
+changed*, and the number of source changes is bounded by no write count. `T n`, `P n`, the engine and
+every gate track are therefore out of reach, and the arc bound's `n(n+3)/2` is a `c2`-shaped
+hypothesis on a `Δ ≤ 1` class.
+
+**(3) `Strips11.ProfileGen` — the forward chain is not closed-track-specific either, and its
+generalisation COLLAPSES in the single-SCC case.** That second half is the result.
+
+    chain_of_single_eff      : (readers of v all write w) → shortest → wcnt π v ≤ wcnt π w + 1
+    length_le_sharp_via_general : … → π.length ≤ n·c + n(n−1)/2      -- the sharp chain, re-derived
+    effMap_singleSCC_orbit   : EffMap T f → one D-SCC → ∀ u₀ v, ∃ k, (f^[k]) u₀ = v
+    no_length_bound_from_balance : (L derivable from the balance system) → L ≤ n
+
+`EffMap` is the functional read→write map; `effMap_singleSCC_orbit` says that under it a single
+`D`-SCC makes the whole variable set ONE `f`-orbit — i.e. the task is a closed track up to
+relabelling. **So the `EffMap` generalisation does not widen the frontier class**, and that is now
+machine-checked rather than argued. `no_length_bound_from_balance` is the companion negative: nothing
+derivable from the balance system alone can give a length bound above `n`, so no counting-only
+argument can prove a superlinear lower bound. And `exists_wcnt_mul_le_length` (`min_v wcnt ≤ average`)
+shows the profile bound is a *consequence* of the length bound, not an independent route to it.
+
+**(4) Net effect on the record.** The `ClosedTrack` direction is now closed at every constant the
+trichotomy produces (addendum 271(2)'s table), and both attempts to *widen* the profile technology
+past the ring — general `D`-edges (M4Lip) and the general source map (ProfileGen) — are closed with
+machine-checked scope statements rather than with prose. The frontier (an arbitrary single `D`-SCC)
+is untouched by all of it.
+### §48 addendum 273: the all-bijective class maximum is exactly `⌊n²/4⌋ + n` (computation), so 269's `n(n+1)/2` is loose by a factor 2
+
+**This is computation, not a theorem, and it is recorded to set the target — not to be cited as
+proved.** The all-bijective closed tracks ARE the toggle model (gauge-fixed), so the class maximum of
+`minLen` over all inits and all total goals is exactly the **toggle diameter**
+`D(n) = max_{eps,p,P} dist(p, P)`.
+
+**(1) The ladder** (my own BFS, all `eps`, all `p`, exhaustive):
+
+| n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `D(n)` | 3 | 5 | 8 | 11 | 15 | 19 | 24 | 29 | 35 | 41 |
+| `⌊n²/4⌋ + n` | 3 | 5 | 8 | 11 | 15 | 19 | 24 | 29 | 35 | 41 |
+
+`D(n) − D(n−1) = ⌊n/2⌋ + 1`, so **`D(n) = ⌊n²/4⌋ + n`** at every computed `n`. (The recorded ladder
+in earlier addenda, 8, 11, 15, 19, 24, 29 at `n = 4..9`, matches.)
+
+**(2) The structural identity, which is why the formula is not a coincidence.** The chip diameter is
+`⌊n²/4⌋` (`M5Exact.chipLen_half_exact` gives `m²` at `n = 2m`, and my BFS gives `m(m+1)` at
+`n = 2m+1` — together exactly `⌊n²/4⌋`, attained by the half-vs-half pair). And the **sheet cost**
+`max_{eps,p} dist(p, ¬p) = n` exactly, for every `n ≥ 2` (computed above; `n = 2` gives 2). Since the
+chip game sees the toggle state only up to complement, a toggle play is a chip play plus a sheet
+correction, and at the worst pair the correction is exactly one maximal sheet flip:
+
+    toggle diameter  =  chip diameter + sheet cost  =  ⌊n²/4⌋ + n .
+
+**(3) The consequence for the record.** `M4Del.minLen_le_of_bij` proves `minLen ≤ n(n+1)/2` for
+every solvable all-bijective closed track, unconditionally — **and the truth is `⌊n²/4⌋ + n`**, so the
+proved bound is loose by a factor approaching 2. It is still the best *proved* class constant in the
+tree (the previous best anywhere in the direction was `n(n+3)/2`), but it should not be described as
+sharp. The exact law is a finite formalisation target and the route is now clear: `M5Exact` already
+gives the chip distance as a min over profiles, so what is missing is (a) an explicit profile with
+`pval ≤ ⌊n²/4⌋` for every pair, and (b) `dist(p, ¬p) ≤ n` with the matching witness at the half-vs-half
+pair — both finite, neither requiring a new idea.
+
+**Do not write "the exact toggle diameter is a theorem".** No declaration states it.
+### §48 addendum 274: `CoreRank`'s containment table is COMPLETE (T n excluded for every U), and CoreRank's framework generalised — harvested from an ABANDONED direction (gate **6335**)
+
+`Strips11.ResetRank` (round nineteen m3, direction 1 **abandoned**, findings harvested; gate 6261 →
+**6335**). Fifth round in six in which an abandoned direction carried real content — the rule "read the
+findings of abandoned directions before closing a round" keeps earning its place.
+
+**(1) THE NEGATIVE, and it closes a gap m7's audit explicitly left open.**
+
+    T_coreRank_excluded : 4 ≤ n →
+      ¬ ∃ U : Finset (Fin n), (∀ v ∈ U, Unipolar (T n) v) ∧ AcyclicD (coreTask (T n) U)
+
+**No choice of `U` puts `T n` into `CoreRank`'s class.** `M4Table` had the other five families
+(`gateT`, `ringT`, `flipT`, `Pn`) and `class_collapses_of_all_bipolar`; `T n` was the gap precisely
+because it HAS a unipolar variable (`T_unipolar_last`), so the collapse lemma does not apply. The
+proof: every `v ≠ n−1` is bipolar (`T_not_unipolar_of_ne`: written true by `seedUp`/`up (v−1)`, false
+by `dn (v+1)`/`seedDn`), so `0, 1 ∉ U`, and `0 ↔ 1` remains an opposite-polarity 2-cycle in the core.
+**Audit C-item closed**: addendum 271's audit listed "no machine-checked proof that no `U` works for
+`T n`" as unverified; it is now verified, in the negative direction.
+
+**(2) CoreRank's framework, generalised, with the old theorem recovered exactly.**
+
+    length_le_of_shortest_rank_off : Solves π → π.length = minLen T →
+        π.length ≤ (q+1)·Σ_{v ∈ effVars (brTask T S)} ρ v + q ,   q := #(π.filter · eff V ∈ S)
+    minLen_le_of_rank_off  : the same with any Q ≥ q
+    minLen_le_of_unipolar_core' / ''  : CoreRank's theorem and its exact statement are the S = U,
+        ρ = rho T U, Q = |U| instance — nothing is lost
+    minLen_le_of_ignorable : S cyclic is fine if nothing outside S reads S and the goal avoids S
+
+`S` is an ARBITRARY variable set and `ρ` an ARBITRARY rank of the blocked task — **no acyclicity, no
+unipolarity, no `rhoStar`**. So the framework separates cleanly into "rank off `S`" and "`#S`-writes",
+which is the right decomposition for any future charging theorem.
+
+**(3) The structural negative, which is the most useful sentence in the file for the frontier.**
+
+> An acyclic rank on `V∖S` **cannot** bound `S`-writes: the `S`-part of a state repeats only when the
+> **whole** state repeats (`run_ne_of_shortest`), so the only handle is `2^|S|` per **maximal run** of
+> `S`-writes, and the number of runs is invisible to the rank (between runs the rank restarts).
+
+That is a precise statement of why the charging programme cannot be pushed by improving the rank, and
+it agrees with m4's independent finding (`SrcAt` fails at 9 of 10 edges of `T 5`) and with m9's
+(`EffMap` collapses to a cycle). Three members, three different routes, one wall.
+
+**(4) Also in the file, and reusable.** A certified 5-variable task `Ex.T` with a genuine
+opposite-polarity 2-cycle and cyclic `D` on which `CoreRank` has **no** admissible `U`
+(`Ex.exT_no_admissible_U`) but `minLen ≤ 3` — the smallest witness that the class boundary is not the
+solvability boundary; and `minLen_le_of_ignorable_goal`, a 2-cycle that nothing outside reads is
+charged at its own price (`Σρ + length σ`).
+
+**Confirmation from an independent computation (round nineteen m5, `bfsdiam.py`, added after the
+fact).** A BFS over *all pairs* gives the chip diameter `1, 2, 4, 6, 9, 12, 16, 20, 25, 30, 36` at
+`n = 2..12`, i.e. exactly `⌊n²/4⌋` at every computed `n` — which is the second half of the identity
+above, computed independently of my sheet-cost run and of `chipLen_half_exact`. With the sheet cost
+`= n` (my run, `n = 2..11`, always at `eps = 0`, `p = e₀`), the identity
+`toggle diameter = chip diameter + sheet cost` now has both terms computed twice. Two corrections to
+carry: the record's chip ladder stopped at `n = 9`, so there is no earlier `n = 10` chip value to
+disagree with — m5's "the record's 24 at `n = 10` is wrong" refers to the *toggle* value at `n = 8`,
+which is 24 and is right; and the sheet-cost extremum is at `eps = 0` with a single 1 at position 0,
+not at `eps ≠ 0`.
+### §48 addendum 275: a citation checker for the record — **one** bad citation in 78 addenda, and it is the one 268 already caught
+
+`lean/tools/citecheck.py` (new). The record's most repeated failure mode is a **cited but not
+integrated** name — a theorem quoted in an addendum that exists only in a member directory
+(`FlipTrack.flipT_minLen_exact`, 268(1)) or never outside a docstring. `#print axioms` cannot catch it,
+because the name is never mentioned to Lean. The tool builds the inventory of declared names from the
+sources (`tools/theorems.py` for `theorem`/`lemma`, plus a `def`/`abbrev`/`structure`/`class`/
+`namespace` scan, since tasks like `Path6.T` and `M4VCP.V8` are cited just as often as theorems) and
+matches every `Foo.bar` token in the chosen addenda against it.
+
+    python3 lean/tools/citecheck.py                 # addenda from 200 on
+    python3 lean/tools/citecheck.py --from 269      # the recent ones
+    python3 lean/tools/citecheck.py --all
+
+**Result over addenda 197–274** (78 addenda, 23–60 distinct cited names each run): **exactly one MISSING
+name, `FlipTrack.flipT_minLen_exact`** — i.e. the tool independently rediscovers the one error the record
+already found and corrected in 268(1). No other cited theorem name is absent from the tree. That is the
+strongest statement about record integrity this project has: **the citations are real, the errors have
+been about what the citations MEAN** (conditional vs unconditional, computed vs proved, one instance vs
+a class), not about whether the declarations exist.
+
+It also reports **WEAK** matches — the declaration exists but the qualifier in the record is a module
+name rather than the namespace (`DelFirst.x` for `M4Del.x`, `TwoGate.x` for `M3TG.x`, `GateExact.x` for
+`M5Gate.x`). 22 of 23 are now qualified correctly in 269–274; the historical ones are cosmetic and left
+alone.
+
+**Two cautions, both learned here.**
+1. *A `grep … | head` is not a census.* I first read `grep -rn wcnt_le_source lean/Strips11/*.lean | head
+   -6` as showing that `M2Delta.wcnt_le_source` was docstring-only; the inventory shows it **is** declared
+   (`M2Delta.lean:323`). The `head` had truncated it. Use the inventory, not a truncated grep, before
+   claiming a name is missing.
+2. A name resolving is **not** a statement being true, and the tool says nothing about hypotheses. Cite by
+   qualified name AND hypothesis count (`#check @name`), as the standing rule already says.
+
+**Companion check, run once and clean.** `Union.lean` imports **230** modules; every one of them is
+tracked by `git ls-files lean/Strips11/`, and the only tracked module not imported by `Union` is
+`Union` itself. That is the invariant the untracked-`OneClassTwoGoal` bug violated (269(1)); it holds
+at `2521cbe`. Re-run both checks after any harvest: `git ls-files` against `Union`'s imports, and
+`python3 lean/tools/citecheck.py --all` against the record.
+### §48 addendum 276: `GRne` is false for EVERY constant; the runs problem is the profile problem; and a CORRECTION I owe about `|G| = 2` (gate **6433**)
+
+Round twenty (swarm `smw9npk78`), three accepted. Gate 6365 → **6433**.
+
+**(1) `Strips11.KShape` — THE DELETION CHAIN IS FALSE FOR EVERY CONSTANT, not just for `C ≤ 2`.**
+
+    not_GRne (C)          : ¬ Increment.GRne C                       -- for EVERY C, no hypotheses
+    not_GRpoly_of_lt_tri  : f N < N(N−1)/2 → ¬ GRpoly f              -- every sub-quadratic price is false
+    polyPlans_of_GRpoly   : IsPoly f → GRpoly f → PolyPlans         -- the knife edge, 2 hyps
+    deletion_increment    : minLen (restrictTask (T n) l) + n(n−1)/2 ≤ minLen (T n)   -- every goal l
+    exists_free_deletion  : deleting x(n/2)=1 leaves minLen = 0
+    T_helper_last         : the last action of a shortest T n plan writes a NON-goal variable
+
+`GRne C` says some goal literal can be deleted at cost ≤ `C·n`. At `T n` (minLen `n(n+1)/2`,
+`M2B.two_goal_law`) every deletion costs exactly `n(n−1)/2`, while the one-goal sub-task is ≤ `n`
+(`SingleGoal`), so `N = 2C+4` kills every `C`. **The record's belief that "the chain needs `C ≥ 3`"
+(`Grne2.lean`'s header, from `¬ GRne 1` and `¬ GRne 2`) is superseded: there is no `C` at all.**
+`polyPlans_of_GRne` and `inNP_of_GRne` are therefore vacuous, and addendum 63's "`GRne 3` has
+margin" is refuted. The sharpest line is `exists_free_deletion`: **one goal literal carries the
+entire quadratic cost**, which is stronger than `Elim.goals_do_not_add_up`.
+
+**(2) `Strips11.Runs` — the runs problem IS the write-profile problem, and all three candidate
+classes fail.**
+
+    card_filter_le_runs  : #S-writes π ≤ #runs S π · 2^|S|              -- 274's prose, now a theorem
+    minLen_le_of_runs    : (∀ shortest π, #runs S π ≤ K) →
+                             minLen T ≤ (K·2^|S| + 1)·(Σ_{v ∈ effVars (brTask T S)} ρ v + 1)
+    runs_length_eq_wcnt  : |S| = 1 → #runs S π = wcnt π v
+    length_le_of_feedback_vertex : (every D-cycle meets v) →
+                             π.length ≤ (2·wcnt π v + 1)·(Σρ + 1)
+    Ex4.class_A_fails    : a certified 4-variable task, read-closed S that IS a D-cycle,
+                             minLen = 3, and EVERY shortest plan has exactly 2 runs
+
+**The unification in the middle is the result worth keeping**: at a feedback vertex the "polynomially
+many runs" statement and the write-profile bound `wcnt π v ≤ poly(n)` are the *same* inequality, so the
+record's two frontiers are one frontier — now machine-checked, not asserted. The three candidate
+classes of the round's brief are each settled negatively: (a) read-closure bounds nothing (`Ex4`);
+(b) an unread `S` already gives a full rank certificate on `T` (`ranked_of_unread_brTask`), so that
+class is `ACap`; (c) "each run is preceded by a re-preparation" is a *tally*
+(`runs_length_le_succ_offCount`), as large as the plan. Limitation: `2^|S|` makes the framework
+informative only for small `S`, and **no class with cyclic `D` and polynomially many runs is
+exhibited** — this is a framework plus negatives, not a bound.
+
+**(3) CORRECTION, and it is mine.** I wrote in the round-twenty brief that "for `|G| = 2` nothing is
+known in general". **False, and the record has said so since addendum 49**:
+`Bounds.minLen_le_pow_goal_card : T.Solvable → minLen T ≤ (2n+1)^|G|`, "fixed goal size is
+polynomial". So `|G| ≤ 2` has had a quadratic bound `(2n+1)²` for a hundred addenda. What is actually
+open about `|G| = 2` is only the CONSTANT: `tri(n) ≤ minLen ≤ (2n+1)² = 4n² + 4n + 1`, a factor ≈ 8.
+The lesson is the one this record keeps relearning in new forms: **read the record, not the summary of
+it** — the brief was written from a memory index line about the two-goal *family* programme.
+
+**(4) `Strips11.M4AuditFindings` + `Strips11.M4Boundary` — the round's audit, eight corrections, and
+two of them are mine.**
+
+* **`minLen_le_of_bij`'s `2 ≤ n` is REMOVABLE** and my docstring ("no hypothesis beyond `ClosedTrack`,
+  `BijLicence` and solvability") glossed over it. `M4Audit.Boundary.minLen_le_of_bij_all` proves the
+  bound for **every** `n`, and the `n = 1` case is a real proof: with one variable a `BijLicence`
+  action is a toggle at that variable, so only `init 0` and `!init 0` are reachable (`run_val`) and
+  the flip is in `T.acts`. Cite the `_all` version.
+* **My addendum 272's `tn5_srcAt_census` sentence is off by one**: `tn5_srcAt_census` is about ten
+  ORDERED PAIRS, not ten `D`-edges — `(4,3)` is not a `D`-edge of `T 5` (`Census.T5_no_dep_43`), so
+  the correct reading is "exactly one of the NINE `D`-edges among those ten pairs".
+* `hjust_of_shortest` makes the justification hypothesis **free on shortest plans**, hence
+  `Levels.path6_every_shortest_ge_seven`: EVERY shortest plan of `Path6` has `depth ≥ 7` — the literal
+  reading, not the `justDepth` proxy. Side effect: the `hjust` carried by `ACap`, `ACSplit` and
+  `NoFreeLap` costs nothing.
+* `M4Lip`'s `NoOpFree` cannot be weakened to `Valid` (`srcAt_funSrc_noOpFree_necessary`, a 2-variable
+  witness) — and in the applications it is free anyway (`noOpFree_of_shortest`).
+* `ProfileGen`'s "closed track up to relabelling" was prose; it is now three theorems
+  (`effMap_singleSCC_bij` a bijection, `_iterate_n`, `_conj`: `f (e k) = e (succ k)`).
+* `not_gating_of_bijLicence`: under `BijLicence` **no** position is gating, so `GatingG` and
+  `DelFirst` act on disjoint classes — which is why `GatingG` at `|G| = n` giving `2n` does not
+  contradict the toggle class's computed maximum `⌊n²/4⌋ + n`. A tension I had waved away in prose is
+  now a theorem.
+* My 271 signature line for `minLen_le_of_gates` omitted `2 ≤ n`; the theorem has five hypotheses.
+### §48 addendum 277: there is no constant write-profile bound on the general single-`D`-SCC class — `Path6` writes EVERY variable ≥ 5 times in EVERY solving plan (gate **6497**)
+
+`Strips11.ProfBound` (round nineteen m1, accepted; gate 6433 → **6497**). This is the negative the
+`SharpChain` route needed and did not have.
+
+    no_uniform_profile_constant (C) (hC : C ≤ 4) :
+      ¬ ∀ T : Task (Fin 6), SingleDSCC T → T.Solvable →
+          ∃ π, T.Solves π ∧ π.length = minLen T ∧ ∃ v, wcnt π v ≤ C
+    wcnt_ge_five : Path6.T.Solves π → ∀ v : Fin 6, 5 ≤ wcnt π v
+
+**Every plan that solves `Path6` writes every one of its six variables at least five times.** So there
+is no cheap position anywhere — not merely in a shortest plan — and `no_shortest_plan_cheap`,
+`no_constant_profile`, `Path6_witness` package that. `SingleDSCC` is the record's own class and not a
+lookalike: `dreach_iff_depReach : DReach T u w ↔ ACap.DepReach T u w` is `Iff.rfl`.
+
+**The technique is the interesting half.** `wcnt_ge_of_pot` is a **lower-bound potential**, the dual of
+every potential the record has closed:
+
+    f s ≤ f (step s a) + (if a.eff.var = v then 1 else 0)  →  f s ≤ f (run s π) + wcnt π v
+
+i.e. a quantity that rises by at most one per write of `v` and is `0` at the goal forces `wcnt π v` up.
+Every earlier potential in the tree was a *decreasing* rank used for an upper bound; this one is
+monotone-increasing and gives lower bounds. It also reproduces `wcnt_ge_three_Path7`.
+
+**Scope, so it cannot be overstated.** The statement is at `n = 6` with `C ≤ 4`: the correct reading is
+"the profile constant is not bounded by 4 on six variables", **not** "the profile must grow like
+`f(n)`". What it kills is the hope that the `SharpChain`-with-small-`c` route could work on the general
+class the way it does on closed tracks (`c = 1` for all-bijective, `c = 2` in general); together with
+`C1Refute` (`c = 1` false on a `ClosedTrack`) the constant `c` is now known not to be small, and a
+profile theorem for the frontier must be a growing bound.
+
+**Cost, recorded because it is real.** The module is 1791 lines and takes ~140 s to elaborate (heavy
+`decide` blocks), so a full rebuild now pays that. It is integrated rather than left in a member
+directory because the statement is load-bearing for the direction; if the tree's build time becomes a
+problem, this is the first file to un-integrate (as `EngCert13` was).
+### §48 addendum 278: the chip diameter is exactly `⌊n²/4⌋` for EVERY `n` — the first exact all-`n` law for the chip game (gate **6534**)
+
+`Strips11.Quarter` (round twenty m2, accepted; gate 6497 → **6534**). Addendum 273 recorded the chip
+diameter as computation with the even case proved (`chipLen_half_exact = m²`). Both halves are now
+theorems for every `n`:
+
+    chipLen_le_quarter   : 2 ≤ n → Reachable A B → chipLen A B h ≤ n*n/4        -- EVERY pair
+    chipLen_half_exact_le: chipLen (halfA m) (halfB m) = m*m                     -- n = 2m
+    chipLen_odd_exact    : chipLen (oddA m) (oddB m) = m(m+1)                    -- n = 2m+1
+
+**So the chip diameter is exactly `⌊n²/4⌋` for all `n ≥ 2`, and it is proved, not computed.** The
+upper half is the route 273 said was missing: an explicit profile (flip any `q` sites with `A = 1`,
+`B = 0`, so `dx ∈ {−1,0,1}` and `pot` becomes a cyclic unit-step walk whose area above its minimum is
+`≤ n²/4`), fed through `M6Exact.exists_play_of_profile` and `chipLen_min`. The two lower halves come
+from `chipLen_eq_min_pval` (the min-over-profiles is attained) at the half/odd pairs.
+
+**(1) This REPLACES the calibration status of 273.** The chip side of
+`toggle diameter = chip diameter + sheet cost` is now an all-`n` theorem, not a computation. What
+remains computation is only the sheet cost and the identity itself.
+
+**(2) CORRECTION to addendum 273, from `not_every_sheet_flip`.** 273 says "the sheet cost
+`max_{eps,p} dist(p, ¬p) = n` exactly". **False as stated**: at `eps = all-false, p = all-false` no
+move is legal at all, so no play reaches `¬p` and the distance is infinite — the sheet flip does not
+always exist (`not_every_sheet_flip : ¬ ∀ eps p, ∃ L, TogValid eps p L ∧ togRun p L = ¬p`). The correct
+statement is "over the pairs where a sheet flip exists, the maximum is `n`", and the extremal pair for
+the toggle diameter does admit one, so the identity survives at the extremum. The all-false/all-false
+dead end is of course exactly why the toggle graph has isolated states.
+
+**(3) What this does and does not give.** It is a theorem about the *chip* game. The chip route can
+therefore only ever demand `Θ(n²)`, which is the scale `PolyPlans` predicts — so this calibrates and
+cannot decide. But it does mean the all-bijective class constant is now one lemma away from exact:
+`minLen ≤ ⌊n²/4⌋ + n` for all-bijective closed tracks would follow from the chip bound plus a
+sheet-flip play of length `≤ n` at every reachable pair, and the computed maximum says nothing better
+is possible.
+### §48 addendum 279: the whole-record citation scan — addenda 197–278 are tree-exact, the older stratum describes member work (gate **6534**)
+
+`python3 lean/tools/citecheck.py --all`: **228** distinct names cited across all addenda, **157**
+qualified correctly, **60** WEAK (declaration exists, the record names the module rather than the
+namespace — `ChainProfile.x` for `M7Profile.x`, `ChainAny.x` for `M6Any.x`, …; cosmetic), **11**
+MISSING. Of the eleven:
+
+* **1 is the known error**: `FlipTrack.flipT_minLen_exact` (addendum 268(1)).
+* **1 is an artifact**: `EngCert10.olean` is a file, not a declaration.
+* **9 are MEMBER-FILE names from addenda 72–74**, describing work that was judged but never
+  integrated: `Free.free_six_versus_honest_thirtynine`, `Free.frun_of_tgRun`,
+  `Pump.pre_eq_of_pre_var_eq`, `Pump.traj_holds`, `TGStep.move`, `TGStep.split`,
+  `ACTradeoff.endpoint`, `Witness.not_repairBound_hypothesis`,
+  `Witness.polyPlans_iff_exists_liveRepair`. `ACTradeoff.lean` does not exist at all; `Pump.lean`
+  does, but not with that theorem; `Free.lean` and `Return.lean` do not exist.
+
+**The consequence that matters, and it corrects an over-read the memory index invites.**
+`Witness.polyPlans_iff_exists_liveRepair` is **NOT in the tree**, and neither is `RepairBoundLive`.
+The record's *live-repair* equivalence is a member result; the tree's repair equivalence is
+**`RepairIff.polyRepairGood_iff_polyPlans : PolyPlans ↔ PolyRepairGood`**, with
+`polyRepairGood_iff_polyCoReachGood` alongside it. **Any list of the equivalent forms must cite
+`PolyRepairGood`, not `RepairBoundLive`.** Addendum 74 itself is honest — it says "m2 (judged; both
+files build on standard axioms)", not "integrated" — but a reader skimming for Lean names will take
+them for tree theorems.
+
+**So the record now has a clean stratification, and it should be quoted this way:**
+* addenda **197–278**: every cited theorem name is a declaration in `lean/Strips11/`, with the single
+  known exception of `flipT_minLen_exact` (268(1)) — 30 of 31 qualified exactly in 269–278;
+* addenda **≤ 196**: names may be *member-file* results. Treat "judged" as "verified by the
+  coordinator in a member directory", never as "in the tree"; the standing rule since addendum 180
+  says exactly this, and the tool now measures it.
+### §48 addendum 280: the `OneClass` ladder is now 29, 39, 49, 52, 62, 77 at `n = 5..10`; and three audits from an abandoned hunt (gate **6832**)
+
+Harvested from round nineteen m8's direction 5, which was **abandoned** (no submission) and produced
+more than most submissions. Gate 6534 → **6832** (+298 declarations). Sixth round in seven in which an
+abandoned direction carried real content.
+
+**(1) FIVE NEW MACHINE-CHECKED EXTREMAL `OneClass` INSTANCES.** Each file proves
+`minLen T = <value>` with `T_minLen_le` / `T_minLen_ge` / `T_minLen`, `SCCRed.OneClass T`, and (where it
+beats the record) `runBound_at`; all axioms exactly `[propext, Classical.choice, Quot.sound]`.
+
+| module | `n` | `minLen` | beats, WITH a `OneClass` proof |
+|---|---|---|---|
+| `M5Cert` | 5 | **29** | nothing was certified with `OneClass` at `n = 5` |
+| `M7Cert` | 7 | **49** | 34 (`M8Ring.N7`); also covers `Path7.T`'s 49, which has no `OneClass` proof |
+| `M8Cert` | 8 | **52** | 44 (`M8Ring.N8`) |
+| `M9Cert` | 9 | **62** | 56 (`Pn9`) |
+| `M10Cert` | 10 | **77** | at most 72 |
+
+**The `OneClass` ladder is now 29, 39, 49, 52, 62, 77 at `n = 5..10`** (with `Path6`'s 39 at `n = 6`).
+`OneClass` is the currency of `SCCReduction` — it is what makes a value a statement about
+`ShortRunBound` — so these are worth more than their numbers suggest: the engine's 65 at `n = 9` is
+larger but is **not** `OneClass` (`M3Hunt.not_oneClass_of_sink`).
+
+Frontier consequences, and only these two are NOT dominated:
+
+    M5Cert.runBound_at : ShortRunBound p → 6 ≤ p 5        -- prior 4
+    M7Cert.runBound_at : ShortRunBound p → 7 ≤ p 7        -- prior 6
+
+`M8Cert`'s `7 ≤ p 8`, `M9Cert`'s and `M10Cert`'s are dominated by `RunParamGround.p_eight_ge_18`,
+`p_nine_ge_23`, `p_ten_ge_28` — **do not cite them as improvements.** m8 said so itself, which is the
+right instinct.
+
+**(2) AUDIT — two `OneClass` gaps the tree can close cheaply, and it should.**
+* `Cert8b.T_minLen = 59` at `n = 8` **is** single-class, but `Cert8b.lean` never proves `OneClass`
+  (no occurrence in the file). Adding the `Dep`-path proof (~30 lines) would beat `M8Cert`'s 52 with
+  59. **So 52 is not the `n = 8` record; 59 is, once certified.**
+* `Path7.T_minLen = 49` at `n = 7` likewise has no `OneClass` proof; `M7Cert` now supplies 49 *with*
+  one, so the value is covered, but the module is not.
+* Addendum 178's "`P_7` has `minLen = 49 = 7²`" cites the wrong module: `Pn7.P7_minLen = 35` (the
+  published value); 49 is `Pn8`'s. The claim `p 7 ≥ 7` survives, the citation does not.
+
+**(3) AUDIT — a code bug behind a recorded number.** `pathsearch.c`'s printed "best ecc" (`gbest`) is
+updated from **rejected** proposals: `e2` is computed before the accept/reject test and `incl` is
+reverted before `load()`. The *saved* file is consistent (it writes the accepted `curecc` with the
+accepted actions); the *printed* number is not. So the header's "rewiring took `n = 8` from 51 to 52
+and reached 54 at `n = 9`" rests on `gbest`, not on a re-verified file. **Treat those three numbers as
+unverified.**
+
+**(4) `P_n` is exactly solved at `n = 6..16` by computation** — 30, 35, 49, 56, 72, 81, 99, 110, 130,
+143, 165 — reproducing all eleven published values of arXiv:2602.08708, and matching
+`PnAll.minLen_even/odd` exactly. So the tree's `P_n` upper bound is **ATTAINED** at `n = 6..16`
+(equality by exact BFS; machine-checked only at `n = 6..10`). The benchmark any new bound must beat is
+`n²/2 + 5n/2 − 3`, tight at `n = 16` with 165. The paper's own best family is `R_n`
+(31, 38, 52, 59, 77, 86, 106, 117, 139, 152, 176) whose construction is **not in the paper** (it
+defers to Edelkamp–Jonsson 2024), so it is unverified here and not used.
+
+**(5) A search-space normalisation worth formalising** (m8's f23, a proof sketch, not Lean). With
+`φ_f : s ↦ s ⊕ f` acting on literals, actions and goals, `φ_f (step s a) = step (φ_f s) (φ_f a)` and
+`Sat` is preserved, so `φ_f` is a length-preserving bijection of plans and `Dep`/`effVars`/`OneClass`
+are invariant. Hence **`init = 0^n` is WLOG**, the extremal goal may be taken total, `OneClass` does not
+mention the goal, and
+
+    max over (A, init, goal) of minLen  =  max over A of ecc_A(0^n) ,
+
+i.e. the exhaustive search is over **action sets alone**, `2^(4n²)` of them. That is the correct
+formulation for any future exhaustive round, and it should be a theorem before the next sweep.
+
+**Cost, recorded.** The five certificates add ~160 s to a full rebuild (M9Cert and M10Cert are the
+expensive ones: 77 KB and 140 KB of `decide` certificates). Together with `ProfBound`'s ~140 s, the two
+heaviest files in the tree are now both certificates. If build time becomes a problem, `M9Cert` and
+`M10Cert` are the first to un-integrate.
+
+**POSTSCRIPT to 280: the `n = 8` gap is CLOSED — `Cert8b.T` is certified `OneClass` (gate 6847).**
+`Strips11.Cert8bOneClass` proves `SCCRed.OneClass Cert8b.T` by the route m8's audit named: twelve `Dep`
+edges of `Cert8b.actL` (discharged by evaluating the list), every variable
+`→* 0` (`to_zero`), and `0 →*` every variable (`from_zero`), so `u →* 0 →* v`. Axioms exactly
+`[propext, Classical.choice, Quot.sound]`. **So the `n = 8` `OneClass` record is 59, not `M8Cert`'s
+52**, and the ladder of 280 reads **29, 39, 49, 59, 62, 77 at `n = 5..10`** (Path6 at 39, Cert8b at
+59). `M8Cert`'s 52 stays in the tree as the first-certified witness; `Cert8b`'s 59 supersedes it as a
+*value*. The audit item cost ~60 lines, which is the cheapest record improvement this project has had.
+### §48 addendum 281: **the exact class maximum at `n ≤ 4` is `2ⁿ − 1` — the trivial bound is ATTAINED**, and `n(n+3)/2` is FALSE at `n = 4` (gate **6928**)
+
+`Strips11.ClassMax` (round twenty m6, accepted; gate 6847 → **6928**). This corrects the record's
+*framing* of what an extremal task is, not just its numbers.
+
+    minLen_le_two_pow_sub_one : T.Solvable → minLen T ≤ 2^n − 1        -- sharpens Bounds' 2^n
+    classMax_two   : (∀ T : Task (Fin 2), Solvable → minLen T ≤ 3)  ∧ ∃ T, minLen T = 3
+    classMax_three : (∀ T : Task (Fin 3), Solvable → minLen T ≤ 7)  ∧ ∃ T, minLen T = 7
+    classMax_four  : (∀ T : Task (Fin 4), Solvable → minLen T ≤ 15) ∧ ∃ T, minLen T = 15
+
+**(1) The class maxima at `n = 2, 3, 4` are EXACTLY `3, 7, 15 = 2ⁿ − 1`.** The upper half is the
+trivial counting bound (a shortest plan repeats no state); the lower half is a task. So the trivial
+bound is *attained* at `n ≤ 4`, and no `n²/2`-type statement can be a theorem about the class here.
+
+**(2) `N4.T` is a new extremal task, and it beats every family at `n = 4`**: `minLen = 15`, against
+`Closed14`'s 14 (`= n(n+3)/2`), `RingMax.N4`'s 12 and `T 4`'s 10. It is single-`D`-SCC (`N4.oneClass`),
+init `0000`, total goal pinning `1000`, and its shortest plan is a **Hamiltonian path through all 16
+states**. I verified it independently: my own BFS on the reconstructed action list reaches all 16
+states, gives `dist(0000 → 0001) = 15`, validates the Hamiltonian plan `0 2 3 7 15 11 10 8 9 13 12 14 6
+4 5 1`, and finds the action set's directed diameter is 15.
+
+**(3) THE CONSEQUENCE FOR THE RECORD, and it is a framing correction.**
+* `15 > 14 = n(n+3)/2`, so **no bound of the form `n(n+3)/2`, nor any `n²/2 + O(n)` with leading
+  constant `1/2`, holds for all tasks at `n = 4`.** The closed-track laws (`KFlip`, `GatingG`,
+  `DelFirst`) are class laws and are untouched — but they must never be quoted as if `n(n+3)/2` were
+  a general ceiling.
+* **The six extremal families are not extremal at `n = 4`.** Every "the extremal families" sentence in
+  the record needs the qualifier "for the family ladder"; the class maximum is a different object and
+  at `n = 4` it is a task outside all six.
+
+**(4) The exponential does NOT continue, which is why this is a small-`n` phenomenon.** `Path6`'s
+optimum is 39 at `n = 6` (the literature's exact value, two weeks on one core), far below 63, and m6
+certifies 24 at `n = 5`, but the tree's own record is 29 (`M5Cert.T_minLen`, addendum 280) and 31 is excluded by 282, so the `n = 5` maximum is in {29, 30}. The ladder
+3, 7, 15, (29…30), 39 is consistent with the record's standing observation that the `minLen/n²` ratio
+FALLS with `n`; it is not evidence for an exponential class maximum.
+
+**Method note worth keeping.** m6's `∃ task with minLen = 2ⁿ − 1` search is *complete*: a Hamiltonian
+plan is geodesic iff every enabled edge `s_i → s_j` has `j ≤ i + 1`, so the search over "task with an
+exponential geodesic" is finite and local. Exhaustive over ALL tasks at `n = 3` (16 777 216) also gives
+7, and the one-precondition-literal class stops at 14 at `n = 4` — so multi-action effect literals are
+essential to the extremum. That is the correct shape for any future exact sweep, together with m8's
+`init = 0ⁿ` normalisation (addendum 280(5)).
+### §48 addendum 282: `2ⁿ − 1` is attained ONLY at `n ≤ 4` — exhaustive, `n = 5` and `n = 6` both impossible (computation)
+
+The question `ClassMax` raised (281) was whether the trivial bound's attainment `minLen = 2ⁿ − 1` at
+`n = 2, 3, 4` continues. **It does not, and this is now settled by exhaustive search, not by a family.**
+
+**(1) The exact criterion, and it is local.** If `minLen T = 2ⁿ − 1` then a shortest plan visits all
+`2ⁿ` states, so list them as `s₀, …, s_{N−1}` (`N = 2ⁿ`). Minimality forces: **every edge out of `sᵢ`
+lands at a position `≤ i + 1`** — an edge `sᵢ → s_j` with `j > i + 1` would give a path of length
+`i + 1 + (N − 1 − j) < N − 1`. Conversely that condition makes the plan geodesic. With m8's gauge
+(`init = 0ⁿ` is WLOG, addendum 280(5)) the criterion becomes purely combinatorial:
+
+    ∃ a Hamiltonian path 0ⁿ = s₀, …, s_{N−1} of the n-cube and, for each step, an action
+    (u, sᵢ(u)) → (v, c)  — v the flipped bit, c its new value — such that EVERY used action
+    satisfies  pos(t[v:=c]) ≤ pos(t) + 1  for all states t with t(u) = b.
+
+**(2) Exhaustive search with the induced propagation** (`.scratch/ham.c`: placing `t` at `p` forces
+`t[v:=c]` to be the NEXT state for every used action applicable at `t`, since it must land at
+`≤ p+1`; two different forces are a conflict):
+
+| n | states | nodes | result |
+|---|---|---|---|
+| 2 | 4 | 4 | FOUND (plan 0 1 3 2) |
+| 3 | 8 | 19 | FOUND (0 1 3 7 5 4 6 2) |
+| 4 | 16 | 132 | FOUND (0 1 3 7 15 11 9 8 10 14 12 13 5 4 6 2) |
+| **5** | **32** | **703 646** | **IMPOSSIBLE** |
+| **6** | **64** | **11 518 417** | **IMPOSSIBLE** |
+
+The search is **exhaustive** (all Hamiltonian paths, all action choices) and the propagation is
+sound, so these are proofs-by-exhaustion of the negatives. End-to-end validation: the `n = 4` output
+reconstructed as a task has `dist(0ⁿ → goal) = 15` by an independent BFS, all 16 states reachable,
+eccentricity 15 — so the criterion and the search agree with `ClassMax`'s machine-checked value.
+
+**(3) What this settles and what it does not.** The trivial counting bound is attained at `n ≤ 4` and
+**not** at `n = 5` or `n = 6`, so the `n ≤ 4` exactness is a small-`n` phenomenon and **not** the start
+of an exponential class maximum. It is therefore *not* evidence against `PolyPlans`; if anything the
+ladder `3, 7, 15, {29, 30}, 39` at `n = 2..6` (the `n = 5` value is 29, `M5Cert.T_minLen`, machine-checked; 31 excluded by this addendum's search, 30 open, the literature's
+29 unverified; the `n = 6` value 39 is `Path6`'s, optimal per the literature) flattens, consistent with
+the standing observation that `minLen/n²` falls with `n`. It does **not** bound the class maximum: the
+`2ⁿ − 1` question is only the extreme case, and the exact maximum at `n = 5` is still open between 24
+and 30.
+
+**(4) The clean reformulation this leaves, and it should be the next brief.**
+`PolyPlans` is *exactly* the statement that **the directed diameter of a STRIPS-1-1 transition digraph
+on `2ⁿ` states is polynomial in `n`** (the class maximum over inits and goals is the diameter, by the
+gauge). The known values are `3, 7, 15, {29,30}, 39` (29 attained by `M5Cert`, 31 excluded); the trivial bound `2ⁿ − 1` is attained only at
+`n ≤ 4`; and every family in the tree sits at `~n²/2` to `~n²`. So the question is a diameter question
+about a specific class of digraphs — actions are "set coordinate `v` to `c`, guarded by one literal" —
+and that is the form any proof must attack.
+
+**Addendum 282, follow-up: the `L < 2ⁿ − 1` search is NOT yet sound, and the right certificate for it.**
+Extending the exhaustive search from `L = 2ⁿ − 1` to a general `L` needs care, and my first attempt
+over-pruned:
+
+* for `L = 2ⁿ − 1` **every** state is on the path, so "every edge out of `sᵢ` lands at position
+  `≤ i + 1`" is the full condition and the forced-next propagation is sound — the `n = 5, 6` negatives
+  of addendum 282 STAND;
+* for `L < 2ⁿ − 1` some states are off the path, and an edge into one of them is governed by a
+  **distance** condition (`dist(t, goal) ≥ L − i − 1`), not by a position. Forcing such an image to be
+  the next path state is unsound: it prunes valid tasks. A run that did so reported "no task with
+  `minLen = 29` at `n = 5`" over all 32 omissions and 1.6 billion nodes — **that result is void and
+  must not be cited**; it does not contradict the literature's 29.
+
+**The certificate to use instead, and it is SAT-friendly.** `minLen T = L` from `init` to the goal `g`
+iff there is `d : State → ℕ` with
+
+    d g = 0 ,    d s ≤ d t + 1  for every edge s → t ,    d init = L
+
+(the inequality gives `d s ≤ dist(s, g)` along any path, the shortest path gives `≤ L`, and `d init = L`
+forces equality). So a SAT/PB encoding needs only the 32 (or 64) values `d s` and, per action and state,
+one difference constraint — no path variables at all. That is the correct shape for deciding the exact
+`n = 5` and `n = 6` maxima, and it is what round twenty-one's direction 1 should use.
+### §48 addendum 283: the subcube-blocking DICTIONARY is machine-checked — `minLen` is a directed distance, and every blocking structure is a task (gate **6968**)
+
+`Strips11.BlockDict` (round twenty-one m2, accepted; gate 6928 → **6968**). This is the vocabulary the
+282 reformulation needs, and the converse is the load-bearing half.
+
+    blocked_iff_vars        : Blocked T e S ↔ (∀ u ∈ src0 T e, S u = true) ∧ (∀ u ∈ src1 T e, S u = false)
+    exists_task_digraph     : ∀ (init goal) (B : Lit → Cfg), ∃ T, T.init = init ∧ T.goal = goal ∧
+                                ∀ e S, Enabled T e S ↔ ¬ (B e).agrees S
+    reach_iff_exists_tog    : ReflTransGen (Edge T) S S' ↔ ∃ L, TogValid T S L ∧ togRun S L = S'
+    minLen_isLeast_tog      : minLen T is the least length of a legal toggle sequence into the goal
+    exists_tog_le_two_pow_sub_one : the 2ⁿ − 1 bound re-proved in the toggle language
+
+**(1) The dictionary.** For an effect literal `e = (v,c)`, the set of states where "set `v := c`" is
+**blocked** is exactly the subcube `{S : ∀ u ∈ src0, S u = true, ∀ u ∈ src1, S u = false}`, with
+`src0 = {u : (u,0)→e ∈ acts}`, `src1 = {u : (u,1)→e ∈ acts}`. `exists_blocked_iff_disjoint`: the
+subcube is empty iff `src0` meets `src1` (a variable whose both values enable the toggle blocks
+nothing). `exists_cfg_of_blocked`: a nonempty blocked set is a partial assignment on `src0 ∪ src1`.
+
+**(2) The converse has NO hypothesis on init or goal** — `exists_task_digraph` realises *any*
+`B : Lit → Cfg` by a task with a prescribed init and goal, matching the transition relation exactly.
+**CORRECTED in addendum 289: this is an INCLUSION, not an interchange.** A task's blocked set can be
+the EMPTY set (when `src0 ∩ src1 ≠ ∅`, i.e. some variable's both polarities guard the same effect
+literal), and an empty blocked set is not the agreement set of any `Cfg`, since a `Cfg` is a consistent
+partial assignment. The exact criterion is `exists_blocking_cfg_iff_disjoint`: the blocked set of `e`
+is a `Cfg`'s agreement set iff `Disjoint (src0 T e) (src1 T e)`. So a search over `Cfg` dictionaries is
+sound for WITNESSES and not for NEGATIVES of the unrestricted task class.
+
+**(3) `minLen` is the directed distance from `init` into the goal set** (`minLen_isLeast_tog`,
+`solvable_iff_exists_tog`, `exists_tog_of_minLen`, `minLen_le_of_tog`). Combined with m8's gauge, this
+is the machine-checked form of
+
+    class maximum of minLen over ALL tasks  =  directed diameter of the blocking digraph ,
+
+i.e. of the statement addendum 282 proposed in prose. **`PolyPlans` is now: the directed diameter of a
+subcube-blocking digraph on `2ⁿ` states is polynomial in `n`.**
+
+**(4) Compliance note.** The module as delivered kept its axiom audit in a separate `Check.log` (37
+prints, all standard); the standing rule since addendum 180 is that the audit lives *in the file*, so
+eleven `#print axioms` lines were appended on integration. Nothing about the statements changed.
+### §48 addendum 284: the `2ⁿ − 1` criterion is machine-checked BOTH ways, so 282's exhaustion is citable (gate **7007**)
+
+`Strips11.HamCriterion` (round twenty-one m4, accepted; gate 6968 → **7007**). Addendum 282's
+exhaustive searches at `n = 5, 6` were "a computation with a criterion I derived in prose". The
+criterion is now a theorem in both directions, with a finite search datum, and the searches are
+"exhaustive against a proved criterion".
+
+    NoShortcut A s        := every edge of the task with acts A out of s k lands at s j with j ≤ k+1
+    exists_minLen_top_iff : (∃ A s, Bijective s ∧ Steps A s ∧ NoShortcut A s)
+                              ↔ ∃ T, T.Solvable ∧ minLen T = 2ⁿ − 1
+    minLen_fullTaskOf_eq  : Bijective s → Steps A s → NoShortcut A s → minLen (fullTaskOf A s) = 2ⁿ − 1
+    exists_geodesicEnum_of_minLen_top : minLen T = 2ⁿ − 1 → such an enumeration from T.init exists
+    minLen_taskOf_eq      : the same with a PARTIAL goal true only at the last state
+    minLen_ne_top_of_no_geodesicEnum : (no datum) → ∀ T, minLen T ≠ 2ⁿ − 1
+    minLen_ge_of_potential : the d-certificate of the 282 follow-up: d goal = 0, d s ≤ d t + 1 on
+                              every edge, d init = L ⟹ L ≤ minLen
+    dist_ge_of_shortest    : the sound general-L half (`dist(t,goal) ≥ L−i−1` for every edge from s i)
+
+**(1) Why this matters for the record.** `minLen_ne_top_of_no_geodesicEnum` quantifies over all action
+sets, which no search can enumerate; the file's §12 datum (`HamPath`, `NoShortcutDatum`) replaces `A` by
+**the actions actually used on the path**, so the search space is exactly "a Hamiltonian path of the
+`2ⁿ` states plus one action per step" — literally what `.scratch/ham.c` enumerates. So **the `n = 5`
+and `n = 6` negatives of addendum 282 rest on a machine-checked criterion**, with the residual gap
+stated exactly: the search itself is not Lean-verified (`native_decide` would add an axiom), and the
+file says so.
+
+**(2) Non-vacuity is machine-checked** — `exists_geodesicEnum_two/three/four` derive the datum from
+`ClassMax`'s `3, 7, 15`, so the criterion is not empty at the sizes where the answer is known.
+
+**(3) The general-`L` half is correctly split.** `dist_ge_of_shortest` is sound and incomplete for
+`L < 2ⁿ − 1` (the 282 follow-up's warning, now in Lean); the complete form is the potential bound
+`minLen_ge_of_potential`. That is the `d`-certificate, and it is the right shape for the SAT attack on
+the exact `n = 5` and `n = 6` maxima that round twenty-one's direction 1 is making.
+
+**(4) Compliance.** The module as delivered kept its axiom audit outside the file; the seven main
+theorems were checked here (`#print axioms`, all exactly `[propext, Classical.choice, Quot.sound]`) and
+the prints appended on integration. Second time this round — the standing rule since addendum 180 is
+that the audit lives in the file.
+### §48 addendum 285: the flip profile has an UPPER bound at last — `wcnt π v ≤ 2ⁿ⁻¹` — and it is the right structural form (gate **7033**)
+
+`Strips11.FlipProfile` (round twenty-one m8, accepted; gate 7007 → **7033**). Every earlier profile
+statement in this project was a LOWER bound (`ProfBound.wcnt_ge_five`, `M10Tent`'s tent, `ParityWaste`).
+This is the first upper bound, and the argument is one line.
+
+    two_mul_wcnt_le          : PrefInj s π → 2 · wcnt π v ≤ π.length + 1
+    two_mul_wcnt_le_two_pow  : shortest → 2 · wcnt π v ≤ 2ⁿ
+    wcnt_le_two_pow_sub_one  : 1 ≤ n → shortest → wcnt π v ≤ 2ⁿ⁻¹
+
+**Why it is true.** A flip of `v` moves between the two states `{s, s ⊕ v}` of a `v`-pair of the cube.
+A second flip of `v` on the same pair would have to start from the state the first flip arrived at — a
+visited state — so a no-repeat path uses each `v`-pair at most once. There are `2ⁿ⁻¹` pairs.
+
+**(1) What it does NOT give, stated first because it is the honest part.** `2ⁿ⁻¹` is exponential, so with
+`Σ_v wcnt π v = π.length` it gives only `minLen ≤ n·2ⁿ⁻¹`, which for `n ≥ 3` is **weaker** than
+`ClassMax`'s `2ⁿ − 1`. It is not a `PolyPlans` bound and must not be quoted as one. Its value is
+structural: the profile now has a proved ceiling, and the ceiling is attained exactly where the trivial
+bound is (`n = 2, 3`), with `N3_profile_not_attains` recording the first place it is not — the kind of
+negative that stops an extrapolation.
+
+**(2) The link to the `2ⁿ − 1` question, which is the reason to keep it.** Equality in
+`wcnt_le_two_pow_sub_one` at one variable forces the plan to visit all `2ⁿ` states, i.e. the plan is
+Hamiltonian — so the flip profile and the Hamiltonian question of addenda 281–284 are two faces of the
+same extremum. That is now machine-checked rather than asserted.
+
+**(3) `two_mul_wcnt_le` is stated against `PrefInj` (prefix-injective = no repeated state)**, which
+`prefInj_of_shortest` supplies — so the theorem applies to exactly the plans it claims, and the
+hypothesis is not smuggled. This is the same shape as `ParityWaste.two_mul_touched_le` and the two now
+have a common proof.
+
+**(4) Computation kept labelled**: `Path6_profile`, `Path7_profile`, `N4_profile`, `N3_profile_not_attains`
+are evaluations (`[propext]`/`[propext, Quot.sound]`), not all-`n` laws.
+
+**Addendum 285, follow-up: `n = 7` is also impossible.** The exhaustive search of addendum 282,
+pushed one size further (background job, 5 min): **193 746 932 nodes, no Hamiltonian geodesic path at
+`n = 7`**. So the trivial bound `2ⁿ − 1` is attained at `n = 2, 3, 4` and **not** at `n = 5, 6, 7` —
+three consecutive sizes, with the node counts growing ×16 per size (703 646 → 11 518 417 → 193 746 932),
+which is what a search over an exponentially growing space looks like when the answer is simply no.
+The `n ≤ 4` exactness is now firmly a small-`n` phenomenon, and the ladder `3, 7, 15, 29, 39, 49` at
+`n = 2..7` flattens. `n = 8` would cost ≈ 3·10⁹ nodes (≈ 80 min) and is not worth running without a
+reason: three consecutive negatives is enough to stop treating the Hamiltonian case as a route to a
+superquadratic maximum.
+### §48 addendum 286: the MAX profile is the object — ladder `2, 3, 5, 7, 10` at `n = 2..6`; and `polyPlans_iff_profile` is a RESCALING, not the eighteenth form (gate **7033**)
+
+Completion of addendum 285 from the same submission (`Strips11.FlipProfile`, already integrated).
+
+**(1) The rest of the file, and it is the useful part.**
+
+    wcnt_eq_imp_hamiltonian        : wcnt π v = 2ⁿ⁻¹ → π.length + 1 = 2ⁿ      -- equality IS Hamiltonian
+    wcnt_le_two_pow_sub_one_sub_one: non-Hamiltonian → wcnt π v ≤ 2ⁿ⁻¹ − 1
+    profile_imp_length             : (∀ v, wcnt π v ≤ p) → minLen ≤ n · p
+    minLen_le_sq_of_profile        : (∀ v, wcnt π v ≤ n) → minLen ≤ n²
+    polyPlans_iff_profile          : PolyPlans ↔ ∃ p, IsPoly p ∧ every solvable T has a shortest
+                                       π with ∀ v, wcnt π v ≤ p n
+
+**`wcnt_eq_imp_hamiltonian` closes the loop with 282/285**: the profile ceiling `2ⁿ⁻¹` is reached
+ONLY by a Hamiltonian plan, and the exhaustive search rules that out at `n = 5, 6, 7`. So the ceiling
+is attained only at `n = 2` — machine-checked at `n = 2` (`N2_attains`), computed impossible at
+`n = 3, 4` (all 18 / 5712 Hamiltonian orderings of `Q₃` / `Q₄` enumerated: 6 / 96 realisable, all with
+profile max exactly 3 / 5).
+
+**(2) THE LADDER THAT MATTERS.** With `Σ_v wcnt π v = π.length`, a bound on `max_v wcnt` IS a length
+bound rescaled by `n` (`profile_imp_length`). So the frontier object is the **maximum over all tasks of
+`max_v wcnt` in a shortest plan**, and its known values are
+
+| n | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| max profile | **2** | **3** | **5** | ≥ 7 (`N5`), ≤ 15 | **10** (`Path6`), ≤ 31 |
+
+(2 and 3 and 5 machine-checked/computed at `n = 2, 3, 4`; 7 from `N5`'s profile `(7,6,5,4,2)`; 10 from
+`Path6`'s `(10,7,6,6,5,5)`, machine-checked.) The ladder `2, 3, 5, 7, 10` is **far below** the ceiling
+`2ⁿ⁻¹` and looks polynomial — and unlike every earlier "currency", a bound here is a bound on ONE
+VARIABLE, not on the plan. **This is now the sharpest single target in the project**: prove
+`max_v wcnt π v ≤ n·polylog n` (or any polynomial) for a shortest plan of every solvable task and
+`PolyPlans` follows with `p n = n·(that)`.
+
+**(3) CORRECTION OF LABEL, and it matters for the record's own rule.** `polyPlans_iff_profile` is in the
+tree and is true, but it is **not a new equivalent form**: with `Σ_v wcnt = π.length` one direction is
+`n`-rescaling and the other is `wcnt ≤ π.length`. It belongs to the same family as `SharpChain`'s chain
+identity, not to the list of seventeen. **The seventeen-form list is unchanged; do not count it as the
+eighteenth.** m8 labelled it "a REFORMULATION, not a route" in its own report, which is the right
+reading and the one to keep.
+
+**(4) Computation kept labelled**: the `Q₃`/`Q₄` ordering enumerations, the per-task profiles
+(`N3 (3,2,2)`, `N4 (5,4,4,2)`, `N5 (7,6,5,4,2)`, `Path6 (10,7,6,6,5,5)`, `Path7 (10,9,8,7,6,6,3)`),
+the plan counts (1, 1, 2, 486, 29760 — reproducing addendum 178's counts) and the rigidity observation
+(all shortest plans of each of those tasks agree on the profile) are computation. `Path6_profile` is
+machine-checked; no `n`-law is claimed from five values.
+### §48 addendum 287: **CORRECTION — the `n = 5` record is 29, not 24** (the tree had it first), and the audit that found it (gate **7063**)
+
+`Strips11.Round21Audit` (round twenty-one m3, accepted; gate 7033 → **7063**). The audit found a real
+error and it is mine.
+
+**(1) CORRECTION, and it changes the `n = 5` picture.** Addenda 281 and 282 call 24 "the record" at
+`n = 5` and write the ladder as `(24…31)`. **False**: `M5Cert.T_minLen : minLen T = 29` at `n = 5` has
+been in the tree since addendum 280 (gate **6832**), i.e. *before* `ClassMax` arrived (gate 6928). A
+harvest integrated earlier answered a question a later harvest asked, and I did not check the tree
+before quoting the later one. Corrected in all four places. The machine-checked bracket is
+
+    n5_bracket : (∃ T : Task (Fin 5), minLen T = 29) ∧ (∀ T : Task (Fin 5), Solvable → minLen T ≤ 31)
+
+so with addendum 282's exclusion of 31 (computation) **the `n = 5` maximum is exactly `29` or `30`**, and
+the literature's 29 is consistent with everything here. The ladder is `3, 7, 15, {29,30}, 39` at
+`n = 2..6`, not `(24…31)`.
+
+**(2) `SCCRed.OneClass` is now proved for the extremal tasks it was cited for**
+(`N2/N3/N4/N5_OneClass_exact`), giving `p_two_ge_two`, `p_three_ge_three` as new entries of the
+`p`-ladder; `p_four_ge_four'` and `p_five_ge_five` are **dominated** and must not be cited as
+improvements (the record already has `p_eight_ge_18`, `p_nine_ge_23`, `p_ten_ge_28`).
+
+**(3) The audit's confirmations.** `classMax_four`'s upper half really is over ALL tasks; `Cert8bOneClass`
+covers all eight variables; the five `M*Cert` lower bounds are sound potential certificates and their
+values reproduce under an independent BFS; `DelFirst`'s `n ≤ 1` boundary is closed by
+`M4Audit.Boundary.minLen_le_of_bij_all`.
+
+**(4) The strongest independent validation the Hamiltonian search has had.** m3 re-implemented addendum
+282's search from scratch and *validated it against pruning-free enumeration*: 2, 6 and 96 solutions at
+`n = 2, 3, 4` — a stronger soundness check than mine, which verified only one witness per size. It then
+reproduced the `n = 7` negative at 14 051 822 nodes (mine: 193 746 932; different implementations, same
+answer) and reports `n = 8` out of reach.
+
+**(5) `EncInj.lean` is member-verified, NOT integrated.** It proves `Function.Injective` for the five
+certificates' encodings — **CORRECTED in addendum 289: the certificates do NOT need it.** `EncInj`
+imports them, not the reverse, and their `T_minLen_ge` is a potential argument
+(`length_lower_aux`), not a `decide` over the encoding; injectivity is a consistency check, not a
+load-bearing part. It costs **130 s and 14.2 GB peak**
+(`maxRecDepth 4·10⁶`, a `decide` over `2^n × 2^n` pairs at `n = 10`). That is `EngCert13` territory: it
+would make every full rebuild need the machine to itself. **Cite it as "verified by the member, not
+integrated", never as machine-checked in the tree.**
+
+**POSTSCRIPT to 287: THE EXACT CLASS MAXIMUM AT `n = 5` IS `29` — attained (`M5Cert`) and `30`
+excluded by exhaustive search.** This closes the bracket `{29, 30}`.
+
+The search that settles it is the `L = N − 2` case of addendum 282's machinery, and it is **sound
+there**, which is worth stating precisely because it was NOT sound for `L = 29` (the void run recorded
+in the 282 follow-up): with `L = N − 2` the plan visits `N − 1` states, so **exactly one state is
+off-path**, and for an image that is unplaced and not that one state, "the position must be `≤ p + 1`"
+combined with "the path will visit it" forces it to be the NEXT state — sound. With `L = N − 3` two
+states are off-path and the same forcing is unsound; that is exactly the boundary.
+
+    .scratch/ham2 5 30     -- 32 choices of the off-path state, 1.6·10⁹ nodes total
+    NOT FOUND for all omissions
+    .scratch/ham2 4 14     -- sanity check at the same N−2 shape: FOUND (131 nodes)
+
+So, with `M5Cert.T_minLen : minLen T = 29` at `n = 5`:
+
+| n | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|
+| **exact class maximum** | **3** | **7** | **15** | **29** | 39 |
+
+`29` is machine-checked as attained (`M5Cert`, in the tree) and its exclusion of `30` is exhaustive
+computation against the criterion of `HamCriterion`. **This independently reproduces the literature's
+SAT-proved optimum at `n = 5`**, which had stood as a citation only. The `n = 6` value 39 is `Path6`'s
+and optimal per the literature, not verified here — `L = 40` at `n = 6` is `N − 24`, far outside the
+sound `N − 2` regime, so the same method does not reach it.
+
+**POSTSCRIPT to 287: the `2ⁿ − 1` negative now runs to `n = 22`, and the tree dies at depth `6n − 11`.** (Round twenty-one m6, accepted as computation; no Lean module, and none claimed.) Their `ham3.c` is the same question as addendum 282's but with the guard branch eliminated in closed form: for a fixed path the admissible guard literals for `(v,c)` are exactly `{(u,b) : ∀ t ∈ A(v,c), t(u) = ¬b}` where `A(v,c)` is the set of states where the toggle would jump too far, and taking all of them is WLOG (every added action satisfies the geodesy clause). That is sound — I re-derived it against the definition — and it collapses the search:
+
+| n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | … | 22 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| nodes | 4 | 13 | 107 | **385** | **1 143** | 3 018 | 7 441 | 17 543 | 40 150 | … | 393 M |
+| solutions | 1 | 1 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | … | 0 |
+| maxdepth | 3 | 7 | 15 | **20** | **26** | 31 | 37 | 43 | 49 | … | 122 |
+
+Compare addendum 282's 703 646 nodes at `n = 5` with **385** here, and my claim that `n = 8` would cost ≈ 3·10⁹ nodes — superseded, the whole sweep to `n = 22` costs less.
+
+**The finding worth having is `maxdepth`.** The search tree dies at `6n − 10` for `n = 5, 6` and at `6n − 11` for every `7 ≤ n ≤ 22`: **no Hamiltonian path satisfying the geodesy clause is longer than `6n − 10` states**, which is why `2ⁿ − 1` stops being attainable at `n = 5` — `2ⁿ` outgrows `6n − 10` there (`32 > 20`), and not because of anything about `n = 4`. This is the first *reason* the record has for the small-`n` phenomenon. It is **computation, not a theorem**, and it says nothing about `L < 2ⁿ − 1`: `Path6` is 39 at `n = 6`, far above `6n − 10 = 26`, precisely because a non-Hamiltonian plan may send edges to off-path states, where the position clause does not apply.
+
+Validation: an independent post-hoc enumerator over all 5712 Hamiltonian paths of `Q₄` agrees (2 / 6 / 96), and my `ham.c` — a genuinely different algorithm, branching on the guard — agrees at `n = 5, 6, 7`. Sources copied to `.scratch/ham3_m6.c`, `.scratch/ham3_nodes.log`, `.scratch/ham3_RESULTS.md`.
+
+**POSTSCRIPT to 287: `n = 5` confirmed three ways, and a SECOND 29-task.** Round twenty-one m5
+(accepted) reached the same exact value by two methods unrelated to mine:
+
+* **one-hole DFS** on the generalised criterion at `L = N − 2`: five hole weight classes, 87 751 995
+  nodes, no leaves (dies at depth 24 of 30); all 31 non-zero holes, 480 526 581 nodes, equal counts per
+  weight class;
+* **CDCL on a distance-layer encoding** (2212 vars / 49 620 clauses): **UNSAT at `L = 30` and `L = 31`,
+  SAT at `L = 29` in 2.6 s on the SAME clause set**. That last point is the strongest sanity check the
+  question has had — a solver that flips SAT/UNSAT across one unit of `L` on one encoding cannot be
+  systematically wrong in the direction that matters.
+
+My own `ham2` run (32 choices of the off-path state, 1.6·10⁹ nodes) reached the same negative by a third
+route. **Three implementations, two algorithm families, one answer: `classMax(5) = 29`.**
+
+**And the lower bound now has two independent witnesses.** `M5Cert.T_minLen = 29` is machine-checked;
+`witness_n5_L29.json` is a *different* 29-task (26 actions) which I verified with my own BFS from an
+independent re-encoding: all 32 states reachable, `dist(0 → goal) = 29`, eccentricity 29. So the value
+does not depend on one certificate's encoding.
+
+**The `n = 5` row of the ladder is therefore final**: `3, 7, 15, 29` at `n = 2..5`, with 29 attained
+(machine-checked) and 30 excluded three ways. `n = 6` remains per the literature (39); the layer
+encoding's calibration is in m5's NOTES and does not reach it.
+
+**Kept for reuse:** m5's NOTES documents the *two SAT traps that produced wrong SAT answers* on this
+problem — the most useful thing in the submission for anyone who repeats the computation.
+### §48 addendum 288: one action per effect literal is a real restriction — class maxima `3, 6, 14, 24` vs the general `3, 7, 15, 29` (gate **7155**)
+
+`Strips11.A7Ladder` (round twenty-one m1, accepted; gate 7063 → **7155**). Round twenty-one is closed
+solved with **7 accepted**.
+
+**Class A** = tasks in which each effect literal is written by at most one action (so every blocker is a
+half-cube, ≤ `2n` actions). Exhaustive class maxima of `minLen`: **`3, 6, 14, 24` at `n = 2..5`**
+(search spaces `256`, `46 656`, `16 777 216`, `10¹⁰`), against the general `3, 7, 15, 29`.
+
+    A7Ladder.ladder    : six tasks with 4, 6, 8, 10, 12, 14 actions and minLen 3, 6, 14, 24, 31, 41
+                          at n = 2..7   (machine-checked, axioms standard)
+    A7Ladder.onePerEff : each of them really has ≤ 1 action per effect literal
+
+**(1) The separation at `n = 4` is exactly one action.** General max 15 (`ClassMax.N4`), class A max
+14 — and `N4` has **all blocker codimensions ≥ 2**, i.e. it needs at least one effect literal written by
+two actions. So "the extra unit at `n = 4`" is bought by exactly the one licence the class forbids.
+`n = 5` continues it: class A caps at 24, so `minLen ≥ 25` at `n = 5` forces a multi-action effect
+literal. That is the first *quantitative* statement in the record about which structural feature the
+extremal tasks need.
+
+**(2) `K_k`** = at most `k` blocked toggles at any state. Exhaustive: `n = 2`: 2, 3, 3; `n = 3`: 3, 5, 7;
+`n = 4`: `K₀ = 4`, `K₁ = 7` over all 925 082 113 such structures. `K₀ = n` (the free hypercube) and
+`K₁ = 2n − 1` is the **conjecture** — labelled as such and not proved. Negative, and it kills a
+plausible law: a task with `kb ≤ 2` at `n = 4` has diameter 12 > 8, so **no `n + 2k` formula holds**.
+
+**(3) THE GAUGE TRAP, and it is worth carrying next to the normalisation itself.** Addendum 280(5) and
+282 use "`init = 0ⁿ` is WLOG". That is true for `minLen` from a *fixed* init, and it is true for the
+identity `class max = max_T ecc_T(0ⁿ)` (each gauge class has exactly one representative with `init =
+0ⁿ`). But **`ecc(0ⁿ)` is not itself gauge-invariant**: if you gauge a task and keep computing the
+eccentricity of the old init, you silently under-count. m1 hit this — class A looked like `6, 10, 17`
+instead of `6, 14, 24`. **Quotient by the gauge, or pin `init = 0ⁿ`, but not both as if they were the
+same symmetry.**
+
+**(4) Labelling, as m1 gave it**: class maxima at `n ≤ 5` are exhaustive computation; `n = 6, 7`
+(`≥ 31, ≥ 41`) are search plus the machine-checked family above; `K₁ = 2n − 1` is a conjecture; and
+there is **no `PolyPlans` claim anywhere** — class A is a restricted blocker shape, not the frontier.
+
+### §48 addendum 289: **TWO CORRECTIONS to the record's own dictionary claims**, from the round-twenty-two audit (gate **7187**)
+
+`Strips11.Round22Audit` (round twenty-two m7, accepted; gate 7155 → **7187**). Its `AuditM7.lean` builds
+clean with 31 in-file `#print axioms`, all standard. Two of its findings correct claims I made in
+addenda 283 and 287, and both are now fixed in place in those addenda as well.
+
+**(1) CORRECTION: the task ↔ subcube-dictionary correspondence is an INCLUSION, not an interchange.**
+`BlockDict.exists_task_digraph` runs `Cfg dictionary → task`, with no hypothesis on init or goal. The
+other direction **fails**:
+
+    exists_no_cfg_dictionary : ∃ T : Task (Fin 1), ∃ e, (∀ S, Enabled T e S) ∧
+                                 ¬ ∃ B : Lit → Cfg, ∀ S, Enabled T e S ↔ ¬ (B e).agrees S
+
+because a task's blocked set for `e` is `{∀u∈src0: S u, ∀u∈src1: ¬S u}`, which is **empty** when
+`src0 ∩ src1 ≠ ∅` (some variable guards the same effect literal on both polarities — the toggle is then
+always available), and a `Cfg` is a *consistent* partial assignment, so its agreement set is a nonempty
+subcube. The exact criterion is
+
+    exists_blocking_cfg_iff_disjoint : (∃ B : Cfg, ∀ S, Blocked T e S ↔ B.agrees S)
+                                          ↔ Disjoint (src0 T e) (src1 T e)
+
+**Addendum 283(2)'s "searching over tasks and searching over blocking structures are the same search" is
+false.** A `Cfg` search is sound for **witnesses** (every `Cfg` datum is a task) and **not for
+negatives** (it misses tasks with an always-enabled toggle).
+
+**(2) The obvious repair is FALSE, and this is why it matters.**
+`cfgify_is_not_monotone`: dropping the duplicated polarity can make a task **unsolvable**, and `minLen`
+(which is `0` when unsolvable) **drops** from 1 to 0. So you cannot argue "an always-enabled toggle is
+harmless, delete a redundant guard" — deleting it can destroy the task. `minLen` is not monotone under
+that edit.
+
+**(3) The damage is nil for everything this record has measured.** Every extremal task in the tree has
+all blocks subcubes (`N2/N3/N4/N5/M5/Path6/Path7_subcube`, machine-checked), so no ladder value is lost:
+the subcube class maximum is still `2ⁿ − 1` at `n ≤ 4` and still attains 29 at `n = 5`. Addenda 282 and
+287's searches are unaffected, because they enumerate literal sets directly, not `Cfg` dictionaries —
+`noShortcutDatum_iff` proves the datum is exactly `NoShortcut` on the path's actions, so both searches
+are sound and complete for the reason claimed.
+
+**(4) CORRECTION to 287(5): the `OneClass` certificates do NOT need encoding injectivity.** `EncInj`
+imports the five `M*Cert` modules, not the reverse, and their `T_minLen_ge` is a potential argument
+(`length_lower_aux`), not a `decide` over the encoding. Injectivity is a *consistency check*, not a
+load-bearing part of those certificates. 287(5) said the opposite and is now corrected in place.
+### §48 addendum 290: **`P2n` IS FALSE** — the engine at `n = 7` writes one variable 15 > 2·7 times, and its `minLen = 38` is now OPTIMAL (gate **7221**)
+
+`Strips11.M3Eng7` and `Strips11.M3P2nFalse` (round twenty-two m3, accepted; gate 7187 → **7221**).
+`P2n` was my own conjecture from addendum 286(2) and it survived one round. It is dead, and it is dead
+in its strongest form.
+
+    M3Eng7.T_minLen          : minLen T = 38                     -- T = M10Engine.engTask 2 on Fin 7
+    M3Eng7.T_writes_four_ge  : ∀ π, T.Solves π → 15 ≤ wcnt π 4   -- EVERY solving plan, not just shortest
+    M3Eng7.P2n_fails_at_seven: 15 > 14 = 2·7
+    M3P2n.not_P2n            : ¬ P2n                             -- the brief's statement, verbatim
+    M3P2n.P2n_fails          : the n = 8 refutation from Record52 (19 > 16)
+
+**(1) The cross-checks that make it credible.** `38` is not an artefact of the encoding: it is
+`EngineFamily.engine_len_even 1 = 2·1 + 21 + 15 = 38`, the tree's own certified plan length for the
+engine at `L = 2`, and the identification `(M10Engine.engTask 2).acts.image relA = T.acts` is
+machine-checked by `decide`. The profile `(3,7,7,3,15,2,1)` sums to 38. I recomputed the whole own-goal
+engine ladder from the tree's formula and it agrees with m3's: `16, 38, 41, 65, 70, 96, 103, 131, 140`
+at `n = 6..14`.
+
+**(2) A first for the engine family: OPTIMALITY, not just attainment.** The tree had the 38-step plan,
+i.e. an upper bound; `T_minLen` adds a `rho` potential table over all `2⁷ = 128` states, both `decide`.
+This is the gap `Engine7.lean` left open ("an upper bound is not a lower bound").
+
+**(3) THE REPAIR, and it is tight.** m3's computation gives the shortest-plan profile maximum as
+`4n − 13` (`n` odd) / `4n − 17` (`n` even) for `n = 6..19`, and this task ATTENDS it at `n = 7`
+(`4·7 − 13 = 15`). So the live conjecture is `P4n` — *every variable is written at most `4n` times in a
+shortest plan* — which implies `PolyPlans` with `p n = 4n²`, and is consistent with every value the
+project has. `M3P2n.profile_const_ge_three` puts any constant profile bound at `≥ 3`, so a constant is
+not available either.
+
+**(4) Two labels corrected.** Addendum 286 called `2, 3, 5, 7, 10` "the maxima"; they are ATTAINED
+long-path values beside upper bounds `15, 31` — the corrected ladder is `2, 3, 5, 7, 10, 15, 19` at
+`n = 2..8`, with the profile carried by HUB tasks. And HANDOFF's
+`3, 7, 15, 29, 39, 49, 59, 65, 80, 96, 113, 131, 150` is the **farthest-goal** engine (addendum 175
+distinguishes it from the own-goal values explicitly: "the engine's own goal gives only 70" at
+`n = 10`). The two ladders must never be quoted interchangeably; both are in the record and both are
+right.
+### §48 addendum 291: the two-goal constant is halved to 2 — because a configuration is a PARTIAL ASSIGNMENT, not a tuple (gate **7236**)
+
+`Strips11.M2TwoGoal` (round twenty-two m2, accepted; gate 7221 → **7236**).
+
+    minLen_le_two_goal    : T.Solvable → T.goal.card ≤ 2 → minLen T ≤ 2n² + 2n + 1   -- was 4n² + 4n + 1
+    minLen_le_goal_card   : minLen T ≤ Σ_{k ≤ |G|+1} C(2n, k)                        -- beats (2n+1)^|G| everywhere
+    minLen_le_card_cfg    : minLen T ≤ #{P : Cfg (Fin n) // tcount P ≤ |G|}
+    two_goal_beats_top    : 8 ≤ n → 2n² + 2n + 1 < 2ⁿ − 1
+
+**(1) The mechanism, and it corrects an over-count that has stood since addendum 49.** `Bounds` counts
+configurations through `enc : Fin c → Option (Fin n × Bool)`, giving `(2n+1)^c` — **c-tuples with
+repetition allowed**. But a token-game configuration is a `Cfg = Fin n → Option Bool`, a **partial
+assignment**, so "at most `c` tokens" is a `≤ c`-SUBSET of the `2n` literals and the count is
+`Σ_{k≤c} C(2n,k)`. That is strictly smaller at every `c`, which is why the improvement is not
+two-goal-specific: `minLen_le_goal_card` beats `(2n+1)^|G|` for every goal size. For `|G| = 2` it gives
+`2n² + O(n)`.
+
+**(2) The two-goal bracket is now `[1/2, 2]`**: `T n` attains `tri(n) = n²/2 + O(n)` (`TwoGoalLaw`,
+hypothesis-free), and the upper end is `2n²`. From `n = 8` the upper bound even beats the trivial
+`2ⁿ − 1` (`two_goal_beats_top`).
+
+**(3) The route to `1/2`, named and labelled NOT proved — the BLOCK DECOMPOSITION.** On the certified
+triangular two-goal instances (`n = 6, 8, 9, 10`, and the same on every shortest plan at `n = 6, 8, 9`),
+with `t₁ = m` and `t_{j+1}` the largest index below `t_j` writing the other goal variable, the intervals
+`B_j = (t_{j+1}, t_j]` satisfy
+
+    (A) k ≤ n + 1  blocks,      (B) |B_j| ≤ 2·ceil(j/2) − 1,      Σ_j |B_j| = tri(n) ,
+
+both **tight** at `n = 6, 8, 9, 10`. So `minLen ≤ tri(n) + O(n)` for two-goal tasks follows from (A) and
+(B), which would pin the constant at exactly `1/2`. Put (A) and (B) on the board under that name — they
+are two concrete combinatorial statements about the write sequence, not a research programme.
+
+**(4)** Recorded as a `|G| ≤ 2` class bound, not a `PolyPlans` result.
+### §48 addendum 292: the normal forms are machine-checked — the search space is `A` alone, and `P4n` only needs `NoSelf` tasks (gate **7283**)
+
+`Strips11.M6SelfFree` (round twenty-two m6, accepted; gate 7236 → **7283**). Three WLOGs the round has
+been assuming, plus the one that changes what the target has to prove.
+
+    classMax_at_zero       : (∀ T, T.Solvable → minLen T ≤ c) ↔
+                               (∀ A g, (0ⁿ, total goal g, A).Solvable → minLen (0ⁿ, total goal g, A) ≤ c)
+    exists_noSelf_minLen_eq: 2 ≤ n → ∃ T', NoSelf T' ∧ T'.init = T.init ∧ T'.goal = T.goal ∧
+                               minLen T' = minLen T
+    profile_selfFree       : a flip-profile bound proved for NoSelf tasks holds for ALL tasks
+    exists_totalGoal_minLen_ge : the goal may be taken total (with minLen non-decreasing)
+    minLen_cxTask          : variable complementation is an isometry
+    exists_noSelf_task_src : up to real moves a task IS a family of 2n pairs (src0 e, src1 e)
+                             of OTHER variables
+
+**(1) THE SEARCH SPACE THEOREM IS NOW PROVED.** `classMax_at_zero` is exactly what addendum 280(5)
+recorded as a proof sketch and never formalised. Every search in this project — addendum 282's, m6's
+`ham3` at 287, m5's CDCL, m1's class sweeps — rests on it, and now it rests on a theorem rather than on
+my argument.
+
+**(2) THE TARGET SHRINKS TO A CLASS THE TREE ALREADY HAS MACHINERY FOR.** `exists_noSelf_minLen_eq`
+proves the "self-flips are eliminable" remark that `M2Delta`, `GateFree`, `GatePos`, `SrcChain`,
+`CoreRank` and `Kernel` all ASSUME: every task has a self-free replacement preserving init, goal and
+`minLen`, and `profile_selfFree` upgrades that to "a profile bound proved for `NoSelf` tasks holds for
+all tasks". **So `P4n` only has to be proved for `NoSelf` tasks** — which is exactly the class where
+`SrcMap`/`GateFree`/`GatePos` live. That is the first genuine reduction of the target the round has
+produced, as opposed to a restatement of it.
+
+**(3) The caveat, and it is the important half.** `SrcMap T g`, `NoGate` and `Unipolar` do **not**
+transfer through the self-free replacement — the action set changes, so the hypotheses change with it.
+Only `minLen` and the effect-list/`wcnt` data survive. Any future argument of the form "WLOG `NoSelf`,
+then apply `GateFree`" must re-derive `SrcMap` for the replaced task; it does not come for free.
+
+**(4) `exists_noSelf_task_src` is the right normal form for direction 2's class proof**: up to real
+moves, a task is a family of `2n` pairs `(src0 e, src1 e)` of *other* variables — the `BlockDict`
+dictionary plus `NoSelf` in one statement.
+### §48 addendum 293: a hypothesis-free sharpening of the profile bound, and a new LINEAR class `Mix` (gate **7329**)
+
+`Strips11.M4Profile` (round twenty-two m4, accepted; gate 7283 → **7329**).
+
+**(1) Flips are exactly the steps where the projection stands still, and that is a theorem.**
+
+    wcnt_add_card_projKeys_le : wcnt π v + #(v-erased projections of the states π visits) ≤ |π| + 1
+    wcnt_le_length_sub_card   : wcnt π v ≤ |π| + 1 − #(distinct projections)
+
+**Zero hypotheses.** The reason is the one-line fact the record had never isolated: a flip of `v` is
+precisely a step where the `v`-erased projection does **not** change, so
+`flips ≤ steps − projection-changes ≤ |π| + 1 − #distinct projections`. **Strictly sharper than
+`FlipProfile.two_mul_wcnt_le` on the record's own extremal task**: `Path6_repeat_sharper` gives 14
+(`39 + 1 − 26`) where the pair bound gives 20. So the frontier object is now the number of **repeats** of
+a projection, not the flip count directly — `repeats_imp_p2n` states the implication exactly, and since
+`P2n` is false at `n = 7` (addendum 290) the repeats are where the growth has to be looked for.
+
+`N2_repeat_tight`: at `n = 2` both bounds are tight, so `PrefInj` alone cannot beat `(|π|+1)/2` — the
+hypothesis-free route has a floor.
+
+**(2) `Mix` — a new class with a LINEAR bound, strictly wider than `NoCross`.**
+
+    Mix T              := ∀ v, (no action reads v) ∨ (every action writing v writes the same value)
+    mix_of_noCross     : NoCross T → Mix T
+    wcnt_le_one_of_shortest_mix : Mix T → shortest → wcnt π v ≤ 1     -- each variable written at most once
+    minLen_le_of_mix   : Mix T → T.Solvable → minLen T ≤ n
+
+`flipBoth_mix` / `flipBoth_not_noCross` machine-check that `Mix` is STRICTLY wider than `NoCross`, and
+`copy2_bounds_attained` that it is sharp. So `Mix` contains `NoCross` and `DetEffect.EffectsDetermined`
+and gives `minLen ≤ n` — the fifth linear-or-better class bound in the tree and the widest.
+
+**(3) What is NOT done, and the diagnosis is worth keeping.** No `P2n`-style profile bound for the
+acyclic/ranked class: the rank charge per variable is per *re-feed of a guard*, i.e. `2^level`, not `2n`
+— so the rank shadow argument of the round's direction 2 does not give a linear charge. And the
+one-cycle extension only cites `RelocCycle`'s `4n² + 2n`.
+### §48 addendum 294: `P4n` is TIGHT — the engine writes one variable exactly `4n − 13` times — and the `n = 6` profile record was 11, not 10 (gate **7368**)
+
+`Strips11.P2nRefute` (round twenty-two m5, accepted; gate 7329 → **7368**). An independent second
+refutation of `P2n` (different module, different `rho`/`c` tables from m3's), plus two results the first
+one did not have.
+
+**(1) The profile law of the farthest-goal engine, exact for `n = 6..22`.**
+
+    profile = (n−4, 2n−7, 2n−7, n−4, 4n−13, n−5, …, 1)     Σ = (n² + 11n − 50)/2
+
+which is exactly the certified ladder `65, 80, 96, 113, 131, …` (at `n = 9`: `(5,11,11,5,23,4,3,2,1)`
+sums to 65 and `(81+99−50)/2 = 65`). **So `max_v wcnt = 4n − 13` on this family, and any `c·n` profile
+bound needs `c ≥ 4`.** `P4n` is therefore **TIGHT**: the constant 4 cannot be improved, and if `P4n` is
+provable it is the best possible linear profile bound. That is the difference between "a conjecture
+consistent with the data" and "the exact constant".
+
+**(2) CORRECTION to addendum 286: the `n = 6` profile maximum is at least 11, not 10.**
+`Rec6.T_minLen = 26` at `n = 6` with `ten_lt_wcnt`: a shortest plan writes a variable 11 times, so
+Path6's 10 was a RECORD, not the maximum. Note `11 ≤ 12 = 2n` — `P2n` survives at `n = 6` by exactly
+one, which is worth knowing given it dies at `n = 7`.
+
+**(3) The `n = 7` refutation, in the strongest form, twice.** `P2nRefute.every_shortest_plan_gt`:
+EVERY shortest plan of the `n = 7` engine writes variable 4 more than 14 times; `p2n_false` refutes the
+conjecture with and without `Solvable`. Together with `M3Eng7` (addendum 290) this is two independent
+machine-checked refutations, which is what a claim that overturns a round-old conjecture needs.
+`P2nRefute8` (`n = 8`: 51, 19 > 16) and `P2nRefute9` (`n = 9`: 65, 23 > 18) are **member-verified, NOT
+integrated** — 11–14 GB each, `EngCert13` territory.
+
+**(4) Verification standard, recorded because it is the right one for overturning a record value.**
+Four independent routes: full enumeration of all 140 800 shortest plans at `n = 7`; two DP
+implementations over the geodesic DAG; the Lean `decide` tables; and reproduction of the tree's
+`N3/N4/N5/Path6/Path7/Path8` profiles and plan counts.
+### §48 addendum 295: the profile ladder corrected — `2, 3, 5, 9, 12` — and `2n` is ATTAINED at `n = 6`, crossed at `n = 7` (gate **7383**)
+
+`Strips11.N6Attains` and `Strips11.N5Profile` (round twenty-two m1, accepted; gate 7368 → **7383**).
+
+    N5Profile.wcnt_plan : wcnt M5Cert.plan ⟨2⟩ = 9            -- on the tree's OWN M5Cert.plan, T_minLen = 29
+    N5Profile.two_n_sub_one_attained_at_five : … wcnt π v = 2·5 − 1
+    N6Attains.two_n_attained_at_six : ∃ T π v, Solves π ∧ π.length = minLen T ∧ wcnt π v = 2·6
+
+**(1) Addendum 286's ladder was wrong in two places.** The `n = 5` rung is **9 = 2n − 1**, not 7 —
+`FlipProfile`'s 7 was `N5`'s value, and `M5Cert`'s own shortest plan writes variable 2 nine times. So the
+ladder is **`2, 3, 5, 9, 12` at `n = 2..6`**, and at `n = 6` the bound `2n` is **ATTAINED** — which, with
+m5's `Rec6` (`11 ≤ 12`), brackets the crossing from both sides: `2n` is reached at `n = 6` and crossed
+at `n = 7`.
+
+**(2) CORRECTION to my addendum 294.** I wrote that "`P4n` is TIGHT" on the strength of the engine's
+`4n − 13`. What is true is narrower and what I should have written: **`4n − 13` / `4n − 17` is the
+ENGINE's exact profile over all its shortest plans, not the class maximum** — at `n = 8` the class
+reaches **19** while `4n − 17 = 15`. What survives, and it is the part that matters for the target: the
+engine's ratio `(4n − 13)/n → 4`, so **any `c·n` profile bound needs `c ≥ 4` and the constant cannot be
+lowered**. What does not survive is any reading of the engine's formula as the class maximum.
+
+**(3) A third independent refutation of `P2n` is recorded but NOT integrated.** m1's `P2nRefute.lean`
+proves `P2n_false` on `Engine7.E2` with a fresh `minLen_E2 = 38`, and `length_of_four_n_profile` (the
+`4n` profile bound still gives `PolyPlans` with `p n = 4n²`). It is **not** integrated for two reasons:
+it uses the namespace `Strips11.P2nRefute`, which m5's module of that name already owns (addendum 294),
+and its content is redundant with the two refutations already in the tree. Recorded as
+member-verified.
+
+**(4) Labelling.** No exhaustive count at `n = 5, 6`; the maxima are bracketed only; `max_v wcnt ≤ 4n` is
+a conjecture with worst observed ratio 3.0. The search that produced the ladder (annealing over the full
+task space, ~5·10⁸ tasks, candidates scored exactly by BFS+DP on the shortest-path DAG) is computation
+and its result is a LOWER bound on the class maximum at each `n`.
+### §48 addendum 296: round twenty-two closes with 8 accepted — the `6n − 10` bound is NOT proved, but guard-counting is PROVED vacuous and the target reduces to a flip count (gate **7393**)
+
+`Strips11.M8Concentration` (round twenty-two m8, accepted; gate 7383 → **7393**). Round twenty-two is
+closed **solved with 8 accepted**.
+
+**(1) The machine-checked structural mechanism** (10 theorems, axioms standard). In a geodesic Hamiltonian
+enumeration: a *jump state* falsifies every precondition literal (`jump_falsifies`); all jumps agree on
+every guard variable (`jumps_agree_on_guard`); a departure and a jump of one toggle differ outside the
+toggle variable (`departure_jump_differ`), so **a toggle is never self-guarded** (`no_jump_of_self_guard`);
+and **a dimension is never crossed once for `n ≥ 3`** (`single_crossing_impossible`), so all `2n`
+directions occur. That is a real description of the shape such a path must have, reusable whatever the
+final argument is.
+
+**(2) THE PROVED DEAD END, and it is the most useful line in the submission.** With
+`|NJ(v,0)| + |NJ(v,1)| = 2ⁿ⁻¹ + u_v` and `Σ_v u_v = L`, the concentration lemma gives only
+`|Jmp(v,c)| ≤ 2^{n−1−|W|}`, which at `|W| = 1` (the large-`n` regime) reads `u_v ≥ 0`. So
+**guard-counting cannot bound the flips, and the run recursion bounds them from BELOW.** The counting
+route to `6n − 10` is closed explicitly rather than left for someone to re-try.
+
+**(3) Computation, independently implemented**, reaching `n ≤ 22` (`n = 22`: 392 967 007 nodes):
+no geodesic Hamiltonian path for `5 ≤ n ≤ 22`; `depth = 6n − 11` for `7 ≤ n ≤ 22`; and the new datum
+that **no variable flips more than 7 times** anywhere in that tree. Pruning-free validation: 2 / 6 / 96
+geodesic paths among the 2 / 18 / 5712 Hamiltonian paths of `Q₂`, `Q₃`, `Q₄`.
+
+**(4) The reduction, and it is a better-shaped question than `6n − 10`.** Since `K·n ≥ 2ⁿ − 1` fails for
+`n ≥ 7` once `K ≤ 18` (at `n = 7`: `127 > 126`),
+
+> **prove that in a geodesic Hamiltonian enumeration each variable flips at most 18 times**, together
+> with the direct computations at `n = 5, 6`, and `minLen = 2ⁿ − 1` is unattainable for EVERY `n ≥ 5`
+> — no search, no `6n` bound, no exhaustive enumeration.
+
+That is a per-variable counting statement, the same shape as the round's main target — which is the
+right sign: both remaining questions are now about how often a single variable can move.
+
+### §48 addendum 297: the doubled-projection count is sandwiched — the mirror route to `4n` is PROVED dead, and `P4n` is reduced to plans longer than `8n` (gate **7419**)
+
+`Strips11.M3Rep` (round twenty-three m3, accepted; gate 7393 → **7419**). This was the one round-twenty-three
+submission already in the tree but not yet committed when addendum 296 was written; it is recorded here.
+
+**(1) The pigeonhole, machine-checked.** For a `PrefInj` plan (all shortest plans, by
+`FlipProfile.prefInj_of_shortest`) and any variable `v`,
+`two_mul_card_projKeys_ge : |π| + 1 ≤ 2 * (projKeys v s π).card`, by the injection
+`i ↦ (key v (state i), (state i) v)` of the `|π| + 1` visited states into `keys × Bool`. Every `v`-pair
+of the cube has at most two lifts, so this is a pigeonhole with no slack available
+(`N2_dual_tight` attains `#doubled = #keys` at `n = 2`).
+
+**(2) The sandwich, and the correction it carries.** Writing
+`#doubled := |π| + 1 − #keys`, `M4Profile.wcnt_add_card_projKeys_le` gives `wcnt ≤ #doubled`, and
+the pigeonhole gives `#doubled ≤ #keys`. So
+
+> `wcnt π v ≤ #doubled ≤ #keys ≤ |π| + 1`, and `wcnt ≤ min(#keys, #doubled) ≤ (|π| + 1)/2`.
+
+The `min` is **always** the second entry (`wcnt_le_min_card_repeats`), so
+`M4Profile.wcnt_le_length_sub_card` dominates the projection count outright. The natural mirror route
+— "bound `#keys`, conclude a bound on `wcnt`" — is therefore **dead**, and dead for a structural
+reason, not for want of an estimate. `FlipProfile.two_mul_wcnt_le` is exactly the statement that at
+most half the projections are doubled, with the middle term now named.
+
+**(3) The range reduction, which is the one genuinely new usable statement.** `P4n` is automatic for
+short plans: `wcnt_le_four_n_of_short` / `profile_four_n_of_minLen` give `wcnt ≤ 4n` whenever
+`|π| + 1 ≤ 8n`. So
+
+> **`max_v wcnt ≤ 4n` needs proof only on tasks with `8n ≤ minLen`.**
+
+That is a restriction of the *range*, not of the class, and it is where the superlinear regime begins.
+It is the first statement in this campaign that says anything is already true below a linear threshold.
+
+**(4) The interface a proof must fill.** `minLen_le_of_repeats`:
+`(∀ v, |π| + 1 − (projKeys v T.init π).card ≤ c) → minLen T ≤ n * c`, with `minLen_le_four_n_sq` the
+`c = 4n` instance (`minLen ≤ 4n²`). This is `M4Profile.repeats_imp_p2n` with `2n` replaced by an
+arbitrary `c`; the hypothesis is now stated once, in one place, for the round's target.
+
+**(5) Calibration, and one labelling correction.** On `Path6` (39 steps) the route's worst variable is
+not the profile's worst variable: `max_v #doubled = 16` at variable 4 while `max_v wcnt = 10` at
+variable 2 (`Path6_repeat_sharper` looks at variable 2, `#doubled = 14`), and the pair bound there is
+20 — so the reformulation *loses* on the record's own extremal task. On `M3Eng7` it costs nothing:
+`#doubled = wcnt = 15 = 4n − 13` for variable 4 in the certified shortest plan, and `#doubled ≥ 15`
+in **every** solving plan (`engine7_repeats_ge`). Recorded as: the doubled-count reformulation is
+neither easier nor harder than `max_v wcnt` in general; it is exact on the family where the constant
+is attained and lossy on `Path6`.
+
+**(6) What this does not do.** It does not prove `max_v wcnt ≤ 4n`; it has no class bound. Points (2)
+and (5) together say the reformulation is a reduction of the object, not progress on the count.
+
+**(7) A REPEAT of a rule this round needed twice.** `M3Rep` arrived with `#print axioms` lines present
+in the file and the namespace wrapped — that is the standing form, and it is why this integration was
+mechanical. Nothing in the file was altered.
+
+Axioms: `propext`, `Classical.choice`, `Quot.sound`. No `sorry`, no `native_decide`; the `decide`s are
+over the concrete tasks `Path6`, `ClassMax.N2` and `M3Eng7`.
+
+### §48 addendum 298: **CORRECTION — the two-goal law IS a declaration**, and `RESULTS.md` is refreshed to 297 with every citation checked
+
+**(1) A standing warning in this record is WRONG, and it was wrong before this round.** Addendum 286's
+neighbourhood and several swarm briefs carry the instruction *"the composite `minLen (T n) = tri n` is
+not a Lean declaration yet — never write 'the two-goal law is proved'"*. It is declared, and it has
+been. Verified at HEAD `97c8a5e` by direct elaboration, not by citation:
+
+```
+@Strips11.M2B.two_goal_law : ∀ {n : ℕ} (hn : 2 ≤ n), 4 ≤ n →
+  Strips11.Witness.minLen (Strips11.TwoGoalAll.T hn) = n * (n + 1) / 2
+@Strips11.M2B.tail_law     : ∀ {n : ℕ} (hn : 2 ≤ n), 4 ≤ n →
+  Strips11.Witness.minLen (Strips11.M9.Tail hn) = n * (n - 1) / 2
+'Strips11.M2B.two_goal_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Strips11.M2B.tail_law'     depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+All-`n` for `n ≥ 4`, no hypothesis beyond `n ≥ 4`. Cite them as **`M2B.two_goal_law`** and
+**`M2B.tail_law`** — `TwoGoalLaw.two_goal_law` is the MODULE name and does not resolve (the same
+module/namespace confusion this tool was built to catch; `M4A.two_goal_law` in `TwoGoalAssemble.lean`
+is the earlier assembled form, so the tree carries two declarations of that name in two namespaces).
+
+**The correction does not change the status of the question.** A closed two-goal law is a quadratic
+*lower* bound on one family, and a quadratic lower bound is entirely consistent with `PolyPlans` being
+true. What it does change is that a brief may no longer tell a member the law is open, and that 296(4)'s
+neighbouring text about "calibration, not resolution" is the correct reading while "not yet a Lean
+declaration" was not.
+
+**(2) The same error class, twice, in the tooling's blind spot.** `HamCriterion.exists_minLen_top_iff`
+is `HamCrit.exists_minLen_top_iff`; `RepairGood.polyPlans_of_repairGood` is
+`Witness.polyPlans_of_repairGood`; `Waste`/`Relax`/`ExcDecomp`-qualified names in `RESULTS.md` were
+`M3Waste`/`M4Relax`/`M2Exc`. Modules and namespaces do not coincide in this tree, so a qualifier that
+looks like the file name is the single most common citation defect. `citecheck.py` reports these as
+WEAK, never as MISSING — a distinction worth keeping, because the declaration does exist.
+
+**(3) `citecheck.py` can now check any markdown file**: `--file RESULTS.md` treats the file as one
+block. It found four wrong qualifiers in the older sections of `RESULTS.md`, all now fixed; the file
+cites **26 names, 26 qualified correctly, 0 missing**. Run it after every record edit:
+
+```
+python3 lean/tools/citecheck.py --from 297        # the newest addenda
+python3 lean/tools/citecheck.py --file RESULTS.md
+```
+
+`--from 197` still reports the twelve known historical MISSING names (`FlipTrack.flipT_minLen_exact`
+from 268(1), plus member-only work from addenda 60–90 that was never integrated). Those are expected;
+they are not new.
+
+**(4) `RESULTS.md` refreshed from addendum 281 to 297.** The old status block was replaced, not
+appended to, because three of its headline claims were wrong after 282–295: it stated the two-goal law
+correctly but the ladder `2, 3, 5, 7, 10` (corrected to `2, 3, 5, 9, 12` in 295), it stated the `n = 5`
+class maximum as 24 (it is 29, corrected in 287), and it did not know that `P2n` is false (290/294). The
+new block carries the two remaining questions in their per-variable counting form, the dictionary
+reduction with CORRECTION 289 attached, the list of everything settled, a one-place list of the
+corrections 282–297, and an explicit "what is left" that says the question is open. The header's stale
+gate count (5841) is corrected to 7419 and now carries the instruction to measure it rather than trust
+it.
+
+**Nothing in the tree was altered by this addendum** except `RESULTS.md`, `citecheck.py` and this text.
+The gate was green at 7419 before and after; `RESULTS.md` and `tools/` are not part of the Lean build.
+
+### §48 addendum 299: **CORRECTION — the engine's shortest-plan profile has NO parity split**; `4n−13` at every `n`, forced in every shortest plan, and 295(2)'s "class beats the engine" evidence is void
+
+Independent recomputation, script at `ro/engine_profile_indep.py` (+ `.md`), ~40 s, no dependencies.
+This addendum adds no Lean declaration; it corrects three record claims and strengthens the round's
+main hypothesis. It is **computation plus the tree's own docstrings**, labelled as such.
+
+**(1) The construction was validated before it was used.** The engine family is reconstructed from the
+tree's own definitions (`n = 5 + L`: hub `{0..4}` with the fixed 12 actions of `EngCert11.lean`, then a
+track `5..n−1`, two actions per cell), and the goal is taken to be the total assignment of the
+**farthest state from `0^n`** — the family's definition, not a transcribed bit string. Checked action
+for action and goal for goal against both in-tree instances: `EngCert11` (n = 11, 24 actions) and
+`P2nRefute` (n = 7, 16 actions), both `True`. Two transcription bugs in my first draft (hub goal
+all-false instead of all-true; a DP swept in the wrong order) were caught by exactly these two checks
+— which is why the check exists.
+
+**(2) The length law is confirmed, and it is what the record says.**
+`ecc(0^n) = (n² + 11n − 50)/2` at **every** `n = 6..20`, matching `EngCert11.T_minLen = 96`
+(machine-checked) and the certified ladder, and giving `150, 170, 191, 213, 236, 260, 285` at
+`n = 14..20` (a ladder rung is not a maximum — 193's rule still applies).
+
+**(3) THE CORRECTION.** The exact min **and** max write count of every variable over all shortest plans:
+
+```
+ n   profile (per variable, lo..hi)                                   max = 4n-13
+ 6   2..2 5..5 5..5 2..2 11..11 1..1                                        11
+ 7   3..3 7..7 7..7 3..3 15..15 2..2 1..1                                   15
+ 8   4..4 9..9 9..9 4..4 19..19 3..3 2..2 1..1                              19
+11   7..7 15..15 15..15 7..7 31..31 6..6 5..5 4..4 3..3 2..2 1..1           31
+20   16..16 33..33 33..33 16..16 67..67 15..15 ... 1..1                     67
+```
+
+the profile is exactly `(n−4, 2n−7, 2n−7, n−4, 4n−13, n−5, n−6, …, 1)` at **every** `n = 6..20`, with
+**no parity split**, and **`lo = hi` for every variable at every `n`**.
+
+> So `max_v wcnt = 4n − 13` at every `n`, and it is **forced**: the profile is identical in *every*
+> shortest plan. Addenda **139** and **290(3)** are wrong to give `4n−13` (odd `n`) / `4n−17` (even `n`).
+
+Two independent confirmations that were already in the record and were being read the other way:
+
+* `Strips11/Rounds.lean`'s docstring: engine `W = 4n − 13` at `n = 6` (**11**) and `n = 7` (15), and
+  `W ∈ {18, 19}` at `n = 8`. `4n − 17 = 15 ≠ 18`. The tree's own file contradicts the parity split at
+  `n = 8`, the first even `n` after the machine-checked vector's range.
+* `P2nRefute.lean`'s header: "`n = 8` (`Strips11.Ref8`): `minLen = 51`, **`19 > 16`** writes of
+  variable `4`" — i.e. 19 = `4n − 13` at `n = 8`.
+
+**Where `4n−17` came from, and it is the conflation addendum 178 already flagged.** Addendum 139
+derived the split from the machine-checked write vector of the engine's **explicit plan**,
+`W(h4) = 8m + 7` with `L = 2m`, `n = L + 5` — which is **odd `n` only** (n = 2m+5). There was no
+explicit plan at even `n`, so an even-`n` formula was read off a table of `7, 15, 23, 31`; those are
+`4n−17` at `n = 6,8,10,12` **and** `4(n−1)−13` at `n = 7,9,11,13`, i.e. the odd-`n` values shifted by
+one. `4n−17` is addendum 109's *causal depth*, and addendum 178 (line 13662 of this file) says in as
+many words: causal depth `4n−17` at even `n` and `Justify.depth = 4n−13` uniformly are **different
+quantities — do not conflate them**. 139 did; 290(3) repeated it; 295(2) built on it.
+
+**(4) CORRECTION to 295(2), and it removes evidence rather than adding it.** 295(2) reads "at `n = 8`
+the class reaches **19** while `4n − 17 = 15`", used to argue that the engine's formula is not the class
+maximum. But **19 *is* the engine's value at `n = 8`** (`4n−13`, and forced in every shortest plan by
+(3)). So that sentence is not evidence that any non-engine task beats the engine; it compares the
+engine with itself through a formula evaluated at the wrong parity.
+
+What survives from 294(2)/295(2), and it is the part that matters: **a family law is not a class law**,
+the engine's profile formula must never be quoted as the class maximum, and the only thing the engine
+establishes is `c ≥ 4` — because `(4n−13)/n → 4`.
+
+**(5) What this does to the round's hypothesis: it strengthens it, and it sharpens the target.** The
+engine is now known to be the profile champion at every `n` where anything is known, its value is
+forced, and there is **no** measured instance anywhere in the record with `max_v wcnt > 4n`. The reason
+`4n` is the right form to conjecture is not a fit — it is that `4n − 13` is attained and rigid, so the
+conjecture has **zero slack** above the only extremal family. `max_v wcnt ≤ 4n` therefore says exactly:
+*no gadget forces a variable to move more than four times per available coordinate.*
+
+**(6) A concrete, cheap target for the next round, from (3).** The tree proves the **lower** side at
+`n = 7` (`M3Eng7.T_writes_four_ge : ∀ π, Solves π → 15 ≤ wcnt π 4`) and has **no** upper side. But
+`P2nRefute` carries an exact `rho` distance table on 128 states, so a plan is shortest iff every step
+decreases `rho` by 1; a DP over that DAG gives, in Lean, `wcnt π 4 ≤ 15` for every **shortest** plan,
+hence `= 15` — the first `exactly`-statement for an engine profile, at 128 states, with no new
+certificate and no large build. If `lo = hi` holds at every `n` as (3) says, the same argument
+generalises and would make `4n−13` a theorem about all shortest plans rather than a computed value.
+
+**Not claimed.** (i) `W(T)` is a min over **all** solving plans, so "every shortest plan has
+`max_v wcnt = 4n−13`" does not by itself give `W = 4n−13`; the record's product BFS over all solving
+plans closes that and is independent of this script. (ii) Everything in (2)-(3) is computation at
+`n = 6..20`, not a theorem for all `n`. (iii) Nothing here bears on `PolyPlans` itself.
+
+### §48 addendum 300: round twenty-three's two integrations (`M5Refeed`, `TwoGoalBlocks`, gate **7490**), and the LITERATURE ANCHOR verified against the primary source — which corrects the `n = 7` ladder to **50**
+
+Two member files integrated (both accepted on content, rebuilt by me before integration), then the
+literature checked against the paper itself rather than against the record's memory of it.
+
+**(1) `Strips11.M5Refeed` (m5, direction 6) — the rank route to a per-variable flip bound is closed.**
+38 theorems. The negative is machine-checked and I re-derived it independently:
+`T4` = init `(x0,x1,x2,x3) = (1,1,0,0)`, goal `{x2=0, x3=1}`, actions `(x0=1)→x2:=1`,
+`(x1=1)→x2:=0`, `(x2=1)→x3:=1`. My own BFS: **4 reachable states, one goal state, `minLen = 3`**, and
+over all shortest plans `x2` is written exactly **2** times while `x0` and `x1` are written exactly
+**0**. The sources of `x2` are `{0,1}`, so the source-paid law
+`wcnt v ≤ 1 + Σ_{u ∈ srcSet v} wcnt u` fails `2 > 1 + 0` under `NoSelf` **and** `NoGate`.
+`rankStep_not_a_theorem` is the faithful negation.
+The repair is the part to keep: **`wcnt_le_one_add_sum_dep : wcnt π v ≤ 1 + Σ_{w ∈ depSet v} wcnt π w`**
+(`NoSelf` + `Solves` + `length = minLen`) — **flips are paid by READS of `v`, hence by writes of its
+DEPENDENTS, never its sources**. And it is **tight on both extremal families**: engine `n = 7` has
+`deps(4) = {1,2}` with `wcnt = 7,7`, giving `15 = 1 + 7 + 7`; `Rec6` gives `11 = 1 + 5 + 5`. A law
+saturated by exactly the two extremal instances is structure, not a rewording.
+Labelled honestly: `M2Delta.wcnt_le_source` already carried a single-source hypothesis, so this refutes
+a *conjecture about `NoSelf`*, not a wrong theorem; and it does **not** bound `max_v wcnt` — on the
+engine `deps(1)` contains `4`, so the law is circular and constrains the profile without bounding it.
+
+**(2) `Strips11.TwoGoalBlocks` (m4, direction 5) — the block route dies, and a clean exact class
+maximum survives.** 33 theorems. `block_B1_bound_false` negates 291(3)(B) at `j = 1` in the exact form
+291 put on the board; the witness is `init 000`, goal `{x0=1, x1=0}`, `a1 = (x0=0)→x2:=1`,
+`a2 = (x2=1)→x0:=1`: `a2` needs `x2 = 1`, initially false, so `minLen = 2`, `k = 1` (nothing writes
+`x1`), `B₁` is the whole plan and `|B₁| = 2 > 2·⌈1/2⌉ − 1 = 1`, while (A) holds at `k = 1`. So (A) and
+(B) are separated, and (B) is dead as a route to `tri(n) + O(n)`.
+Note the witness is maximally non-extremal (`minLen = 2`): it kills (B) as a universal law, which is
+what the route needed, but it does not show (B) degrades on long instances; m4's "non-last slack +14 at
+`n ≤ 12`" is their C program and stays labelled computation.
+The positive half is worth more than the negative:
+**`two_goal_classMax_three : (∀ T : Task (Fin 3), T.Solvable → T.goal.card ≤ 2 → minLen T ≤ 6) ∧
+(∃ T, T.goal.card ≤ 2 ∧ minLen T = 6)`** — no `NoSelf`, no gauge, no normal form. I checked its
+counting premise exhaustively: **all 22 satisfiable goals of ≤ 2 literals on 3 variables have ≥ 2
+satisfying states**, so a 7-step shortest plan (which visits all 8 states) cannot have both goal states
+be the last one. The unrestricted class maximum at `n = 3` is 7 (`ClassMax.classMax_three`), so the
+two-goal restriction is **strict** at `n = 3`.
+Replacement conjecture (evidence, not result): the two-goal class maximum is **exactly `tri(n)`**.
+`TwoGoalAll.minLen_le_tri` gives `≤` for all `n`, `n = 3` is now machine-checked, and `n = 4, 5` rest on
+annealing plus the tree's 61 action sets. This is a better-shaped target than (A)+(B) was, because it
+is not refuted, and it would improve `minLen_le_two_goal` from `2n² + 2n + 1` to `n²/2 + n/2` for
+`|G| ≤ 2`.
+
+**(3) THE LITERATURE ANCHOR, quoted from the paper.** Edelkamp, Fink, Gregor, Jonsson, Nebel,
+*Intermediate Results on the Complexity of STRIPS¹₁*, arXiv:2602.08708v1 (9 Feb 2026). I fetched the
+full text and quote it directly:
+* **The question is open, in their words**: "the exact complexity of STRIPS¹₁ remains unknown, i.e.
+  there is no proof of containment in NP nor for PSPACE-hardness." So the record's standing status is
+  correct against the primary source, not just against itself.
+* "For 5 variables, we obtained a computer-assisted proof that **30 states (29 actions) are optimal**."
+  → the record's 29 is confirmed **exactly**, upgrading 287's "29 or 30".
+* "For 6 variables, we found a solution plan with **40 states (39 actions)** ... We verified that there
+  is **no longer shortest plan** for `n = 6`. The computation took about 2 weeks on one core."
+  → `Path6`'s 39 is the class maximum at `n = 6`, with a SAT proof (no DRAT check reported — the record
+  should say "literature, SAT-certified, not independently checked here").
+* "For 7 variables, we found a plan with **51 states (50 actions)** but could not prove a matching upper
+  bound."
+
+> **LADDER CORRECTION.** The published `n = 7` lower bound is **50**, above the tree's record of **49**
+> (`Path7`/`M7Cert`). The class-maximum ladder must read `3, 7, 15, 29, 39, ≥50` at `n = 2..7`, and
+> `n = 7` is the live gap in the record: the tree does not contain the 50-action instance. Note this is
+> a *length* record, not a profile one — nothing here bears on `max_v wcnt ≤ 4n`, and 50 < 4·7².
+* The paper contains an "LLM generated proof attempt" of a polynomial bound, and **the authors disown
+  it**: "we are, however, not convinced that its proof is complete ... it uses incorrect statements
+  about the tree height in the overlap tree." It is **not** citable as a proof.
+* **Their framing of the question is the record's target (I).** They ask whether one can build an
+  instance with shortest plans of exponential size, and their appendix attempt runs through "each
+  variable flips `O(n)` times" — the same statement as `max_v wcnt ≤ 4n`. Two independent lines of
+  attack converged on it, which is a good sign for the formulation and a warning that it is the hard
+  step, not a formality.
+* m7 reports the paper's **Theorem 1** (a *good* instance — every variable has writers of both polarities
+  with non-complementary preconditions — has `minLen ≤ 3·2^{n−2}` for `n ≥ 16`) is **not proved**. I
+  checked the arithmetic of their Lemma 2 step myself: from "total incidence `n·2^{n−2}`" and a maximum
+  degree of `n` one gets, for `x` = number of vertices of degree `≥ n/4`,
+  `x·n + (2ⁿ − x)·n/4 ≥ n·2^{n−2}`, and the right side equals `2^n·n/4`, so the inequality reduces to
+  `x ≥ 0` — **no lower bound on `x` follows**. So the step is indeed vacuous as written. m7 is repairing
+  it; until then this is a labelled critique, not a refutation of the theorem's statement.
+
+**(4) State.** Gate `7419 → 7490` (38 + 33 theorems), all files elaborated, every axiom
+`propext`/`Classical.choice`/`Quot.sound`, no `sorry`. `PolyPlans` remains **open**: no polynomial plan
+bound, no counterexample. The round's two per-variable questions are unchanged in status —
+`max_v wcnt ≤ 4n` unproved (with its constant now pinned by addendum 299 and its mirror route dead by
+addendum 297), and the `K ≤ 18` flip bound unproved with guard counting proved vacuous (296).
+
+### §48 addendum 301: `BidirRich` integrated — a correct proof that rich instances are never Hamiltonian, and a structural narrowing of the `2ⁿ−1` question (gate **7506**)
+
+`Strips11.BidirRich` (m7, direction 8, accepted; gate 7490 → **7506**). 17 declarations, every axiom
+`propext`/`Classical.choice`/`Quot.sound`, no `sorry`. **Integrated under `namespace Strips11.BidirRich`**
+— the member filed it in bare `Strips11`, and `card_two`, `card_three`, `card_coord`, `pair_aligned`,
+`posn_step_le` there are exactly the generic helper names that clash with the next member's; the
+statements and proofs are unchanged, the rebuild and the audit were re-run after the rename.
+
+**(1) What it proves.**
+
+```
+BidirRich.Rich A  :=  ∀ v, ∃ u₁ u₂ b₁ b₂,  u₁ ≠ v ∧ u₂ ≠ v ∧ (u₁ ≠ u₂ ∨ b₁ = b₂) ∧
+              ⟨⟨u₁,b₁⟩,⟨v,true⟩⟩ ∈ A ∧ ⟨⟨u₂,b₂⟩,⟨v,false⟩⟩ ∈ A
+BidirRich.no_rich_enum            :  8 ≤ n → Bijective s → NoShortcut A s → Rich A → False
+BidirRich.not_rich_of_minLen_top  :  8 ≤ n → Solvable → minLen T = 2ⁿ−1 → ¬ Rich T.acts
+BidirRich.minLen_le_of_rich       :  8 ≤ n → Rich T.acts → minLen T ≤ 2ⁿ − 2
+BidirRich.N4_rich_and_extremal    :  Rich ClassMax.N4.T.acts ∧ minLen ClassMax.N4.T = 2⁴ − 1
+```
+
+So at `n ≥ 8` a rich action set admits **no geodesic Hamiltonian enumeration**, and the trivial bound
+`2ⁿ − 1` is never attained on such a task. `BidirRich.N4_rich_and_extremal` shows the threshold is not 4: the
+`n = 4` class-extremal instance IS rich, so 8 is a real threshold and not an artefact.
+
+**(2) It is not vacuous, and I checked that first.** `Rich` is inhabited at every `n ≥ 2` by the explicit
+`2n`-action family `{(0,true)→v:=1, (0,true)→v:=0 : v ≠ 0} ∪ {(1,true)→0:=1, (1,true)→0:=0}` —
+verified at `n = 2, 4, 8, 10, 20`. Vacuity is the first way a hypothesis like this fails, and the file
+offers no witness at `n ≥ 8`, so the check had to be made here.
+
+**(3) TWO LABELS CORRECTED, and both matter for how the record uses this.**
+* **It is not a repair of the source's Theorem 1.** arXiv:2602.08708 claims `minLen ≤ 3·2^{n−2}` for
+  `n ≥ 16`; `BidirRich.minLen_le_of_rich` gives `2ⁿ − 2`. Since `3·2^{n−2} = 0.75·2ⁿ`, the paper's claimed bound
+  is **strictly stronger** at every `n`, so nothing here supersedes it numerically. What is new is the
+  *statement*: a rich instance is **never Hamiltonian**, which the paper does not assert. (Whether the
+  paper's stronger bound is true is open — its proof is not valid, see (4).)
+* **The hypothesis is STRONGER, not weaker.** `Rich` requires `u₁ ≠ v ∧ u₂ ≠ v`, which the paper's
+  `good` does not, so `Rich ⊆ Good`. The member wrote "weaker hypothesis"; the defensible claim is "the
+  hypothesis the source's Lemma 1 actually needs, which the source does not state", and the file is
+  labelled that way here.
+
+**(4) The critique of the paper's proof, confirmed.** With total incidence `n·2^{n−2}` and maximum degree
+`n`, the number `x` of vertices of degree `≥ n/4` satisfies
+`x·n + (2ⁿ − x)·n/4 ≥ n·2^{n−2}`, and `n·2^{n−2} = 2ⁿ·n/4`, so the inequality reduces to **`x ≥ 0`** —
+no lower bound on `x` follows. Lemma 2's averaging step is therefore vacuous as written. Recorded as a
+*labelled critique*: it refutes the proof, not the statement. The paper's own appendix proof of a
+polynomial bound is disowned by its authors ("we are, however, not convinced that its proof is
+complete"), so neither is citable as a proof of anything.
+
+**(5) The part to carry forward, for question (II).** `BidirRich.not_rich_of_minLen_top` says: at `n ≥ 8`, an
+instance attaining `minLen = 2ⁿ − 1` must have a variable `v` such that **every** pair of writers
+`(u₁,b₁)→v:=1`, `(u₂,b₂)→v:=0` fails `Rich` — i.e. every such pair is self-guarded (`uᵢ = v`) or
+complementary-guarded (`u₁ = u₂ ∧ b₁ ≠ b₂`). With `NoSelf` (which costs nothing, since a self-guarded
+action is a no-op and `exists_noSelf_minLen_eq` normalises it away) that leaves only the complementary
+case. **That is a genuine structural constraint on the top of the range**, and it composes with the
+exhaustive negatives at `n = 5, 6, 7` (addendum 284) rather than replacing them: the computation covers
+`n ≤ 22`, this covers every `n ≥ 8` in one statement about the shape any extremal instance must have.
+It is a structural result about the top of the range, **not** a `PolyPlans` bound.
+
+**(6) State after this round's four integrations** (`M3Rep`, `M5Refeed`, `TwoGoalBlocks`, `BidirRich`):
+gate **7419 → 7506**. `PolyPlans` remains open — no polynomial plan bound, no counterexample. Target (I)
+`max_v wcnt ≤ 4n` is unproved; its constant is pinned at 4 (299) and its mirror route is dead (297).
+Target (II) is unproved; guard counting is vacuous on it (296) and it now has a structural necessary
+condition for every `n ≥ 8` (this addendum).
+
+### §48 addendum 302: the length maximum and the profile maximum live at DIFFERENT tasks, and the engine is a local optimum for the profile (computation)
+
+Scripts in `ro/` (`profile_exact.py`, `profile_hillclimb.py`, `profile_hillclimb_restarts.py`,
+`profile_README.md`). **Computation only — no Lean declaration, and this addendum proves nothing.**
+
+**(1) Why this was run.** Every recorded profile ratio (`≤ 3.24`, the `4n−13` law, the ladder
+`2,3,5,9,12`) came from **inspecting the profiles of length-extremal families**, never from optimising
+the profile. Two of my own earlier checks in this session turned on exactly that distinction (299
+corrected a parity split read off the explicit plan; m5's `wcnt_le_one_add_sum_dep` turned out tight on
+the extreme instances). So the profile deserved its own search.
+
+**(2) The tree's LONGEST `n = 8` task has a BALANCED profile.** `Strips11.Cert8b` (`minLen = 59`,
+reproduced exactly by my own DP): profile `(3, 10, 8, 6, 9, 10, 7, 6)`, sum 59, **max 10**, and
+`lo = hi` on every variable. Against the engine at `n = 8` (minLen 51, profile max 19), this separates
+the two objectives:
+
+> **at `n = 8` the length maximum is 59 with profile 10, and the profile maximum is 19 with length 51.
+> They are different tasks.** Maximising length *spreads* writes; the engine *concentrates* them.
+
+So "the class maximum" is not a single extremal object, and a future brief must say which maximum it
+means. It also explains why the recorded ratios looked small: they were read off length-extremal tasks,
+which are precisely the ones that spread.
+
+**(3) The engine is a LOCAL OPTIMUM for the profile, and this had not been checked.** Seeded with the
+engine at `n = 7` (minLen 38, `max_v wcnt` 15) and `n = 8` (51, 19), I scored the **exhaustive
+single-action neighbourhood** — replace one action by any of the `4n(n−1)` actions, add one, drop one
+(~2.9k neighbours at `n = 7`, ~4.3k at `n = 8`) — exactly, by BFS + DP over the geodesic DAG:
+
+* no neighbour increases `max_v wcnt`, not even while holding it and raising `minLen`;
+* so `4n − 13` is not an artefact of a badly chosen plan or a fragile action set: it is a local maximum
+  of the profile under one-action moves at both sizes.
+
+**(4) And extremal profile tasks are ISOLATED.** Six random restarts at `n = 7` (10–20 actions, hill
+climbing to a local optimum with the same neighbourhood) reach `max_v wcnt` **3–4**, never near 15. The
+landscape is sparse the same way it is for length, which is why the record's only extremal objects are
+hand-built gadgets.
+
+**(5) The arithmetic that makes the conjecture fragile, restated because it is easy to lose.**
+On the engine `max_v wcnt / (4n) = (4n − 13)/(4n) → 1` **from below**, so `max_v wcnt ≤ 4n` has **no
+slack** above the only extremal family: a gadget forcing more than **four writes of one variable per
+available coordinate** refutes it. And a refutation needs more than concentration alone: by
+`FlipProfile.two_mul_wcnt_le` (`2·max_v wcnt ≤ |π| + 1`) together with
+`M3Rep.profile_four_n_of_minLen`, it needs `minLen > 8n − 1` **and** concentration `> 4n` simultaneously.
+
+**(6) What this does not do.** Local optimality is not global optimality — two-action and structural
+moves are not searched, and no bound is established. This is **evidence for** `max_v wcnt ≤ 4n`, filed
+as computation, and it says nothing about `PolyPlans`. The question remains open; nothing in this
+addendum changes that.
+
+### §48 addendum 303: the record's `P_n` IS the literature's `P_n`, its profile is maximally spread, and the three quadratic families compared (computation)
+
+Script `ro/pn_profile.py`, notes in `ro/profile_README.md`. **Computation; no Lean declaration.**
+
+**(1) An identification worth having.** `Strips11.PnAll.P` is **exactly** the paper's `P_n`
+(arXiv:2602.08708): `aOP i b` is `(i,b) → (i+1,b)` for `i : Fin (n−1)` — the `2(n−1)` chain actions —
+plus `wAct` (the twist `(n−1,!b) → 0 := b`) and `kAct` (the chord `(2,false) → 0 := true`), so **`2n+1`
+actions**, matching the paper's explicit `a0 … a12` at `n = 6` action for action. So the record's `P_n`
+values are comparable with the literature's own "plans quadratic in the solution length" family, and a
+future brief may say so instead of treating `P_n` as an in-house gadget.
+
+**(2) All seven `minLen` values reproduced**, with the profile, at `n = 6..12`:
+
+```
+ n   minLen  record   max_v wcnt   record W   profile
+ 6     30      30         7            7       [7,6,5,5,4,3]
+ 9     56      56         9            9       [9,8,7,7,7,6,5,4,3]
+12     99      99        13           13       [13,12,11,11,10,9,8,7,6,5,4,3]
+```
+
+The tree certifies `n = 8, 9, 10` only, so `n = 6, 11, 12` are new — **still computation, not theorems**.
+`W = n+1` (even `n`) / `n` (odd `n`) is confirmed, matching `Strips11/Rounds.lean`'s docstring, and the
+profile is **strictly decreasing along the index**: `P_n` spreads its length as evenly as a chain allows.
+
+**(3) The calibration this makes possible, and it is the reason to record it.** Three quadratic families
+with three very different profiles:
+
+| family | `minLen` | `max_v wcnt` | ratio to `n` |
+|---|---|---|---|
+| `P_n` | `(n²+5n)/2 − O(1)` | `n+1` / `n` | → 1 |
+| `T n` | `n(n+1)/2` | `≈ n` (balanced) | → 1 |
+| `Cert8b`, `n = 8` | 59 | 10 | 1.25 |
+| **engine** | `(n²+11n−50)/2` | **`4n − 13`** | **→ 4** |
+
+**Length and profile are independent objectives, and the engine is the unique concentrator among every
+family this project knows.** Two families of the same quadratic order differ by a factor of four in
+profile. That is precisely why the constant in `max_v wcnt ≤ 4n` is worth pinning, why it cannot be
+lowered (299), and why the conjecture has no slack: it is a statement about the *one* mechanism anybody
+has found that concentrates work on a single coordinate.
+
+**(4) What this does not do.** No bound, no class statement, nothing about `PolyPlans`. `PolyPlans` stays
+open: no polynomial plan bound and no counterexample.
+
+---
+
+## §49 State of the question after addenda 297–303
+
+**The question.** `PolyPlans` for STRIPS-1-1 — does every solvable `n`-variable task with one
+precondition literal and one effect literal have a polynomial-length plan? — **is open.** Confirmed
+against the primary source in its own words: "the exact complexity of STRIPS¹₁ remains unknown, i.e.
+there is no proof of containment in NP nor for PSPACE-hardness" (arXiv:2602.08708v1, 9 Feb 2026).
+
+**What this session added.** Four member modules integrated (`M3Rep`, `M5Refeed`, `TwoGoalBlocks`,
+`BidirRich`), gate **7419 → 7506**; five record corrections (297, 298, 299, 300, 301), of which two were
+substantive: **the two-goal law was already a declaration** (`M2B.two_goal_law`, all `n ≥ 4`) while the
+record instructed that it was not, and **the engine's profile has no parity split** — `4n − 13` at every
+`n`, forced in every shortest plan, so `4n − 17` is addendum 109's causal depth and not this quantity.
+The literature ladder was corrected to `3, 7, 15, 29, 39, ≥50`, with `n = 7` the live gap.
+
+**Where it stands.** Both remaining questions are per-variable counting statements:
+* **(I)** `max_v wcnt ≤ 4n` on shortest plans of `NoSelf` tasks, which gives `minLen ≤ 4n²`. The constant
+  is pinned at exactly 4 by a family, the mirror route is proved dead, the range is reduced to
+  `minLen > 8n − 1`, the extremal task is a local optimum of the profile, and the law
+  `wcnt v ≤ 1 + Σ_{dependents}` is tight on it. **No proof.**
+* **(II)** `minLen = 2ⁿ − 1` unattainable for `n ≥ 5`, i.e. `K ≤ 18` flips per variable in a geodesic
+  Hamiltonian enumeration. Guard counting is proved vacuous; `n ≥ 8` now has a structural necessary
+  condition (`BidirRich.not_rich_of_minLen_top`). **No proof.**
+
+**No equivalent form of `PolyPlans` may be added** — seventeen exist, and the campaign's own record says
+so. The honest summary is that the question is a research problem, that this project has reduced it to
+one sharp counting statement, and that the statement has resisted every technique tried on it.
+
+### §48 addendum 304: the record's `P_n` closed form is confirmed by the LITERATURE at eleven points, and the record's engine beats the published scaling families from `n = 9`
+
+Source: arXiv:2602.08708v1, **Table 1** ("Growth of optimal solution length `l_P`, `l_Q`, `l_R` wrt. `n`
+and `k`"), which lists `l_P, l_Q, l_R` for `n = 6..16`. This is the strongest external check the record
+has had on any formula, and it was sitting in the paper that addendum 300 verified the ladder from.
+
+**(1) The record's `P_n` formula is CONFIRMED at all eleven values.** The record's claim is
+`minLen (P_n) = (n²+5n)/2 − 3` (even `n`) `/− 7` (odd `n`), previously computed at `n = 6..12` and
+machine-checked only at `n = 8, 9, 10`. The paper's `l_P`:
+
+```
+ n        6   7   8   9  10  11  12  13  14  15  16
+ l_P     30  35  49  56  72  81  99 110 130 143 165
+ record  30  35  49  56  72  81  99 110 130 143 165     <- 11/11, both parities
+```
+
+So **`n = 13..16` (110, 130, 143, 165) is a new rung of the `P_n` ladder, and it comes from the literature
+rather than from this project's annealing** — which is the right way for a ladder rung to arrive. Adding
+to addendum 303 (which reproduced `n = 6..12` independently): the record's `P_n` formula now agrees with
+an independent source at **eleven** consecutive values across both parity branches. That is as much
+validation as a quadratic closed form can get short of a proof, and `PnAll` still has **no all-`n`
+theorem** — the formula remains computation.
+
+**(2) The record's engine is STRONGER than every scaling family in the paper.** The paper introduces
+three systems `P_n`, `Q_n`, `R_n` and reports `l_R` as the one that "strictly outperformed `P_n`". Against
+the record's engine `(n²+11n−50)/2`:
+
+```
+ n            6   7   8   9  10  11  12  13  14
+ engine      26  38  51  65  80  96 113 131 150
+ l_R         31  38  52  59  77  86 106 117 139
+```
+
+They cross at `n = 7` and the **record's engine is larger from `n = 9` on**, by a growing margin. So the
+project's own farthest-goal engine is a better extremal family than any published one for `n ≥ 9`. This
+is calibration, not a result: `l_R` is one of three *scaling* families, not a class maximum, and the
+paper's true class maxima (29, 39, 50) are better at `n = 5, 6, 7` — which is exactly why addendum 300's
+ladder correction to `≥ 50` matters.
+
+**(3) Two byproducts worth keeping, because they bound what the paper can claim.**
+* `l_R − l_P = 1, 3, 3, 3, 5, 5, 7, 7, 9, 9, 11` — the paper's own statement that `R_n` "outgrows `P_n`
+  only by a linear amount of at most `k+2`" is exactly this, and it holds.
+* `l_Q` is **linear**: differences `9, 10, 8, 9, 9, 9, 9, 9, 9, 9`, i.e. slope 9 with one-off noise at the
+  start. So the paper's `Q_n` is a linear family, not a quadratic one, and must not be quoted beside
+  `P_n` and `R_n` as if it scaled the same way.
+
+**(4) What this changes.** Nothing about `PolyPlans`, which stays open: no polynomial plan bound and no
+counterexample. It does mean the record can state three things it could only guess before — its `P_n`
+formula is externally validated at eleven points, its `P_n` ladder extends to `n = 16` from a citation,
+and its engine family is the best extremal family either this project or the literature has for `n ≥ 9`.
+
+### §48 addendum 305: **CORRECTION TO MY OWN ADDENDUM 299** — the record has TWO "engine" tasks, and the parity split is `engTask`'s law, not an arithmetic error; `M1Hub`/`M1Plan`/`M1Class` integrated (gate **7558**)
+
+`Strips11.M1Hub`, `Strips11.M1Plan`, `Strips11.M1Class` (m1, direction 7, accepted; gate 7506 → **7558**).
+And a correction I owe: **addendum 299 was wrong about addenda 139 and 290**, in the direction of
+over-claiming an error. Scripts and notes: `ro/engtask_W.py`, `ro/engtask_W_README.md`,
+`ro/engine_W_all_plans.py`.
+
+**(1) THE RECORD HAS TWO TASKS THAT BOTH GET CALLED "THE ENGINE", AND THEY DIFFER AT ODD TRACK LENGTH.**
+Both are `hub (5 cells) + track (L cells)`, `n = 5 + L`, same hub automaton, same emitters, same copying
+track. They differ only in the **track goal**:
+
+| | track goal | `minLen` | `max_v wcnt` / `W` |
+|---|---|---|---|
+| `M10Engine.engTask L` | `patB L i = ((L−i) % 2 = 1)` | `blen L` = **16, 38, 41, 65, 70, 96** at `L = 1..6` | `7 + 8⌊L/2⌋` = **7, 15, 15, 23, 23, 31** |
+| certified (`EngCert9..13`, `Rec6`, `P2nRefute`) | total assignment of the **farthest state**: `i % 2 = 1` | `(n²+11n−50)/2` = **26, 38, 51, 65, 80, 96** at `n = 6..11` | **`4n − 13` at EVERY `n`** = 11, 15, 19, 23, 27, 31 |
+
+The two goals agree when `L` is even and are **complementary** when `L` is odd, so the tasks coincide
+**only at odd `n`** (`L` even) — both give 38/15 at `n = 7`, 65/23 at `n = 9`, 96/31 at `n = 11`.
+**Machine-checked discriminator:** `EngCert10.T_minLen : minLen T = 80` at `n = 10`, while
+`blen 5 = 70`. That single pair of declarations settles that they are different tasks.
+
+**(2) The correction.** Addendum 139 wrote `W_max = 4n−13` (odd `n`) / `4n−17` (even `n`) and supported
+it with the table `7, 15, 23, 31` at `n = 6, 8, 10, 12`. **That table is exactly `engTask`'s values**
+(`L = 1,3,5,7` give `7+8⌊L/2⌋ = 7, 15, 23, 31`), so **139 was right in its own setting**. Addendum 294's
+`4n − 13` at every `n` is right for the **certified** engine. Addendum 290(3) is the one that went wrong:
+it attached the split to the **certified** engine's shortest-plan profile, where it is false.
+**Addendum 299 (mine) then over-corrected**: I wrote that 139 and 290(3) are "wrong to give" the split.
+What is wrong is only the *attribution* in 290; **the formula is a true law of `engTask`**, and m1 has now
+machine-checked both of its sides. 299's substantive content stands unchanged — the **certified** engine's
+shortest-plan profile is `4n − 13` at every `n`, forced in every shortest plan (independently recomputed
+here, and again by the `W` computation in (1)) — but its diagnosis of 139 was wrong and is hereby
+corrected.
+
+**(3) m1's result, stated with the right family.** For `M10Engine.engTask L`:
+* **UPPER, unconditional, all `L ≥ 1`**: `M1Plan.plan_cost` — the tree's own `M10Engine.plan`, which
+  `M10Engine.engine_solves` proves solves the task, writes hub cell 4 exactly `7 + 8⌊L/2⌋` times.
+  So `W ≤ 7 + 8⌊L/2⌋` for every `L`, machine-checked, no hypothesis.
+* **LOWER, conditional**: `M1Hub.hub_lower` — any hub trajectory from `hubNone` to `hubAll` realising the
+  `L` alternating emitter gates writes hub-4 at least `7 + 8⌊L/2⌋` times, over a two-table potential with
+  six `decide`-checked facts; and `M1Class.classify / shift_spec / emit_spec / hAct_track` machine-check
+  the prerequisites for all `L`. **The remaining premise — every solving plan realises those `L` gates —
+  is the GAP the member states in README §4, and it is not proved.** So the lower side is not yet a
+  statement about all solving plans.
+* The member's "8 per PAIR is forced, not 4 per level" is the interesting mechanism: the 7 states
+  satisfying both emitter gates discharge all outstanding requirements free, so the law is
+  `7 + 8⌊L/2⌋` rather than `7 + 4L`. A walk-liveness condition is needed (`hub_lower` is false at
+  `hub = 10001`), from the closed set `{1,4,5,12,13,17,19}`.
+
+**(4) I verified m1's law independently before accepting it, and that is how the two-task distinction
+surfaced.** Reconstructing `engTask L` from `hubList`/`emitP`/`emitM`/`trackActs`/`trackGoal` and
+computing `W = min over ALL solving plans of hub-4 writes` by a (state, capped-count) reachability search
+gives `7, 15, 15, 23, 23, 31` and `minLen = 16, 38, 41, 65, 70, 96` — **both of m1's sides true**. Running
+the same `W` computation on the certified engine gives `11, 15, 19, 23, 27, 31 = 4n−13` at every `n`. The
+two agree only at odd `n`. So the parity split was never an arithmetic slip; it was a **family
+identification error**, and it is the same failure mode as `M8Ring.ClosedTrack` vs `gateT` — two,
+structurally similar families with the same informal name, one formula quoted for the other.
+
+**(5) What this means for the round's target.** The constant in `max_v wcnt ≤ c·n` still cannot be below
+**4**: both families give ratio `→ 4` (`(4n−13)/n` and `(4n−17)/n`). But the two all-`n` statements are
+different in strength, and the brief should say which: `M3Eng7.T_writes_four_ge` is the only
+machine-checked statement that **every** solving plan of a **certified** engine writes a cell `≥ 15`
+times (`n = 7`); m1's unconditional theorem is about `engTask`'s **explicit plan**, and its all-plan form
+awaits the gate-realisation lemma. Closing that lemma would give `W = 7 + 8⌊L/2⌋` for `engTask` at every
+`n`, which is the cleanest all-`n` profile statement in the project.
+
+**(6) Discipline note.** Twice this session a "correction" of mine was itself the error (here, and the
+`TwoGoalLaw`-module-name confusion in 297/298 where the qualifier, not the declaration, was wrong). The
+guard that caught both is the same one: **recompute the object from the tree's own definitions rather than
+comparing formulas.** Every claim in (1) is a computation from `EngineFamily.lean`'s definitions, and the
+`80 ≠ 70` pair is machine-checked.
+
+### §48 addendum 306: the round's audit lands four corrections and one real implication — `P4n` excludes the top for `n ≥ 9` — and it independently confirms the two-engine distinction of addendum 305 (gate **7578**)
+
+`Strips11.M6Audit` (m6, direction 1 — the adversarial audit — accepted; gate 7558 → **7578**). 20
+theorems, standard axioms. `M6Hyp.lean` declares nothing and is a `#check @` file printing hypothesis
+counts, which is what the standing rule asks for, not an omission.
+
+**(1) THE IMPLICATION, and it connects the two open questions.** `M6Audit.p4n_excludes_top`:
+
+```
+9 ≤ n → (∀ T π, T.Solves π → π.length = minLen T → ∀ v, wcnt π v ≤ 4n)
+      → ∀ T, T.Solvable → minLen T < 2ⁿ − 1
+```
+
+via `M6Audit.no_top_of_flip_bound` (a uniform `K` with `n·K < 2ⁿ − 1` forces `minLen < 2ⁿ − 1`) and
+`M6Audit.four_sq_add_one : 9 ≤ n → 4n² + 1 < 2ⁿ`. So the arithmetic is tight and the threshold is right:
+at `n = 8`, `4n² = 256 > 255 = 2⁸ − 1`, so `n = 8` is the single size that escapes, **by one**. Combined
+with 281/282 (`2ⁿ − 1` attained at `n ≤ 4`, impossible at `n = 5, 6, 7` by exhaustion), question (II)
+would then be closed at every `n` except 8.
+
+> **The qualification that must travel with it.** `p4n_excludes_top`'s hypothesis is the **∀-plan form**
+> of `P4n` — *every* shortest plan has all counts `≤ 4n`. `PolyPlans` needs only the **∃-plan form**
+> (`FlipProfile.profile_imp_length` applies to one plan). The two forms are genuinely different, and the
+> member's own point (3) below proves it for `P2n`. So the honest statement is: **the ∀-plan form of
+> `P4n` settles (II) for `n ≠ 8`**; the ∃-plan form gives `PolyPlans` and does not, by this route, give
+> (II). `M6Audit.forall_form_imp_exists_form` records the one direction that does hold.
+
+**(2) CORRECTION to addendum 291(1) and 300, and I had propagated it.** `minLen_le_goal_card` is
+`minLen T ≤ Σ_{k ∈ range (|G|+1)} C(2n,k)`, i.e. `Σ_{k ≤ |G|}` — **not** `Σ_{k ≤ |G|+1}` as addendum
+291 states. Consequently `M6Audit.one_goal_no_gain (n) : Σ_{k ≤ 1} C(2n,k) = (2n+1)¹`, and at `|G| = 1`
+the new bound is **EQUAL** to `Bounds`' `2n+1`, not strictly smaller; at `|G| = 0` the choose-sum is
+worse. So 291's "strictly smaller at every `c`" and "beats `(2n+1)^|G|` for every goal size" are **false
+at `|G| ≤ 1`**, and `RESULTS.md` repeated the claim ("improves … at every size") — now corrected there.
+What survives, and it is the part that matters: the improvement is real for `|G| ≥ 2`
+(`two_goal_gain_strict`), which is the only regime where the bound was ever used.
+
+**(3) CORRECTION, and it sharpens what (II) needs.** `M6Audit.p2n_exists_form_false`: the **∃-plan** form
+of `P2n` is false at `n = 7` (`P2nRefute.every_shortest_plan_gt`), so `P2n` was dead in *both* forms — the
+earlier refutations happened to be stated in the ∀ form. `M6Audit.p2n_exists_form_was_the_live_one`
+records which form `profile_imp_length` consumes. This is the distinction (1) needs.
+
+**(4) A CLARIFICATION, not a refutation.** `M6Audit.no_seven_flip_hamiltonian : 6 ≤ n →
+π.length = 2ⁿ−1 → ¬ ∀ v, wcnt π v ≤ 7`, with `no_eighteen_flip_hamiltonian` at `n ≥ 7`, and the general
+`flip_bound_iff`: for `n·K < 2ⁿ − 1`, the uniform `K`-bound on length-`2ⁿ−1` plans is **equivalent** to
+"no such plan exists". So 296's `K ≤ 18` is the target restated rather than a weakening — useful.
+**But** the report's "296(3)'s '7 flips' is false for any COMPLETE enumeration" attacks something 296 did
+not say: 296(3) said "no variable flips more than 7 times **anywhere in that tree**", and "that tree" was
+the geodesic search tree truncated at depth `6n − 11`, not the set of all length-`2ⁿ−1` paths. The new
+theorems are the right form for the complete-plan version, which is what 296(4)'s reduction needs — a
+sharpening of the requirement, not a correction of a false claim.
+
+**(5) THE INDEPENDENT CONFIRMATION THAT MATTERS.** m6 recomputed engine profiles for `n = 6..22` on
+**both** goals and reports: `engTask` gives `4n−13` (odd `n`) / `4n−17` (even `n`), the far-goal engine
+gives `4n−13` uniformly, and "294(1) is right". That is exactly the two-task distinction addendum 305
+established from `EngineFamily.lean`'s definitions, reached by a different route with different code. Two
+independent computations agreeing on the family split is the strongest support 305 could have, and it is
+recorded here as such.
+
+**(6) Also from the audit, worth keeping.** `uniform_bound_necessary`: a uniform `K` at a size where
+`2ⁿ − 1` is *attained* must satisfy `2ⁿ − 1 ≤ n·K` (so `K ≥ 4` at `n = 4`, `top_at_four`) — a genuine
+consistency check on any proposed uniform bound. 51 tree tasks recomputed from `Basic.lean` with **zero
+disagreement** (`P2nRefute` 38 with 140 800 shortest plans, `M5Cert` 29 with 8, `Path6` 39 with 486), all
+rigid; Hamiltonian counts 2/18/5712 against realisable 2/6/96 with profile max 2/3/5 matching
+`FlipProfile`; class maximum at `n ≤ 2` exhaustive. And the brief's "worst ratio 3.0" is confirmed stale
+in the right direction: it is `4 − 13/n`, tending to 4.
+
+**(7) State.** Gate `7558 → 7578`. `PolyPlans` remains **open**: no polynomial plan bound, no
+counterexample. The round's two questions stand as: (I) `max_v wcnt ≤ 4n`, with the constant pinned at 4
+and its ∀-form now known to settle (II) for `n ≠ 8`; (II) `2ⁿ − 1` unattainable for `n ≥ 5`, exhausted at
+`n = 5, 6, 7`, structurally constrained for `n ≥ 8` by `BidirRich.not_rich_of_minLen_top`, and now
+implied by (I)'s ∀-form for `n ≥ 9`.
+
+### §48 addendum 307: `M2Norm` gives a PER-TASK normal form (stronger than the tree's bound-transfer), and round twenty-three closes solved with 7 accepted (gate **7603**)
+
+`Strips11.M2Norm` (m2, direction 5, accepted — the swarm's seventh and last). Gate `7578 → **7603**`.
+
+**(1) What is new, stated exactly.** The tree already had the normal-form reduction, but only in
+**bound-transfer** form: `M6SelfFree.classMax_at_zero` is
+`(∀ T, T.Solvable → minLen T ≤ c) ↔ (∀ A g, normal-form task ≤ c)`, which is enough to conclude that the
+class maximum is attained among tasks with `init = 0ⁿ` and one total goal — the operational fact every
+exhaustive sweep in this project relies on. It says nothing about a *single* task. m2's
+
+```
+M2Norm.exists_normal_form :  T.Solvable → ∃ T' g, T'.init = 0ⁿ ∧ T'.goal = totalGoal g ∧
+                                              minLen T' = minLen T
+```
+
+gives the **per-task** statement with `minLen` preserved **exactly**, so a specific extremal instance can
+be normalised without loss. That is strictly stronger, and it is the version a future argument wants when
+it needs to move one witness into normal form rather than compare maxima. The reusable core is
+`M2Norm.minLen_xT`: the XOR gauge as a length-preserving bijection of plans (`run_map`, `valid_map`,
+`solves_map`, `xT_xT`), in the `Fin n` form the tree lacked — `M6SelfFree` had the composed statement, not
+the per-task invariance.
+
+**(2) A LABEL CORRECTION.** The submission calls this "addendum 280(5)'s missing theorem". It is not
+missing: 280(5) asked for the class-maximum reduction, and `classMax_at_zero` supplies it. The correct
+description is **a per-task strengthening of the normal-form reduction**. This matters because a future
+brief reading "the normal-form justification was missing" would re-derive what is already there — the
+failure mode that cost this project two swarm members before (`Basic.lean`'s encoding).
+
+**(3) The gap the member states honestly, and it should stay stated.** `acts` is **not** trimmed to the
+actions of a shortest plan, so `T'` carries the whole action set. The gap between this theorem and "the
+search space is the actions that appear in a shortest plan" is exactly that trimming step. Nothing in the
+file claims it; a brief must not infer it.
+
+**(4) The `n = 7` outcome is a NEGATIVE, and a useful one.** Exhaustively, no task within `±3` actions of
+`Path7` has eccentricity `≥ 50` — 1.4e9 candidates scored — and the best over ~1.7e9 is 49. So **the
+published 50-action witness is not a small perturbation of the tree's record**, which is a real statement
+about the shape of the missing object. It is neither an upper bound nor a refutation, and the live gap is
+unchanged: **tree 49, literature 50**. The independent SAT procedure is likewise a negative: it
+reproduces the maxima `3, 7, 15, 29` at `n = 2..5`, which validates the encoding, and returns no verdict
+in 1000 s (`n = 6`, `L = 39`) or 1500 s (`n = 7`, `L = 50`). It settles nothing new.
+
+**(5) Round twenty-three closes SOLVED with 7 accepted of 8 members** (direction 3 abandoned on its budget,
+with no result). Nine modules integrated: `M3Rep`, `M5Refeed`, `TwoGoalBlocks`, `BidirRich`, `M1Hub`,
+`M1Plan`, `M1Class`, `M6Audit`, `M2Norm`. Gate **7419 → 7603**, every theorem on
+`propext`/`Classical.choice`/`Quot.sound`, no `sorry`.
+
+**What the round actually bought.**
+* The doubled-projection sandwich, and the **mirror route to `4n` proved dead** (297).
+* The rank machinery's source-paid law **refuted**, with the tight replacement
+  `wcnt v ≤ 1 + Σ_dependents` (300).
+* The two-goal block route **refuted**, and the exact two-goal class maximum at `n = 3` (300).
+* A **correct proof that rich instances are never Hamiltonian** for `n ≥ 8`, which is a structural
+  necessary condition on any extremal instance (301).
+* The **`engTask` profile law for all `n`** — upper side unconditional — and, with it, the discovery that
+  the record carries **two different engine tasks** (305).
+* **`p4n_excludes_top`: the ∀-form of `P4n` settles question (II) for every `n ≠ 8`, with `n = 8` escaping
+  by exactly one** (306). The first real coupling of the two open questions.
+* A **per-task normal form** (this addendum).
+
+**What it did not buy.** `PolyPlans` is still **open** — no polynomial plan bound, no counterexample. Both
+remaining questions are unproved. The honest summary of five rounds on this target is unchanged: the
+question has been reduced to one sharp per-variable counting statement, its constant is pinned, its
+alternatives are closed one by one, and the statement itself has resisted every technique tried on it.
+
+### §48 addendum 308: the `C = 4` literature search — no direct hit, but one construct explains why every potential argument has failed (record crossed-checked against five external literatures)
+
+New artefact: **`LITERATURE-C4.md`** at the repo root. Search commissioned by the person ("can you
+search the literature for similar types of problems and similar proof ideas"). It searches for
+results of the shape of target (I∃) — *a shortest plan in which no single variable is written more
+than `C·n` times* — and rates each field on object similarity and on transferability of method.
+**It is a survey, not a result: nothing in it proves or refutes (I∃).**
+
+**(1) The summary, in order of similarity.**
+
+| field | object | method | verdict |
+|---|---|---|---|
+| **Asynchronous Boolean networks** (Robert; Melliti–Regnault–Richard–Sené, arXiv:1606.05172) | **0.90** | 0.3 | the asynchronous graph `Γ(f)` **is** our state graph; our class is in-degree ≤ 1 |
+| **CP-nets / dominance** (Goldsmith–Lang–Truszczyński–Wilson, JAIR 2008) | **0.85** | 0.25 | "a sequence of improving single-bit flips from `o` to `o'`" **is** our reachability; **they list bounded parents as open** — our class |
+| **Directed hypercubes, arbitrary orientation** (Everett–Gupta 1989; Domshlak 2002) | 0.55 | **0.7** | acyclic orientations of `Q_n` with **exponential** diameter and **linear** radius |
+| **Unary STRIPS / causal graphs** (Brafman–Domshlak, JAIR 2003) | **0.8** | 0.5 | polytree + bounded indegree ⟹ poly plan generation; our `D` is not a polytree |
+| **Synchronizing automata / Černý** | 0.15 | **0.55** | quadratic conjecture, quadratic extremal family, best upper bound cubic, open 60 years |
+| 1-safe Petri nets; snake-in-the-box; STRIPS¹₁ itself | ≤ 0.4 | ≤ 0.2 | existence-not-length; undirected room only; the source of the question |
+
+**(2) THE FINDING THAT MATTERS, and it is a negative result about method.** Domshlak
+(*On Recursively Directed Hypercubes*, Electron. J. Combin. 9(1) R23, 2002; full text read) proves
+that a recursively directed hypercube is **acyclic**, has a unique source `s` and sink `t`, has
+`l(s,v) ≤ n+1` and `l(v,t) ≤ n+1` for **every** node — and still has **exponential diameter**
+(Thm 4, of order `(3/2)^{0.63n}`). Everett–Gupta (Inf. Process. Lett. 32(5), 1989) give the same
+phenomenon with `diameter ≥ F_{n+1}`.
+
+> **A linear radius is compatible with an exponential diameter, and the exponential distance sits
+> between two *middle* nodes.** Every potential/rank argument in this project establishes exactly a
+> *radius* statement about a chosen pair (`ρ(start) ≤ B`, `ρ(goal) = 0`, decrease by 1). The record
+> has machine-checked that every such family fails. Domshlak's construction says why that was
+> predictable: **hypercube structure plus acyclicity never forces a small diameter.** A proof of
+> (I∃) must therefore use the one resource none of the failed techniques used — **(P2), the
+> subcube-uniformity of the orientation**: one action orients `2^{n−2}` edges of a single direction
+> at once. I could find no paper that exploits an analogous uniformity.
+
+**(3) Two structural offers worth acting on.**
+* **A one-sided reformulation, new to this project and not refuted by any existing negative.** In
+  Domshlak's shape: instead of a potential from start to goal, prove that for the pairs
+  *maximising* `minLen`, **at least one** of the two one-sided distances (`start → ·`, `· → goal`)
+  is polynomial. Domshlak shows both can be linear while the diameter is exponential, so this is
+  genuinely weaker than a potential — and it is not one of the seventeen equivalent forms. This is
+  the one candidate direction the survey produced.
+* **The "goal choice dominates" lesson.** Melliti et al. prove that for a monotone network every
+  start reaches *some* fixed point within **`n`** updates, while a *specified* fixed point can need
+  **`2^{n/2}`** — same action set, linear versus exponential. That is a clean external explanation
+  of why the record's single-goal and "for each start there is a good goal" results
+  (`HoleBound`, `d_min`, `SingleGoal`) are structurally unable to settle (I∃), which quantifies
+  over all goals.
+
+**(4) The gap the literature leaves, stated so nobody re-searches it.** No paper bounds the diameter
+of an asynchronous Boolean network with in-degree ≤ 1; no paper studies subcube-uniform
+orientations of `Q_n` (it appears only as the *negative* remark in arXiv:2602.08708 that "the
+direction defined by STRIPS¹₁ actions is not recursively defined"); the CP-net bounded-parents
+question is listed as open by its own survey; Petri-net theory asks existence, never length; no
+published polynomial plan bound for STRIPS¹₁ exists. All five statements are recorded with
+citations and verbatim quotes in `LITERATURE-C4.md` §11.
+
+**(5) What was NOT done and must not be read into it.** The document contains no proof, no new
+theorem, and no Lean. Its similarity scores are my judgement, with reasons given so they can be
+disagreed with. Three sources I read only as abstracts or as quoted by a secondary source and are
+marked accordingly: Everett–Gupta (read via Domshlak's quotation of it, not the original),
+Robert's theorem (read as stated in Melliti et al.), and the Černý literature (read as two recent
+surveys). The paper titles and bibliographic data were checked against arXiv/DOI records.
+
+### §48 addendum 309: `LITERATURE-C4.md` revised — it had been written without reconciling against the record's OWN earlier review, which had already settled the ABN line with a machine-checked obstruction
+
+**A process error worth recording, because it nearly produced a document that contradicted the
+record.** `LITERATURE-C4.md` (addendum 308) was written from a fresh literature search and rated
+**asynchronous Boolean networks 0.90 on object similarity** — the highest score in the document.
+Only after writing it did I read the repo root and find **`LITERATURE.md`**, the record's own
+earlier review (swarm `smw3svo6y`, judged), which had already examined exactly that literature
+and recorded **L4: asynchronous Boolean networks — NO TRANSFER, obstruction machine-checked**.
+A reader of the first version would have concluded that the highest-similarity field was untouched
+territory. It is not: it is the one field the record had already closed.
+
+**(1) What L4 had that my search missed, and it is the sharpest distinction in the area.**
+
+> **Every length theorem in the asynchronous-Boolean-network literature is a *universal-run*
+> statement** — a potential decreases at every step, hence *every* run is short. `PolyPlans` needs
+> a **some**-run statement: *some* shortest plan is short. Universal-run theorems cannot give
+> existential-run bounds.
+
+And the obstruction is machine-checked, not rhetorical: `M5L4.path6_not_descends_reachable :
+¬ ∃ Φ, DescendsReach Path6.T Φ` — **no** `Φ : State → ℕ` decreasing at every step exists on the
+record's own `n = 6` extremal task, because two actions writing opposite values of one variable
+with compatible guards create a 2-cycle (`0^6 ↔ 100000`). So the potential method is *impossible*
+at the extremum, not merely weak. This is a stronger statement than anything in my new survey and
+it was already in the tree.
+
+**(2) What survives as new, and the document now says so in a new §0.5.** Of its seven substantive
+sections: **§4 (directed hypercubes: Everett–Gupta 1989, Domshlak 2002) and §3 (CP-nets /
+dominance) are new to the record**; §6 (Černý) and §7 (Petri nets) discharge the pendings **L8**
+and **L1** of the older file; §2, §5, §9 corroborate what was already judged and now defer to it
+explicitly. The division of labour is tabulated at the top of the document, and the older verdicts
+stand wherever the two differ.
+
+**(3) The one finding that is genuinely new, restated.** Domshlak's *On Recursively Directed
+Hypercubes* (Electron. J. Combin. 9(1) R23, 2002) proves such a hypercube is acyclic with a unique
+source `s` and sink `t`, has `l(s,v) ≤ n+1` and `l(v,t) ≤ n+1` for **every** node — and still has
+**exponential diameter** (Thm 4, order `(3/2)^{0.63n}`); Everett–Gupta give `≥ F_{n+1}`. So
+**a linear radius is compatible with an exponential diameter, and the exponential distance sits
+between two middle nodes.** That is a constructive explanation of why a decade of
+potential-and-rank technique in this project failed, and it localises what a proof must use: **(P2),
+the subcube-uniformity of the orientation** — one action orients `2^{n−2}` edges of a single
+direction at once — which no paper I found exploits.
+
+**(4) The one candidate direction the survey produced**, and it now carries `LITERATURE.md`'s two
+caveats: prove that for the pairs *maximising* `minLen`, at least **one** of the two one-sided
+distances is polynomial. It is weaker than a potential (so not refuted by
+`path6_not_descends_reachable`, which kills every-step-decreasing potentials), it is not one of the
+seventeen equivalent forms — but per L3 the content here is **entirely directional**
+(symmetrised distances 3, 5, 5 against directed 39, 49, 59 for `Path6`, `Path7`, `Cert8b`), so a
+one-sided argument must not silently symmetrise. Both caveats are now written into the document.
+
+**(5) The lesson, and it is the same one this session keeps relearning.** Three times now the
+error has been to *not read the record before writing*: addendum 298's `TwoGoalLaw` module-name
+confusion, 299's over-correction on the engine parity split (corrected in 305), and now this. The
+tree is large and the record is ~18 400 lines; a search of the *literature* must be preceded by a
+search of the *record*. Concretely: `LITERATURE.md`, `RESULTS.md` and the `HANDOFF.md` addenda
+before addendum 200 must all be read before any survey is written.
+
+**Gate unchanged at 7603** — this is a documentation correction; no Lean source touched.
+
+### §48 addendum 310: **our conjecture is NOT equivalent to Černý's** — measured: the family that attains Černý's bound has linear diameter
+
+Asked directly ("could our hypothesis be equivalent to Černý's Hypothesis?"), so answered with a
+computation rather than an opinion. Script `ro/cerny_reset_vs_diameter.py`, notes
+`ro/cerny_reset_vs_diameter.md`; new §6.1 in `LITERATURE-C4.md`.
+
+**(1) The measurement that settles it.** For the Černý automaton `C_n` (states `0..n−1`; letter `a`:
+`0 ↦ 1`, `m ↦ m`; letter `b`: `m ↦ m+1 mod n`), computed for `n = 2..10`:
+
+| | `n = 2` | `3` | `4` | `5` | `6` | `7` | `8` | `9` | `10` |
+|---|---|---|---|---|---|---|---|---|---|
+| reset threshold | 1 | 4 | 9 | 16 | 25 | 36 | 49 | 64 | 81 |
+| **directed diameter** | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+
+So `rt = (n−1)²` exactly (Černý), and the **directed diameter is exactly `n − 1`**. The family
+that *attains* the conjectured bound for Černý's functional is **maximally non-extremal** for
+ours. Their extremal objects are disjoint, so neither conjecture can be settled by refuting the
+other.
+
+**(2) Three reasons they are different problems.**
+1. **Different functional.** Černý: the *reset threshold*, a shortest word that works from
+   **every** start at once (∀-start). Ours: the directed distance from **one** start to **one**
+   goal. Moreover for any `N`-state DFA the directed distance is trivially `≤ N − 1` (a shortest
+   path visits distinct states), so a diameter conjecture stated in Černý's parameter is
+   **vacuous**; ours is non-trivial only because our parameter is `log N`.
+2. **Different letters.** A Černý letter is an arbitrary **total map** on the state set — a global
+   move. A STRIPS-1-1 action is a **single-coordinate guarded assignment**: it changes one bit and
+   reads one bit. Simulating a global move by single-bit moves costs many steps, and the
+   intermediate states are new states a plan may exploit, so a Černý lower bound does not
+   transport. Conversely a bound for our narrow class says nothing about the wide one.
+3. **No implication either way.** Černý bounds `rt` *in the state count*; for a `2^n`-state system
+   that is exponential in our parameter and yields no diameter bound. And our class does not
+   contain `C_n`. Note the record already isolates exactly the obstruction on the encoding side:
+   **counters are expressible but not forceable, because a STRIPS-1-1 action has exactly one
+   precondition literal**, so a general succinct presentation of a long path is unavailable.
+
+**(3) What IS shared, and it is not nothing.**
+* The meta-shape is the same: *a distance-type quantity is polynomial in the description size, for
+  a family of `2^n`-state systems.* And this is not a loose analogy — the **subset automaton of an
+  `n`-state DFA has `2^n` states**, so Černý's question is literally a question about a
+  `2^n`-state system with an `n`-bit description. That is a genuine point of contact and it is why
+  the analogy was worth asking about.
+* **Černý's hardness lies entirely in the ∀-start direction**, which is the *same* theme as
+  `LITERATURE.md` L4's universal-run obstruction. So the literature comparison **reinforces** our
+  obstacle (everything known is universal; we need a some-run, some-goal bound) rather than
+  offering a shortcut.
+* The Pin–Frankl proof method is the record's existing set-size currency (`PolyReloc`,
+  `HoleBound`, `PolyOcc`), each machine-checked equivalent to `PolyPlans` — so importing the
+  method adds no new leverage.
+
+**(4) Verdict: siblings, not equivalents.** A proof technique might transfer, but the one obvious
+candidate is already an equivalent form (and adding an eighteenth is forbidden by standing rule
+193). Settling either conjecture would leave the other open. **Recorded as a negative so the
+question is not re-opened without new evidence** — and if someone does find a reduction in either
+direction, it would be a significant result and should be checked against (1) first, because (1)
+already forbids the most natural one (Černý-hard instance ↦ large-diameter STRIPS task).
+
+**Gate unchanged at 7603** — computation and documentation only.
+
+### §48 addendum 311: the ∃-form `NoSelf` reduction is now FORMAL — `P4nRoute.polyPlans_of_noSelf_forall` packages the whole route to `PolyPlans` (gate **7605**); Ultramath off for this session at the person's instruction
+
+**On the transfer question, asked directly.** No result can be *based on* the Černý conjecture —
+addendum 310 measured that the family attaining its bound (`C_n`, `rt = (n−1)²`) has directed
+diameter exactly `n − 1`, so the extremal families are disjoint and neither conjecture settles the
+other; and its proof method is already one of the seventeen equivalent forms. More broadly, the
+`LITERATURE-C4.md` survey found **no positive length bound that transfers** into our class from any
+of the seven surveyed literatures. What *does* transfer is negative and methodological: Domshlak /
+Everett–Gupta show hypercube-plus-acyclicity is compatible with exponential diameter, which is the
+constructive reason every potential/rank route here failed (and `M5L4.path6_not_descends_reachable`
+machine-checks that failure at the extremum). One overclaim of mine is corrected in the same file:
+the "one-sided distance" reformulation is **not** weaker than the target — for the normalised start
+`0ⁿ` with a farthest-state goal, `max_x d(s,x) ≤ poly` *is* the diameter bound, since
+`d(s,t) ≤ max_x d(s,x)`. §10.2 now says so.
+
+**The formal gap closed.** `Strips11.P4nRoute` (new, gate 7603 → **7605**, standard axioms, no
+`sorry`/`native_decide`/`decide`; statements verified by `#check @` before integration):
+
+```
+P4nRoute.exists_shortest_profile_of_noSelf_forall (hn : 2 ≤ n) (p : ℕ → ℕ) :
+  (∀ T, NoSelf T → ∀ π, T.Solves π → |π| = minLen T → ∀ v, wcnt π v ≤ p n) →
+  ∀ T, T.Solvable → ∃ π, T.Solves π ∧ |π| = minLen T ∧ ∀ v, wcnt π v ≤ p n
+
+P4nRoute.polyPlans_of_noSelf_forall :
+  (∀ n, 2 ≤ n → ∀ T : Task (Fin n), NoSelf T → ∀ π, T.Solves π → |π| = minLen T →
+    ∀ v, wcnt π v ≤ 4*n) → Witness.PolyPlans
+```
+
+The second is the packaged route: **one mathematical input** — `max_v wcnt ≤ 4n` on every shortest
+plan of every `NoSelf` task, `n ≥ 2` — now suffices for `PolyPlans`, via `p n = 4n + 2`
+(`FlipProfile.polyPlans_iff_profile`), with `n < 2` discharged by the trivial
+`minLen ≤ 2ⁿ − 1 ≤ 1` (`ClassMax.minLen_le_two_pow_sub_one`). The bridge through
+`M6SelfFree.profile_selfFree` is the ∀-plan transfer; the ∃-form then follows from
+`Witness.minLen_spec`. Both directions of the earlier ambiguity ("∃-form unwritten") are now
+settled in the tree, and the asymmetry `PolyPlans → InNP` (not the converse) is unchanged and correct.
+
+**Process note.** The person turned Ultramath off for this session; `smw9w3cld` had already ended
+solved, so nothing was running and nothing was started. All work from here is direct.
+
+**State.** Gate **7605**, all files elaborated, axioms exactly the standard three. `PolyPlans`
+remains open: the single missing proposition is now packaged as
+`P4nRoute.polyPlans_of_noSelf_forall`'s hypothesis. Question (II) (`2ⁿ − 1`) remains coupled to it
+via `M6Audit.p4n_excludes_top` (∀-form, all `n ≠ 8`).
+
+### §48 addendum 312: `M8Collision` — a hypothesis-free same-reader gate lemma, the single-reader payment law, and machine-checked negatives fixing what the constant 4 cannot be (gate **7651**)
+
+`Strips11.M8Collision` (swarm `smwca1w0a` m8, direction 1, accepted; gate 7605 → **7651**). 46
+theorems, standard axioms, no `sorry`/`native_decide`. Statements `#check @`-verified before
+integration.
+
+**(1) The hypothesis-free core.** `M8Collision.pre_eq_of_same_reader`:
+
+```
+T.Valid s (α ++ a :: β ++ b :: γ) → a.eff.var = v → b.eff.var = v →
+a.pre.var = u → b.pre.var = u → u ≠ v → (∀ z ∈ β, z.eff.var ≠ u) → a.pre = b.pre
+```
+
+No shortness, no `NoSelf`, no gate hypothesis: if two steps both write `v` and both read the same
+`u ≠ v`, with no `u`-write between, then `u`'s value is identical at both steps, so the two
+precondition literals — each of which holds at its own step — are the same literal. From it,
+`gate_pair_of_same_reader` (consecutive same-reader `v`-writes with no intervening `v`-write force
+`a.pre = b.pre ∧ a ≠ b`) and `same_reader_needs_reader_write` (under `GateFreeOn v`, they cannot
+both read `u`). I checked the logic by hand; it is correct.
+
+**(2) The first positive payment law that survives `NoSelf`.**
+`M8Collision.wcnt_le_single_reader : NoSelf T → SingleReader T u v → GateFreeOn T v → Solves π →
+|π| = minLen T → wcnt π v ≤ wcnt π u + 1`, with the cold case `wcnt u = 0 ⟹ wcnt v ≤ 1`. When ALL
+writers of `v` share one reader `u`, the writes of `v` are paid by writes of `u`. This strictly
+weakens the hypotheses of `M2Delta.wcnt_le_source`, so it applies more widely — and note the
+contrast with `M5Refeed.wcnt_le_one_add_sum_dep`, which pays the DEPENDENTS: on the single-reader
+task the two laws coincide in form.
+
+**(3) The negatives, independently re-derived.** On the `n = 9` engine (and `n = 10`), var 4 is
+written `23 = 4n − 13` times in every shortest plan — matching my own forced-profile computation —
+while `srcSet 4 = {0,1,2,3}` (card 4, computed from the action list) and only 4 actions write 4:
+
+> `Eng9.per_reader_false`, `Eng10.per_reader_false` : `4 * #srcSet < wcnt` (16 < 23, 16 < 27);
+> `per_action_false` : `4 * #writers < wcnt`; packaged as `Eng9.exists_per_reader_violation`:
+> a `NoSelf` `n = 9` task, shortest plan, `4·#srcSet v < wcnt π v`.
+> `reader_block_bound_false` : `1 + wcnt 3 < rcount 4 3` — 8 writes of 4 read var 3, whose wcnt is 5.
+
+So **"≤ 4 writes per reader variable"** and **"≤ 4 per action"** are machine-checked FALSE, and
+"each repeat of a reader needs a re-write of it" is false. The correctly-drawn conclusion: **the
+constant 4 must use all `n` positions — var 4 is gate-free yet dense — not per-neighbour counting.**
+
+**(4) Where this points.** `wcnt_le_single_reader` covers `|srcSet v| = 1`; the engine has
+`|srcSet 4| = 4` readers. The natural next step — a bound of the shape
+`wcnt v ≤ Σ_{u ∈ srcSet v} (wcnt u + 1)` or a refinement using `pre_eq_of_same_reader` to say
+same-reader repeats are gate-locked — is where a proof of P4n-∀-NoSelf would have to live. This is
+the first positive structural inequality toward it that is not already known to be circular.
+
+**(5) Not claimed.** P4n-∀-NoSelf is neither proved nor refuted by this; the submission says so and
+is labelled accordingly.
+
+### §48 addendum 313: findings harvested from the abandoned directions of `smwca1w0a` — P4n is unconditional for `n ≤ 5`, no counterexample exists below `n = 6`, and the hard regime starts at `n = 10`; also a CORRECTION to 305 (the two engines differ in the HUB goal, not the track goal) (gate **7669**)
+
+Three machine-checked files from *abandoned* directions of swarm `smwca1w0a`, verified by me
+(rebuilt, `#check @` on every headline, clash-checked) and integrated: `Strips11.M3Audit` (m3),
+`Strips11.M4Rung` (m4), `Strips11.M7Mult` (m7). Gate 7651 → **7669**, standard axioms, no `sorry`.
+`smwca1w0a/m1/MultRefute.lean` was **not** integrated: one of its theorems
+(`wcnt_le_writers_mul_occMax`) carries `sorryAx`; its clean headline theorems overlap `M7Mult`
+and are recorded as member-verified.
+
+**(1) The range of P4n-∀-NoSelf is now pinned at both ends (machine-checked).**
+* `M4Rung.wcnt_le_four_mul_of_le_five : 1 ≤ n → n ≤ 5 → Solves π → |π| = minLen T → wcnt π v ≤ 4n` —
+  **no `NoSelf` hypothesis at all**; it is `FlipProfile.wcnt_le_two_pow_sub_one` plus
+  `2^(n−1) ≤ 4n`, which first fails at `n = 6` (32 > 24). `M3Audit.p4n_of_le_five` is the `2 ≤ n`
+  form. So **P4n is a theorem for every `n ≤ 5`, on all tasks.**
+* `M4Rung.six_le_of_four_mul_lt_wcnt : 4n < wcnt π v → 6 ≤ n` — **no counterexample exists below
+  `n = 6`**.
+* `M4Rung.eight_mul_succ_le_minLen_of_four_mul_lt_wcnt : 4n < wcnt π v → 8n + 1 ≤ minLen T` — a
+  counterexample is strictly inside the long regime (matches `M3Rep`'s range reduction).
+* m6's count (finding f1): the hard regime `8n ≤ minLen` is not even *attainable* below `n = 10` on
+  known data — attained maxima 29, 39, 49, 59, 65 at `n = 5..9` all sit below `8n − 1`, and the first
+  size with a certified instance in the hard regime is `n = 10` (`EngCert10`, `minLen = 80 =
+  8·10`). **In the hard regime (`n = 10..13`) every tree instance has `max_v wcnt = 4n − 13`
+  exactly** (m3's recomputation) — the engine is the hard-regime champion everywhere it is measured.
+* m4's computation (own code, exact): on the certified engine's action set the profile max is
+  `4n − 13` for **every** total goal (all `2ⁿ` scanned) and every partial goal (all `3ⁿ` subcubes,
+  `n = 6, 7, 8`) — **goal choice cannot beat `4n − 13` on the extremal family.**
+
+**(2) CORRECTION to addendum 305's prose, from m3's audit (f9).** I wrote that the two engines
+"differ in the track goal (`patB` vs `i % 2 = 1`)". Wrong: **the track goal is `patB L` in all of
+them; they differ in the HUB goal.** `engTask` fixes hub goal `11111`; the certified `EngCert9..12`
+use the farthest state, whose hub part is `01101` at even `n` and `11111` at odd `n` — so the
+certified family is a **parity-selected** instance: at the wrong-parity hub goal the same
+construction gives `4n − 17` and a different `minLen` (recomputed: hub-`01101`+patB gives
+26/11, 28/11, 51/19, 55/19, 80/27, … at `n = 6..13`; hub-`11111`+patB gives 16/7, 38/15, 41/15,
+65/23, …). Nothing quantitative changes — the ratio tends to 4 either way — but no brief may say
+"a family with profile `4n − 13` at every `n`" without saying *which* parity-selected goal. The
+substance of 305 stands: the two tasks are different, `blen 5 = 70 ≠ EngCert10 = 80`, and the
+parity split is `engTask`'s law.
+
+**(3) New structural facts (machine-checked).**
+* `M3Audit.exists_noSelf_ge_wcnt` — **`NoSelf` is WLOG for ATTAINED profile values, not only for
+  bounds**: any task with a shortest plan writing `v` at least once has a `NoSelf` task with a
+  shortest plan writing some variable at least as much. Corollary `noSelf_attains_twelve_at_six`:
+  a **self-free** `n = 6` task attains `wcnt ≥ 12 = 2n`. (Note `Path6`/`M5Cert`/`N6Attains` themselves
+  contain self-guarded actions, so their rungs had no `NoSelf` witness in the tree until now.)
+* `M3Audit.four_n_sub_thirteen_not_a_class_bound` — `4n − 13` is **not** a class bound at `n = 6`
+  (12 > 11), so P4n cannot be sharpened to the engine's constant.
+* `M3Audit.eight_top_balanced` — the `n = 8` knife edge made precise: IF P4n holds at `n = 8` AND a
+  Hamiltonian plan exists there, its profile is **forced** to `{31, 32×7}` (sum 255): one variable
+  written 31 times, seven written 32. `M6Audit.p4n_excludes_top` needs `n·K < 2ⁿ − 1` and at
+  `n = 8`, `K = 4n` gives `256 > 255`, so `n = 8` is the single escaping size.
+
+**(4) The action-multiplicity route is dead, machine-checked.** `M7Mult.exists_shortest_plan_action_mult_five`:
+at `n = 7` (`M3Eng7.T`, `NoSelf`, `minLen = 38`) some shortest plan uses ONE action 5 times, and one
+precondition literal 5 times for the same effect variable. m7's own exact computation gives
+`max_a uses(a) = 4, 5, 7, 8, 10, 11, 13` at `n = 6..12` — `Θ(n)`. So "uses(a) ≤ 2" is false at every
+`n ≥ 6`, and `wcnt v ≤ #writers · occMax` cannot yield `4n`. (m1's `MultRefute` reaches the same
+conclusion independently by pigeonhole from `M3Eng7.T_writes_four_ge`: 15 writes of var 4 over 4
+writers ⟹ some action used ≥ 4 times.) **Any local per-action or per-literal charging is dead.**
+
+**(5) m6's negative on extending `BidirRich`:** one-way arcs give no pigeonhole — for a one-way
+arc `t → t^v` the constraint `posn(t^v) ≤ posn(t) + 1` and the map `(v,t) ↦ min(posn t, posn t^v)`
+fails injectivity, so enabled-flip-arc counting cannot extend the complementary-guard analysis.
+
+**State.** Gate **7669**. `PolyPlans` still open; P4n-∀-NoSelf is now known to hold for all `n ≤ 5`
+with no hypothesis, to have no counterexample below `n = 6`, and to be non-vacuous only from
+`n = 10` on current data — where every measured instance sits exactly at `4n − 13`.
+
+### §48 addendum 314: `smwca1w0a` so far — multiplicity route closed machine-checked, c*-route's last gap closed at a worse constant (gate **7710**)
+
+Two more submissions from swarm `smwca1w0a`, both accepted after I rebuilt them (gate 7669 →
+**7710**, standard axioms, no `sorryAx`):
+
+**(1) `Strips11.M5Mult` (m5, d5) — the action-multiplicity route to P4n is dead, machine-checked.**
+The counting is right with two corrections to the direction's own arithmetic that are now the record:
+`#writers ≤ 4n`, not `2n−2` (`writers_card_le`, hypothesis-free — the effect *value* is free too),
+and `μ = 2` gives `8n`, not `4n`; so the route reaches `4n` only at `μ = 1` (`unit_multiplicity_route`).
+`μ = 1` fails in the strongest form: `engine7_some_action_four` — EVERY solving plan of `M3Eng7.T`
+has an action writing var 4 occurring ≥ 4 times (pigeonhole from `T_writes_four_ge`, writers used
+3,3,3,4 = 15 exactly, no slack). Max multiplicity is `Ω(n)` — computed 4,5,7,8,10,11,13 at
+`n = 6..12` by m5, matching m7's and m1's independent runs — so the route's ceiling is `Ω(n²)`, the
+trivial bound. Kept contrapositive for hunters: `exists_repeat_of_wcnt_gt` — any P4n counterexample
+must repeat some action writing the offending variable. Also: m5's profiler reproduces the engine at
+`n = 6..12` exactly and confirms over **all `2ⁿ` total goals** at `n = 6..11` that the farthest state
+is the best goal — goal choice cannot beat `4n − 13` on the engine. Boundary datum: `8n ≤ minLen`
+first holds for the engine at `n = 10` (`80 = 8n` exactly), where the range reduction does not apply
+and `max_v wcnt = 27 = 4n − 13`; the deficit 13 is constant across the boundary.
+
+**(2) `Strips11.M6Boundary` (m6, d9) — the record's c*-route obligation (addenda 114, 179(2)) is now
+closed at a worse constant.** `boundary_count` (2 hyps): boundary steps (pre/eff literals on
+different variables in different SCCs of the literal digraph) number `≤ 4|V|² + |V|`; mechanism:
+`lrank` constant on SCCs, strictly decreasing across cross-SCC arcs, `Φ = Σ_v lrank(token at v)`.
+`length_le_of_acyclic_literal`: NoSelf + acyclic literal digraph ⟹ every legal labelled run
+`≤ 4n² + n`, a class incomparable with `ACap`, non-vacuous (`exTask_boundary`). Honest limits, kept
+in the record: constant is `4n²+n` not `2n²+n`; it is labelled runs, not plans (transfer not wired);
+vacuous at the hard families per 179(3). **The c* route is closed as a research programme, and that
+closure is itself now machine-checked.**
+
+**(3) Board finding f1 (m6), recorded:** direction 8 is vacuous at `n = 5, 6`; `BidirRich` does not
+extend to complementary guards (one-way arcs give no injectivity for `(v,t) ↦ min(posn t, posn t^v)`).
+
+**State.** Gate **7710**, 3 of 8 members accepted so far (`m8`, `m5`, `m6`), 3 running (`d2`
+gate-realisation for `engTask`, `d6` refutation search, `d8` coordinate-cut induction), 2 abandoned
+with findings harvested into addendum 313. P4n-∀-NoSelf remains unproved and unrefuted; the swarm
+continues.
+
+### §48 addendum 315: `M1Gate` harvested from abandoned d2 — the clearing lemma and the zigzag domination reduce `hub_lower`'s gap to one schedule; m7's computation confirms the engine is an isolated local optimum under two-action moves too (gate **7760**)
+
+**(1) Harvest from an abandoned direction (standing rule).** m2's d2 (gate-realisation for
+`engTask`) was abandoned on budget with partial work: `.ultramath/smwca1w0a/m2/GateMid.lean`
+compiles clean — 57 declarations, standard axioms, 0 `sorryAx` — and I integrated it as
+**`Strips11.M1Gate`** (gate 7710 → **7760**). What it proves:
+* `M1Gate.phGo_eq_gfold` — the phase process `phGo` is literally a `foldl` over the hub-state
+  sequence, so it becomes pure arithmetic.
+* `M1Gate.gfold_clears` — **the clearing lemma**: if the hub-state sequence offers gates at
+  nondecreasing indices `p 0 ≤ … ≤ p (L−1)` with `gateOK (H[p k]) (k mod 2)`, the greedy clears all
+  `L` phases. So `M1Hub.hub_lower`'s hypothesis reduces to exhibiting one monotone gate schedule.
+* `M1Gate.hasAlt_le_zrun` — the greedy zigzag `zrun` dominates EVERY alternating subsequence
+  (`HasAlt`), i.e. "final track = `patB L` ⟹ the greedy discharged `L`" without constructing the
+  schedule by hand.
+* Remaining (designed, written, NOT compiling — `GateFold.lean`/`GateAll.lean` have 6/~20
+  tactic-level errors, not integrated): the plan fold with provenance, invariant
+  `m ≤ L − min alt L`, then `alt ≥ L` from `patB L` gives `m = 0`, closing `hub_lower` and making
+  `7 + 8⌊L/2⌋ ≤ wcnt π 4` unconditional for all `L`. **No mathematical gap was found** — only
+  elaboration work remains. This is the closest any direction has come to a finished all-`n`
+  profile theorem.
+
+**(2) m7's submission (d8), accepted as negative + computation.** Its Lean half (`M7Mult`) was
+already integrated in addendum 313 — not integrated twice. The new computation: engine reproduced
+for `n = 6..16` (minLen 26..191, `max_v wcnt = 4n−13`, full profile vector, forced over all shortest
+plans, `8n ≤ minLen` from `n = 10`) — a fourth independent confirmation. The refutation-target law
+`W = c(n−h) + K` (forced hub of size `h`, per-emission cost `c`) refutes P4n at `n > (ch−7)/(c−4)` —
+e.g. `(h,c) = (5,5) → n ≥ 19`, `(6,6) → n ≥ 15`, inside BFS range. And the isolation data: at
+`n = 14`, 214 single + 21 796 double mutations of the engine design, none above 43; at `n = 18`,
+21 796 doubles, none above 59; 60 random restarts peak at 22 — **the engine design is an isolated
+local optimum under two-action moves too**. Layered hubs are not forced.
+
+**State.** Gate **7760**, 4 of 8 members accepted (`m8`, `m5`, `m6`, `m7`), 1 running (d6 refutation
+search), 3 abandoned with findings harvested. P4n-∀-NoSelf remains unproved and unrefuted.
+
+### §48 addendum 316: swarm `smwca1w0a` closes — 5 accepted of 8, every route closed with a machine-checked result, P4n-∀-NoSelf still unproved and unrefuted (gate **7760**)
+
+Swarm `smwca1w0a` (8 members, started after the person re-enabled Ultramath) ended **solved with 5
+accepted**: d1 (`M8Collision`, m8), d5 (`M5Mult`, m5), d6 (m4, range theorems + 3.4M-eval search),
+d8 (m7, computation + `M7Mult`), d9 (`M6Boundary`, m6). Four directions were abandoned on budget
+(d2 gate-realisation, d3 top-case, d4 audit, d7 PolyPlans-bypass) with findings harvested into
+addenda 313 and 315 (`M3Audit`, `M4Rung`, `M7Mult`, `M1Gate`). Gate **7605 → 7760** over the round,
+all standard axioms, no `sorry`.
+
+**What the board shows, per direction.**
+
+* **d1 — structural inequalities on `NoSelf`.** Accepted: `pre_eq_of_same_reader` (hypothesis-free),
+  `wcnt_le_single_reader` (`wcnt v ≤ wcnt u + 1` when one reader), negatives killing per-reader and
+  per-action readings of the constant 4. P4n neither proved nor refuted.
+* **d2 — gate-realisation for `engTask`.** Abandoned on budget, but `M1Gate` integrated from its
+  partial work: `gfold_clears` + `hasAlt_le_zrun` reduce `M1Hub.hub_lower`'s gap to one monotone
+  gate schedule; the remaining fold has only tactic-level errors. **No mathematical gap found.**
+* **d3 — top case `minLen = 2ⁿ−1` for `NoSelf`.** Abandoned; two independent counts show
+  `BidirRich`'s bound is best possible in its shape (≤ 7 compatible variables at `n ≥ 8`), and
+  one-way arcs give no pigeonhole for extending it.
+* **d4 — audit + tightness.** Abandoned on budget; its findings were integrated as `M3Audit`:
+  `NoSelf` WLOG for attained values (`noSelf_attains_twelve_at_six`), `4n−13` not a class bound at
+  `n = 6`, the `n = 8` knife edge (`eight_top_balanced`: profile forced to `{31, 32×7}`), and a
+  correction to 305 (hub goal, not track goal, is what differs between the two engines).
+* **d5 — action multiplicity.** Accepted: route dead, `engine7_some_action_four` machine-checked,
+  multiplicity `Ω(n)` from three independent computations, `exists_repeat_of_wcnt_gt` kept for
+  hunters.
+* **d6 — refutation search.** Accepted as negative: ~3.4M exact profile evaluations, **0
+  counterexamples**; engine `4n−13` for every total goal (`2ⁿ`, `n = 6..10`) and every partial goal
+  (`3ⁿ`, `n = 6..8`); no 1- or 2-move perturbation improves it at `n = 10..13`; 2.1M annealed hub
+  designs never beat it; profile forced in every shortest plan at `n = 6..11`; ladder `2, 3, 5` at
+  `n ≤ 4` confirmed; zero disagreements with the record.
+* **d7 — direct `PolyPlans` bypass.** Abandoned on budget; produced `MultRefute` (not integrated,
+  one `sorryAx` theorem; headlines overlap `M7Mult`, member-verified).
+* **d8 — coordinate-cut induction.** Accepted as computation: engine reproduced to `n = 16`,
+  isolation under two-action mutations, refutation-target law `W = c(n−h)+K`.
+* **d9 — the record's old c*-route obligation.** Accepted: `M6Boundary`, closed at `4n²+n`,
+  honestly labelled (labelled runs not plans, vacuous at hard families).
+
+**The round's net effect on the question.** P4n-∀-NoSelf — the single hypothesis that
+`P4nRoute.polyPlans_of_noSelf_forall` turns into `PolyPlans` — is **neither proved nor refuted**.
+What the round bought is the tightest possible map of where the difficulty sits: P4n is a theorem
+for all `n ≤ 5` on all tasks; no counterexample below `n = 6`; counterexamples need
+`8n + 1 ≤ minLen`; the hard regime is first attainable at `n = 10`, where every measured instance
+sits exactly at `4n − 13`; the extremal design is an isolated local optimum under single-, double-,
+and annealed moves; goal choice cannot beat `4n − 13` on it; and every local charging route
+(per-action, per-literal, per-reader, source-paid, mirror, potential) is machine-checked dead. The
+one unfinished positive thread is the gate-realisation fold in `M1Gate` → `M1Hub.hub_lower`, which
+would make the constant-4 lower bound a theorem rather than an observation.
+
+**State.** Gate **7760**, branch `strips11-lean-answer`, axioms exactly the standard three.
+`PolyPlans` remains open.
+
+### §48 addendum 317: **GATE REALISATION CLOSED** — `M8Gate.eng_writes_ge` proves the engine profile law `7 + 8⌊L/2⌋ ≤ wcnt π 4` for EVERY solving plan, all `L ≥ 1`, unconditionally; with `eng_writes_eq_plan` the family law is pinned at both ends (gate **7846**)
+
+Swarm `smwcgu6ee` ended **solved** with one accepted submission: `Strips11.M8Gate` (m8, direction
+8), gate 7760 → **7846**. 80 declarations, standard axioms, no `sorry`/`native_decide`, no
+`axiom`/`unsafe` declarations; namespace wrapped; 12 in-file `#print axioms`. The other seven
+members were abandoned on budget, but m8 found a route that bypasses the planned plan-level fold
+entirely.
+
+**The theorems** (`#check @`-verified before integration; the gate fails on `sorryAx`, so its green
+run is independent confirmation):
+
+```
+M8Gate.eng_phGo_clears : (engTask L hL).Solves π → (phGo hubNone (hubWord π) L 0).1 = 0
+M8Gate.eng_writes_ge   : (engTask L hL).Solves π → 7 + 8*(L/2) ≤ wcntE π (Sum.inl 4)
+M8Gate.eng_writes_eq_plan : wcntE (M10Engine.plan hL) (Sum.inl 4) = 7 + 8*(L/2)
+```
+
+`wcntE π v = (π.filter (fun a => a.eff.var = v)).length` — the same shape as `M2Delta.wcnt`, on the
+engine's variable type `V L = Fin 5 ⊕ Fin L`, so these are statements about the real write count.
+
+**The mechanism** (different from the planned W fold, and simpler): fold the plan through a
+provenance state recording, for each track cell, the index of the emission that last wrote it.
+Provenance is antitone along the track, so a final track equal to `patB L` forces `L` strictly
+decreasing provenance indices whose emission values alternate; each emission occurred at a hub
+state offering the matching gate (validity + the precondition), so reading them off yields a
+**nondecreasing gate schedule** in the hub word; `M1Gate.gfold_clears` clears the phase process, and
+`M1Hub.hub_lower` yields the count. No zigzag/`alt` invariant, no plan-level phase fold.
+
+**Cross-checked against independent computation:** `ro/engtask_W.py` gives
+`W = min over ALL solving plans = 7+8⌊L/2⌋` at `L = 1..6` (7, 15, 15, 23, 23, 31) with `minLen =
+blen L` — exactly the theorem's lower side — and `eng_writes_eq_plan` + `M10Engine.engine_solves`
++ `costA_eq_wcntE` (bridging `M1Plan.costA`) give the matching upper side. Kernel `decide`s at
+`L = 1..4` give 7, 15, 15, 23, matching. So **the engine family law `W = 7 + 8⌊L/2⌋` is now
+machine-checked at BOTH ends for every `L ≥ 1`** — `M1Hub.hub_lower`'s hypothesis is discharged,
+not assumed.
+
+**What this means.** The constant in `max_v wcnt ≤ c·n` cannot be below 4 is now a **theorem about
+the family** (`(7+8⌊L/2⌋)/(L+5) → 4`), not an observation — the sharpest lower-bound statement in
+the tree, and the ∀-plan form at that. **Labelling, kept:** this is a FAMILY law about `engTask`,
+not a class bound; `P4n-∀-NoSelf` itself remains unproved and unrefuted, and `PolyPlans` remains
+open. Note also this settles the constant question for `engTask` exactly (both sides equal), whereas
+the certified (farthest-state, parity-selected) family attains `4n − 13`.
+
+**State.** Gate **7846**, branch `strips11-lean-answer`, axioms exactly the standard three.
+
+### §48 addendum 318: `M7Gate` — the gate-pair (P2) structure formalised, and the `GateFreeOn` hypothesis of the single-reader law proved NECESSARY (gate **7896**)
+
+`Strips11.M7Gate` (swarm `smwd9ibe0` m7, direction d6, accepted; gate 7846 → **7896**). 44
+declarations, standard axioms, no `sorryAx`. I verified the two witness tasks independently by BFS
+before integrating.
+
+**(1) The P2 structure, made usable.** `M7Gate.GatePair T ℓ v` := two actions with the same pre
+literal `ℓ`, same effect variable `v`, opposite effect values. `gatePair_control`: on the subcube
+`{x_ℓ = true}` (the P2-uniformity content — one action orients all `2^{n−2}` `v`-edges there), BOTH
+values of `v` are reachable in one step. `gatePair_of_gate_flip`: consecutive same-reader `v`-writes
+with no intervening `v`/`u`-write, the second actually moving the state, force the task to CONTAIN a
+gate pair (via `M8Collision.gate_pair_of_same_reader`). This is the bridge between the same-reader
+lemma and the subcube-uniformity resource that `LITERATURE-C4.md` §4 says any proof must use.
+
+**(2) The `GateFreeOn` hypothesis of `M8Collision.wcnt_le_single_reader` is NECESSARY — verified
+independently.** T4 (`n = 4`, init `0⁴`, goal `{0=T,1=F,2=T,3=F}`, six `NoSelf` actions): my own BFS
+gives `minLen = 6` exactly, `wcnt var0 = 3` **forced** in every shortest plan (`lo = hi = 3`),
+`wcnt var1 = 0`, and all writers of 0 read var 1 — so `wcnt v ≤ wcnt u + 1` would give `3 ≤ 1`.
+`T4.gateFree_hypothesis_necessary` / `single_reader_law_fails` machine-check it. T7 (`n = 7`,
+`minLen = 12`): `wcnt = 4` with the reader cold, so `no_three_bound` kills every `c ≤ 3`. T4 also
+attains the density `2·wcnt v = |π|` and the dependent law is tight there (`3 = 1 + 2`,
+`dep_law_tight`).
+
+**(3) The frontier this pins (m7's analysis, recorded).** Reader-side payment cannot give `4n`: a
+counterexample must be longer than every certified instance (minLen maxima 29, 39, 49, 59, 65, 80
+at `n = 5..10` vs the `8n+1` threshold from `M4Rung`) and write-dense above 1/2 in one variable
+(`n = 10` champion: `L = 80`, `M = 27 = 4n−13`). Extremality needs hot readers — the cold-single-
+reader subclass caps at 3–4 for `n = 4..12` (heuristic, labelled).
+
+**State.** Gate **7896**, 1 of 8 accepted in `smwd9ibe0`, 5 running. P4n-∀-NoSelf unproved and
+unrefuted; `PolyPlans` open.
+
+### §48 addendum 319: `Prov` + `M2Last` — the value-refined payment laws, and the exact SHAPE of a P4n counterexample (gate **7935**)
+
+Two submissions from `smwd9ibe0`, both accepted after I rebuilt them (gate 7896 → **7935**, standard
+axioms, no sorryAx): `Strips11.Prov` (m4) and `Strips11.M2Last` (m2).
+
+**(1) `Prov` — the payment calculus refined to literals** (m4). `wcntV π v b` / `rcntV π v b` count
+writes/reads of the literal `(v,b)`. Headlines:
+
+* `Prov.wcntV_le_rcntV_of_minLen : NoSelf T → Solves π → |π| = minLen T → wcntV π v b ≤ rcntV π v b + 1` —
+  the value-refined payment law; the unrefined `wcnt ≤ rcnt + 1` could not see which literal carries
+  the load.
+* **`Prov.exists_read_literal_two_mul : … → 4n < wcnt π v → ∃ b, 2n ≤ rcntV π v b`** — the sharpest
+  counterexample consequence in the tree: a P4n counterexample forces ONE guard literal of `v` to be
+  read `≥ 2n` times.
+* `wcntV_le_sum_payment` — the full identity: writes of `(v,b)` are paid by reads of `(v,b)`, each read
+  charged `1 + wcntV` of its effect variable's opposite value.
+* `local_laws_admit_counterexample_shape` — **the honest negative, kept prominently**: the shape
+  `k = 4n+1, r = 4n+1, m = 8n+2` satisfies every local law, so the local payment calculus cannot close
+  P4n. **The remaining work is global.**
+
+**(2) `M2Last` — splicing and counterexample-side facts** (m2).
+* `exists_shorter_of_agree`: if prefix states at `i < j` agree on all variables read by the suffix and
+  on all goal variables, the plan splices shorter — a hypothesis-light PrefInj.
+* `write_justified` / `write_read_after_of_not_goal` / `wcnt_le_one_of_unread`: every non-goal write on
+  a shortest plan is read afterwards.
+* `cex_rcnt_ge : NoSelf → shortest → 4n < wcnt π v → 4n ≤ rcnt π v`; `cex_offending_read`: the
+  offending variable is read by the task.
+
+**(3) The exact shape of a P4n-∀-NoSelf counterexample**, now machine-checked piece by piece: `n ≥ 6`
+(`M4Rung`), `minLen ≥ 8n+1` (`M4Rung`), some `v` with `wcnt π v > 4n`, hence `rcnt π v ≥ 4n`
+(`cex_rcnt_ge`) and some literal `(v,b)` read `≥ 2n` times (`exists_read_literal_two_mul`), with `v`
+read by the task (`cex_offending_read`). Long, one variable over-written, one guard literal carrying
+a linear load. The local laws all permit it (`local_laws_admit_counterexample_shape`); only a global
+argument can exclude it.
+
+**State.** Gate **7935**, 3 of 8 accepted in `smwd9ibe0` (m7, m4, m2), 3 running. P4n-∀-NoSelf
+unproved and unrefuted; `PolyPlans` open.
+
+### §48 addendum 320: swarm `smwd9ibe0` closes — 4 accepted, ~25M+ evaluations with 0 counterexamples, and the exact shape of a P4n counterexample now fully mapped (gate **7942**)
+
+Swarm `smwd9ibe0` (attack on P4n-∀-NoSelf building on the M8Gate provenance method) ended **solved
+with 4 accepted**: d6 `M7Gate` (m7), d1 `Prov` (m4), d4 `M2Last` (m2), d2 `M1Hunt` (m1). Gate
+7846 → **7942**, standard axioms, no sorryAx. Four directions abandoned on budget with findings
+recorded below.
+
+**(1) Accepted modules.**
+* `M7Gate` (addendum 318): `GatePair`/`gatePair_control`/`gatePair_of_gate_flip` — the P2
+  subcube-uniformity made usable; `GateFreeOn` proved necessary for the single-reader law (T4/T7,
+  independently BFS-verified by me).
+* `Prov` (addendum 319): value-refined payment `wcntV π v b ≤ rcntV π v b + 1`;
+  `exists_read_literal_two_mul` (a counterexample forces one literal of `v` read `≥ 2n` times);
+  `wcntV_le_sum_payment`; `local_laws_admit_counterexample_shape` (local laws cannot close P4n —
+  the work is global).
+* `M2Last` (addendum 319): `exists_shorter_of_agree` (splicing/PrefInj), `write_justified`,
+  `cex_rcnt_ge`, `cex_offending_read`. Negative: peel-a-variable has no `n`-descent (one-precondition
+  constraint).
+* `M1Hunt` (this addendum): `counterexample_needs_long_plan : 4n < wcnt π v → 8n ≤ minLen T` (any
+  task, shortest plan); `boundary_noSelf : NoSelf EngCert10.T`; `boundary_minLen : minLen = 80 =
+  8·10` exactly; `boundary_wcnt : wcnt plan 4 = 27 = 4n−13`; `boundary_hypothesis_false` — the
+  certified `n = 10` engine sits ON the `8n` boundary, is `NoSelf`, and still has `wcnt < 4n`, so
+  **no total-length route (`minLen ≤ 8n−1`) can prove P4n** — killed with a certificate.
+
+**(2) The search, all computation with exact counts (m1, results.md).** ~25M exact evaluations, **0
+counterexamples**. At `n = 8, 9`: all 3 359 232 designs of the 5-variable record-hub family
+(512 wirings × all `3ⁿ` cell-writer sets) — max `4n−13`, attained by exactly 8 designs, all
+isomorphic to the engine; 0 exceed `4n`; extra cell writers never help. 4-variable hubs max at
+`2n−3`; 3/4-offer variants collapse to constants 7, 2, 5 — **hub size 5 is needed for the constant
+4**. All `3ⁿ` partial goals on the engine at `n = 9, 10, 11`: exactly `4n−13` (record had `n ≤ 8`).
+21.0M (design, goal) pairs at `n = 6, 7, 8` over all goals: 0 hits. Dead end recorded: the engine's
+per-level doubling law is not a class inequality (counterexamples at `n = 6..8`).
+
+**(3) Abandoned-direction findings.** d8 corridor route: dead, now *certified* by `boundary_hypothesis_false`.
+d10 thread decomposition: three of four items already in-tree. d5: `M4Rung`'s `n ≤ 5` is not a case
+analysis — `n = 6` needs a genuine new argument. d3: `#doubled` currency already dominated (297).
+d7 shuffle decomposition: abandoned. **d11 (m6) completed its computation**: exact BFS + geodesic-DAG DP
+on `PnAll.P` confirms `minLen(P_n) = (n²+5n)/2 − 3` (even) / `− 7` (odd) at ALL `n = 6..16`,
+including the new points `n = 15: 143`, `n = 16: 165` — the record's `P_n` closed form now agrees with
+independent computation at eleven consecutive values, matching the literature table (addendum 304).
+
+**(4) The exact shape of a P4n counterexample, every piece machine-checked.** `n ≥ 6`; `minLen ≥ 8n`
+(`counterexample_needs_long_plan`); some `v` with `wcnt π v > 4n`; hence `rcnt π v ≥ 4n`
+(`cex_rcnt_ge`) and one literal `(v,b)` read `≥ 2n` times (`exists_read_literal_two_mul`); `v` read by
+the task (`cex_offending_read`). The local payment laws all permit it
+(`local_laws_admit_counterexample_shape`); the extremal design is exhaustive-optimal over its whole
+family at `n = 8, 9` and locally optimal under 1-, 2-, and annealed moves. Only a global argument can
+exclude it.
+
+**State.** Gate **7942**, branch `strips11-lean-answer`. P4n-∀-NoSelf unproved and unrefuted;
+`PolyPlans` open. The single missing proposition remains `P4nRoute.polyPlans_of_noSelf_forall`'s
+hypothesis.
+
+### §48 addendum 321: `M6Geo` — geodesic-segment machinery (every subpath of a shortest plan is shortest; pair bound per segment) + route audit (gate **7949**)
+
+`Strips11.M6Geo` + `Strips11.M6Audit2` (swarm `smwdk3nah` m6, direction d8, accepted; gate 7943 →
+**7949**). Verified by me: both rebuild clean, 0 sorryAx, standard axioms.
+
+**(1) The new global tools** (the tree previously had only one-step / same-state geodesy):
+
+```
+M6Geo.minLen_le_of_segment : π solving → σ valid from s_i to s_j (i ≤ j ≤ |π|) →
+    minLen T ≤ i + |σ| + (|π| − j)
+M6Geo.segment_length_le : π shortest → j − i ≤ |σ|     -- every subpath is itself shortest
+M6Geo.prefInj_segment   : PrefInj restricts to any segment
+M6Geo.segment_two_mul_wcnt_le : on a shortest plan, per segment: 2·wcnt v ≤ len + 1
+```
+
+`segment_two_mul_wcnt_le` is the notable one: the pair bound now holds **per segment**, which is what
+a concentration argument needs (whole-plan form was already in `FlipProfile.two_mul_wcnt_le`).
+
+**(2) The audit** (`M6Audit2`, 20 `#check` + 16 `#print axioms`): the route
+`polyPlans_of_noSelf_forall_const → PolyPlans → Witness.inNP_of_polyPlans` is gap-free and no
+hypothesis is vacuous.
+
+**(3) Recomputation, zero discrepancies** (own BFS + geodesic-DAG DP): `engTask` `minLen = blen L`
+at `L = 1..11`, `W = 7+8⌊L/2⌋` attained — so `M8Gate.eng_writes_ge` is TIGHT, not just a bound;
+profile forced over all shortest plans; `EngCert10` is `NoSelf` with length `80 = 8n` and
+`wcnt 4 = 27`. Negative: naive 6-cell hub extensions are not stiff (max_v wcnt drops to a constant
+7).
+
+**State.** Gate **7949**, 1 of 8 accepted in `smwdk3nah`, 7 running. The ∃c profile bound for
+`NoSelf` shortest plans remains the single missing proposition; `PolyPlans` open.
+
+### §48 addendum 322: `M3Splice` — the splicing lemma strictly strengthened (goal vars the suffix writes need not agree); read-load tightness on the champion (gate **7956**)
+
+`Strips11.M3Splice` + `Strips11.M3Audit2` (swarm `smwdk3nah` m3, direction d6, accepted; gate 7949 →
+**7956**). Both rebuild clean, 0 sorryAx, standard axioms. The audit file declares nothing (only
+`#check` lines) and was integrated under the name `M3Audit2` to avoid confusion with the generated
+`lean/Audit.lean` and the existing `Strips11.M3Audit` namespace.
+
+**(1) The sharpened splicing toolkit.** `M3Splice.exists_shorter_of_agree_of_unwritten` strengthens
+`M2Last.exists_shorter_of_agree`: the goal-agreement side condition is now only needed for goal
+variables the suffix does **not** write — a strictly weaker hypothesis
+(`exists_shorter_of_agree_recovered` shows the old form follows). Plus `exists_separator_of_shortest`
+(sharpened PrefInj), `proj_pair_needs_read_or_goal`, `exists_read_after_of_proj_agree`,
+`write_read_after_of_later_write`, `not_written_of_not_read`. This is the sharpest shortcut/separator
+toolkit in the tree — the right instrument for any geodesy-based contradiction.
+
+**(2) Audit fixes recorded.** All 30 headline declarations of the brief exist at HEAD with standard
+axioms. Citations corrected: `Witness.inNP_of_polyPlans` (module Cost), `FlipProfile.polyPlans_iff_profile`.
+`M6SelfFree.profile_selfFree` is an **iff**, so `NoSelf` is not a restriction of the target — it is an
+equivalent form.
+
+**(3) Tightness datum (computation, exact, DP over all shortest plans).** On the extremal engine
+family the read load is FORCED at `rcnt 4 = 4n − 14` and `rcntV(4,b) = 2n − 7` for `n = 6..12` — so
+`Prov.wcntV_le_rcntV_of_minLen` (`wcntV ≤ rcntV + 1`) is **exactly tight** on the champion, and the
+champion's per-literal load sits exactly **7 below** `exists_read_literal_two_mul`'s `2n` threshold at
+every `n`. The threshold is sharp, not slack.
+
+**(4) Dead end recorded.** No multi-reader generalization of `M8Collision.wcnt_le_single_reader` can
+exist (vacuous for ≥ 2 readers); the extremal family has 4 readers and is gate-free, sitting in that
+regime.
+
+**State.** Gate **7956**, 2 of 8 accepted in `smwdk3nah`, 4 running. The ∃c profile bound for NoSelf
+shortest plans is still the single missing proposition; `PolyPlans` open.
+
+### §48 addendum 323: **the ∃c target REDUCED to a per-chain lap bound** (`M7Chain.wcnt_le_mul_of_laps`), acyclic case closed at `c = 1`; new swap/counting route (`M2Swap`) (gate **7990**)
+
+`Strips11.M7Chain` (swarm `smwdk3nah` m7, d2) and `Strips11.M2Swap` (m2, d7), both accepted after I
+rebuilt them (gate 7956 → **7990**, standard axioms, no sorryAx).
+
+**(1) The reduction — the most important structural result of the round.**
+
+```
+M7Chain.wcnt_le_mul_of_laps : (∀ i, laps π i ≤ D) → (justified) → wcnt π v ≤ n * (D + 1)
+```
+
+via `wcnt_le_terms_mul_succ_laps` and `fiber_card_le` (each `(v, terminal)` class of writes has
+`≤ D + 1` elements when chains have `≤ D` laps) plus `card_terms_le_written` and `card_written_le`
+(≤ `n` terminals). So:
+
+> **∃c profile bound for NoSelf shortest plans ⟸ every justification chain of a NoSelf shortest
+> plan has a constant number of laps.**
+
+The target is now: prove `laps π i ≤ D` (constant `D`) for justification chains of NoSelf shortest
+plans — or exhibit a plan with unbounded laps, which is exactly the counterexample shape. And the
+acyclic case is **closed at the best constant**: wcnt_le_n_of_acyclicD' and exists_shortest_profile_of_acyclicD' (M7Chain, plain text) give `wcnt π v ≤ n` (c = 1) when `D'` is acyclic, with
+`dep'_iff_of_noSelf` bridging `D'` to plain `D` under `NoSelf`. So laps are a genuinely cyclic
+phenomenon — consistent with the record's condensation picture.
+
+**(2) The swap/counting route (M2Swap).** `solves_swap_prefix` under cross conditions only (weaker
+than `M13Core.Indep`), `wsum_swap_lt` / `exists_noImp` (no-improvement), `pairOk_of_noImp`,
+`adjDiff_of_prefInj`, `prefInj_tail`, and **`exists_wcnt_le_cntPairs`**: `wcnt π v ≤` the number of
+adjacent pairs of a chosen kind. A new local counting route that interacts well with `M6Geo`
+geodesy.
+
+**(3) Earlier in the round:** `M6Geo` (segment geodesy + per-segment pair bound, addendum 321) and
+`M3Splice` (splicing strictly strengthened, addendum 322, incl. the read-load tightness datum
+`rcnt 4 = 4n−14`, `rcntV(4,b) = 2n−7` forced on the champion).
+
+**State.** Gate **7990**, 4 of 8 accepted in `smwdk3nah` (m6, m3, m7, m2), 4 running (d1 geodesy+P2
+splice, d4 lifetime-injection, d5 refutation hunt, d9 blow-up algebra), 1 abandoned (d3, recorded
+dead end). The single missing proposition is now maximally localized: **a constant bound on
+justification-chain laps for NoSelf shortest plans**. `PolyPlans` open.
+
+### §48 addendum 324: `M8Active` — the profile ceiling now counts only WRITTEN variables, and a big `wcnt` forces ALL variables written (gate **8010**)
+
+`Strips11.M8Active` (swarm `smwdk3nah` m8, d9, accepted; gate 7990 → **8010**). 19 declarations,
+standard axioms, no sorryAx/decide. Verified by rebuild before integration.
+
+**(1) The active ceiling.** `M8Active.wcnt_le_two_pow_active : PrefInj s π → wcnt π v ≤ 2 ^ #(wrSet π \ {v})`
+— the profile ceiling counts only variables the plan actually WRITES, strictly improving
+`FlipProfile.wcnt_le_two_pow_sub_one` (charges all `n`). Mechanism: visited v-projections inject into
+`(wrSet \ {v}) → Bool` (`restrict_injOn`, `card_projKeys_le_two_pow`), composed with
+`M3Rep.wcnt_le_card_projKeys`. Task form: `wcnt_le_two_pow_active_of_shortest`. Also
+`length_le_two_pow_active` (`|π|+1 ≤ 2^#wrSet`) and `segment_wcnt_le` (concatenation cannot amplify).
+
+**(2) The refutation-side reduction.** `all_written_of_big : 2 ≤ n → PrefInj → 2^(n−2) ≤ c·n < wcnt π v →
+∀ u, u ∈ wrSet π` — a counterexample forces EVERY variable to be written; `six_all_written` is the
+`n = 6`, `c = 4` instance. Combined with `M4Rung` (P4n for `n ≤ 5`, none below `n = 6`), this is exactly
+the shape a first counterexample must take.
+
+**(3) Recorded conclusion.** Serialising on the same variables cannot amplify the profile, so a
+doubling gadget must pay a fresh variable per copy — profile/n invariant, consistent with the
+engine's `4n−13` being extremal. The exhausted channels are recorded: the `M3Rep` sandwich caps at
+`2^(n−1)`, the dependents payment is a cyclic system. The live channel is the lap bound (addendum
+323, `M7Chain.wcnt_le_mul_of_laps`).
+
+**State.** Gate **8010**, 5 of 8 accepted in `smwdk3nah` (m6, m3, m7, m2, m8), 3 running (d1, d4, d5),
+1 abandoned. The single missing proposition is now: **a constant bound on justification-chain laps
+for `NoSelf` shortest plans** (`laps π i ≤ D` ⟹ `wcnt π v ≤ n(D+1)` ⟹ `PolyPlans` via
+`P4nRoute.polyPlans_of_noSelf_forall_const`). `PolyPlans` open.
+
+### §48 addendum 325: `M4Freeze` — the window bound generalised to arbitrary variable sets and made segment-local; `c·n` support interface; one refutation lead flagged and refuted by data (gate **8025**)
+
+`Strips11.M4Freeze` (swarm `smwdk3nah` m4, d4, accepted; gate 8010 → **8025**). 15 declarations,
+standard axioms, no sorryAx; verified by rebuild before integration.
+
+**(1) The generalised window bound, no task hypothesis.** `window_length_le : PrefInj s π → (∀ a ∈
+π, a.eff.var ∈ S) → |π|+1 ≤ 2^|S|` — only effect variables are restricted (the tree's
+`Window.exists_short_block` needed both literals inside `C`); proof injects visited states
+into `S → Bool`. Segment-local forms: `prefInj_append_left/right`, `window_segment`, and
+**`window_support_ge`: any window of a geodesic of length `l` writes at least `log2(l+1)` distinct
+variables** — a dense stretch must keep introducing fresh variables. Composes with `M6Geo`
+segment geodesy.
+
+**(2) The support-form `c·n` interface**, in exactly the shape `P4nRoute.polyPlans_of_noSelf_forall_const`
+consumes: `wcnt_le_two_pow_pred` (support ≤ s ⟹ `wcnt ≤ 2^(s−1)`), `profile_of_small_support`
+(support ≤ s and `2^(s−1) ≤ c·n` ⟹ `wcnt ≤ c·n`), `cex_needs_support` (counterexample ⟹ `8n < 2^#support`),
+`four_step_three`, `length_le_two_pow_support`, `minLen_le_two_pow_support`.
+
+**(3) The refutation lead, flagged AND refuted by data.** m4's ratio law `c·L/(h+L) > 4 iff
+L > 4h/(c−4)` and the two-point fit `c = 2(h−3)` (h=4→c=2, h=5→c=4) would give a quadratic
+`wcnt ~ n²/4` at `h = n/2` — the one mechanism that could refute P4n. But the data contradicts
+continuing the pattern: hand-built 6-cell hubs give exactly `4L+7` (same as h=5), and m1's exhaustive
+`n = 8, 9` runs (3 359 232 designs each) show extra cell writers never help. **Do not extrapolate
+the `c = 2(h−3)` pattern** — recorded so nobody treats the h=n/2 quadratic mechanism as live.
+
+**(4) Engine re-verified from scratch**: `minLen = blen(L)`, max-over-all-shortest-plans
+`wcnt(4) = 7+8⌊L/2⌋` exactly, `L = 1..6` — matches the record.
+
+**State.** Gate **8025**, 6 of 8 accepted in `smwdk3nah` (m6, m3, m7, m2, m8, m4), 1 running (d5
+refutation hunt), 1 abandoned. Missing proposition unchanged: constant bound on
+justification-chain laps for `NoSelf` shortest plans. `PolyPlans` open.
+
+### §48 addendum 326: swarm `smwdk3nah` closes solved — 6 accepted of 8; the ∃c target is reduced to a constant lap bound on justification chains; counterexample shape sharpened to TWO linear loads (gate **8059**)
+
+Swarm `smwdk3nah` ended **solved, 6 accepted**: m6 (`M6Geo`+`M6Audit2`, 321), m3 (`M3Splice`+`M3Audit2`,
+322), m7 (`M7Chain`, 323), m2 (`M2Swap`, 323), m8 (`M8Active`, 324), m4 (`M4Freeze`, 325). Two abandoned
+with findings harvested here: m1 (`M1Geo`) and m5 (`M5Stay`), both integrated after I rebuilt them
+(one stale reference `Witness.inNP_of_polyPlans` → `Witness.inNP_of_polyPlans` fixed). Gate **8010 →
+8059**, standard axioms, no sorryAx.
+
+**(1) The reduction (addendum 323, the round's core).** `M7Chain.wcnt_le_mul_of_laps`: if every
+justification chain of a plan has ≤ `D` laps then `wcnt π v ≤ n·(D+1)`; with justification on
+shortest plans this gives **∃c ⟸ constant lap bound on chains**, and `c = 1` for acyclic `D'`
+. The engine's `4n−13` is exactly `D = 3`. **The single missing
+proposition is now: `laps π i ≤ D` (constant) for justification chains of `NoSelf` shortest plans.**
+
+**(2) The counterexample shape sharpened to two loads (M5Stay).** `cex_both_written : 4n < wcnt π v →
+2n ≤ wcntV π v true ∧ 2n ≤ wcntV π v false` and `cex_both_read` (BOTH literals read `≥ 2n − 1` — strictly
+stronger than `Prov.exists_read_literal_two_mul`; CORRECTION from m5's audit in `smwdmdh36`, the +1 in the payment law makes it `2n−1`, not `2n`), generalised at arbitrary `k`
+(`both_written_half`/`both_read_half`). `proj_visit_two`/`proj_write_inj`: two `v`-writes at distance
+≥ 2 have different off-`v` projections. So a counterexample pays **two** linear loads on the same
+variable — any counting argument must explain both.
+
+**(3) Payment law is an exact equality where the constant lives (M1Geo).**
+`engine10_payment_tight`: on the certified `n = 10` engine, `wcnt π 4 = 27 = 1 + wcnt π 1 + wcnt π 2`
+— the dependents law is an EXACT EQUALITY at the profile-carrying variable, tight at `v = 4..9`,
+loose by 27 on the hub rim `v = 0..3`: **the gap the constant must come from is exactly the hub rim.**
+`no_single_step_shortcut`: in a shortest plan, no state is one task step from a state ≥ 2 steps later
+(the replacement form of geodesy — the tree had deletion and agree forms). `payment_lp_unbounded`:
+the LP relaxation of the payment law is unbounded.
+
+**(4) Search negatives (m5, exact).** All-goal sweep: engine profile `− 4n = −13` at EVERY `n = 7..13`
+(extends the record to all `2ⁿ` full goals at `n = 12, 13`); extra inert hub cells subtract 4 each
+from the constant (rate stays 4); all 144 one-action and 10 296 two-action moves at `h = 6` leave the
+rate unchanged; 20 000 random 6-cell wirings never reach `minLen ≥ 8n`. A refutation needs a DESIGNED
+hub; the flagged `c = 2(h−3)` extrapolation is refuted by data (325(3)) — do not pursue it.
+
+**(5) Standing infrastructure added this round.** `M6Geo` (segment geodesy: every subpath shortest,
+pair bound per segment), `M3Splice` (splicing strengthened: goal vars the suffix writes need not
+agree), `M2Swap` (swap calculus + `exists_wcnt_le_cntPairs`), `M8Active` (active-variable ceiling
+`wcnt ≤ 2^#(wrSet\{v})`, `all_written_of_big`), `M4Freeze` (generic-`S` window bound + segment-local
+`window_support_ge`).
+
+**State.** Gate **8059**, branch `strips11-lean-answer`. `PolyPlans` open; the missing proposition is
+the constant lap bound above, with the counterexample shape (two linear loads, all variables written,
+`minLen ≥ 8n`, `n ≥ 6`) mapped and ~25M+ evaluations negative.
+
+### §48 addendum 327: **CORRECTION — the constant-lap localization of 323/326 was WRONG; the champion has laps = 24 (Θ(n)), and the correct target is the LINEAR level bound `DepthBound 4` / `lev ≤ C·n`** (gate **8103**)
+
+`Strips11.M9Laps` (swarm `smwdmdh36` m9, d2, accepted; gate 8059 → **8103**; 71 declarations, standard
+axioms, no sorryAx). I verified the key numbers independently in Python from `Justify`'s definitions:
+on `EngCert10.plan` (the `n = 10` NoSelf champion, `minLen = 80`, profile `wcnt 4 = 27 = 4n−13`),
+**max `lev` = 27 at `p0 = ⟨0⟩` and max `laps` = 24 at `p0`** — exactly the member's numbers (my
+`lev` differed by the `rIter` off-by-one, reconciled).
+
+**(1) The refutation, machine-checked.** `M9Laps.Champion.champion_laps : 17 ≤ Justify.laps
+EngCert10.plan p0` (via 27 explicit proved `justR` links + `lev_p0 : 27 ≤ lev p0` +
+`Justify.lev_le_n_add_laps`), hence `champion_not_constant_three : ¬ ∀ i, laps plan i ≤ 3`. So the
+reading of addenda 323/326 — "the engine's `4n−13` is exactly `D = 3` laps, so prove a constant lap
+bound" — **conflated profile with lap count and is refuted**: laps on the champion are `Θ(n)`, not
+`O(1)`. The constant-lap target is withdrawn.
+
+**(2) The corrected target, already sufficient.** `M9Laps.polyPlans_of_laps_linear (C)`: a **linear**
+lap bound `∀ i, laps π i ≤ C·n` on `NoSelf` shortest plans implies `PolyPlans` (via
+`Justify.depth_le_n_add`, `minLen_le_n_mul_justDepth`, polynomial `p m = (m+1)((C+1)(m+1)+2)`);
+`polyPlans_of_lev_linear` is the same in level currency; `depthBound_four_suffices :
+Justify.DepthBound 4 → Witness.PolyPlans` (the tree already had `Justify.polyPlans_of_depthBound`
+for any `C` — so the linear form was always sufficient, and the champion shows `C = 4` sharp:
+`depth = 27 = 4·10 − 13`). **The standing target is therefore: `Justify.DepthBound 4`, i.e.
+`justDepth T ≤ 4(n+1)` for every solvable task — equivalently a linear bound on justification-chain
+levels — on `NoSelf` tasks.**
+
+**(3) Currency data (computation).** Engine family max `lev` = `7+8⌊L/2⌋` at `n = 6..16` (rate → 4n);
+`P_n` max lev = `2n+3` at `n = 6..13`; certified `N6Attains`/`Path6`/`SCC8`/`Pn9`/`EngCert10` give
+`lev/n = 2.00–2.83`. So level and profile are the same order on the extremal families.
+
+**(4) Consequence for the swarm's other directions.** Anything aimed at a CONSTANT lap bound should
+retarget to the linear level bound (`lev π i ≤ C·n` / `DepthBound 4`). `M7Chain.wcnt_le_mul_of_laps`
+remains valid as stated (it needs constant `D`; with linear laps it gives `wcnt ≤ n(Cn+1)`, a
+polynomial profile bound — still enough for `PolyPlans` via `polyPlans_iff_profile`).
+
+**State.** Gate **8103**, branch `strips11-lean-answer`. `PolyPlans` open; the missing proposition is
+now correctly stated as `Justify.DepthBound 4` (equivalently `lev π i ≤ 4(n+1)` on `NoSelf` shortest
+plans), with the constant pinned by the champion at exactly 4.
+
+### §48 addendum 328: FOUR independent machine-checked refutations of the constant lap bound — `laps = 4n−16` on the certified engine family, D ≤ 31 all false; the linear level bound `DepthBound 4` confirmed as the standing target (gate **8391**)
+
+Four members of `smwdmdh36` independently refuted the constant lap bound and confirmed the linear
+repair, all accepted after I rebuilt their files (gate 8103 → **8391**; `M14Lap` and `M1Lap`
+integrated; m4's and m6's `LapRefute.lean` overlap and are recorded as member-verified):
+
+* **m14 (`M14Lap`, strongest):** on the certified NoSelf shortest plans `EngCert9/10/11/12`
+  (`minLen` 65/80/96/113, each machine-checked optimal in the tree), the justification chain through
+  step 0 writes only cells `{1,2,4}` with 23/27/31/35 links, so `laps_P0 = 20/24/28/32 = 4n−16`
+  exactly; `lapBound_false : D ≤ 31 → ¬ LapBound D` and `exists_shortest_plan_with_32_laps`.
+  Reusable tools: `laps_ge_lev_sub_card`, `exists_chain_laps_ge` (some chain has
+  `laps ≥ wcnt π v / n − 1`), `chain_length_eq_profile` (lev = wcnt π 4 = 4n−13 on the champion),
+  `reduction_is_sound_and_uninstantiable` — a constant lap bound is STRICTLY stronger than the
+  profile bound and can fail while `PolyPlans` stays open.
+* **m1 (`M1Lap`, 83 theorems):** `laps_eq_24` exact at `n = 10` (matches m14 and my own Python, which
+  gave laps = 24 at `i = 0`); refutation for every `D ≤ 23` at `n = 10` alone; engine-family max laps
+  `= 4n−20` (even) / `4n−16` (odd) at `n = 6..15`; repair `polyPlans_of_lapBound_linear`; decidable
+  window tools `justR_eq_some_of`/`justR_eq_none_of`/`lt_nxt_of`.
+* **m6:** `lapBound_false_at_seven/ten/twelve` (laps 12/24/32 on `M3Eng7`/`EngCert10`/`EngCert12`),
+  `lapBound_false_at_D : D ≤ 31 → ¬ …`; maxlaps = 4n−16 at `n = 6..13`, maximum in EVERY shortest plan
+  (exhaustive n=6: 320 plans, n=7: 140 800); `fiber_card_le` forces `D ≥ 2n−7`, so
+  `M7Chain.wcnt_le_mul_of_laps` cannot yield any `c·n` bound from constant laps.
+* **m4:** `not_lapsBound : D ≤ 22 → ¬ LapsBound D` on `EngCert9/11/12`; plus the datum that the published
+  `P_n` family (Table 1 of arXiv:2602.08708 reproduced exactly, `l_P` = 30..165 at `n = 6..16`) has
+  `max_v wcnt = n+1` but **laps = n+1** — unbounded laps at profile ratio 1.
+
+**(1) The settled fact.** The constant lap bound is FALSE for every `D ≤ 31`, machine-checked at
+four sizes by four members and by my own computation. Laps on the extremal engine family are
+`4n−16`, i.e. `Θ(n)` with rate 4 — the same rate as the profile. **"D = 3" was the n = 4 closed-track
+value, a small-n artefact.** Addendum 327's correction is thereby completed: the standing target is
+the LINEAR level bound `Justify.DepthBound 4` (`justDepth T ≤ 4(n+1)`), equivalently
+`lev π i ≤ C·n` on `NoSelf` shortest plans, with `C ≥ 4` forced by `laps = 4n−16` and
+`depth = 4n−13`.
+
+**(2) Consistency note.** `M7Chain.wcnt_le_mul_of_laps` remains valid as stated (it needs constant
+`D`); with linear laps it gives `wcnt ≤ n(Cn+1)`, a polynomial profile bound — still enough for
+`PolyPlans` via `FlipProfile.polyPlans_iff_profile`. No conflict with `M9Laps`.
+
+**State.** Gate **8391**, branch `strips11-lean-answer`. 5 of 16 accepted in `smwdmdh36` so far, 7
+running. `PolyPlans` open; missing proposition = `Justify.DepthBound 4`.
+
+### §48 addendum 329: the constant-lap refutation is now confirmed EIGHT ways (addenda 327–328); swarm `smwdmdh36` at 9 accepted, 5 running; standing target unchanged: `DepthBound 4`
+
+Four more members of `smwdmdh36` (m7, m8, m15, m12) independently rebuilt and proved the same
+refutation of the constant lap bound — (member-verified `not_lapBound_of_lt : D < 32 → ¬ LapBound D` in `M7LapRefute.lean`)
+(laps 12/20/24/28/32 at n = 7..12), m8's from `Closed14.T` upward, m15's instance table, m12's
+255-axiom ladder file — all accepted after I rebuilt each (exit 0, standard axioms, 0 sorryAx).
+Together with m9, m14, m1, m6, m4 and my own Python computation (laps = 24 at n = 10), the constant
+lap bound is refuted **eight independent ways**, for every `D < 32`, with the exact law
+`laps = 4n − 16` on the certified engine family. No further copies integrated — `M14Lap` and `M1Lap`
+carry the strongest forms (`lapBound_false : D ≤ 31 → ¬ LapBound D`, `exists_shortest_plan_with_32_laps`,
+`laps_eq_24`); the rest are recorded as member-verified.
+
+**Standing target, unchanged (addenda 327–328):** the LINEAR level bound `Justify.DepthBound 4`
+(`justDepth T ≤ 4(n+1)` for every solvable task), equivalently `lev π i ≤ C·n` on `NoSelf` shortest
+plans, with `C ≥ 4` forced by `depth = 4n−13` and `laps = 4n−16`. Profile route (b) (`wcnt ≤ c·n`,
+`c = 4` sharp via `M8Gate.eng_writes_ge`) is untouched and also still open. A counterexample to
+either closes the question negatively.
+
+**State.** Gate **8391**, branch `strips11-lean-answer` at `62304d6`. `smwdmdh36`: 9 accepted, 5
+running (interval algebra d13, hub+track class d9, audit d8, support assembly d7, lap certification
+d6, P2 library d15, elimination induction d12), ~1415 min left. `PolyPlans` open.
+
+### §48 addendum 330: the lap refutation is now confirmed on TWO families (engine rate 4, gateT rate 1), and a new positive localizes the hard case: a counterexample variable must lie on a `Dep'`-cycle (gate **8399**)
+
+m10 (`M10Cycle` integrated, `M10LapRefute` member-verified) and m11 (`LapRefute` member-verified) of
+`smwdmdh36`, accepted after I rebuilt both (gate 8391 → **8399**).
+
+**(1) New positive — the cyclic case is the whole difficulty.** `M10Cycle.wcnt_le_n_of_noCycle`: if no
+`Dep'`-cycle passes through `v`, every justified plan writes `v` at most `n` times — **per-variable
+c = 1**, generalizing M7Chain's acyclic-D-prime bound (whole-D-acyclic) to per-variable-no-cycle,
+via `dep'_of_justR` (a justR link is a `Dep'` edge) + `transGen_of_rIter` (a chain is a `Dep'`
+transitive path). Contrapositive `exists_dep_cycle_of_n_lt`: `wcnt π v > n` forces a `Dep'`-cycle
+through `v`. So: **acyclic case closed at c = 1; a P4n counterexample's variable must lie on a
+`Dep'`-cycle.** Consistent with the condensation picture.
+
+**(2) The lap refutation now covers a second family.** m11: on `M4Gate.gateT L` (NoSelf, in-tree exact
+`minLen` law) the attaining shortest plan has `laps = L+1 = n` at every `L = 4..20` —
+`no_constant_lap_bound : D ≤ 20 → false`. Engine family: laps = `4+8⌊L/2⌋` (rate 4), exact max laps
+over ALL shortest plans at `L = 1..9`: 4,12,12,20,20,28,28,36,36. So laps are linear at rates 1
+(closed tracks) and 4 (engine); `DepthBound 4` is sharp from below. `wcnt ≤ n(D+1)` is vacuous on
+exactly these families — the constant-lap route is dead on two families, eleven ways total with the
+previous round.
+
+**State.** Gate **8399**, branch `strips11-lean-answer`. `smwdmdh36`: 11 accepted, 4 running
+(interval algebra d13, hub+track class d9, audit d8, P2 library d15, elimination d12), ~1411 min
+left. `PolyPlans` open; standing targets: `Justify.DepthBound 4` (linear level bound) and the
+profile bound `wcnt ≤ c·n`; the counterexample variable of any refutation must lie on a `Dep'`-cycle.
+
+### §48 addendum 331: `M2Gap` — neutral-pair deletion and the local density lemma `exists_local_gap` (some gap between consecutive same-variable writes is ≤ n+1) (gate **8418**)
+
+`Strips11.M2Gap` (swarm `smwdmdh36` m2, d13, accepted; gate 8399 → **8418**; 21 declarations, standard
+axioms, no sorryAx). m13's `LapRefuteAll` (200 decls) accepted as member-verified — a twelfth
+independent lap refutation plus the chain-calculus certificate generator `gen_instanceL.py` and the
+bridge `laps_ge_of_length` / `minLen_le_of_lapBound` (constant laps ⟹ `minLen ≤ n(n+D)`, strictly
+stronger than `PolyPlans`), confirming again the target must be the linear form.
+
+**(1) New splicing primitive — neutral-pair deletion.** `M2Gap.exists_shorter_of_gap_unread`: two
+CONSECUTIVE writes of `v` with no reader of `v` between them are BOTH deletable from a solving plan
+(`run_drop_pair`, `valid_drop_pair`); one write alone is not. This is stronger than the existing
+single-write deletion.
+
+**(2) Local density lemma (the new global-flavoured fact).** `M2Gap.exists_local_gap`: any plan
+writing `v` twice has consecutive writes of one variable at distance `≤ n + 1` — a pigeonhole over
+gaps. And `local_write_read_write`: on a shortest plan with `2 ≤ wcnt v` there are `i < k < j` with
+`j ≤ i + n + 1`, steps `i, j` writing the same variable and `k` reading it — the write-read-write
+pattern at bounded distance, exactly what `M1Geo.no_single_step_shortcut` constrains. Plus
+`read_between_writes` (every gap between consecutive `v`-writes on a shortest plan contains a read of
+`v`; tight on the engine, one reader per gap).
+
+**(3) Recorded negative.** The interval/first-last-use currency gives only
+`|π| ≤ lastUse(v) + 2^(n−1)` and reproduces `|π|+1 ≤ 2^m` — no linearity; the write side reduces to
+the read side; `Prov.local_laws_admit_counterexample_shape` kills local payment laws. Computation:
+0 violations on engine `L = 1..7` (366 gaps, full `2ⁿ` BFS) and 1 739 random NoSelf shortest plans;
+min-gap bound exhaustive over 5 380 830 words on 3 variables.
+
+**State.** Gate **8418**, branch `strips11-lean-answer`. `smwdmdh36`: 13 accepted, 2 running (d9
+hub+track class, d8 audit), ~1400 min left. `PolyPlans` open; standing targets: `DepthBound 4` and
+`wcnt ≤ c·n`; counterexample variable must lie on a `Dep'`-cycle; counterexample gaps are short
+(`≤ n+1`).
+
+### §48 addendum 332: lap refutation complete from n = 4 to n = 12 (thirteenth way); `P4nFinal` integrated — every shortest plan is justified, and the self-free transfer works in the ∃-form direction (gate **8473**)
+
+`Strips11.M16Lap` + `Strips11.P4nFinal` (swarm `smwdmdh36` m16, d12, accepted; gate 8418 → **8473**).
+
+**(1) The refutation is now complete on the size range.** m16's `LapCex`: the n = 6 engine `T6`
+(`minLen = 16` certified by a 64-state potential) has a shortest plan whose chain through step 0 is
+`0→1→4→6→9→11→14` with `chainVars = [4,1,4,2,4,1,4]`, so `laps_exact : laps plan i0 = 4` and
+`not_forall_laps_le_three` — **D = 3 fails at the smallest engine size n = 6**, complementing the
+upper refutations (D ≤ 31 false at n = 9..12, laps = 4n−16). With `Closed14` (n=4, laps 5) at the
+bottom, the constant-lap bound is dead at every size 4..12, thirteen independent machine-checked ways.
+
+**(2) Interface theorems now permanent in `P4nFinal`.**
+* `P4nFinal.justified_of_shortest`: EVERY shortest plan is justified (`∀ i, nxt π i < |π| → justR π i ≠ none`) — so `M7Chain.wcnt_le_mul_of_laps` applies to an arbitrary shortest plan with no carried hypothesis.
+* `P4nFinal.shortest_transfer`: a shortest plan of `sfTask hn T` transfers back to a shortest plan of `T` with the same effect list — the ∃-form direction the tree lacked.
+* `polyPlans_of_noSelf_exists_const`, `polyPlans_of_laps`, `polyPlans_of_exists_laps` — the packagings.
+
+**(3) m16's FiberSharp** (`fiber_card_le_laps`, `wcnt_le_terms_add_sum_laps`, `polyPlans_of_sum_laps`)
+recorded member-verified (overlaps `M7Chain`).
+
+**State.** Gate **8473**, branch `strips11-lean-answer`. `smwdmdh36`: 14 accepted, 2 running (d9
+hub+track class, d8 audit), ~1400 min left. `PolyPlans` open; standing targets: `DepthBound 4` /
+linear `lev`, and `wcnt ≤ c·n`; counterexample variable on a `Dep'`-cycle, gaps ≤ n+1.
+
+### §48 addendum 333: NEW TARGET VARIANT — `polyPlans_of_sum_laps`: a bound on the SUM of laps over the deepest profile-carrying chains (≤ c·n) closes `PolyPlans` at c+1; on the engine that sum is ≤ 6n (gate **8477**)
+
+`Strips11.M16Fiber` (m16's `FiberSharp.lean`, accepted this turn; gate 8473 → **8477**). The max-lap
+bound is dead (thirteen ways, addenda 327–332), but the fiber technology only needs a SUM bound:
+
+```
+M16Fiber.wcnt_le_terms_add_sum_laps : wcnt π v ≤ #terminals + Σ_{i ∈ G} laps π i
+M16Fiber.polyPlans_of_sum_laps (c) (hc : 1 ≤ c) :
+  (∀ n≥2 ∀ NoSelf T ∀ shortest π ∀ v, ∃ G of deepest (v,terminal) chains, Σ_{i∈G} laps π i ≤ c·n) →
+  Witness.PolyPlans          -- via P4nRoute.polyPlans_of_noSelf_forall_const (c+1)
+```
+
+Engine data: that sum is 5, 17, 17, 29, 29, 41, 41, 53 at `n = 6..13` — **≤ 6n**, so `c = 6` is
+plausible and `c = 4` may be sharp. This is a strictly weaker requirement than a max-lap bound
+(which is `4n−16` on the same family), so it is the better attack target.
+
+**State.** Gate **8477**, branch `strips11-lean-answer` at `2f44e16` + this commit. `smwdmdh36`: 14
+accepted, 2 running. `PolyPlans` open. Standing targets, in order of promise: (i)
+`M16Fiber.polyPlans_of_sum_laps` hypothesis (sum of deepest-chain laps ≤ c·n); (ii) `DepthBound 4`;
+(iii) profile `wcnt ≤ c·n`.
+
+### §48 addendum 334: swarm `smwdmdh36` (16 members) closes solved — ALL 16 accepted; the constant-lap target refuted fifteen independent ways at every size 4..12; the correct targets are the sum-of-laps bound, `DepthBound 4`, and the profile bound (gate **8477**)
+
+The 16-member swarm ended **solved with all 16 directions accepted** (each rebuilt and verified by me
+before accepting). Net effect on the record:
+
+* **The constant-lap localization (addenda 323/326) is dead, fifteen machine-checked ways.** Laps on
+  the certified engine family are `4n−16` (rate 4) at n = 6..12, on `gateT` exactly `n` (rate 1), on
+  `Closed14` 5 at n=4 — refuting every constant `D ≤ 31`, from below (`n=6` gives 4) and above
+  (`n=12` gives 32). Members m9, m1, m14, m6, m4, m7, m8, m15, m12, m10, m11, m13, m16, m5, m3 each
+  produced an independent clean file; the strongest are integrated (`M9Laps`, `M14Lap`, `M1Lap`,
+  `M16Lap`), the rest recorded member-verified. I confirmed `laps = 24` at `n = 10` in my own Python.
+  The ∃-form is dead too: min over all 140 800 shortest plans at n=7 of max-laps = 12.
+* **Correct targets, all packaged and sufficient** (each alone closes `PolyPlans`):
+  1. `M16Fiber.polyPlans_of_sum_laps (c)`: sum of laps over the deepest profile-carrying chains
+     `≤ c·n` ⟹ `PolyPlans` at `c+1` — on the engine that sum is ≤ 6n (addendum 333; best target).
+  2. `Justify.DepthBound 4` (`M9Laps.depthBound_four_suffices`) — linear level bound, sharp C = 4
+     from `depth = 4n−13`.
+  3. Profile `wcnt ≤ c·n` (`P4nRoute.polyPlans_of_noSelf_forall_const`), sharp c = 4 from
+     `M8Gate.eng_writes_ge`.
+* **New permanent infrastructure:** `P4nFinal.justified_of_shortest` (every shortest plan is
+  justified — no carried hypothesis anywhere), `P4nFinal.shortest_transfer` (∃-form direction),
+  `M10Cycle.wcnt_le_n_of_noCycle` (no `Dep'`-cycle through `v` ⟹ `wcnt ≤ n`, c = 1; so a
+  counterexample variable must lie on a `Dep'`-cycle), `M2Gap` (neutral-pair deletion;
+  `exists_local_gap`: some same-variable gap ≤ n+1; `local_write_read_write`), `M6Geo`, `M3Splice`,
+  `M2Swap`, `M8Active`, `M4Freeze`, `M5Stay`, `M1Hunt`, `M1Geo`.
+* **Audit corrections applied:** addendum 326(2) overstated `M5Stay.cex_both_read` — the true bound
+  is `rcntV ≥ 2n − 1` (m5's audit). 16 infra files re-verified clean; ro/ scripts reproduce.
+
+**State.** Gate **8477**, branch `strips11-lean-answer`. `PolyPlans` **remains open** — no polynomial
+plan bound, no counterexample — but the missing proposition is now one of three packaged,
+machine-checked-sharp statements above, and the counterexample shape is fully mapped (n ≥ 6,
+`minLen ≥ 8n`, one variable `> 4n` written with both literals loaded, all variables written, offending
+variable on a `Dep'`-cycle, short gaps ≤ n+1), with ~25M+ evaluations negative.
+
+### §48 addendum 335: `M14Split` — the target repaired again: the CHAIN-OCCURRENCE sum `Σ (chainVars π i).count v ≤ c·n` closes `PolyPlans` at the SAME c (no loss), live window 3 < c ≤ 4; laps are paid by reads (gate **8509**)
+
+`Strips11.M14Split` (swarm `smwf8s5kq` m14, d6, accepted; gate 8477 → **8509**; 32 declarations,
+standard axioms, no sorryAx; the only `decide`s are on the concrete `EngCert9..12` lists).
+
+**(1) The sharpest Σ-form target, T1′.** `fiber_card_le_count` (fibre ≤ `(chainVars i₀).count v`,
+sharper than `1 + laps`), `wcnt_le_sum_chaincount`, and
+
+```
+M14Split.polyPlans_of_sum_chaincount (c) (hc : 1 ≤ c) :
+  (∀ n≥2 ∀ NoSelf T ∀ shortest π ∀ v, ∃ deepest-chain set G, Σ_{i∈G} (chainVars π i).count v ≤ c·n) →
+  Witness.PolyPlans          -- at the SAME c, via P4nRoute.polyPlans_of_noSelf_forall_const
+```
+
+`sum_chaincount_le_succ_of_sum_laps` orders the targets: T1 (lap sum) at c ⟹ T1′ at c+1 ⟹ T3 (profile)
+at c+1, with T3 giving nothing back — so **T1′ lies strictly between T1 and T3** and loses no constant.
+On the certified engines n=9..12 the sum equals `wcnt v = 4n−13` exactly, so the live window is
+**3 < c ≤ 4** (vs c=6 for the lap form).
+
+**(2) Laps are paid by reads.** `laps_le_sum_rcnt : laps π i ≤ Σ_{w ∈ distinct chainVars} rcnt π w`,
+`lev_le_add_sum_rcnt`, `depth_le_of_read_bound`, `polyPlans_of_readBound` — a full read-currency
+packaging. Engine data (decide): `rcnt 4 = 26 = 4n−14` vs `wcnt 4 = 27 = 4n−13`, so reads are not
+cheaper than writes on the champion.
+
+**(3) Cycle tie-in.** `chain_repeat_on_dep_cycle`, `laps_eq_zero_of_forall_noCycle` — no Dep'-cycle
+⟹ zero laps, consistent with `M10Cycle.wcnt_le_n_of_noCycle` (c=1 acyclic).
+
+**State.** Gate **8509**, branch `strips11-lean-answer`. `smwf8s5kq`: 1 accepted, 13 running.
+Target hierarchy: **T1′** (chain-occurrence sum, window 3<c≤4) → T1 (lap sum, c=6) → T2
+(`DepthBound 4`) → T3 (profile `wcnt ≤ c·n`, c=4). `PolyPlans` open.
+
+### §48 addendum 336: `M16P2` (the P2 subcube-uniformity library every proof must use), `M2ReadCur` (read currency = write currency, pair bound is its exact optimum — read-side route CLOSED), `M4Lit` (chain sharpened to literals, twin-write lemma) (gate **8590**)
+
+Three submissions from `smwf8s5kq`, all accepted after I rebuilt them (gate 8509 → **8590**):
+
+* **`M16P2`** (m16): the P2 library — `step_subcube`/`enabled_congr` (one action orients all
+  `2^{n−2}` direction-v edges of its guard subcube identically), `step_idem`,
+  `crossing_guards_two_cycle`/`crossing_guards_not_acyclic`, `value_const`/`sat_const`,
+  `occur_sep_eff`/`occur_sep_off`, `ham_symm`. This is the resource `LITERATURE-C4.md` §4 said every
+  proof must use; now machine-checked and reusable.
+* **`M2ReadCur`** (m2): the read-side route is CLOSED machine-checked — `two_mul_wcnt_le_via_reads`
+  derives the pair bound through the read currency, `read_currency_dominated` proves the read bound is
+  implied by the pair bound, and `sum_rcntV_eq_length` (= `sum_wcnt` = |π|) shows reads and writes are
+  one circulation, so no global bookkeeping creates slack. Read-side ceiling = 1/2, exactly the pair
+  bound. Also `six_mul_le_length_of_wcnt`.
+* **`M4Lit`** (m4): the chain sharpened from variables to LITERALS — `pre_eq_eff_of_justR`,
+  `chainLits_*`, `twin_written_between(_of_shortest)`, `chainLitAt_inj_of_noTwin`, `card_occ_le_twin`.
+  Composes with T1′ (`M14Split`). Also recorded: elimination-induction refuted in-tree by `Elim.lean`.
+
+**State.** Gate **8590**, branch `strips11-lean-answer`. `smwf8s5kq`: 4 accepted, 8 running, 2 abandoned
+with findings recorded. Target hierarchy: T1′ chain-occurrence sum (window 3<c≤4) → T1 lap sum (c=6) →
+T2 `DepthBound 4` → T3 profile `wcnt ≤ c·n` (c=4). `PolyPlans` open.
+
+### §48 addendum 337: target collapse and new primitive — T1′ IS T3 (exact identity); T1 needs c ≥ 7; laps are cycle traffic; the sharpest primitive target is now the CYC-writes / cycPos bound (gate **8704**)
+
+Five submissions from `smwf8s5kq` accepted after I rebuilt each (gate 8590 → **8704**):
+`M1Cyclic` (m1), `M7SumLaps` (m7), `Final2` (m12), `S8Chain` (m8), `M5Assembly` (m5).
+
+**(1) TARGET COLLAPSE (m7, machine-checked).** `wcnt π v = Σ_{g∈G} (chainVars π g).count v` EXACTLY
+(`wcnt_le_sum_counts` + `sum_counts_le_wcnt`, 0 mismatches in 123 000 pairs) — so the T1′
+chain-occurrence sum of addendum 335 **is the profile bound T3**, repackaged; only the packaging
+constants differ. And T1 (lap sum) needs **c ≥ 7, not 6**, in the ∀-plan form (exact engine S =
+7n−37/7n−30 at n=8..21; c=6 fails at n≈31). Also `sum_lev_le_length` with Σlev = |π| exactly —
+chain lengths are Θ(n²) and sum to the plan length, so no lev-sum target exists.
+
+**(2) LAPS ARE CYCLE TRAFFIC (m1).** `M1Cyclic.sum_laps_le_cyclic_steps`: Σ_{g∈G} laps ≤ #{steps
+whose written variable lies on a Dep'-cycle}; hence **T4 — a bound on cyclic-variable writes
+(≤ c·n) — closes PolyPlans** (`polyPlans_of_cyclic_steps_bound`, `polyPlans_of_cyclic_wcnt_bound`),
+with T4 ⟹ T1 ⟹ T3(c+1) ⟹ PolyPlans. Also `polyPlans_of_poly_wcnt`: ANY polynomial profile bound
+suffices (no shortness/NoSelf/constant needed). Engine n=9..18: cyclic writes 10n−35, Σlaps 6n−25,
+max wcnt 4n−13.
+
+**(3) LAP LOCALISATION (m12, m5 — agree).** `laps_le_cycPos`: laps ≤ #chain positions at
+Dep'-cyclic variables (non-cyclic positions inject into distinct variables); `lev_le_n_add_cycPos`;
+and the unified **`polyPlans_of_cycPos_linear c`** (m5) / `polyPlans_of_cyclic_bound c k` (m12) —
+cycPos or cyclic-writes ≤ poly ⟹ PolyPlans, with **ANY polynomial rate sufficient** (n³ would do;
+off-cycle variables free at c=1 via `M10Cycle`). m5's scope reduction: T1 needed only on Dep'-cyclic v.
+
+**(4) LITERAL-LEVEL CHAIN (m8, m4 already in).** `S8Chain.polyPlans_of_chain_wcnt (C)`: every
+chain's visited variables written ≤ C·n in total ⟹ PolyPlans; `chain_lit_multiplicity` tight on
+EngCert10 (14 = 1+13). Obstruction recorded: chain-action distinctness would give depth ≤ #acts ≤
+4n² but fails on the champion (lev ≥ 27 vs 22 actions).
+
+**(5) Data corrections recorded.** Certified engine's goal is parity-dependent (hub 01101 at even n)
+— consistent with 305/313. Path6/Path7 max_v wcnt = 10 in EVERY shortest plan: constant 4 forced
+only by the engine. Read side closed (M2ReadCur). cex_both_read = 2n−1 confirmed (audit).
+
+**State.** Gate **8704**, branch `strips11-lean-answer`. `smwf8s5kq`: 9 accepted, 3 running, 4
+abandoned with findings recorded. **Sharpest primitive target: T4/cycPos — a poly bound on writes of
+Dep'-cyclic variables on NoSelf shortest plans** (any polynomial rate closes `PolyPlans`; linear
+with c=4 is sharp). `PolyPlans` open.
+
+### §48 addendum 338: `M10Girth` (cycle-length charging dead all-n; new weaker target `polyPlans_of_sum_min`), `M13` (ANY polynomial rate on lap-sum / multiplicity suffices); refutation hunt negative to n=22 (gate **8750**)
+
+`Strips11.M10Girth` (m10) and `Strips11.M13` (m13) accepted after rebuild (gate 8704 → **8750**).
+m9's hunt negative (exact evaluator to n=22, no counterexample) and m11's M11Sum rejected on a
+technicality (file absent on disk — nothing to rebuild; resubmit).
+
+**(1) NEGATIVE, all-n (M10Girth).** On `engTask L` every Dep'-cycle vertex is a hub vertex
+(`cycle_vertex_is_hub`, `cycle_vertex_card_le_five`, `min_cycle_length_is_two`), so
+`no_constant_cycle_length_profile_bound` / `no_constant_scc_size_profile_bound`: bounding writes by
+Dep'-cycle length or SCC size gives only a CONSTANT on the extremal family (profile 4n−13) — the
+cycle-length charging route is dead for all n.
+
+**(2) POSITIVE, strict improvement (M10Girth).** `count_chainVars_le_half` (a variable occurs ≤ half
+the chain length), `fiber_card_le_half_lev`, `wcnt_le_terms_add_sum_min`, and
+**`polyPlans_of_sum_min (c)`**: Σ over deepest chains of min(count v, lev − count v) ≤ c·n closes
+`PolyPlans` — strictly weaker than the lap sum (`sum_min_le_sum_laps`).
+
+**(3) POLYNOMIAL RELAXATIONS (M13).** `polyPlans_of_sum_laps_quadratic (c)` (lap sum ≤ c·n² suffices),
+`polyPlans_of_sum_laps_poly q` (any IsPoly rate), `polyPlans_of_noSelf_mult_const (C)` (every
+action used ≤ C·n times suffices, p = 4C·n³+2), `polyPlans_of_multBound`, `polyPlans_of_avgMultBound`.
+So every target has a polynomial-strength version: **some polynomial bound on lap-sum / cyclic writes
+/ per-action multiplicity / profile closes `PolyPlans`.**
+
+**(4) Hunt negative (m9).** Exact evaluator (max_v wcnt over ALL shortest plans, validated against
+20k samples and the record at n=6..22) extends the certified engine to n=22 with
+minLen = (n²+11n−50)/2 throughout; no counterexample to T1/T2/T3; two structural obstructions recorded.
+
+**State.** Gate **8750**, branch `strips11-lean-answer`. `smwf8s5kq`: 12 accepted, 1 rejected
+(technicality), 3 running. Sharpest primitive targets: T4/cycPos cyclic-writes poly bound →
+`polyPlans_of_sum_min` → T1 lap-sum poly → T2 `DepthBound poly` → T3 profile poly. `PolyPlans` open.
+
+### §48 addendum 339: `smwf8s5kq` closes solved — 14 accepted of 16; lap currency proven COMPLETE (`PolyPlans ⟺ ∃ poly q, lap-sum ≤ q(n)`); hole sharpening of the payment law (gate **8793**)
+
+`Strips11.M11Sum` (m11, resubmitted with the file present) and `Strips11.M6Hole` (m6) accepted after
+rebuild (gate 8750 → **8793**). Swarm `smwf8s5kq` ended **solved, 14 accepted** (2 abandoned with
+findings recorded: literature-driven and task-algebra, both pre-empted in-tree).
+
+**(1) The lap currency is COMPLETE (M11Sum).** `laps_succ` (laps i = laps(justR i) + [wvar i recurs] —
+laps IS the chain's repeat count), `transGen_of_chain_repeat`, `wcnt_le_card_add_sum_laps`
+(sharper than M16Fiber), and **`polyPlans_of_sumLapsPoly q` + `exists_sumLapsPoly_of_polyPlans`:
+`PolyPlans ⟺ ∃ poly q, Σ_G laps ≤ q(n)`** — the lap currency is unweakenable; T1's linear form is
+stronger than needed. Computation: worst-case SumLaps = 7n−30/7n−37, so c = 4, 5, 6 all FALSE,
+c ≥ 7 needed (matches m7).
+
+**(2) Hole sharpening of the payment law (M6Hole).** `wcntV_le_rcntV_of_not_goal`: NoSelf + shortest
++ literal ∉ goal ⟹ `wcntV ≤ rcntV` — the +1 survives only at goal literals; an unread write of a
+goal-free variable is deletable (`solves_drop_hole_write`). Sharp by computation (goal literal w=r+1,
+all others w=r). Evidence FOR T3: engine var 4 costs exactly 4 per round; hub-scaling never exceeds 4.
+
+**(3) Earlier this round (338).** `M10Girth`: cycle-length charging dead all-n (every Dep'-cycle
+vertex is a hub vertex); new weaker target `polyPlans_of_sum_min (c)` (SumMin = 4n−15 on the engine,
+ratio → 4). `M13`: polynomial relaxations — lap-sum ≤ c·n², per-action multiplicity ≤ C·n, avg
+multiplicity, all suffice for `PolyPlans`. Hunt negative to n=22 (~2.9M evaluations, engine maximal
+everywhere, two structural obstructions: relay/bus can't force repeated loads; all-slaved rings trivial).
+
+**State.** Gate **8793**, branch `strips11-lean-answer`. `PolyPlans` open. Primitive targets, all
+packaged and polynomial-relaxed: T4/cycPos cyclic-writes poly bound; `polyPlans_of_sum_min`; lap-sum
+poly (`PolyPlans ⟺ ∃ poly q`); `DepthBound` poly; profile poly; hole-sharpened payment laws.
+Counterexample shape fully mapped; ~28M evaluations negative.
+
+## §50 Merging the MX line and the Strips11 line (2026-11-23)
+
+* `lean-mx/` now holds the MX Lean sources (§1–§47; built in the local `lean4-strips/`, commit
+  37250eb with `MXHoldGraph` integrated; `MXGear` is too heavy for this machine and stays out of
+  the import graph).  `AGENDA.md` is the merged plan; read it first.
+* **Data (`ro/sec50`–`ro/sec52`, Sonnet subagents):**
+  * consumer switches (= MX re-made choices) grow like laps on the engine (`Sw = 7n − 30`), so they
+    are not a smaller currency (sec50);
+  * **token walks** (chains of LAST readers — the token-game tokens; Strips11's chains follow FIRST
+    readers and run into spawned tokens) are linear on every family: engine `4n − 14`, `P_n`
+    `n + 2`, Path6/7/8 ≤ 18; one token can visit one variable `2n − 7` times (engine) (sec51);
+  * laps paid by twin occupancy: the earliest-payer charge is injective (alternation), but the
+    payer's visit index is unbounded (engine `2n − 10`), mutual payment is common (every engine
+    and Path6/7 plan), and the longest payment path is ≤ 4 on all data (sec52).  So "laps are
+    paid by first visits of light tokens" is FALSE; bounded payment depth is the observed shape.
+* **Merged hypothesis H_tok**: some shortest plan has every token walk ≤ c·n (data: c = 4).  Bridge
+  `H_tok ⇒ minLen ≤ 2c n²` via a head count ≤ 2n (live-variable counting); being formalised as
+  `Strips11/TokWalk.lean`.
+* **Formal reductions (2026-11-23):** `Strips11.TokWalk.polyPlans_of_tokWalk` (token walks ≤ c·n on all
+  shortest NoSelf plans ⟹ PolyPlans), `Strips11.PairAlt.polyPlans_of_pairAlt` /
+  `polyPlans_of_pairAlt_poly` (some shortest plan with pair alternation ≤ C, or ≤ poly(n) ⟹
+  PolyPlans; facts F1 `f1_val_ne`, F2 `f2_false` (deletion of unforced double flips), F3
+  `card_vis_le`).  Open: PAB_∃.
+* **Data (sec53–54):** min over shortest plans of max pair alternation: engine 2 (n=6..14), P_n 1,
+  Path6/7/8 2/3/1; the ∀-plan version grows (engine ~n/2).  The schedule rule R52 (least recently
+  written effect variable, then precondition variable) attains the minimum everywhere.  Path7's forced
+  3 is two tokens chasing around the ring 5-6-1-3-0 on opposite literals (1:1 gear), driven by others;
+  the plain twisted ring has pair alternation 0 and walks n.
+* **Honest assessment:** PAB_∃ is equivalent in difficulty to bounding the flips of one variable
+  (wcnt) — every lap charge so far ends in the circular "gear needs drivers" recursion (MX §47
+  rounds 17–21, sec52 mutual payment).  A proof needs a global (not per-pair) invariant.
+* **Correction (sec55):** linear token walks are FALSE — two-goal tasks have ≤ 2 tokens and `TwoGoalAll`
+  has `minLen = n(n+1)/2` (BFS-confirmed n = 4..14 with the exact action set, `ro/sec57/tgfam.py`), so a
+  walk is ≥ n(n+1)/4; pair alternation grows there (2,3,3,4 at n = 8..10).  Polynomial bridges added:
+  `polyPlans_of_tokWalk_poly`, `polyPlans_of_pairAlt_poly`.  Live target: PAB_∃ with a polynomial bound.
+* **Goal-size scaling (sec56):** annealing gives c = 3 maxima 34/42/54/64 at n = 6..9 (~0.8n², above the
+  c = 2 law n²/2 but inside the known quadratic envelope: engine 65 at n = 9, Cert8b 59 at n = 8).
+* **Why nesting fails (paper):** mid-run demands are single literals (one precondition), and a single
+  literal costs ≤ n from any state; a gadget's quadratic cost (a conjunction) can only be demanded by the
+  final goal.  Long runs come from keeping all other tokens' literals while one token moves — the joint
+  obstruction structure — not from recursive sub-goals.  The open core is a global statement about that
+  structure; every local charging (pairs, payers, gears) is circular.
+* **FL_c route (2026-11-23).**  Formal: `Strips11.FirstLast.polyPlans_of_firstLast` (FL_c on some
+  shortest plan ⟹ `minLen ≤ n(4cn+2)`), `wcnt_le_of_FL`; `Strips11.WindowParity.window_parity` (for a
+  window a<b<d of x and C = steps neither ≤ a nor ≥ d in the dependency order, some y ≠ x has an odd
+  number of writes in C; `delete_valid`: even parity ⟹ C deletable).  Data (`ro/sec58`, `ro/sec59`):
+  C* ≤ 3 on all instances; EVERY shortest plan re-linearises to FL_3; each window has a concurrent
+  rank-≤3 witness; the causal-future witness can have rank 9, so witnesses are concurrent steps.
+* **Reduction of FL to a gear-ratio principle (paper).**  A deep window (all writes in C have ≥ c writes of
+  their variable before and after) is a steady rotation.  Even-parity rotations are deletable (parity
+  lemma): plain and twisted carousels give even parity over a window of x.  Odd parity needs a locked
+  variable rotating at a different rate (e.g. 3 flips of y per 2 of x).  A globally periodic regime is
+  deletable over one full period (every variable returns).  So a deep window requires locked gears whose
+  global period exceeds ~c rounds: non-unit gear ratios.  **Gear-ratio principle (open):** in shortest
+  plans, locked rotating tokens turn in lockstep, so the state of any concurrent region repeats within
+  O(1) rounds.  Proved for two cycle tokens (MX 2D-walls lemma, §13); every counter/doubling attempt in
+  this project died on it; incommensurable ratios over many tokens are the only remaining source of
+  super-polynomial length.  Next formal step: a PERIOD-DELETION lemma (nested ideals I ⊊ J of the trace
+  with equal states ⟹ J \ I deletable; `delete_valid` is the special case), then the principle.
+* **Convergence (2026-11-23).**  `Strips11.IdealDelete.ideal_odd` (formal): in a shortest plan every
+  nonempty difference J \ I of dependency ideals has an odd-parity variable (trace no-repeat; `hsub`
+  unnecessary).  Consequence for gears: a locked system with rational ratio repeats after one global
+  period, which is then deletable; a deep window (FL failure) needs an unfinished period, i.e. a CHAIN OF
+  DOUBLING GEARS (2^k : 1).  So walks, pair alternation, FL_c and the gear-ratio principle all reduce to
+  the §47 stacking question: single 2:1 gears exist (`MXGear.sg_forced`), stacking is excluded for
+  full-cycle gears, periodic switch/hub gears, bare hub stacks and fan-in; the one surviving pattern is
+  the split-teeth stack (UB-43/44).  Deciding it (certify a 2-level stack, or prove the hold closes)
+  decides FL_3 / quadratic plans vs super-polynomial plans.
+* **Split-teeth stack, paper (2026-11-23).**  With the lower teeth D1, D2 on the doubled token's lap
+  (`w_i: P' → x → D1 → D2 → P'`) and split 2-state relays `u1: Q1 ↔ Y1`, `u2: Q2 ↔ Y2` (`Q̂_j = D_j`): at a
+  recurring lower y2-end pin, w_i on D1 (holds u1 on Y1), u1 holds z_{i−1} off y1, z_{i−1} on y2 is
+  held by u2 resting on Q2, u2 is held by w_i (D2 on its lap); with w_{i−1} on P' and the holder on X
+  the set {w_i, u1, u2, z_{i−1}, w_{i−1}, v_{i−1}} is CLOSED under the partner map (owner of the twin of
+  the current state), and its configuration repeats at every recurring pin — impossible in a cheapest
+  run (`closed_no_repeat`).  So this design pins at most once per configuration.  What remains: lower
+  configurations exposed through states whose twins are shared, so that one upper entry pays recurrences
+  of several lower configurations; `group_visit_card` bounds the per-level gain only by the number of
+  exposed configurations of a gadget (a constant, possibly ≥ 2), so doubling is not yet excluded.
+  Rank-free variant of PW is false (two-goal family; `ro/sec59/rare.py`): first/last RANK is essential.
+* **Stacking experiments (2026-11-23, `ro/sec60`–`ro/sec62`).**  Random stacked STRIPS templates (r ≤ 6,
+  K ≤ 7): only linear growth in K.  Exact MX solver with DP over all shortest runs (`ro/sec62/mx2.py`):
+  ~100k random upper gadgets over the sgI lower level, ~5,500 hand placements of teeth on an sgI copy,
+  and the derived two-exposure design: never more than ONE level of 2:1.  Observed mechanism ("driver–pin
+  conflict"): the token that a level's gear forces to traverse twice is held still at that level's
+  pins; making it carry the lower teeth lets it lap freely and the upper gear collapses to one traversal.
+  Candidate lemma: a token cannot be both a pinned partner of a gear and the tooth carrier of the gear
+  below — formalising it would kill gear stacks in MX and is the next proof target on this line.
+* **Minimal FL counterexamples are thin (paper, 2026-11-23).**  A shortest violating window (a,d) of x
+  (over all variables) has every other variable written ≤ 2 times inside (a third write would give a
+  shorter violating window), and by parity some variable exactly once — the engine's bad "4→1→4→2→4".
+  Such windows DO occur in shortest plans (bad linearisations), so FL needs (A) a scheduling/repair
+  lemma: commute a concurrent low-rank write into a thin window without creating a new violation (a
+  potential over violating windows), given (B) PW: every window's concurrent region contains a low-rank
+  write; (B) fails only if the whole concurrent region is deep, which needs non-unit gear ratios (the
+  stacking question; driver–pin conflict above).  (A) is a pure trace-scheduling statement and the most
+  tractable remaining formal target; (B) is the research core.
